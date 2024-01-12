@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Timers;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Monitors;
 
 namespace Essentium3D.Hse.Models
 {
@@ -137,31 +137,29 @@ namespace Essentium3D.Hse.Models
 
         private void UpdateStatusItems()
         {
-            try
+            Parallel.For(0, _messengers.Count, i =>
             {
-                Parallel.For(0, _messengers.Count, i =>
+                int j = -1;                                         // if -1 below, it didn't get a good reponse
+                string response = "";
+                try
                 {
-                    try
-                    {
-                        string response = _messengers[i].SendBulkMessage(_BulkMessageList[i]);
-                        string[] results = response.Split('>');
-                        List<IStatusItem> items = _messengersItemsList[i];
+                    response = _messengers[i].SendBulkMessage(_BulkMessageList[i]);
+                    string[] results = response.Split('>');
+                    List<IStatusItem> items = _messengersItemsList[i];
 
-                        for (int j = 0; j < results.Length; j++)
-                        {
-                            items[j].Update(int.Parse(results[j]));
-                        }
-                    }
-                    catch (Exception ex)
+                    for (j = 0; j < results.Length; j++)
                     {
-                        Logger.WriteError("Error on Update Status: " + ex.Message);
+                        items[j].Update(int.Parse(results[j]));
                     }
-                });
-            }
-            catch (Exception ex)
-            {
-                Logger.WriteError("Error on Update Status: " + ex.Message);
-            }
+                }
+                catch (Exception ex)
+                {
+                    Logger.WriteError($"Error on Update Status: {j}");
+                    Logger.WriteError(_BulkMessageList[i]);
+                    Logger.WriteError(response);
+                    Logger.WriteError($"{ex.Message}----");
+                }
+            });
         }
     }
 }

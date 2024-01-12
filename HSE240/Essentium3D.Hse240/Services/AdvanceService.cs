@@ -1,16 +1,25 @@
 ﻿using Common;
 using Common.Events;
 using Common.GatedEvents;
-using CommonApp.Events;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Hse240.Models;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Service;
+using Essentium3D.Internal.Domain.Interfaces.Storage;
+using Essentium3D.Storage.Model.MaterialManagment;
+using Microsoft.EntityFrameworkCore;
+using Essentium3D.SmartFeeder.Models;
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
+using Canister = Essentium3D.Hardware.Models.Canister;
+using DB = Essentium3D.Storage.Model.MaterialManagment;
 
 namespace Essentium3D.Hse240.Services
 {
@@ -18,19 +27,29 @@ namespace Essentium3D.Hse240.Services
     {
         private readonly IHse240 _controller;
         private readonly IServiceProvider _serviceProvider;
+        private readonly IMaterialConfigurationService _materialConfigurationService;
+        private readonly IRepository<DB.PrinterModel> _repositoryPrinterModel;
 
-        public AdvanceService(IHse240 controller, IServiceProvider serviceProvider)
+        public AdvanceService(IHse240 controller, IServiceProvider serviceProvider, IMaterialConfigurationService materialConfigurationService, IRepository<DB.PrinterModel> repositoryPrinterModel)
         {
             _controller = controller;
+            _materialConfigurationService= materialConfigurationService;
+            _repositoryPrinterModel= repositoryPrinterModel;
         }
 
+        public string Describe(string Preface = "")
+        {
+            return $"{Preface}_Advance Service";
+        }
+
+        #region Jog
         public async Task Extrude(double Velocity, double Distance, int toolHeadID)
         {
             var hse240 = _controller as IHse240;
 
             if (_controller.ActiveToolHeadId != toolHeadID)
             {
-                hse240.SwapToolhead((ToolHeadId)toolHeadID, SwapToolheadMode.PRINT_MODE);
+                hse240.SwapToolhead(toolHeadID, SwapToolheadMode.PRINT_MODE);
             }
             _controller.MoveDexExtruder(Velocity, Directions.POSITIVE, Distance);
             while (_controller.ToolHeads[toolHeadID].Extruder.IsInMotion)
@@ -115,7 +134,7 @@ namespace Essentium3D.Hse240.Services
             var hse240 = _controller as IHse240;
             if (_controller.ActiveToolHeadId != toolHeadID)
             {
-                hse240.SwapToolhead((ToolHeadId)toolHeadID, SwapToolheadMode.PRINT_MODE);
+                hse240.SwapToolhead(toolHeadID, SwapToolheadMode.PRINT_MODE);
             }
             _controller.MoveDexExtruder(Velocity, Directions.NEGATIVE, Distance);
             while (_controller.ToolHeads[toolHeadID].Extruder.IsInMotion)
@@ -123,7 +142,9 @@ namespace Essentium3D.Hse240.Services
                 await Task.Delay(500);
             }
         }
+        #endregion Jog
 
+        #region Offset
         public async Task UpdateT0Offset(double ammount, bool isIncrement)
         {
             var offset = _controller.DynamicZOffset;
@@ -171,25 +192,23 @@ namespace Essentium3D.Hse240.Services
             }
         }
 
-        public string Describe(string Preface = "")
-        {
-            return $"{Preface}_Advance Service";
-        }
+        #endregion Offset
 
+        #region Temperatures
         public async Task TurnT0HeaterOnOff(bool TunrHeaterOnOff)
         {
             if (TunrHeaterOnOff)
-                _controller.ToolHeads[0].Heater.Enable();
+                _controller.ToolHeads[0].Heater.Enable = true;
             else
-                _controller.ToolHeads[0].Heater.Disable();
+                _controller.ToolHeads[0].Heater.Enable = false;
         }
 
         public async Task TurnT1HeaterOnOff(bool TunrHeaterOnOff)
         {
             if (TunrHeaterOnOff)
-                _controller.ToolHeads[1].Heater.Enable();
+                _controller.ToolHeads[1].Heater.Enable = true;
             else
-                _controller.ToolHeads[1].Heater.Disable();
+                _controller.ToolHeads[1].Heater.Enable = false;
         }
 
         public async Task TurnInnerBedHeaterOnOff(bool TunrHeaterOnOff)
@@ -218,12 +237,12 @@ namespace Essentium3D.Hse240.Services
 
         public async Task setT0Temperature(double SetTemperature)
         {
-            _controller.ToolHeads[0].Heater.SetTemp(SetTemperature);
+            _controller.ToolHeads[0].Heater.Setpoint = (SetTemperature);
         }
 
         public async Task setT1Temperature(double SetTemperature)
         {
-            _controller.ToolHeads[1].Heater.SetTemp(SetTemperature);
+            _controller.ToolHeads[1].Heater.Setpoint = (SetTemperature);
         }
 
         public async Task setInnerBedTemperature(double SetTemperature)
@@ -250,6 +269,10 @@ namespace Essentium3D.Hse240.Services
             heater.Setpoint = SetTemperature;
         }
 
+        #endregion Temperatures
+
+        #region Fans
+
         public async Task TurnToolHeadFanOnOff(int ToolHead, bool OnOff)
         {
             _controller.ToolHeads[ToolHead].PartFan.Enable = OnOff;
@@ -259,6 +282,10 @@ namespace Essentium3D.Hse240.Services
         {
             _controller.ToolHeads[ToolHead].PartFan.DutyCycle = Duty;
         }
+
+        #endregion Fans
+
+        #region Others
 
         public async Task TurnVacuumOnOff( bool OnOff)
         {
@@ -286,9 +313,13 @@ namespace Essentium3D.Hse240.Services
             Light2.DutyCycle = duty;
         }
 
+        #endregion Others
+
+        #region Swap Toolhead
+
         public async Task SwapToolhead(int ToolHead, bool TouchMode) {
             var TouchModeEnum = TouchMode ? SwapToolheadMode.TOUCH_MODE : SwapToolheadMode.PRINT_MODE;
-            var toolHeadID = ToolHead == 0 ? ToolHeadId.T0 : ToolHeadId.T1;
+            var toolHeadID = ToolHead;
             _controller.SwapToolhead(toolHeadID, TouchModeEnum);
 
         }
@@ -298,5 +329,92 @@ namespace Essentium3D.Hse240.Services
             _controller.Park();
 
         }
+
+        public async Task Wipe(int mode) {
+
+            var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
+
+            var toolHead = printer.ToolHeads.Where(D => D.Index == _controller.ActiveToolHeadId).FirstOrDefault();
+
+            var canister = toolHead.Canisters.Where(D => !string.IsNullOrEmpty(D.MaterialId)).OrderBy(D => D.Index).FirstOrDefault();
+
+
+            if (canister is null )
+            {
+                canister = new Essentium3D.Storage.Model.MaterialManagment.Canister() { MaterialId = "PLA" };
+            }
+
+            double wipeTemp = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "WipeTemp");
+            double standByTemp = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "StandbyTemp");
+            _controller.Wipe(_controller.ActiveToolHeadId, wipeTemp, standByTemp, (WipeOptions)mode);
+        }
+
+        #endregion Swap Toolhead
+
+        #region Feeder
+        public async Task CanisterJog(int canisterId, bool isForward)
+        {
+            if (isForward)
+                _controller.CanisterJog(canisterId, Agito.Domain.Directions.POSITIVE);
+            else
+                _controller.CanisterJog(canisterId, Agito.Domain.Directions.NEGATIVE);
+            
+         }
+
+        public async Task CanisterStop(int canisterId)
+        {
+            _controller.CanisterStop(canisterId);
+        }
+
+        public async Task CanisterMoveSteps(int canisterId, int steps)
+        {
+            _controller.CanisterMoveSteps(canisterId, steps);
+        }
+
+        public async Task CanisterAutoMode(int canisterId, bool state)
+        {
+            _controller.CanisterSetAuto(canisterId, state);
+        }
+
+        public async Task CanisterReset(int canisterId)
+        {
+            _controller.CanisterReset(canisterId);
+        }
+
+        public async Task CanisterRefresh(int canisterId)
+        {
+            GetSmartFeeder()?.GetHeadSwitch(canisterId);
+            GetSmartFeeder()?.GetPreloadSensor(canisterId);
+                
+        }
+
+        public async Task CanisterDebug()
+        {
+            GetSmartFeeder()?.EnableDebug();
+        }
+
+        #endregion
+
+        #region Private Methods
+
+        private ClearCoreSmartFeeder GetSmartFeeder()
+        {
+            if (_controller is Models.Hse240)
+            {
+                var feeder = (_controller as Models.Hse240).SmartFeeder;
+                if (feeder is ClearCoreSmartFeeder)
+                {
+                    var smartFeeder = feeder as ClearCoreSmartFeeder;
+                    if (smartFeeder != null)
+                    {
+                        return smartFeeder;
+                    }
+                }
+
+            }
+            return null;
+        }
+
+        #endregion
     }
 }

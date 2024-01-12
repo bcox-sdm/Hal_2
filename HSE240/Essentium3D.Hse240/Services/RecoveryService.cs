@@ -1,6 +1,6 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
-using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Peripherals;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models.Observers;
@@ -74,14 +74,14 @@ namespace Essentium3D.Hse240.Services
             if (GetCurrentState() != MainState.RECOVERING && Complete)
                 throw new EssentiumHSE240Exception(70001);
 
-            IAutoFilamentSwap autoFilamentSwap = (_controller as IAutoFilamentSwap);
+            IFilamentFeeder autoFilamentSwap = (_controller as IFilamentFeeder);
 
 
             _controller.Recover();
             var index = 0;
             for (index = 0; index < autoFilamentSwap.GetCanisterNumber(); index++)
             {
-                autoFilamentSwap.RecoverCanisters(index);
+                autoFilamentSwap.CanisterReset(index);
             }
 
              (_controller as ISafetyDoor).CloseDoor();
@@ -98,10 +98,8 @@ namespace Essentium3D.Hse240.Services
             }
 
             await Task.Delay(1000);
-            var result = _controller.GetAxisFault();
-           
 
-            if (_controller.GetAxisFault())
+            if (_controller.GetAxesFault())
             {
                 return;
             }

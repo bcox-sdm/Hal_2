@@ -20,13 +20,13 @@ namespace Essentium3D.Hse240.API.Services
 {
     public class GeneralService : GeneralServiceBase
     {
-        private readonly IProduct _hse240;
+        private readonly IHseBase _hse240;
         private readonly IMapper _mapper;
         private readonly IPrinterMaterialSetupConfigurationService _printerMaterialSetupConfigurationService;
         private readonly IMaintenanceService _maintenanceService;
         private readonly PrinterDBContext _dbContext; 
 
-        public GeneralService(IProduct hse240, IMapper mapper, IPrinterMaterialSetupConfigurationService printerMaterialSetupConfigurationService, IMaintenanceService MaintenanceService, PrinterDBContext dbContext)
+        public GeneralService(IHseBase hse240, IMapper mapper, IPrinterMaterialSetupConfigurationService printerMaterialSetupConfigurationService, IMaintenanceService MaintenanceService, PrinterDBContext dbContext)
         {
             _hse240 = hse240;
             _mapper= mapper;

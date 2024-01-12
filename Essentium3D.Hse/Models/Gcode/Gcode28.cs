@@ -2,6 +2,9 @@
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Hse.Interfaces.Cnc;
+using Essentium3D.Hse.Models.Agito;
+using Essentium3D.Hse.Models.Gcode;
 using System;
 using System.Collections.Generic;
 
@@ -10,23 +13,23 @@ namespace Essentium3D.Hse.Models
     /// <summary>
     /// Auto Home
     /// </summary>
-    class Gcode28 : Gcode
+    public class Gcode28 : GcodeBase
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
-            var cs = conversionState as ConversionStateBase;
-
+            var toolHeads = conversionState.ToolHeads;
             // Local list to buffer motions
             List<CNCSegment> result = new List<CNCSegment>();
             List<AxisMove> axisMotions = new List<AxisMove>();
-            GCodeUtilities gCodeUtilites = new GCodeUtilities();
+            
 
             // Get involved Tool Heads depending of Print Mode
-            List<AgitoToolheadBase> involvedToolHeads = gCodeUtilites.GetInvolvedToolHeads(node, toolHeads, cs);
+            var involvedToolHeads = conversionState.GetInvolvedToolHeads(node);
 
-            // Buffer Motions
-            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
+            // Buffer `Motions
+            foreach (var toolHeadId in involvedToolHeads)
             {
+                var toolHead = toolHeads[toolHeadId];
                 double[] offsets = toolHead.Offsets;
                 var xAxis = toolHead.X;
                 var yAxis = toolHead.Y;
@@ -36,7 +39,7 @@ namespace Essentium3D.Hse.Models
                 axisMotions.Add(new AxisMove() { Port = (xAxis as AgitoMainAxis).PortId, TargetPosition = xAxis.ConvertToCounts(xAxis.HomePosition) });
                 axisMotions.Add(new AxisMove() { Port = (yAxis as AgitoMainAxis).PortId, TargetPosition = yAxis.ConvertToCounts(yAxis.HomePosition) });
 
-                gCodeUtilites.SetERatio(result, eAxis.CncRatio, 0, (int)toolHead.ID, cs);
+                conversionState.SetERatio(result, eAxis.CncRatio, 0, (int)toolHead.ID);
             }
 
 
@@ -56,7 +59,7 @@ namespace Essentium3D.Hse.Models
             result.Add(newSegment.GetSegment());
 
             // Update Conversion State
-            conversionState.IsLastZMotion = false;
+            conversionState.IsLastVerticalMotion = false;
             return result;
         }
     }

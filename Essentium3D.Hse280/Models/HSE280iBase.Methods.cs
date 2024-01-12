@@ -1,12 +1,15 @@
 ﻿using Common.Events;
+using CommonNet6.Settings;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Settings;
+using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models;
-using Essentium3D.Hse.Settings;
+using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse280.Interfaces;
 using Essentium3D.Hse280.Settings;
 using Essentium3D.ModelLibrary.Printer.Client;
@@ -32,18 +35,18 @@ namespace Essentium3D.Hse280.Models
     {
         #region Public
 
-        public override void CloseSafetyRelay()
+        public void CloseSafetyRelay()
         {
-            _currentToolhead.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
+            CurrentToolHead.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
             Thread.Sleep(100);
-            _currentToolhead.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
+            CurrentToolHead.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
         }
 
-        public override void OpenSafetyRelay()
+        public void OpenSafetyRelay()
         {
-            _currentToolhead.HozzleSafetyRelayOpen.SetState(true.ToDigitalState());
+            CurrentToolHead.HozzleSafetyRelayOpen.SetState(true.ToDigitalState());
             Thread.Sleep(100);
-            _currentToolhead.HozzleSafetyRelayOpen.SetState(false.ToDigitalState());
+            CurrentToolHead.HozzleSafetyRelayOpen.SetState(false.ToDigitalState());
         }
 
         /// <summary>
@@ -172,155 +175,6 @@ namespace Essentium3D.Hse280.Models
         #endregion Synchronize Axes Methods
 
         private Stopwatch trendStopWatch = new Stopwatch();
-
-
-        public override dynamic GetStatus()
-        {
-
-            IHSEToolStatus statusToolHead = ToolHeadStatusList[ActiveToolHeadId] as IHSEToolStatus;
-            ICncStatus statusCNC = CNCStatus;
-            ISyncBedStatus statusBed = SyncBedStatus;
-
-            // start stopwatch on first poll
-            if (!trendStopWatch.IsRunning)
-                trendStopWatch.Start();
-
-            long ts = trendStopWatch.ElapsedTicks;
-            PrinterStatus im = new PrinterStatus()
-            {
-                lightOnOff = false,
-                AbIndex = 0,
-                AblTouchSensor = statusToolHead.TouchSensor.Value,
-                ActiveAblDone = false, // TODO: need to pull out abl completion via z offsets or flag
-                ActiveTouchDone = false, // TODO: so we don't have to wait, needs to be implemented as it's own method or state
-                AutoBedLevelIterations = null,
-                AutoBedLevelPoints = null,
-                Axe1Warnings = 0,
-                Axe2Warnings = 0,
-                Axe3Warnings = 0,
-                Axe4Warnings = 0,
-                Axe5Warnings = 0,
-                Axe6Warnings = 0,
-                Axe7Warnings = 0,
-                AxeEStatus = 0,
-                AxeHStatus = 0,
-                AxeXStatus = 0,
-                AxeYStatus = 0,
-                AxeZ1Status = 0,
-                AxeZ2Status = 0,
-                AxeZ3Status = 0,
-                BedPlanarizationPoints = null,
-                BedPlanarizationResult = null,
-                BedRequest = false,
-                BedTarget = 0,
-                BlPointsFn = "",
-                CoolDownTime = 6, // S model cooldown
-                //DecayHeight = 0,
-                DemandPathVelocity = statusCNC.FeedRate.Value,
-                DoorPolarity = false,
-                //ElapsedPrintingTime = 0,
-                Enable = false, // should likely get filled by state machine
-                EnableTopo = false,
-                Error = new ErrorInformation(), // no errors
-                FanDuty = 0,// statusToolHead.PartFanDuty.Value,
-                //FirstLayerOffset = 0,
-                Hozzle = statusToolHead.HEnable.Value == ON_OFF.ON,
-                //HozzleCTE = 0,
-                HozzleCte = 0,
-                HozzleTargetTemperature = statusToolHead.HTargetTemperature.Value,
-                HozzleTemperature = statusToolHead.HTemperature.Value,
-                HozzleTemperatureRef = statusToolHead.HTargetTemperature.Value,
-                InPhaseX = true, // we aren't out of phase
-                IOBoardStatus = null,
-                Ir1Request = false,
-                Ir1Target = 0,
-                Ir2Request = false,
-                Ir2Target = 0,
-                IR2Valid = false,
-                JogDistanceE = EDistance,
-                JogDistanceXY = XYDistance,
-                JogDistanceZ = ZDistance,
-                JogMaxVelocityE = 250, // TODO: load from config
-                JogMaxVelocityXY = 100, // TODO: load from config
-                JogMaxVelocityZ = 100, // TODO: load from config
-                JogVelocityE = ESpeed,
-                JogVelocityXY = XYSpeed,
-                JogVelocityZ = ZSpeed,
-                MidasVersion = $"Agito HAL {FileVersionInfo.GetVersionInfo(System.Reflection.Assembly.GetExecutingAssembly().Location).ProductVersion ?? ""}",
-                Model = ModelLibrary.Printer.Enums.ModelsEnum.HT,
-                OffSet = _currentToolhead.TriggerDistance,
-                Override = FeedrateOverride,
-                PartFan = false,// statusToolHead.PartFanEnable.Value == ON_OFF.ON,
-                Pause = IsPaused,
-                PositionE = statusToolHead.PositionE.Value,
-                PositionLimits = new List<LimitValues>(new LimitValues[] {
-                    new LimitValues {
-                        Axe = Framework.ModelLibrary.Printer.Enums.AxesEnum.X,
-                        MaxMeasuredValue = _currentToolhead.X.MaxPositionLimit,
-                        MinMeasuredValue = _currentToolhead.X.MinPositionLimit,
-                        MaxTargetValue = _currentToolhead.X.MaxPositionLimit,
-                        MinTargetValue = _currentToolhead.X.MinPositionLimit
-                    },
-                    new LimitValues {
-                        Axe = Framework.ModelLibrary.Printer.Enums.AxesEnum.Y,
-                        MaxMeasuredValue = _currentToolhead.Y.MaxPositionLimit,
-                        MinMeasuredValue = _currentToolhead.Y.MinPositionLimit,
-                        MaxTargetValue = _currentToolhead.Y.MaxPositionLimit,
-                        MinTargetValue = _currentToolhead.Y.MinPositionLimit
-                    },
-                    new LimitValues {
-                        Axe = Framework.ModelLibrary.Printer.Enums.AxesEnum.Z,
-                        MaxMeasuredValue = _currentToolhead.Z.MaxPositionLimit,
-                        MinMeasuredValue = _currentToolhead.Z.MinPositionLimit,
-                        MaxTargetValue = _currentToolhead.Z.MaxPositionLimit,
-                        MinTargetValue = _currentToolhead.Z.MinPositionLimit
-                    }
-                }),
-                PositionX = statusToolHead.PositionX.Value,
-                PositionY = statusToolHead.PositionY.Value,
-                PositionZ1 = statusToolHead.PositionZ.Value,
-                PrinterParameters = new ParametersConfiguration() // possibly fill this in from IProcess
-                {
-                    ExtrucionCompensation = statusToolHead.KValue.Value,
-                    ExtrucionMultiplier = 1,
-                    LayerCorrectionAmount = 0.05,
-                    ParkPositionE = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.E],
-                    ParkPositionX = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X],
-                    ParkPositionY = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y],
-                    ParkPositionZ = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z],
-                    StandByTempetureBed = 60,
-                    StandByTempetureH1 = UserSettings.ToolheadStandbyTemps[ActiveToolHeadId],
-                    StandByTempetureIR1 = 20,
-                    StandByTempetureIR2 = 20,
-                    UtilityPositionX = _currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.X],
-                    UtilityPositionY = _currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.Y],
-                    UtilityPositionZ = _currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.Z],
-                },
-                PrintFile = "",
-                ProbeDistance = 0,
-                Progress = 0,
-                SafetyDoor = false, // ?
-                SpeedMode = false, // ?
-                Status = 0,
-                SubStatus = 0, // also needs to be set in process, may not be applicable
-                TrendCurrentExtruder = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.ECurrent.Value },
-                TrendCurrentHozzle = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.HCurrent.Value },
-                TrendHozzleSetTemperature = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.HTargetTemperature.Value },
-                TrendHozzleTemperature = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.HTemperature.Value },
-                TrendPositionZ = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.PositionZ.Value },
-                TrendVelocity = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelZ.Value },
-                TrendVelocityE = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelE.Value },
-                TrendVelocityX = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelX.Value },
-                TrendVelocityY = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelY.Value },
-                VacuumError = false,
-                VacuumOnOff = false,
-                Warnings = false,
-                ZHomeLearnedDone = true // Not sure if agito needs this anymore with the new bed level
-            };
-
-            return im;
-        }
-
 
         public override bool HomeAll()
         {
@@ -487,7 +341,7 @@ namespace Essentium3D.Hse280.Models
             //Set Limits
             SetDefaultLimits();
 
-            foreach (AgitoToolheadBase th in _toolHeads)
+            foreach (HseToolheadBase th in ToolHeads)
             {
                 th.X.Disable();
                 th.Y.Disable();
@@ -532,9 +386,9 @@ namespace Essentium3D.Hse280.Models
         {
             double zLimitOffset;
             if (inPrint)
-                zLimitOffset = Math.Min(_toolHeads[0].Offsets[2], _toolHeads[1].Offsets[2]);
+                zLimitOffset = Math.Min(ToolHeads[0].Offsets[2], ToolHeads[1].Offsets[2]);
             else
-                zLimitOffset = Math.Max(_toolHeads[0].Offsets[2], _toolHeads[1].Offsets[2]);
+                zLimitOffset = Math.Max(ToolHeads[0].Offsets[2], ToolHeads[1].Offsets[2]);
 
             Z0.Disable();
             Z0.SetPositionLimits(Z0.MinPositionLimit + zLimitOffset, Z0.MaxPositionLimit);
@@ -601,21 +455,21 @@ namespace Essentium3D.Hse280.Models
 
         public override void Park(ParkOptions parkOption = ParkOptions.Purge, bool retractExtruder = false)
         {
-            double X = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.X];
-            double Y = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.Y];
-            double Z = _currentToolhead.Z.Position + _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.Z];
+            double X = CurrentToolHead.ParkParameters[parkOption][(int)ParkArgs.X];
+            double Y = CurrentToolHead.ParkParameters[parkOption][(int)ParkArgs.Y];
+            double Z = CurrentToolHead.Z.Position + CurrentToolHead.ParkParameters[parkOption][(int)ParkArgs.Z];
 
             if (retractExtruder)
             {
-                double eSpeed = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.ESpeed];
+                double eSpeed = CurrentToolHead.ParkParameters[parkOption][(int)ParkArgs.ESpeed];
                 CurrentToolHead.Extruder.MoveRelative(Directions.NEGATIVE,
                     CurrentToolHead.ParkParameters[parkOption][(int)ParkArgs.E], eSpeed);
             }
 
             double prevXYSpeed = XYSpeed;
             double prevZSpeed = ZSpeed;
-            XYSpeed = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.XYSpeed];
-            ZSpeed = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.ZSpeed];
+            XYSpeed = CurrentToolHead.ParkParameters[parkOption][(int)ParkArgs.XYSpeed];
+            ZSpeed = CurrentToolHead.ParkParameters[parkOption][(int)ParkArgs.ZSpeed];
             MoveToPoint(X, Y, Z, true);
             XYSpeed = prevXYSpeed;
             ZSpeed = prevZSpeed;
@@ -655,7 +509,7 @@ namespace Essentium3D.Hse280.Models
                 {
                     return false;
                 }
-                _toolHeads.ForEach(th => th.ConfigureRTD());
+                ToolHeads.ForEach(th => (th as HseToolheadBase).ConfigureRTD());
                 SynchronizedAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
                 SynchronizedAxes.ForEach(a =>
                 {
@@ -669,17 +523,17 @@ namespace Essentium3D.Hse280.Models
                 EnableDynamicJogLimits = true;
                 // Close all relays
                 Logger.WriteDebug("Resetting Hozzle Safety Relay...");
-                _toolHeads.ForEach(t =>
+                ToolHeads.ForEach(t =>
                 {
                     t.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
                     Thread.Sleep(100);
                     t.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
                 });
 
-                _toolHeads.ForEach(t =>
+                ToolHeads.ForEach(t =>
                 {
-                    Controller101.SetRegister<int>(t.Reg_HozzleCTE_Num.ToString(), Z0.ConvertToCounts(t.Settings.Hozzle_CTE_Num)); // Convert only the numerator to counts.
-                    Controller101.SetRegister<int>(t.Reg_HozzleCTE_Den.ToString(), (t.Settings.Hozzle_CTE_Den));
+                    Controller101.SetRegister<int>((t as HseToolheadBase).Reg_HozzleCTE_Num.ToString(), Z0.ConvertToCounts((t as HseToolheadBase).HozzleCTE_Num)); // Convert only the numerator to counts.
+                    Controller101.SetRegister<int>((t as HseToolheadBase).Reg_HozzleCTE_Den.ToString(), ((t as HseToolheadBase).HozzleCTE_Num));
                 });
                 // Close all relays
                 Logger.WriteDebug("Recovering Standby Machine Status...");
@@ -731,18 +585,12 @@ namespace Essentium3D.Hse280.Models
         }
 
 
-        public string ReportExtruderRegisters(int extruderId = 0)
+        public override string ReportExtruderRegisters(AgitoExtruder extruder)
         {
             StringBuilder sb = new StringBuilder();
 
-            sb.Append($"UserMode: {Extruders[extruderId].UserMode} | ");
-            sb.Append($"IsInMotion: {Extruders[extruderId].IsInMotion} | ");
-            sb.Append($"MotionMode: {(MotionModeType)Extruders[extruderId].MotionMode} | ");
-            sb.Append($"Sync_Enabled: {Controller101.GetRegister<int>(Extruders[extruderId].CncSynchronizationEnabled.ToString())} | ");
-            sb.Append($"Ratio: {Controller101.GetRegister<int>(Extruders[extruderId].CncRatio.ToString())} | ");
-            sb.Append($"kValue: {Controller101.GetRegister<int>(Extruders[extruderId].CncKValue.ToString())} | ");
-            sb.Append($"Speed: {Extruders[extruderId].Velocity} |");
-            if (extruderId == 0)
+            sb.Append(base.ReportExtruderRegisters(extruder));
+            if (extruder.ID == 0)
                 sb.Append($"prevCNCVel: {Controller101.GetRegister<int>(registers.Controller101.PREVIOUS_CNC_VELOCITY_E0)}");
             else
                 sb.Append($"prevCNCVel: {Controller101.GetRegister<int>(registers.Controller101.PREVIOUS_CNC_VELOCITY_E1)}");
@@ -821,18 +669,18 @@ namespace Essentium3D.Hse280.Models
             //TODO: Make logging configuration more interactive or configurable
             if (isMainCNC)
             {
-                for (int i = 0; i < _toolHeads.Count; i++)
+                for (int i = 0; i < ToolHeads.Count; i++)
                 {
-                    AgitoToolheadBase toolhead = _toolHeads[i];
+                    var toolhead = ToolHeads[i];
                     Register tempRef = null;
                     Register temp = null;
                     switch (toolhead.ID)
                     {
-                        case ToolHeadId.T0:
+                        case 0:
                             tempRef = new Register(registers.Controller101.TEMPERATURE_REFERENCE_H0);
                             temp = new Register(registers.Controller101.TEMPERATURE_H0);
                             break;
-                        case ToolHeadId.T1:
+                        case 1:
                             tempRef = new Register(registers.Controller101.TEMPERATURE_REFERENCE_H1);
                             temp = new Register(registers.Controller101.TEMPERATURE_H1);
                             break;
@@ -846,28 +694,14 @@ namespace Essentium3D.Hse280.Models
                     }
                 }
                 // ADD CNC Segment ID
-                controller.DataLogger.ConfigureLogDataEntry(_toolHeads[0].X as AgitoMainAxis, $"CNCAStatus", isArray: true, index: 9, group: 8, 5);
+                controller.DataLogger.ConfigureLogDataEntry(ToolHeads[0].X as AgitoMainAxis, $"CNCAStatus", isArray: true, index: 9, group: 8, 5);
             }
         }
 
-        public void ConnectAxes()
-        {
-            List<Axis> axes = new List<Axis>();
-            axes.AddRange(Controller101Axes);
-            axes.AddRange(Controller103Axes);
-            foreach (Axis axis in axes)
-            {
-                if (axis.ConnectionStatus != CiStatus_1.CONNECTED)
-                {
-                    axis.Connect();
-                }
-            }
-        }
-
-        public bool CommutateMainAxes(ComtMode mode)
+        public override bool CommutateMainAxes(ComtMode mode)
         {
             HseBase.DisableEvents |= HseEvents.AXES_CRITICAL_ERRORS;
-            foreach (AgitoToolheadBase th in _toolHeads)
+            foreach (HseToolheadBase th in ToolHeads)
             {
                 (th.X as AgitoMainAxis).CommutationMode = mode;
                 (th.X as AgitoMainAxis).StartCommutation();
@@ -941,7 +775,7 @@ namespace Essentium3D.Hse280.Models
 
         public void SaveStandbyTemp(double temp, int toolhead = -1)
         {
-            int id = (toolhead == -1) ? (int)_currentToolhead.ID : toolhead;
+            int id = (toolhead == -1) ? (int)CurrentToolHead.ID : toolhead;
 
             // serialize JSON directly to a file
             string configPath = $"{ConfigFilePath}{FileNames.USER_PARAMS}";
@@ -955,7 +789,7 @@ namespace Essentium3D.Hse280.Models
 
         public void SavePark(int toolhead = -1)
         {
-            var id = (toolhead == -1) ? (int)_currentToolhead.ID : toolhead;
+            var id = (toolhead == -1) ? (int)CurrentToolHead.ID : toolhead;
 
             switch (id)
             {
@@ -964,7 +798,7 @@ namespace Essentium3D.Hse280.Models
                         var file = $"{ConfigFilePath}{FilePaths.AGITO_FOLDER}{FileNames.TOOLHEAD_0}";
                         var settings = ToolheadT0Settings.Load(file);
 
-                        settings.ParkParameters = _toolHeads[id].ParkParameters;
+                        settings.ParkParameters = ToolHeads[id].ParkParameters;
                         settings.Save();
 
                         break;
@@ -974,7 +808,7 @@ namespace Essentium3D.Hse280.Models
                         var file = $"{ConfigFilePath}{FilePaths.AGITO_FOLDER}{FileNames.TOOLHEAD_1}";
                         var settings = ToolheadT1Settings.Load(file);
 
-                        settings.ParkParameters = _toolHeads[id].ParkParameters;
+                        settings.ParkParameters = ToolHeads[id].ParkParameters;
                         settings.Save();
 
                         break;
@@ -988,21 +822,23 @@ namespace Essentium3D.Hse280.Models
 
         public void Wipe(int toolhead)
         {
-            var _converter = new AgitoConverter(_toolHeads, CncSettings, BedSettings, Codes);
 
-            GCodeUtilities gcu = new GCodeUtilities();
+            Park();
+            var _converter = new Hse280AgitoConverter(ToolHeads.ToList<IToolhead>(), CncSettings, Codes);
 
-            var initialParkSegments = gcu.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolhead], 100);
-            initialParkSegments.AddRange(gcu.GenerateParkSegments(ParkOptions.Purge, _toolHeads[toolhead], 100));
-            var wipeSegments = gcu.GenerateWipeSegments(2, new List<AgitoToolheadBase> { _toolHeads[toolhead] });
-            var parkSegments = gcu.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolhead]);
-            parkSegments.AddRange(gcu.GenerateParkSegments(ParkOptions.Purge, _toolHeads[toolhead]));
+            var wipeSegments = WipeUtilities.GenerateWipeSegments(WipeOptions.Both, new List<HseToolheadBase> { ToolHeads[toolhead] as HseToolheadBase });
 
-            Controller101.CNCB.PushMultipleSegments(initialParkSegments);
             Controller101.CNCB.PushMultipleSegments(_converter.CreateInitialConfigurations());
             Controller101.CNCB.PushMultipleSegments(wipeSegments);
-            Controller101.CNCB.PushMultipleSegments(parkSegments);
             Controller101.CNCB.Start();
+
+
+            while (Controller101.CNCB.CNC_FIFO_MotionStatus == CNCFIFOMotionStatus.IN_MOTION)
+            {
+                Thread.Sleep(100);
+            }
+
+            Park();
         }
 
         #endregion Public
@@ -1017,11 +853,11 @@ namespace Essentium3D.Hse280.Models
             if (axis == null)
                 axis = Extruders.FirstOrDefault(a => a.ID == axisId);
             if (axis == null)
-                throw new HseException($"{axisId} is not declared in product");
+                throw new Exception($"{axisId} is not declared in product");
             return axis;
         }
 
-        public override TopoState GetTopoState()
+        public TopoState GetTopoState()
         {
             int isTopoEnabled = Controller101.GetRegister<int>(registers.Controller101.ENABLE_TOPO);
 
@@ -1033,7 +869,7 @@ namespace Essentium3D.Hse280.Models
             return TopoState.Disabled;
         }
 
-        public override void SetTopoState(TopoState state)
+        public void SetTopoState(TopoState state)
         {
             if (state == TopoState.Disabled)
             {

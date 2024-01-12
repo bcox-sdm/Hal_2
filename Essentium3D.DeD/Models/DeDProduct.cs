@@ -9,7 +9,6 @@ using Essentium3D.DeD.Settings;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
-using Essentium3D.Hse.Settings;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.Support.Models;
@@ -25,6 +24,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using Common.GatedEvents;
 using CommonApp.Events;
+using CommonNet6;
+using Essentium3D.Hse.Models.Features;
+using Essentium3D.Hse.Models.Agito;
+using CommonNet6.Settings;
+using Essentium3D.DeD.Models.GCode;
+using Essentium3D.Hse.Interfaces.ToolHeads;
 
 namespace Essentium3D.DeD.Models
 {
@@ -37,24 +42,8 @@ namespace Essentium3D.DeD.Models
         #endregion
 
         #region Properties
+        public override double PrintProgress { get => _gcodeTotal != 0 ? _gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.InMotionId.Value) / (double)_gcodeTotal * 100.0 : 0; }
 
-        public bool DataLoggerState
-        {
-            get
-            {
-                if (_loggerState == null)
-                    return false;
-                switch (_loggerState.Value)
-                {
-                    case LoggerState.LOGGING:
-                        return true;
-                    case LoggerState.NOT_LOGGING:
-                    case LoggerState.TEMPORARY_PAUSED:
-                    default:
-                        return false;
-                }
-            }
-        }
 
         AgitoStatusItem<LoggerState> _loggerState;
         public bool IsABLActive { get; protected set; }
@@ -127,8 +116,6 @@ namespace Essentium3D.DeD.Models
         public override void CreateParameters()
         {
             AgitoSettings = AgitoSettings.Load($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.AGITO_PARAMS}").Backup().Save();
-            BedMapResults = BedMapResultSettings.Load($"{_featuresPath}{FileNames.BED_MAP_RESULTS}").Backup().Save();
-            BedMapSettings = Settings.BedMapSettings.Load($"{_featuresPath}{FileNames.BED_MAPPING_PARAMS}").Backup().Save();
             EventSettings = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}").Backup().Save();
             UserSettings = UserSettingsCommon.Load($"{ConfigFilePath}{FileNames.USER_PARAMS}").Backup().Save();
             BedSettings = Settings.BedSettings.Load($"{base.ConfigFilePath}{FileNames.BED_PARAMS}").Backup().Save();
@@ -154,15 +141,13 @@ namespace Essentium3D.DeD.Models
             Z2 = AxisFactory.Instance.Create($"{_axisFilePath}{FileNames.Z2}", Messenger101); //Z2 xml configuration file
             Z3 = AxisFactory.Instance.Create($"{_axisFilePath}{FileNames.Z3}", Messenger101); //Z3 xml configuration file
             E0 = new AgitoExtruder(Settings.E0.Load($"{_axisFilePath}{FileNames.E}").Backup().Save().Cast(), Messenger101);
-            H0 = new AgitoHeater(Settings.H0.Load($"{_axisFilePath}{FileNames.H0}").Backup().Save().Cast(), Messenger101);
         }
 
         public override void CreateAxesList()
         {
             Controller101Axes = new List<Axis> { X0, Y0, Z0, E0 }; //H0 - Need to figure out H0, this is not a driver but an IO module and does not have the same available commands.
             MainAxes = new List<AgitoMainAxis> { X0, Y0, Z0 };
-            SynchronizedAxes = new List<Axis> { Z2, Z3 };
-            Heaters = new List<AgitoHeater> { H0 };  // Make an AgitoLaser class and make this a list of those. 
+            SynchronizedAxes = new List<Axis> { Z2, Z3 }; 
             Extruders = new List<AgitoExtruder> { E0 };
         }
 
@@ -186,6 +171,9 @@ namespace Essentium3D.DeD.Models
 
             //Initialize CNC Axes
             Controller101.CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z0 };
+
+            ConversionUtilities.ConfigurePathUnitsConversion(X0.InitialConfiguration.UserUnitsDenominator / X0.InitialConfiguration.UserUnitsNumerator);
+            ConversionUtilities.ConfigurePathUnitsConversion(Z0.InitialConfiguration.UserUnitsDenominator / Z0.InitialConfiguration.UserUnitsNumerator);
         }
         public override void CreatePeripherals()
         {
@@ -209,15 +197,12 @@ namespace Essentium3D.DeD.Models
         {
             var settingsT0 = ToolheadT0Settings.Load($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_0}").Backup().Save();
 
-            T0 = new AgitoDedToolhead(new List<Axis> { X0, Y0, Z0, E0 }, E0, H0, settingsT0);
-            T0.Reg_StartTouchRoutine = new Register(Registers.Controller101.START_TOUCH_ROUTINE_T0);
-            T0.Reg_TouchDone = new Register(Registers.Controller101.TOUCH_DONE_T0);
-            T0.Reg_TouchSample = new Register(Registers.Controller101.SAMPLE_T0);
-            ((AgitoDedToolhead) T0).Reg_MoveToTouch = new Register(Registers.Controller101.MOVE_TO_TOUCH);
-            ((AgitoDedToolhead) T0).Reg_MaxMoveToTouch = new Register(Registers.Controller101.MAX_MOVE_TO_TOUCH);
-            ((AgitoDedToolhead) T0).Reg_TouchSpeed = new Register(Registers.Controller101.TOUCH_SPEED);
+            T0 = new AgitoDedToolhead(new List<Axis> { X0, Y0, Z0, E0 }, E0, settingsT0);
+            T0.Reg_MoveToTouch = new Register(Registers.Controller101.MOVE_TO_TOUCH);
+            T0.Reg_MaxMoveToTouch = new Register(Registers.Controller101.MAX_MOVE_TO_TOUCH);
+            T0.Reg_TouchSpeed = new Register(Registers.Controller101.TOUCH_SPEED);
 
-            _toolHeads.Add(T0);
+            ToolHeads.Add(T0);
         }
         /// <summary>
         /// Create gcodes
@@ -259,7 +244,7 @@ namespace Essentium3D.DeD.Models
             Codes.Add("G38", G38);
 
             // Create instances of machine specific mcode classes  
-            //Mcode107 M107 = new Mcode107(_toolHeads);
+            //Mcode107 M107 = new Mcode107(ToolHeads);
 
             // Add machine specific mcodes to dictionary
 
@@ -294,7 +279,7 @@ namespace Essentium3D.DeD.Models
         {
             base.CreateStatus();
 
-            foreach (var toolHead in _toolHeads)
+            foreach (var toolHead in ToolHeads)
             {
                 var dedToolHead = toolHead as AgitoDedToolhead;
                 if (dedToolHead == null)
@@ -305,7 +290,7 @@ namespace Essentium3D.DeD.Models
                 _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
             }
 
-            foreach (var toolHead in _toolHeads)
+            foreach (var toolHead in ToolHeads)
             {
                 //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
                 var toolHeadAlarms = new AgitoDEDToolAlarms(toolHead);
@@ -366,19 +351,6 @@ namespace Essentium3D.DeD.Models
 
         #region Logging
 
-        public string ReportExtruderRegisters(int extruderId = 0)
-        {
-            StringBuilder sb = new StringBuilder();
-
-            sb.Append($"UserMode: {Extruders[extruderId].UserMode} | ");
-            sb.Append($"IsInMotion: {Extruders[extruderId].IsInMotion} | ");
-            sb.Append($"MotionMode: {Extruders[extruderId].MotionMode} | ");
-            sb.Append($"Sync_Enabled: {Controller101.GetRegister<int>(Extruders[extruderId].CncSynchronizationEnabled.ToString())} | ");
-            sb.Append($"Ratio: {Controller101.GetRegister<int>(Extruders[extruderId].CncRatio.ToString())} | ");
-            sb.Append($"kValue: {Controller101.GetRegister<int>(Extruders[extruderId].CncKValue.ToString())} | ");
-            sb.Append($"Speed: {Extruders[extruderId].Velocity} |");
-            return sb.ToString();
-        }
         public override void StartDataLogging()
         {
             // NOTE: ANY CHANGE ON LOG FILE FORMAT PLEASE CHANGE VERSION
@@ -430,7 +402,7 @@ namespace Essentium3D.DeD.Models
 
             // ADD Misc: CNC Segment ID, LaserPower, Laser Power Factor, melt pool parameters
             int group = 5;
-            controller.DataLogger.ConfigureLogDataEntry((_toolHeads[0].X as Axis), $"CNCAStatus", isArray: true, 9, group: group, 1);
+            controller.DataLogger.ConfigureLogDataEntry((ToolHeads[0].X as Axis), $"CNCAStatus", isArray: true, 9, group: group, 1);
             controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, "AOutPort", true, index: 1, group: group, entryNum: 2);
             controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, $"{LaserFactor.ArrayType}", true, LaserFactor.Index, group, 3);
             controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, $"{MPArea.ArrayType}",true, MPArea.Index, group, 4);
@@ -627,7 +599,7 @@ namespace Essentium3D.DeD.Models
             // File Conversion
             Logger.WriteDebug("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CncSettings, BedSettings, LaserSettings, Codes);
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, ToolHeads.ToList<IToolhead>(), CncSettings, LaserSettings, Codes);
 
 
             // Buffer Preparation
@@ -652,10 +624,10 @@ namespace Essentium3D.DeD.Models
 
             // Buffer Preparation (without clear)
             Controller101.CNCA.InvolvedAxes.ForEach(a => a.Enable());
-            _toolHeads.ForEach(t => t.Extruder.Enable());
+            ToolHeads.ForEach(t => t.Extruder.Enable());
             Controller101.CNCA.Start();
 
-            foreach (AgitoToolheadBase t in _toolHeads)
+            foreach (var t in ToolHeads)
             {
                 t.Extruder.PopRegisters(usePTP: false);
             }
@@ -668,14 +640,13 @@ namespace Essentium3D.DeD.Models
         public void PopPrintState()
         {
             // Do XY motions first
-            foreach (AgitoToolheadBase t in _toolHeads)
+            foreach (var t in ToolHeads)
             {
                 double xPos = _axesPrintPositions.Dequeue();
                 double yPos = _axesPrintPositions.Dequeue();
                 double hSet = _axesPrintPositions.Dequeue();
 
                 // Heat up
-                t.Heater.SetTemp(hSet);
 
                 // Move
                 t.X.MoveAbsolute(xPos, XYSpeed);
@@ -683,10 +654,9 @@ namespace Essentium3D.DeD.Models
             }
 
             // Wait for everything
-            foreach (AgitoToolheadBase t in _toolHeads)
+            foreach (var t in ToolHeads)
             {
                 SpinWait.SpinUntil(() => !t.IsInMotion, 60 * 1000);
-                SpinWait.SpinUntil(() => IsHeaterAtTemp(5, t.GetId()), 60 * 1000);
             }
 
             // Do Z motion last
@@ -709,7 +679,7 @@ namespace Essentium3D.DeD.Models
             (var incX, var incY) = increments;
             (var numX, var numY) = nxn;
 
-            var currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            var currentToolhead = toolHead < 0 ? CurrentToolHead : ToolHeads[toolHead];
             var rawSamples = new List<(double, double, double, TriggerSourceType)>();
             var avgSamples = new List<(double, double, double, TriggerSourceType)>();
             var samples = new DenseMatrix(numY, numX);
@@ -733,17 +703,15 @@ namespace Essentium3D.DeD.Models
 
             if (isBedMapping)
             {
+                throw new NotImplementedException();
                 CalibrationMinZ = minZ;
-                safeDistance = BedMapSettings.SafeDistance;
-                routineXYSpeed = BedMapSettings.RoutineXYSpeed;
-                routineZSpeed = BedMapSettings.RoutineZSpeed;
+               //  safeDistance = BedMapSettings.SafeDistance;
+               // routineXYSpeed = BedMapSettings.RoutineXYSpeed;
+               // routineZSpeed = BedMapSettings.RoutineZSpeed;
             }
             else
             {
-                CalibrationMinZ = startZ + minZ;
-                safeDistance = CalibrationSettings.SafeDistance;
-                routineXYSpeed = CalibrationSettings.RoutineXYSpeed;
-                routineZSpeed = CalibrationSettings.RoutineZSpeed;
+                
             }
 
             // If not called from bed mapping, move away in Z
@@ -916,6 +884,8 @@ namespace Essentium3D.DeD.Models
 
                     if (isBedMapping)
                     {
+                        throw new NotImplementedException();
+                        /*
                         BedMappingResults.Values.Add(new Point3D()
                         {
                             X = xc,
@@ -924,7 +894,8 @@ namespace Essentium3D.DeD.Models
                         });
 
                         BedMappingPoints.Values.First(p => p.X == xc && p.Y == yc).Sample = true;
-                    }
+                        */
+                     }
 
                     avgSamples.Add((currentToolhead.X.Position, currentToolhead.Y.Position, cumsum / nSamples, source));
 
@@ -1042,22 +1013,21 @@ namespace Essentium3D.DeD.Models
                         MeasureOneHeight(samplePoint);
                         SampleHeights.Add(PartHeight);
                     }
-                    var average = SampleHeights.Average();
-                    double Outlier = SampleHeights[0];
+                    double SelectedValue = SampleHeights[0];
+                    double TargetHeight = SaveZ + 0.6;                  // 0.6mm is the intended layer thickness
+                                                                        // Should not be hardcoded, but this is only a temporary workaround until we figure out the sensor issue
                     if (SampleHeights.Count > 2)
                     {
                         string s = "";
                         foreach (double value in SampleHeights)
                         {
                             s += $"{value:F4}, ";
-                            if (value - average > Outlier - average)
-                                Outlier = value;
+                            if (Math.Abs(value - TargetHeight) < Math.Abs(SelectedValue - TargetHeight))
+                                SelectedValue = value;
                         }
-                        SampleHeights.Remove(Outlier);
-                        average = SampleHeights.Average();
-                        Logger.WriteDebug($"Final PartHeight: {average}, Outlier: {Outlier}, Sequence: {s.Substring(0, s.Length - 2)}");
+                        Logger.WriteDebug($"Final PartHeight: {SelectedValue}, Sequence: {s.Substring(0, s.Length - 2)}");
                     }
-                    PartHeight = average;                  
+                    PartHeight = SelectedValue;                  
                 }
 
                 if (IsAborted)
@@ -1070,7 +1040,7 @@ namespace Essentium3D.DeD.Models
                 if (MotionResult(eMotionAxis.X | eMotionAxis.Y))
                     throw new Exception("Error moving back to original position");
 
-                if (GetAxisFault() || PartHeight > 500 || PartHeight <= 0 || Double.IsNaN(PartHeight) || IsAborted)
+                if (GetAxesFault() || PartHeight > 500 || PartHeight <= 0 || Double.IsNaN(PartHeight) || IsAborted)
                     throw new Exception("Error measuring part surface");
 
                 if (!ManualMeasurement && (Math.Abs(LastPartHeight - PartHeight) > 2))
@@ -1081,7 +1051,7 @@ namespace Essentium3D.DeD.Models
                 LastPartHeight = PartHeight;
 
                 // Set new z offset for each toolhead
-                foreach (AgitoToolheadBase t in ToolHeads)
+                foreach (var t in ToolHeads)
                 {
                     t.Settings.ToolOffset = ToolOffset;
                     t.Offsets[2] = PartHeight + t.Settings.ToolOffset;
@@ -1109,7 +1079,6 @@ namespace Essentium3D.DeD.Models
                 CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartDone));
             }
         }
-
         private bool MeasureOneHeight(double[] SamplePoint)
         {
             if (IsAborted)
@@ -1140,14 +1109,13 @@ namespace Essentium3D.DeD.Models
 
             Logger.WriteDebug("Done");
 
-            if (GetAxisFault() || IsAborted)
+            if (GetAxesFault() || IsAborted)
                 throw new Exception("Error measuring part surface");
 
             Logger.WriteInfo($"Sample @ ({SamplePoint[0]:F3}, {SamplePoint[1]:F3}): {PartHeight:F3}");
 
             return true;
         }
-
         public void SetOrigin()
         {
             ToolHeads[0].Offsets[0] = ToolHeads[0].X.Position;
@@ -1175,22 +1143,22 @@ namespace Essentium3D.DeD.Models
 
                 Thread.Sleep(10);
                 int i = 0;
-                while (Controller101.GetRegister<bool>(Registers.Controller101.START_TOUCH_ROUTINE_T0))
+                while (Controller101.GetRegister<bool>(Registers.Controller101.START_TOUCH_ROUTINE_T0) && !IsAborted)
                 {
                     Thread.Sleep(100);
                     CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartReset));
                     // The BLTouch sensor can get locked in a state.  This is a poor way to get around this
                     if (i++ % 10 == 0)
-                        Logger.WriteDebug($"Sensor Value: {_currentToolhead.TouchSensor.GetState()}");
+                        Logger.WriteDebug($"Sensor Value: {CurrentToolHead.TouchSensor.GetState()}");
                 }
                 Logger.WriteDebug($"Sensor Value: {CurrentToolHead.TouchSensor.GetState()}");
                 valid = Controller101.GetRegister<bool>(Registers.Controller101.VALID_SAMPLE);
             }
 
             double result;
-            if (valid)
+            if (valid && !IsAborted)
             {
-                result = Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Registers.Controller101.SAMPLE_T0)) + _currentToolhead.TriggerDistance;
+                result = Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Registers.Controller101.SAMPLE_T0));// + CurrentToolHead.TriggerDistance;
             }
             else
             {
@@ -1382,7 +1350,7 @@ namespace Essentium3D.DeD.Models
             return (StatusX != InTargetStatType.TARGET_REACHED && (axes & eMotionAxis.X) != 0) || 
                    (StatusY != InTargetStatType.TARGET_REACHED && (axes & eMotionAxis.Y) != 0) ||
                    (StatusZ != InTargetStatType.TARGET_REACHED && (axes & eMotionAxis.Z) != 0) || 
-                   GetAxisFault();
+                   GetAxesFault();
         }
 
         /// <summary>
@@ -1398,19 +1366,7 @@ namespace Essentium3D.DeD.Models
             // Event will be null if there are no subscribers
             raiseEvent?.Invoke(this, CalibrationProgress);
         }
-        public void ConnectAxes()
-        {
-            List<Axis> axes = new List<Axis>();
-            axes.AddRange(Controller101Axes);
 
-            foreach (Axis axis in axes)
-            {
-                if (axis.ConnectionStatus != CiStatus_1.CONNECTED)
-                {
-                    axis.Connect();
-                }
-            }
-        }
 
         public bool StartTouchRoutine(double ToolOffset)
         {
@@ -1448,11 +1404,11 @@ namespace Essentium3D.DeD.Models
             Z0.Enable();
 
             // Retract Extruder on ABL to avoid bending, later disable Extruder
-            _toolHeads[0].Extruder.MoveRelative(Directions.NEGATIVE, SyncBedParameters.ExtruderRetractOnABL, UserSettings.ESpeed);
-            _toolHeads[0].Extruder.Disable();
+            ToolHeads[0].Extruder.MoveRelative(Directions.NEGATIVE, SyncBedParameters.ExtruderRetractOnABL, UserSettings.ESpeed);
+            ToolHeads[0].Extruder.Disable();
 
             // Make sure mapping isnt applied while sampling
-            TopoEnable = TopoState.Disabled;
+            //TopoEnable = TopoState.Disabled;
 
             // Open up negative position limit on Z axis during ABL.
             Z0.MinPositionLimit = SyncBedParameters.MinZ;
@@ -1534,9 +1490,9 @@ namespace Essentium3D.DeD.Models
                     Thread.Sleep(100); // Extra sleep for safety
 
                     Logger.WriteDebug($"Moving to X:{point.X}, Y{point.Y}");
-                    _currentToolhead.X.MoveAbsolute(position: point.X, speed: SyncBedParameters.RoutineXYSpeed);
-                    _currentToolhead.Y.MoveAbsolute(position: point.Y, speed: SyncBedParameters.RoutineXYSpeed);
-                    while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
+                    CurrentToolHead.X.MoveAbsolute(position: point.X, speed: SyncBedParameters.RoutineXYSpeed);
+                    CurrentToolHead.Y.MoveAbsolute(position: point.Y, speed: SyncBedParameters.RoutineXYSpeed);
+                    while (CurrentToolHead.X.IsInMotion || CurrentToolHead.Y.IsInMotion)
                     {
                         if (_mre.WaitOne(100) == false)
                             return;
@@ -1774,8 +1730,10 @@ namespace Essentium3D.DeD.Models
                 IsChecking = true;
                 MainAxes.ForEach(a => a.Disable());
                 MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
-                Extruders.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
-                Extruders.ForEach(a => a.Jerk = JerkType.No_Jerk); // Need this line because E axis can not operate with Jerk. 
+                Extruders.ForEach(a => a.DownloadParameters(a.InitialConfiguration)); Extruders.ForEach(a => a.Jerk = JerkType.No_Jerk); // Need this line because E axis can not operate with Jerk.
+                Extruders.ForEach(a => a.MaxPositionLimit = a.ConvertToUserUnits(Int32.MaxValue - 1)); // Set Extruders to max pos limits, the number 1 is to avoid rounding issues
+                Extruders.ForEach(a => a.MinPositionLimit = a.ConvertToUserUnits(Int32.MinValue + 1)); // Set Extruders to min pos limits, the number 1 is to avoid rounding issues
+
 
                 DisableEvents |= HseEvents.SYNC_AXES_ERROR;
                 SyncAxes_Abort();
@@ -1786,7 +1744,6 @@ namespace Essentium3D.DeD.Models
                     return false;
                 }
 
-                _toolHeads.ForEach(th => th.ConfigureRTD());
                 SynchronizedAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
 
                 SyncAxes_Disable();
@@ -1850,8 +1807,6 @@ namespace Essentium3D.DeD.Models
         public override bool HomeAll()
         {
             int i = 0;
-
-            TopoEnable = TopoEnable == TopoState.Disabled ? TopoState.Disabled : TopoState.DisableHead;
 
             // Disable error maps on because home routine on agito controller does a set position in home sequence.
             EnableErrorMaps(false);
@@ -2026,7 +1981,7 @@ namespace Essentium3D.DeD.Models
             
             SetDefaultLimits();
 
-            foreach (AgitoDedToolhead th in _toolHeads)
+            foreach (AgitoDedToolhead th in ToolHeads)
             {
                 th.X.Disable();
                 th.Y.Disable();
@@ -2203,12 +2158,6 @@ namespace Essentium3D.DeD.Models
             throw new NotImplementedException();
         }
 
-        public override void CalibrateAxesMaxLimit()
-        {
-            throw new NotImplementedException();
-        }
-
-
 
         #endregion Synchronize Axes Methods
 
@@ -2231,5 +2180,6 @@ namespace Essentium3D.DeD.Models
         {
             throw new NotImplementedException();
         }
+
     }
 }

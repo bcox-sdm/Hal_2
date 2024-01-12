@@ -2,6 +2,9 @@
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Hse.Interfaces.Cnc;
+using Essentium3D.Hse.Interfaces.ToolHeads;
+using Essentium3D.Hse.Models.Agito;
 using System.Collections.Generic;
 
 
@@ -10,36 +13,14 @@ namespace Essentium3D.Hse.Models
     /// <summary>
     /// Sets Hozzle temp.
     /// </summary>
-    public class Mcode109 : Mcode
+    public class Mcode109 : McodeBase
     {
         override protected bool HeadSpecificMcode { get; set; } = true; // Used in the base Mcode class
 
-        public Mcode109(List<AgitoToolheadBase> toolHeads)
+        public Mcode109()
         {
             // Instantiate this Mcodes RequestSetParameterList
             RequestSetParameterList = new List<RequestSetParameters>();
-
-            // Populate the RequestSetParameterList with this MCodes possible request sets. One per argument per head. 
-            //foreach (var toolHead in toolHeads)
-            //{
-            //    var heaterAxis = (AgitoHeater)toolHead.Heater;
-
-            //    var requestSetParametersS = new RequestSetParameters();
-            //    requestSetParametersS.CodeChar = 'S';
-            //    requestSetParametersS.ToolheadId = toolHead.ID;
-            //    requestSetParametersS.Blocking = true;
-            //    requestSetParametersS.RequestRegister = heaterAxis.Reg_TemperatureSetFlag;
-            //    requestSetParametersS.SetpointRegister = heaterAxis.Reg_TemperatureReference;
-            //    RequestSetParameterList.Add(requestSetParametersS);
-
-            //    var requestSetParametersR = new RequestSetParameters();
-            //    requestSetParametersR.CodeChar = 'R';
-            //    requestSetParametersR.ToolheadId = toolHead.ID;
-            //    requestSetParametersR.Blocking = true;
-            //    requestSetParametersR.RequestRegister = heaterAxis.Reg_TemperatureSetFlag;
-            //    requestSetParametersR.SetpointRegister = heaterAxis.Reg_TemperatureReference;
-            //    RequestSetParameterList.Add(requestSetParametersR);
-            //}
         }
 
         /// <summary>
@@ -50,13 +31,12 @@ namespace Essentium3D.Hse.Models
         /// <param name="toolHeads"></param>
         /// <param name="conversionState"></param>
         /// <returns></returns>
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
-            var cs = conversionState as ConversionStateBase;
-            var gcu = new GCodeUtilities();
+            var toolHeads = conversionState.ToolHeads;
             var result = new List<CNCSegment>();
             var postCommands = new List<CNCSegment>();
-            var involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, cs);
+            var involvedToolHeads = conversionState.GetInvolvedToolHeads(node);
 
             int aboveOrBelowTempFlag;
             if (node.Arguments.ContainsKey('S'))
@@ -73,9 +53,12 @@ namespace Essentium3D.Hse.Models
                 return result;
             }
 
-            foreach (var toolHead in involvedToolHeads)
+
+
+            foreach (var toolHeadId in involvedToolHeads)
             {
-                var heaterAxis = (AgitoHeater)toolHead.Heater;
+                var toolHead = toolHeads[toolHeadId];
+                var heaterAxis = (AgitoHeater)(toolHead as HseToolheadBase).Heater;
                 var tempRefRegister = heaterAxis.Reg_TemperatureReference;
                 var setFlagRegister = heaterAxis.Reg_TemperatureSetFlag;
                 var registerTemp = heaterAxis.Reg_Temperature;

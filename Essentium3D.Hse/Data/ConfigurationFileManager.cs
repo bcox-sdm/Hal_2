@@ -20,7 +20,7 @@ namespace Essentium3D.Hse.Data
             }
             catch (Exception ex)
             {
-                throw new HseException($"On File:{fileName}", ex);
+                throw new Exception($"On File:{fileName}", ex);
             }
         }
     }

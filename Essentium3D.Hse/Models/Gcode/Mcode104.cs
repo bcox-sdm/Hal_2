@@ -1,6 +1,9 @@
 ﻿using Essentium3D.Agito.Core.Segments;
-using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Hse.Interfaces.Cnc;
+using Essentium3D.Hse.Interfaces.ToolHeads;
+using Essentium3D.Hse.Models.Agito;
+using System;
 using System.Collections.Generic;
 
 
@@ -9,24 +12,24 @@ namespace Essentium3D.Hse.Models
     /// <summary>
     /// Sets Hozzle temp.
     /// </summary>
-    public class Mcode104 : Mcode
+    public class Mcode104 : McodeBase
     {
         override protected bool HeadSpecificMcode { get; set; } = true; // Used in the base Mcode class
 
-        public Mcode104(List<AgitoToolheadBase> toolHeads)
+        public Mcode104(List<IHsehead> toolHeads)
         {
             // Instantiate this Mcodes RequestSetParameterList
             RequestSetParameterList = new List<RequestSetParameters>();
 
             // Populate the RequestSetParameterList with this MCodes possible request sets. One per argument per head. 
-            foreach (AgitoToolheadBase toolHead in toolHeads)
+            foreach (var toolHead in toolHeads)
             {
                 AgitoHeater heaterAxis = (AgitoHeater)toolHead.Heater;
 
                 RequestSetParameters requestSetParameters = new RequestSetParameters();
 
                 requestSetParameters.CodeChar = 'S';
-                requestSetParameters.ToolheadId = toolHead.ID;
+                requestSetParameters.ToolheadId = (int)toolHead.ID;
                 requestSetParameters.RequestRegister = heaterAxis.Reg_TemperatureSetFlag;
                 requestSetParameters.SetpointRegister = heaterAxis.Reg_TemperatureReference;
 
@@ -42,22 +45,22 @@ namespace Essentium3D.Hse.Models
         /// <param name="toolHeads"></param>
         /// <param name="conversionState"></param>
         /// <returns></returns>
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
-            var cs = conversionState as ConversionStateBase;
-            GCodeUtilities gcu = new GCodeUtilities();
+            var toolHeads = conversionState.ToolHeads;
             List<CNCSegment> result;
-            List<AgitoToolheadBase> involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, cs);
+            var involvedToolHeads = conversionState.GetInvolvedToolHeads(node);
 
-            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
+            foreach (var toolHeadId in involvedToolHeads)
             {
+                var toolHead = toolHeads[toolHeadId];
                 // Update request setpoint for S argument, per head, with new request and setpoint values. 
-                ArgumentsRequestSetParams('S', toolHead.ID).RequestValue = 1;
-                ArgumentsRequestSetParams('S', toolHead.ID).SetpointValue = (int)((node.Machine.ExtruderTemp + toolHead.Offsets[3]) * AuxiliaryConstants.C_TO_MILLI_C_MULTIPLIER);
+                ArgumentsRequestSetParams('S', toolHeadId).RequestValue = 1;
+                ArgumentsRequestSetParams('S', toolHeadId).SetpointValue = (int)((node.Machine.ExtruderTemp + toolHead.Offsets[3]) * AuxiliaryConstants.C_TO_MILLI_C_MULTIPLIER);
             }
 
             // Generates segments based on defined registers and values from above. 
-            result = base._convert(node, toolHeads, conversionState);
+            result = base._convert(node, conversionState);
 
             return result;
         }

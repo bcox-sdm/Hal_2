@@ -111,6 +111,7 @@ namespace Common.Events
         public static GatedEventWithArgs<IntArgs>           JammingCounter;     // IntArgs
         public static GatedEventWithArgs<Int2String2Args>   MotionReason;       // Int2String2Args, 
         public static GatedEventWithArgs<Int2String2Args>   MotionStatus;       // Int2String2Args, 
+        public static GatedEventWithArgs<IntIntArgs>        MapType;            // IntIntArgs, 
         public static GatedEventWithArgs<SelectTabArgs>     SelectTab;          // SelectTabArgs
         public static GatedEventWithArgs<BoolArgs>          DisplayStatusWindow;// Display Status window if true, Hide otherwise
 
@@ -198,7 +199,10 @@ namespace Common.Events
 
         public static GatedEventWithArgs<IntIntArgs>        CanisterStatus;             // IntIntArgs
         public static GatedEventWithArgs<IntBoolArgs>       CanisterHeadStatus;         // IntBoolArgs
+        public static GatedEventWithArgs<IntBoolArgs>       CanisterUpperSensor;         // IntBoolArgs
         public static GatedEventWithArgs<IntDoubleArgs>     CanisterTorque;             // IntDoubleArgs
+        public static GatedEventWithArgs<IntDoubleArgs>     CanisterTorqueSetpoint;             // IntDoubleArgs
+        public static GatedEventWithArgs<IntDoubleArgs>     CanisterTorqueAverage;             // IntDoubleArgs
         public static GatedEventWithArgs<IntIntArgs>        CanisterVendorState;        // IntIntArgs
 
         public static GatedEventWithArgs<DoubleArgs>        T0ZOffset;                  // DoubleArgs

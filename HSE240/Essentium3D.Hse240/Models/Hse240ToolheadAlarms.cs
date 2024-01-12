@@ -2,8 +2,10 @@
 using Common.Events;
 using Common.GatedEvents;
 using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Monitors;
+using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse240.Settings;
 using System.Collections.Generic;
 
@@ -22,7 +24,7 @@ namespace Essentium3D.Hse240.Models
 
         //public bool IsJammed { get => _jamCounterActivated || E_Errors.HasFlag(AxisErrorCodes.POSITION_ERROR); }
 
-        public ToolHeadId ID { get; }
+        public int ID { get; }
         public ModelNames ModelName { get; }
 
         public AxisErrorCodes X_Errors { get; }                     // Difficult to remove IToolAlarm without affecting 280, ded at lot.  Opted to just add unused values here to satisfy interface.
@@ -35,14 +37,14 @@ namespace Essentium3D.Hse240.Models
         public IStatusItem<double> VacuumPressure { get; private set; }
         private VacuumBedPWMSettings VacuumBedSettings;
 
-        public Hse240ToolheadAlarms(List<AgitoToolheadBase> toolheads, VacuumBedPWMSettings vacuumBedSettings, bool enableZMonitor = true)
+        public Hse240ToolheadAlarms(List<IHsehead> toolheads, VacuumBedPWMSettings vacuumBedSettings, bool enableZMonitor = true)
         {
             VacuumBedSettings = vacuumBedSettings;
-            var toolhead = toolheads[0];
+            var toolhead = toolheads[0] as HseToolheadBase;
             var hozzleSafety = toolhead.HozzleSafetyStatus as AgitoDigitalInput;
             Hozzle0Safety = new AgitoStatusItem<bool>(hozzleSafety.IOSource, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent<IntBoolArgs>(toolhead, CommonEvents.ToolHeadRelayOn, new IntBoolArgs() {I = 0, B = x }));
 
-            toolhead = toolheads[1];
+            toolhead = toolheads[1] as HseToolheadBase;
             hozzleSafety = toolhead.HozzleSafetyStatus as AgitoDigitalInput;
             Hozzle1Safety = new AgitoStatusItem<bool>(hozzleSafety.IOSource, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent<IntBoolArgs>(toolhead, CommonEvents.ToolHeadRelayOn, new IntBoolArgs() { I = 1, B = x }));
 
@@ -74,7 +76,7 @@ namespace Essentium3D.Hse240.Models
 
             if (Hozzle0Safety.Value)
             {
-                DoOneEvent(HseEvents.HOZZLE_SAFETY_BOARD, ModelNames.ToolHead0, "Hozzle Temperature read is out of limits or disconnected", ref Task, ref ReportedEvents0);
+                DoOneEvent(HseEvents.HOZZLE_SAFETY_BOARD, ModelNames.ToolHead0, "Hozzle Safety Relay Open", ref Task, ref ReportedEvents0);
             }
             else if ((ReportedEvents0 & HseEvents.HOZZLE_SAFETY_BOARD) != 0)
             {
@@ -85,7 +87,7 @@ namespace Essentium3D.Hse240.Models
  
             if (Hozzle1Safety.Value)
             {
-                DoOneEvent(HseEvents.HOZZLE_SAFETY_BOARD, ModelNames.ToolHead1, "Hozzle Temperature read is out of limits or disconnected", ref Task, ref ReportedEvents1);
+                DoOneEvent(HseEvents.HOZZLE_SAFETY_BOARD, ModelNames.ToolHead1, "Hozzle Safety Relay Open", ref Task, ref ReportedEvents1);
             }
             else if ((ReportedEvents1 & HseEvents.HOZZLE_SAFETY_BOARD) != 0)
             {

@@ -2,7 +2,10 @@
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Agito;
+using Essentium3D.Hse.Models.Gcode;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,22 +23,23 @@ namespace Essentium3D.DeD.Models
     ///     If contact not made before maximum movement, servo control for wire will be turned off to generate an error
     /// 
     /// </summary>
-    public class Gcode38 : Gcode
+    public class Gcode38 : GcodeBase
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
+            var toolHeads = conversionState.ToolHeads;
             // Local list to collect all commands
             var result = new List<CNCSegment>();
             var axis = new List<AxisMove>();
             var postCommands = new List<CNCSegment>();
-            var gCodeUtilites = new GCodeUtilities();
+            
 
             //For Shared Z, extruder Axis
             var zAxis = (Axis)toolHeads[0].Z;
             var eAxis = (AgitoExtruder)toolHeads[0].Extruder;
 
             // Get involved Tool Heads depending of Print Mode
-            var involvedToolHeads = gCodeUtilites.GetInvolvedToolHeads(node, toolHeads, conversionState);
+            var involvedToolHeads = conversionState.GetInvolvedToolHeads(node);
             var feedRateFactor = Math.Sqrt(1.0 / involvedToolHeads.Count);
 
             // Precalculate feedrate
@@ -69,11 +73,12 @@ namespace Essentium3D.DeD.Models
             int feedRateInCounts = (int)Math.Sqrt(s); // vector counts/s
             var vectorUnitsPerCount = node.Machine.Feedrate / feedRateInCounts; // mm/s / counts/s
 
-            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
+            foreach (var toolHeadId in involvedToolHeads)
             {
+                var toolHead = toolHeads[toolHeadId];
                 var offsets = toolHead.Offsets;
 
-                gCodeUtilites.SetERatio(result, eAxis.CncRatio, 0, (int)toolHead.ID, conversionState);
+                conversionState.SetERatio(result, eAxis.CncRatio, 0, (int)toolHead.ID);
                                                                     // Always a move, not a weld.  Do not feed wire during move to probe place
                 if (node.Arguments.ContainsKey('X'))
                 {
@@ -98,7 +103,7 @@ namespace Essentium3D.DeD.Models
                 //For XY Vector Parameters Conversions
                 int pathVectorUnitsToCounts(double x) => toolHeads[0].X.ConvertToCounts(x);
 
-                if (conversionState.IsLastZMotion) //Check if last is Z Motion
+                if (conversionState.IsLastVerticalMotion) //Check if last is Z Motion
                 {
                     //Recover Path Vector Parameters
                     result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState.CNCParameters.AgitoInternalFeedRateOverride,
@@ -106,7 +111,7 @@ namespace Essentium3D.DeD.Models
                                                                     pathVectorUnitsToCounts(conversionState.CNCParameters.PathDeceleration),
                                                                     (JerkType)conversionState.CNCParameters.PathJerk));
 
-                    conversionState.IsLastZMotion = false;
+                    conversionState.IsLastVerticalMotion = false;
                 }
                 int feedRate = pathVectorUnitsToCounts(node.Machine.Feedrate / feedRateFactor);
                 T1LinearMove newSegment = new T1LinearMove(axis, feedRate, feedRate);

@@ -3,7 +3,9 @@ using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
-using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Interfaces.Cnc;
+using Essentium3D.Hse.Interfaces.ToolHeads;
+using Essentium3D.Hse.Models.Agito;
 using System;
 using System.Collections.Generic;
 
@@ -14,35 +16,33 @@ namespace Essentium3D.Hse.Models
     /// Turn on one of the fans and set its speed.
     /// M106 [S<speed>]
     /// </summary>
-    public class Mcode106 : Mcode
+    public class Mcode106 : McodeBase
     {
         readonly RegistersCommon101 registers = new RegistersCommon101();
         override protected bool HeadSpecificMcode { get; set; } = true; // Used in the base Mcode class
 
-        public Mcode106(List<AgitoToolheadBase> toolHeads)
+        public Mcode106(List<IHsehead> toolHeads)
         {
             // Instantiate this Mcodes RequestSetParameterList
             RequestSetParameterList = new List<RequestSetParameters>();
 
             // Populate the RequestSetParameterList with this MCodes possible request sets. One per argument per head. 
-            foreach (AgitoToolheadBase toolHead in toolHeads)
+            foreach (var toolHead in toolHeads)
             {
                 RequestSetParameters requestSetParameters = new RequestSetParameters();
 
                 requestSetParameters.CodeChar = 'S';
-                requestSetParameters.ToolheadId = toolHead.ID;
+                requestSetParameters.ToolheadId = (int)toolHead.ID;
                 switch (toolHead.ID)
                 {
-                    case ToolHeadId.T0:
+                    case 0:
                         requestSetParameters.RequestRegister = new Register(registers.PART_FAN_T0_ENABLE);// Enable registers is used as request
                         requestSetParameters.SetpointRegister = new Register(registers.PART_FAN_T0_DUTY);
                         break;
-                    case ToolHeadId.T1:
+                    case 1:
 
                         requestSetParameters.RequestRegister = new Register(registers.PART_FAN_T1_ENABLE); // Enable registers is used as request
                         requestSetParameters.SetpointRegister = new Register(registers.PART_FAN_T1_DUTY);
-                        break;
-                    case ToolHeadId.NoHead:
                         break;
                     default:
                         break;
@@ -60,14 +60,13 @@ namespace Essentium3D.Hse.Models
         /// <param name="toolHeads"></param>
         /// <param name="conversionState"></param>
         /// <returns></returns>
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
-            var cs = conversionState as ConversionStateBase;
-            GCodeUtilities gcu = new GCodeUtilities();
             List<CNCSegment> result;
-            List<AgitoToolheadBase> involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, cs);
 
             int fanSpeed = 255;
+
+            var involvedToolHeads = conversionState.GetInvolvedToolHeads(node);
 
             if (node.Arguments.ContainsKey('S'))
             {
@@ -79,18 +78,19 @@ namespace Essentium3D.Hse.Models
             if (node.Arguments.ContainsKey('P'))
             {
                 involvedToolHeads.Clear();
-                involvedToolHeads.Add(toolHeads[(int)node.Arguments['P']]);
+                involvedToolHeads.Add((int)node.Arguments['P']);
             }
 
-            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
+
+            foreach (var toolHeadId in involvedToolHeads)
             {
                 // Update request setpoint for S argument, per head, with new request and setpoint values. 
-                ArgumentsRequestSetParams('S', toolHead.ID).RequestValue = 1;
-                ArgumentsRequestSetParams('S', toolHead.ID).SetpointValue = fanSpeed * 100 / 255; // Convert to 0 - 100
+                ArgumentsRequestSetParams('S', toolHeadId).RequestValue = 1;
+                ArgumentsRequestSetParams('S', toolHeadId).SetpointValue = fanSpeed * 100 / 255; // Convert to 0 - 100
             }
 
             // Generates segments based on defined registers and values from above. 
-            result = base._convert(node, toolHeads, conversionState);
+            result = base._convert(node, conversionState);
 
             return result;
         }

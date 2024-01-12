@@ -2,6 +2,7 @@
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models.Agito;
 using Newtonsoft.Json;
 
 using System;

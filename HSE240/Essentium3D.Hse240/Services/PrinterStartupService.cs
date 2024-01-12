@@ -1,7 +1,7 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Peripherals;
 using Essentium3D.Hse240.Enumerations;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
@@ -103,7 +103,7 @@ namespace Essentium3D.Hse240.Services
         }
         private void AutomaticConnectionRutines(AutomaticConnectionStep startIn,bool goToStandBy= false ) {
 
-            _controller.CloseSafetyRelay();
+            (_controller as ISafetyRelay)?.CloseSafetyRelay();
             _controller.CloseDoor();
 
             if ( startIn <= AutomaticConnectionStep.EnableHV ) 
@@ -137,7 +137,7 @@ namespace Essentium3D.Hse240.Services
         private void DownloadConfigurations() {
             if (_workflowFlags.IsControlConfigured)
             {
-                _controller.SetSmartFeederParameters();
+                _controller.SetFilamentFeederParameters();
                 return;
             }
             _controller.DownloadConfigurations();
@@ -167,18 +167,18 @@ namespace Essentium3D.Hse240.Services
         private void TryRecover() {
             
             _controller.Recover();
-            /*if (!_controller.GetAxisFault())
+            /*if (!_controller.GetAxesFault())
             {
                 return;
             }*/
 
-            IAutoFilamentSwap autoFilamentSwap = (_controller as IAutoFilamentSwap);
+            IFilamentFeeder autoFilamentSwap = (_controller as IFilamentFeeder);
 
            
             var index = 0;
             for (index = 0; index < autoFilamentSwap.GetCanisterNumber(); index++)
             {
-                autoFilamentSwap.RecoverCanisters(index);
+                autoFilamentSwap.CanisterReset(index);
             }
 
             (_controller as ISafetyDoor).CloseDoor();
@@ -193,9 +193,8 @@ namespace Essentium3D.Hse240.Services
             CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, CommonEvents.ResetEventLatch));
 
             Thread.Sleep(1000);
-            var result = _controller.GetAxisFault();
 
-            if (_controller.GetAxisFault())
+            if (_controller.GetAxesFault())
             {
                 throw new EssentiumHSE240Exception(80002);
             }

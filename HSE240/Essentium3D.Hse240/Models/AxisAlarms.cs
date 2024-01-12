@@ -4,14 +4,14 @@ using Common.GatedEvents;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
-using Essentium3D.Hse.Settings;
 using Essentium3D.Internal.Domain.Enums;
 using MongoDB.Bson.Serialization.Serializers;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Eventing.Reader;
+using Essentium3D.Hse.Interfaces.Monitors;
+using CommonNet6.Settings;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -19,7 +19,7 @@ namespace Essentium3D.Hse240.Models
     {
         private Axis Axis;
 
-        public ToolHeadId ID { get; }
+        public int ID { get; }
         public ModelNames ModelName { get; }
 
         public AxisErrorCodes X_Errors { get; }                     // Difficult to remove IToolAlarm without affecting 280, ded at lot.  Opted to just add unused values here to satisfy interface.

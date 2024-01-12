@@ -11,8 +11,17 @@ namespace Essentium3D.Hse240.API.Emulators
         private readonly Func<byte[],byte[]>[,] funcs ;
         public IOBoardV1Emulator() {
             funcs = new Func< byte[],byte[]>[15, 18];
+            int x, y = 0;
+            for  (x = 0; x < 15; x++)
+            {
+                for (y = 0; y < 18; y++) {
+                    funcs[x, y] = (byte[] args) => System.Text.Encoding.ASCII.GetBytes(string.Empty);
 
+                }
 
+            }
+                
+            
 
             //Configure Methods
             //Board Methods

@@ -45,6 +45,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public IOBoardViewModel IOBoardVM { get; set; }
 
         public CanisterStatusPageViewModel CanisterStateVM { get; set; } 
+        public CanisterControlPageViewModel CanisterControlPageVM { get; set; }
 
         #endregion SubViewModels
 
@@ -211,11 +212,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             bool TryRecover = args.ErrorCode != (1 << 1);
             bool AtLeastOneNotificationActive = false;
             var foundNotifications = Notifications.FindAll(x => x.Args.Model == args.Model && x.Args.ErrorCode == args.ErrorCode);
-            var doActionStates = new List<MainState>() {
-                                                            MainState.STANDBY,
-                                                            MainState.MAINTENANCE,
-                                                            MainState.RECOVERING
-                                                        };
+            var doActionStates = MainState.STANDBY | MainState.MAINTENANCE | MainState.RECOVERING;
 
 
             HandleCanisterInitialization(args);
@@ -223,7 +220,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 case ErrorSeverity.ResolveError:
                     foreach (Notification thisNotification in foundNotifications)
+                    {
                         thisNotification.Resolved = true;
+                    }
+                        
                     HseEventCritical = "";
                     break;
                 case ErrorSeverity.Critical:
@@ -237,7 +237,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                             Args = args,
                             Action = async () =>
                             {
-                                if (doActionStates.Contains(PrinterState))
+                                if (doActionStates.HasFlag(PrinterState))
                                 {
                                     if (TryRecover)
                                     {
@@ -252,7 +252,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     HseEventCritical = args.Message;
                     SelectedIndex = (int)Tabs.Recovery;
                     break;
-                default:
+                case ErrorSeverity.NonCritical:
                     foreach (Notification thisNotification in foundNotifications)
                         AtLeastOneNotificationActive |= !thisNotification.ActionTaken;
                     if (!AtLeastOneNotificationActive)
@@ -263,7 +263,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                             Args = args,
                             Action = async () =>
                             {
-                                if (doActionStates.Contains(PrinterState))
+                                if (doActionStates.HasFlag(PrinterState))
                                 {
                                     await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
                                 }
@@ -272,6 +272,25 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                         });
                     }
                     break;
+                default:
+                    foreach (Notification thisNotification in foundNotifications)
+                        AtLeastOneNotificationActive |= !thisNotification.ActionTaken;
+                    if (!AtLeastOneNotificationActive)
+                    {
+                        Notifications.Add(new Notification()
+                        {
+                            Id = id,
+                            Args = args,
+                            Action = () =>
+                            {
+                                
+                            },
+                            Dismiss = () => { removeNotification(id); }
+                        });
+                    }
+                    HseEventCritical = args.Message;
+                    break;
+
             }
             var aux = Notifications.Select(D => D).ToList();
             Notifications = null; // force update
@@ -410,6 +429,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
         }
 
+        private void MapTypeHandler(IDescribe Sender, GatedEventBase Event, IntIntArgs args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+            {
+                Axes[args.I].ErrorMap = (MapType)args.I2;
+            }
+        }
+
         private void H0TemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
         {
             Axes[(int)AxisID.H0].Temperature = args.D;
@@ -516,6 +543,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 GatedEventBase.Subscribe(CommonEvents.ControllerFault, ControllerFaultHandler);
                 GatedEventBase.Subscribe(CommonEvents.StatusRegister, StatusRegisterHandler);
                 GatedEventBase.Subscribe(CommonEvents.MotionReason, MotionReasonHandler);
+                GatedEventBase.Subscribe(CommonEvents.MapType, MapTypeHandler);
                 GatedEventBase.Subscribe(CommonEvents.MotionStatus, MotionStatusHandler);
                 GatedEventBase.Subscribe(CommonEvents.H0Temperature, H0TemperatureHandler);
                 GatedEventBase.Subscribe(CommonEvents.H1Temperature, H1TemperatureHandler);
@@ -579,7 +607,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
                 _bridge = bridge;
                 _printer = new Hse240gRPC(_startupPrinterServiceClient, _bridge);
+
+                if(bridge != null)
+                {
+                    CanisterControlPageVM = new CanisterControlPageViewModel(_advanceServiceClient);
+                }
             }
+
+           
 
             ConfigItems = new TreeView().Items;
             ConfigItems.Clear();

@@ -19,6 +19,7 @@ using Essentium3D.Hse240.Services.EventProcessors;
 using Essentium3D.Internal.Domain.Error;
 using Essentium3D.Hse240.API.Services.FileManager;
 using Essentium3D.Hse240.API.Services.BedMappingGraph;
+using Essentium3D.IOBoard.IOBoardLib.Enums;
 
 namespace Essentium3D.Hse240.API.Configurations.Printer
 {
@@ -33,7 +34,7 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
                 throw new ArgumentNullException(nameof(services));
             }
             services.AddSingleton<IProduct, Essentium3D.Hse240.Models.Hse240>();
-            services.AddSingleton<IProductBase>(x => (IProductBase)x.GetRequiredService<IProduct>());
+            services.AddSingleton<IHseBase>(x => (IHseBase)x.GetRequiredService<IProduct>());
             services.AddSingleton<IHse240>(x => (IHse240)x.GetRequiredService<IProduct>());
             services.AddSingleton<IWorkflowFlags>(x => (IWorkflowFlags)x.GetRequiredService<IProduct>());
             services.AddSingleton<IHse240Peripherals>(x => (IHse240Peripherals)x.GetRequiredService<IProduct>());
@@ -72,7 +73,7 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
             services.AddSingleton<TokenHandler>();
 
             //review if we need to use Emulator
-            bool SerialPwmDeviceV1Emulator = configuration.GetValue<bool>("OverrideFlows:EmulationFLows");
+            bool SerialPwmDeviceV1Emulator = configuration.GetValue<bool>("OverrideFlows:SerialPwmDeviceV1");
             if (SerialPwmDeviceV1Emulator)
             {
                 SerialPwmDeviceV1.ForceCommunicationHandler(new SerialPwmDeviceV1Emulator());
@@ -83,6 +84,9 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
             //Vacuum Event Processor
             services.AddSingleton<VacuumService>();
 
+
+            // Status Light Event Processor
+            services.AddSingleton<StateLightsService>();
 
             //FileManager Handler
             services.AddScoped<IFileManagerHandler, FileManagerHandler>();

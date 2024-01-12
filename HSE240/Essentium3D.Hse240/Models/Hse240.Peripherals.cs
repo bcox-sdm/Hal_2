@@ -1,18 +1,20 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
+using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hardware.Interfaces;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Hse.Interfaces.Peripherals;
 using Essentium3D.Hse.Models;
-using Essentium3D.Hse.Settings;
+using Essentium3D.Hse.Settings.Peripherals;
 using Essentium3D.Hse240.Data;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Settings;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.Peripherals.LL.SerialFan;
+using Essentium3D.SmartFeeder.Enums;
 using Essentium3D.SmartFeeder.Interfaces;
 using Essentium3D.SmartFeeder.Models;
 using Essentium3D.Support.Extensions;
@@ -24,6 +26,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Net.NetworkInformation;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Timers;
 
 namespace Essentium3D.Hse240.Models
@@ -414,7 +417,37 @@ namespace Essentium3D.Hse240.Models
 
         #endregion Dryer
 
-        #region Smart Feeder v2
+        #region Feeder
+
+        public void SetFilamentFeederParameters()
+        {
+            SmartFeederSettings config;
+            try
+            {
+                config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Smart Feeder Parameters loading error", ex);
+            }
+
+            if (SmartFeeder is ITorqueControl)
+            {
+                (SmartFeeder as ITorqueControl).AntiWindupThreashold = config.AntiWindupThreashold;
+                (SmartFeeder as ITorqueControl).Ki = config.Ki;
+                (SmartFeeder as ITorqueControl).MaxIntegral = config.MaxIntegral;
+                (SmartFeeder as ITorqueControl).TorqueSetPoint = config.TorqueSetPoint;
+                (SmartFeeder as ITorqueControl).EnableDataLogger = config.EnableTorqueDataLog;
+                (SmartFeeder as ITorqueControl).TorquePreload = config.TorquePreload;
+
+            }
+            SmartFeeder.FeedSpeed = config.FeedSpeed;
+            SmartFeeder.PulsesPerMM_Denominator = config.PulsesPerMM_Denominator;
+            SmartFeeder.PulsesPerMM_Numerator = config.PulsesPerMM_Numerator;
+            SmartFeeder.TorqueThreshold = config.TorqueThreshold;
+
+
+        }
         public int CanisterJogSpeed { get; set; } = 4000; // TODO: Replace with mm/s once the ratio has been stablished
         public ISmartFeeder SmartFeeder { get; set; }
         private bool InitializeSmartFeeder()
@@ -453,8 +486,385 @@ namespace Essentium3D.Hse240.Models
                 return false;
             }
         }
+        public bool ValidateCanistersReadyToPrint(List<int> involvedToolheads)
+        {
+            bool allOk = true;
+            foreach (var th in involvedToolheads)
+            {
+                for (int i = 0; i < 2; i++)  // 2 canisters per toolhead
+                {
+                    if (SmartFeeder.GetState(th * 2 + i) == CanisterState.Loaded)
+                        SmartFeeder.StartAutoFeed(th * 2 + i);
+                }
 
-        #endregion Smart Feeder v2
+                allOk &= SmartFeeder.GetState(th * 2) == CanisterState.AutoMode || SmartFeeder.GetState(th * 2 + 1) == CanisterState.AutoMode;
+            }
+
+            return allOk;
+
+        }
+        private void SmartFeeder_FilamentRunout(object sender, int canister)
+        {
+            RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_RUNOUT, ModelNameConversions.Canister(canister),
+                                           $"Filament Runout on Canister {canister}"));
+        }
+
+        public override bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length)
+        {
+            int i = 0;
+            Logger.WriteInfo($"Unload T{toolheadId}, {tempRef}, {speed}, {length}");
+            int timeout = 30000;
+            int threashold = 5;
+            var tokenSource2 = new CancellationTokenSource();
+            CancellationToken ct = tokenSource2.Token;
+
+            this.EnableHeaterAndWaitTemperature(toolheadId, tempRef);
+
+            Logger.WriteInfo("Starting Extruder Unload");
+            MoveDexExtruder(speed, Directions.NEGATIVE, length);
+
+            Logger.WriteInfo("Unloading...");
+            var task = Task.Run(() =>
+            {
+                while (ToolHeads[toolheadId].Extruder.IsInMotion)
+                {
+                    if (ct.IsCancellationRequested)
+                        break;
+                    Task.Delay(500).Wait();
+
+                };
+                Logger.WriteError($"Extruder {toolheadId} motion ended: {(ToolHeads[toolheadId].Extruder as Axis).MotionReason}");
+            }, ct);
+
+
+            if (!task.Wait(TimeSpan.FromMilliseconds(1500 * Math.Abs(length) / Math.Abs(speed))))
+            {
+                ToolHeads[toolheadId].Heater.Enable = false;
+                Logger.WriteError($"Extruder didn't finish move correctly on Unload Routine");
+                tokenSource2.Cancel();
+                return false;
+            }
+
+            Logger.WriteInfo("Disabling Heater");
+            ToolHeads[toolheadId].Heater.Enable = false;
+            return true;
+        }
+
+        /// <summary>
+        /// Initialize Routine to update canister state
+        /// </summary>
+        public void InitializeCanisters()
+        {
+            /*
+           
+            */
+            SmartFeeder.InitializeCanisters();
+
+            Recover(); // Temp fix to start with all axes enabled need to move to upper layer
+        }
+
+        public override bool LoadToolhead(int toolheadId, double tempRef, double speed, double length)
+        {
+            int i = 0;
+            Logger.WriteInfo($"Load T{toolheadId}, {tempRef}, {speed}, {length}");
+            int timeout = 30000;
+            int threashold = 5;
+            var tokenSource2 = new CancellationTokenSource();
+            CancellationToken ct = tokenSource2.Token;
+
+            this.EnableHeaterAndWaitTemperature(toolheadId, tempRef);
+
+
+            Logger.WriteInfo("Starting Extruder load");
+
+            MoveDexExtruder(speed, Directions.POSITIVE, length);
+
+
+            Logger.WriteInfo("loading...");
+            var task = Task.Run(() =>
+            {
+                while (ToolHeads[toolheadId].Extruder.IsInMotion)
+                {
+                    if (ct.IsCancellationRequested)
+                        break;
+                    Task.Delay(500).Wait();
+
+                };
+                Logger.WriteError($"Extruder {toolheadId} motion ended: {(ToolHeads[toolheadId].Extruder as Axis).MotionReason}");
+            }, ct);
+
+
+            if (!task.Wait(TimeSpan.FromMilliseconds(1500 * Math.Abs(length) / Math.Abs(speed))))
+            {
+                ToolHeads[toolheadId].Heater.Enable = false;
+                Logger.WriteError($"Extruder didn't finish move correctly on Unload Routine");
+                tokenSource2.Cancel();
+                return false;
+            }
+
+            Logger.WriteInfo("Disabling Heater");
+            ToolHeads[toolheadId].Heater.Enable = false;
+            return true;
+        }
+
+        public void InitiateTorqueErrorRecovery(object sender, int canister)
+        {
+            SmartFeeder.CanRecover = true;
+        }
+
+        /// <summary>
+        /// Returns true if Load was successful
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        public bool CanisterLoad(int canisterNum, CancellationToken cancellationToken)
+        {
+            SmartFeeder.TorqueErrorDetected += InitiateTorqueErrorRecovery;
+
+            // Initiate new instance of cancellation token in each loop cycle
+            ctSourceCanister[canisterNum] = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+
+            var ct = ctSourceCanister[canisterNum].Token;
+
+            var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
+            //int thID = GetToolheadFromCanister(canisterNum); // Currently not used in CanisterLoad
+            SmartFeeder.RecoveryCount[canisterNum] = 0;
+            SmartFeeder.CanHandleTorqueError = true;
+            SmartFeeder.CanRecover = false;
+
+            SmartFeeder.Jog(canisterNum, 1);
+            SmartFeeder.Stop(canisterNum);
+            Thread.Sleep(500);
+            SmartFeeder.Stop(canisterNum);
+            //Wait Until joggin end
+            while (GetCanisterState(canisterNum) == CanisterState.Jogging)
+            {
+                Thread.Sleep(200);
+            }
+
+            if (GetCanisterState(canisterNum) == CanisterState.Loaded)
+            {
+                Logger.WriteInfo($"Canister {canisterNum} is already loaded");
+                return true;
+            }
+
+            while (SmartFeeder.RecoveryCount[canisterNum] < SmartFeeder.RecoveryMax & GetCanisterState(canisterNum) != CanisterState.Loaded)
+            {
+                // Try to Load canister
+                if (!SmartFeeder.Load(canisterNum, CanisterJogSpeed))
+                {
+                    var error = CanisterGenericError(canisterNum, "Canister could not Load");
+                    Logger.WriteError(error);
+                    return false;
+                }
+
+                // Wait for canister to load
+                var task = Task.Run(async () =>
+                {
+
+                    List<CanisterState> canisterStatesToExitWait = new List<CanisterState>() {
+                    CanisterState.Loaded,
+                    CanisterState.RunOutError
+                    };
+                    while (!canisterStatesToExitWait.Contains(GetCanisterState(canisterNum)))
+                    {
+                        if (SmartFeeder.CanRecover)
+                        {
+
+                            SmartFeeder.CanRecover = false;
+
+                            Thread.Sleep(400); // This delay is needed and 400 ms seems to be the samllest value that works
+
+                            SmartFeeder.Jog(canisterNum, -1 * SmartFeeder.RecoverySpeed);
+
+                            while (SmartFeeder.Torques[canisterNum] >= SmartFeeder.TorqueThreshold) Thread.Sleep(100);
+                            SmartFeeder.Stop(canisterNum);
+
+                            Logger.WriteDebug($"Canister {canisterNum} Load Re-try Initiated");
+
+                            SmartFeeder.RecoveryCount[canisterNum]++;
+                            SmartFeeder.CanHandleTorqueError = true;
+                            break;
+                        }
+
+                        if (ct.IsCancellationRequested)
+                        {
+                            var error = $"Canister {CanisterIdToTag(canisterNum)} Load Cancelled";
+                            RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.FILAMENT_LOAD_ERROR, ModelNameConversions.Canister(canisterNum), error));
+                            SmartFeeder.Stop(canisterNum);
+                            Logger.WriteDebug(error);
+                            break;
+                        }
+
+                        await Task.Delay(500);
+                    }
+                }, ct);
+
+                // Alarm out when loading times out
+                if (!task.Wait(config.LoadTimeOut * 1000))
+                {
+                    CanisterStop(canisterNum);
+                    var error = CanisterGenericError(canisterNum, "Load Timeout");
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_LOAD_TIMEOUT, ModelNameConversions.Canister(canisterNum), error));
+                    return false;
+                }
+
+                Thread.Sleep(700); // This delay is needed and 700 ms seems to be the samllest value that works
+
+                if (GetCanisterState(canisterNum) == CanisterState.Loaded)
+                {
+                    config.TorqueSetPoint = (SmartFeeder as ITorqueControl).TorqueSetPoint;
+                    config.Save();
+                    return true;
+                }
+
+                return false;
+            }
+
+
+
+            // Release resources used by current instance of Task
+            ctSourceCanister[canisterNum].Dispose();
+            ctSourceCanister[canisterNum] = null;
+
+            // Error out when recovery has exceeded attempt limit
+            if (SmartFeeder.RecoveryCount[canisterNum] >= SmartFeeder.RecoveryMax)
+            {
+                var error = CanisterGenericError(canisterNum, $"Canister {canisterNum} Has Exceeded Torque Error Recovery Max Try");
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SMARTFEEDER_TORQUE_ERROR, ModelNameConversions.Canister(canisterNum), error));
+                return false;
+            }
+
+
+
+
+            SmartFeeder.StartAutoFeed(canisterNum);
+            return true;
+        }
+
+        /// <summary>
+        /// Returns true if Unload was successful
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        public bool CanisterUnload(int canisterNum, CancellationToken cancellationToken)
+        {
+            ctSourceCanister[canisterNum] = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+
+            var ct = ctSourceCanister[canisterNum].Token;
+
+            SmartFeeder.TorqueErrorDetected += InitiateTorqueErrorRecovery;
+
+            var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}");
+
+            int thID = GetToolheadFromCanister(canisterNum);
+
+
+            // Try to Load canister
+            if (!SmartFeeder.Unload(canisterNum, CanisterJogSpeed))
+            {
+                var error = CanisterGenericError(canisterNum, "Canister could not Unload");
+                Logger.WriteError(error);
+                return false;
+            }
+
+            // Wait for canister to unload
+            var task = Task.Run(async () =>
+            {
+                while (GetCanisterState(canisterNum) != CanisterState.Empty)
+                {
+                    if (ct.IsCancellationRequested)
+                    {
+
+                        var error = $"Canister {CanisterIdToTag(canisterNum)} Unload Cancelled";
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.FILAMENT_UNLOAD_ERROR, ModelNameConversions.Canister(canisterNum), error));
+                        Logger.WriteDebug(error);
+                        SmartFeeder.Stop(canisterNum);
+                        return;
+                    }
+                    await Task.Delay(500);
+                }
+            }, ct);
+
+            if (!task.Wait(config.UnLoadTimeOut * 1000))
+            {
+                SmartFeeder.Stop(canisterNum);
+                var error = CanisterGenericError(canisterNum, "Unload Timeout");
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_LOAD_TIMEOUT, ModelNameConversions.Canister(canisterNum), error));
+                return false;
+            }
+
+            ctSourceCanister[canisterNum]?.Dispose();
+            ctSourceCanister[canisterNum] = null;
+            return true;
+        }
+
+        public void CanisterJog(int canisterNum, Directions direction)
+        {
+            switch (direction)
+            {
+                case Directions.POSITIVE:
+                    SmartFeeder.Jog(canisterNum, CanisterJogSpeed);
+                    break;
+                case Directions.NEGATIVE:
+                    SmartFeeder.Jog(canisterNum, -CanisterJogSpeed);
+                    break;
+            }
+        }
+
+        public void CanisterStop(int canisterNum)
+        {
+
+            if (!(ctSourceCanister[canisterNum] is null))
+            {
+                try
+                {
+                    ctSourceCanister[canisterNum]?.Cancel();
+                }
+                catch (Exception ex)
+                {
+
+                }
+            }
+            SmartFeeder.Stop(canisterNum);
+        }
+
+        public CanisterState GetCanisterState(int canisterNum)
+        {
+
+            return SmartFeeder.GetState(canisterNum);
+        }
+
+        public bool CanisterSetAuto(int canisterNum, bool state = true)
+        {
+            if (state)
+                return SmartFeeder.StartAutoFeed(canisterNum);
+            else
+                return SmartFeeder.StopAutoFeed(canisterNum);
+        }
+        
+        public void CanisterReset(int canisterNum)
+        {
+            SmartFeeder.ResetMotor(canisterNum);
+        }
+
+        public void CanisterRefresh(int canisterNum)
+        {
+            SmartFeeder.GetHeadSwitch(canisterNum);
+            SmartFeeder.GetPreloadSensor(canisterNum);
+        }
+        
+        public int GetCanisterNumber()
+        {
+            return SmartFeeder.NumberOfCanisters;
+        }
+
+        public bool CanisterMoveSteps(int canisterNum, int steps)
+        {
+            return SmartFeeder.MoveSteps(canisterNum, steps, CanisterJogSpeed);
+        }
+
+        #endregion Feeder
 
         #region Canisters
 
@@ -623,7 +1033,53 @@ namespace Essentium3D.Hse240.Models
 
         #endregion Safety Door
 
+        #region Safety Hozzle Relay
+
+        /// <summary>
+        /// Close all safety relays
+        /// </summary>
+        public void CloseSafetyRelay()
+        {
+            foreach (var th in ToolHeads)
+            {
+                th.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
+                Thread.Sleep(100);
+                th.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
+            }
+
+        }
+
+        /// <summary>
+        /// Open current toolhead safety relay
+        /// </summary>
+        public void OpenSafetyRelay()
+        {
+            CurrentToolHead.HozzleSafetyRelayOpen.SetState(true.ToDigitalState());
+            Thread.Sleep(100);
+            CurrentToolHead.HozzleSafetyRelayOpen.SetState(false.ToDigitalState());
+        }
+        #endregion
+
         #region VacuumBed
+
+        private void SetVacuumBedParameters()
+        {
+            VacuumBedPWMSettings config;
+            try
+            {
+                config = VacuumBedPWMSettings.Load($"{_featuresPath}{FileNames.VACUUM_BED_PARAMS}").Save();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Vacuum Bed Parameters loading error", ex);
+            }
+
+            _vacuumBed.Frequency = config.Frequency;
+
+            // Configure parameters for vacuum pressure reading 
+            PressureSensor.Gain = VacuumBedPWMSettings.Gain;
+            PressureSensor.Offset = VacuumBedPWMSettings.Offset;
+        }
 
         public VacuumBedPWMSettings VacuumBedPWMSettings { get; internal set; }
 
@@ -739,6 +1195,7 @@ namespace Essentium3D.Hse240.Models
         }
 
         #endregion Build Volume
+
 
 
 

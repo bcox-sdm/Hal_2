@@ -1,8 +1,8 @@
 ﻿using Essentium3D.Agito.Core;
-using Essentium3D.Hse.Interfaces;
-using Common;
 using Common.Events;
 using Common.GatedEvents;
+using System.Collections.Generic;
+using Essentium3D.Hse.Interfaces.Monitors;
 
 namespace Essentium3D.Hse.Models
 {
@@ -37,9 +37,13 @@ namespace Essentium3D.Hse.Models
             if (value != RawValue)
             {
                 RawValue = value;
-                Value = ConvertValue(RawValue);
-                if (CreateTaskEvent != null)
-                    CommonEvents.Processor.AddTask(CreateTaskEvent(Value));
+                T NewValue = ConvertValue(RawValue);
+                if (!EqualityComparer<T>.Default.Equals(NewValue, Value))
+                {
+                    Value = NewValue;
+                    if (CreateTaskEvent != null)
+                        CommonEvents.Processor.AddTask(CreateTaskEvent(Value));
+                }
             }
         }
 

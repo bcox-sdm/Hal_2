@@ -1,7 +1,8 @@
 ﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Interfaces.ToolHeads;
+using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse280.Settings;
 using System;
 using System.Collections.Generic;
@@ -20,19 +21,19 @@ namespace Essentium3D.Hse280.Models
             // File Conversion
             Logger.WriteDebug("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads.ToList<AgitoToolheadBase>(), CncSettings, BedSettings, Codes); // JJF -- TAG-MCODE_TEST Codes is null error. CreateGcodes() not called yet in ProductBase
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, ToolHeads.Cast<IToolhead>().ToList(), CncSettings, Codes); // JJF -- TAG-MCODE_TEST Codes is null error. CreateGcodes() not called yet in ProductBase
 
             // Buffer Preparation
             Controller101.CNCA.Clear();
             Controller101.CNCA.InvolvedAxes.ForEach(a => a.Enable());
-            _toolHeads.ForEach(t => t.Extruder.Enable());
+            ToolHeads.ForEach(t => t.Extruder.Enable());
             Logger.WriteDebug($"Initial Buffer size: {Controller101.CNCA.FreeSpace}, number of GCodeLines = {_gcodeSegmentStreamer.TotalGcodeLines}");
             _gcodeTotal = _gcodeSegmentStreamer.TotalGcodeLines;
 
             Logger.WriteDebug($"Downloading Segments...");
             FillBuffer(CncSettings.ComputerBufferSize);
             Logger.WriteDebug($"After Preload Buffer size: {Controller101.CNCA.FreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
-            _toolHeads.ForEach(t => (t.Extruder as AgitoExtruder).ResetJamCounter());
+            ToolHeads.ForEach(t => (t.Extruder as AgitoExtruder).ResetJamCounter());
             Controller101.CNCA.Start();
             Controller101.CNCA.Unpause();
         }
@@ -46,11 +47,11 @@ namespace Essentium3D.Hse280.Models
 
             // Buffer Preparation (without clear)
             Controller101.CNCA.InvolvedAxes.ForEach(a => a.Enable());
-            _toolHeads.ForEach(t => t.Extruder.Enable());
-            _toolHeads.ForEach(t => (t.Extruder as AgitoExtruder).ResetJamCounter());
+            ToolHeads.ForEach(t => t.Extruder.Enable());
+            ToolHeads.ForEach(t => (t.Extruder as AgitoExtruder).ResetJamCounter());
             Controller101.CNCA.Start();
 
-            foreach (AgitoToolheadBase t in _toolHeads)
+            foreach (HseToolheadBase t in ToolHeads)
             {
                 t.Extruder.PopRegisters(usePTP: false);
             }
@@ -87,15 +88,15 @@ namespace Essentium3D.Hse280.Models
         public void PopPrintState()
         {
             // Do XY motions first
-            foreach (AgitoToolheadBase t in _toolHeads)
+            foreach (HseToolheadBase t in ToolHeads)
             {
                 double xPos = _axesPrintPositions.Dequeue();
                 double yPos = _axesPrintPositions.Dequeue();
                 double hSet = _axesPrintPositions.Dequeue();
 
                 // Heat up
-                t.Heater.Enable();
-                t.Heater.SetTemp(hSet);
+                t.Heater.Enable = true;
+                t.Heater.Setpoint = (hSet);
 
                 // Move
                 t.X.MoveAbsolute(xPos, XYSpeed);
@@ -105,7 +106,7 @@ namespace Essentium3D.Hse280.Models
             }
 
             // Wait for everything
-            foreach (AgitoToolheadBase t in _toolHeads)
+            foreach (HseToolheadBase t in ToolHeads)
             {
                 SpinWait.SpinUntil(() => !t.IsInMotion, 60 * 1000);
                 SpinWait.SpinUntil(() => IsHeaterAtTemp(5, (int)t.ID, (UserSettings as UserSettings).WaitForCooldownOnResume), 60 * 1000);

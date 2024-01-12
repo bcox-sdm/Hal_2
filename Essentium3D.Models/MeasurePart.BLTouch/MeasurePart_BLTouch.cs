@@ -88,7 +88,9 @@ namespace MeasurePart.BLTouch
                                               new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, args)));
             }
 
+            Sensor.AlarmRelease();
             Sensor.DeployTouch();
+            Sensor.AlarmRelease();
         }
 
         private void MeasurePartResetHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
@@ -150,6 +152,7 @@ namespace MeasurePart.BLTouch
 
         private void MeasurePartDoneHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
+            Sensor.AlarmRelease();
             Sensor.StowPin();                                      // Stow pin before movement in case deployed
         }
 

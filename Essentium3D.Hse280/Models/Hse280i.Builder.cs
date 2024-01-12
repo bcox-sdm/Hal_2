@@ -1,6 +1,7 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse280.Models;
 using Essentium3D.Hse280.Settings;
 using System;
@@ -100,7 +101,7 @@ namespace Essentium3D.Hse280.Models
             T1.Reg_HozzleCTE_Num = new Register(registers.Controller101.HOZZLE_CTE_NUM_T1);
             T1.Reg_HozzleCTE_Den = new Register(registers.Controller101.HOZZLE_CTE_DEN_T1);
 
-            _toolHeads.Add(T1);
+            ToolHeads.Add(T1);
         }
 
         public override bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length)

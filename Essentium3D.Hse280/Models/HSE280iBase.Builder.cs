@@ -1,9 +1,13 @@
-﻿using Essentium3D.Agito.Core;
+﻿using CommonNet6;
+using CommonNet6.Settings;
+using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Monitors;
+using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models;
-using Essentium3D.Hse.Settings;
+using Essentium3D.Hse.Models.Agito;
+using Essentium3D.Hse.Models.Monitors;
 using Essentium3D.Hse280.Settings;
 
 using System.Collections.Generic;
@@ -110,6 +114,10 @@ namespace Essentium3D.Hse280.Models
             Controller101.CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z0 };
             Controller101.CNCB.InvolvedAxes = new List<Axis> { X0, Y0, Z0 };
 
+            //Configure ConversionUtilities
+            ConversionUtilities.ConfigurePathUnitsConversion(X0.InitialConfiguration.UserUnitsDenominator / X0.InitialConfiguration.UserUnitsNumerator);
+            ConversionUtilities.ConfigurePathUnitsConversion(Z0.InitialConfiguration.UserUnitsDenominator / Z0.InitialConfiguration.UserUnitsNumerator);
+
         }
 
         /// <summary>
@@ -131,7 +139,7 @@ namespace Essentium3D.Hse280.Models
 
             _enableDynamicJogLimits = new Register(registers.Controller101.ENABLE_DYNAMIC_JOG_LIMITS);
             _safeToolHeadDistance = new Register(registers.Controller101.SAFE_TOOLHEAD_DISTANCE);
-            _toolHeads.Add(T0);
+            ToolHeads.Add(T0);
         }
 
         /// <summary>
@@ -192,7 +200,7 @@ namespace Essentium3D.Hse280.Models
             // Instiate
             ToolHeadStatusList = new List<IToolStatus>();
 
-            foreach (var toolHead in _toolHeads)
+            foreach (var toolHead in ToolHeads)
             {
                 var toolHeadStatus = new AgitoToolheadStatus(toolHead);
 
@@ -200,10 +208,10 @@ namespace Essentium3D.Hse280.Models
                 _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
             }
 
-            foreach (var toolHead in _toolHeads)
+            foreach (var toolHead in ToolHeads)
             {
                 //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
-                var toolHeadAlarms = new AgitoToolheadAlarms(toolHead, toolHead.ID == ToolHeadId.T0);
+                var toolHeadAlarms = new AgitoToolheadAlarms(toolHead as HseToolheadBase, toolHead.ID == 0);
 
                 ToolHeadAlarmsList.Add(toolHeadAlarms);
 
@@ -238,7 +246,7 @@ namespace Essentium3D.Hse280.Models
             Codes.Add("G27", G27);
 
             // Create instances of machine specific mcode classes  
-            Mcode107 M107 = new Mcode107(_toolHeads);
+            Mcode107 M107 = new Mcode107(ToolHeads.Cast<IToolhead>().ToList());
             Mcode142 M142 = new Mcode142();
             Mcode192 M192 = new Mcode192();
             MCode255 M255 = new MCode255();
@@ -262,41 +270,7 @@ namespace Essentium3D.Hse280.Models
             PeripheralMCode.Add(192, M192);
             PeripheralMCode.Add(255, M255);
 
-            #region DEPRICATED Delete this
-            // Create the class structures to store registers
-            PeripheralRegister M140Reg = new PeripheralRegister();
-            PeripheralRegister M141Reg = new PeripheralRegister();
-            PeripheralRegister M142Reg = new PeripheralRegister();
-            PeripheralRegister M190Reg = new PeripheralRegister();
-            PeripheralRegister M191Reg = new PeripheralRegister();
-            PeripheralRegister M192Reg = new PeripheralRegister();
-            PeripheralRegister M255Reg = new PeripheralRegister();
 
-            // Store request and set registers. 
-            //M140Reg.requestReg = M140.RequestReg;
-            //M140Reg.setPointReg = M140.SetpointReg;
-            //M141Reg.requestReg = M141.RequestReg;
-            //M141Reg.setPointReg = M141.SetpointReg;
-            //M142Reg.requestReg = M142.RequestReg;
-            //M142Reg.setPointReg = M142.SetpointReg;
-            //M190Reg.requestReg = M190.RequestReg;
-            //M190Reg.setPointReg = M190.SetpointReg;
-            //M191Reg.requestReg = M191.RequestReg;
-            //M191Reg.setPointReg = M191.SetpointReg;
-            //M192Reg.requestReg = M192.RequestReg;
-            //M192Reg.setPointReg = M192.SetpointReg;
-            //M255Reg.requestReg = M255.RequestReg;
-            //M255Reg.setPointReg = M255.SetpointReg;
-
-            // Add registers to dictionary
-            PeripheralMcodeRegisters.Add(140, M140Reg);
-            PeripheralMcodeRegisters.Add(141, M141Reg);
-            PeripheralMcodeRegisters.Add(142, M142Reg);
-            PeripheralMcodeRegisters.Add(190, M190Reg);
-            PeripheralMcodeRegisters.Add(191, M191Reg);
-            PeripheralMcodeRegisters.Add(192, M192Reg);
-            PeripheralMcodeRegisters.Add(255, M255Reg);
-            #endregion
         }
     }
 }

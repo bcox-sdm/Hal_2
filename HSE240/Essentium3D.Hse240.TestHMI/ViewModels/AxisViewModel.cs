@@ -21,8 +21,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public string Description
         {
             get => _Description;
-            set { SetProperty(ref _Description, value); 
-            
+            set { SetProperty(ref _Description, value);
+
             }
         }
 
@@ -55,16 +55,25 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _CommStat, value);
         }
 
-        public string IsErrorMappedStr => (_IsErrorMapped ? "On" : "Off");
-
-        private bool _IsErrorMapped;
-        public bool IsErrorMapped
+        public string ErrorMapStr
         {
-            get => _IsErrorMapped;
+            get
+            {
+                if(Description == "E")
+                    return "NA";
+                return _ErrorMap.ToString();
+            }
+        }
+           
+
+        private MapType _ErrorMap;
+        public MapType ErrorMap
+        {
+            get => _ErrorMap;
             set
             {
-                SetProperty(ref _IsErrorMapped, value);
-                NotifyPropertyChanged(nameof(IsErrorMappedStr));
+                SetProperty(ref _ErrorMap, value);
+                NotifyPropertyChanged(nameof(ErrorMapStr));
             }
         }
 

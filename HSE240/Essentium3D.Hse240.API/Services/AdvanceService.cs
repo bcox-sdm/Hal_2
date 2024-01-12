@@ -19,6 +19,7 @@ namespace Essentium3D.Hse240.API.Services
         
         }
 
+        #region Jog
         public override async Task<Empty> Jog(JogRequest request, ServerCallContext context)
         {
             await _advanceService.Jog((JogDirection)(int)request.Direction, request.Distance);
@@ -49,6 +50,9 @@ namespace Essentium3D.Hse240.API.Services
             return new Empty();
         }
 
+        #endregion Jog
+
+        #region Offsets
         public override async Task<Empty> UpdateT0Offset(UpdateOffset request, ServerCallContext context)
         {
             await _advanceService.UpdateT0Offset(request.Ammount,request.IsIncrement);
@@ -77,6 +81,9 @@ namespace Essentium3D.Hse240.API.Services
             return new Empty();
         }
 
+        #endregion Offsets
+
+        #region Temperatures
         public override async Task<Empty> setChamberHeater1Temperature(SetTemperature request, ServerCallContext context)
         {
             await _advanceService.setChamberHeater1Temperature(request.NewTemperature);
@@ -149,6 +156,10 @@ namespace Essentium3D.Hse240.API.Services
             return new Empty();
         }
 
+        #endregion Temperatures
+
+        #region Fans
+
         public override async Task<Empty> setT0FanDuty(SetDuty request, ServerCallContext context)
         {
             await _advanceService.setFanDutyPercentage(0,request.DutyPercentage);
@@ -173,6 +184,10 @@ namespace Essentium3D.Hse240.API.Services
             return new Empty();
         }
 
+        #endregion Fans
+
+        #region Others
+
         public override async Task<Empty> TurnVacuumOnOff(TunrHeaterOnOff request, ServerCallContext context)
         {
             await _advanceService.TurnVacuumOnOff( request.TurnOn);
@@ -191,6 +206,10 @@ namespace Essentium3D.Hse240.API.Services
             return new Empty();
         }
 
+        #endregion Others
+
+        #region SwapToolhead
+
         public override async Task<Empty> SwapToolHead(SwapToolHeadMessage request, ServerCallContext context)
         {
             await _advanceService.SwapToolhead(request.ActiveToolhead,request.TouchMode);
@@ -200,6 +219,60 @@ namespace Essentium3D.Hse240.API.Services
         public override async Task<Empty> Park(Empty request, ServerCallContext context)
         {
             await _advanceService.Park();
+            return new Empty();
+        }
+
+        #endregion
+
+
+        #region Feeder
+        public override async Task<Empty> CanisterJog(CanisterRequest request, ServerCallContext context)
+        {
+            await _advanceService.CanisterJog(request.Id, request.BoolParam);
+            return new Empty();
+        }
+
+        public override async Task<Empty> CanisterStop(CanisterRequest request, ServerCallContext context)
+        {
+            await _advanceService.CanisterStop(request.Id);
+            return new Empty();
+        }
+
+        public override async Task<Empty> CanisterMoveSteps(CanisterRequest request, ServerCallContext context)
+        {
+            await _advanceService.CanisterMoveSteps(request.Id, request.IntParam);
+            return new Empty();
+        }
+
+        public override async Task<Empty> CanisterAutoMode(CanisterRequest request, ServerCallContext context)
+        {
+            await _advanceService.CanisterAutoMode(request.Id, request.BoolParam);
+            return new Empty();
+        }
+
+        public override async Task<Empty> CanisterReset(CanisterRequest request, ServerCallContext context)
+        {
+            await _advanceService.CanisterReset(request.Id);
+            return new Empty();
+        }
+
+        public override async Task<Empty> CanisterRefresh(CanisterRequest request, ServerCallContext context)
+        {
+            await _advanceService.CanisterRefresh(request.Id);
+            return new Empty();
+        }
+
+        public override async Task<Empty> CanisterDebug(CanisterRequest request, ServerCallContext context)
+        {
+            await _advanceService.CanisterDebug();
+            return new Empty();
+        }
+
+        #endregion
+
+        public override async Task<Empty> Wipe(WipeMessage request, ServerCallContext context)
+        {
+            await _advanceService.Wipe((int)request.Mode);
             return new Empty();
         }
     }

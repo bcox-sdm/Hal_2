@@ -1,4 +1,4 @@
-﻿using Essentium3D.Hse.Settings;
+﻿using Essentium3D.Hse.Settings.Features;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse240.Settings

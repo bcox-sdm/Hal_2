@@ -3,7 +3,10 @@ using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Agito;
+using Essentium3D.Hse.Models.Gcode;
 using Essentium3D.Hse280.Settings;
 using System;
 using System.Collections.Generic;
@@ -11,29 +14,33 @@ using System.Collections.Generic;
 namespace Essentium3D.Hse280.Models
 {
 
-    public class GCode1 : Gcode
+    public class GCode1 : GcodeBase
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
+            var toolHeads = conversionState.ToolHeads;
             // I think this will come out as null on runtime. 
-            var conversionState280 = conversionState as ConversionState;
+            var conversionState280 = conversionState as Hse280ConversionState;
 
             // Local list to collect all commands
             var result = new List<CNCSegment>();
             var axis = new List<AxisMove>();
             var postCommands = new List<CNCSegment>();
-            var gCodeUtilites = new GCodeUtilities();
+            
 
             //For Shared Z Axis
             var zAxis = (Axis)toolHeads[0].Z;
             var isZadded = false;
 
             // Get involved Tool Heads depending of Print Mode
-            var involvedToolHeads = gCodeUtilites.GetInvolvedToolHeads(node, toolHeads, conversionState280);
+            var involvedToolHeads = conversionState.GetInvolvedToolHeads(node);
+
             var feedRateFactor = Math.Sqrt(1.0 / involvedToolHeads.Count);
 
-            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
+            // Buffer Motions
+            foreach (var toolHeadId in involvedToolHeads)
             {
+                var toolHead = toolHeads[toolHeadId];
                 var offsets = toolHead.Offsets;
                 var xAxis = toolHead.X;
                 var yAxis = toolHead.Y;
@@ -59,10 +66,10 @@ namespace Essentium3D.Hse280.Models
                         case PrintModeHse.MIRROR_MODE:
                             switch (toolHead.ID)
                             {
-                                case ToolHeadId.T0:
+                                case 0:
                                     xPosition = conversionState280.MirrorModeCenter - (conversionState280.CNCParameters as CncSettings).ToolHeadSafeDistance / 2.0 - xPosition;
                                     break;
-                                case ToolHeadId.T1:
+                                case 1:
                                     xPosition = conversionState280.MirrorModeCenter + (conversionState280.CNCParameters as CncSettings).ToolHeadSafeDistance / 2.0 + xPosition;
                                     break;
                                 default:
@@ -82,14 +89,14 @@ namespace Essentium3D.Hse280.Models
 
                 if (node.Arguments.ContainsKey('Z'))  //Assuming we only have Z only motions
                 {
-                    gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState280);
+                    conversionState.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID);
                     if (!isZadded)
                     {
                         // local function for unit conversion
                         int verticalVectorUnitsToCounts(double x) => zAxis.ConvertToCounts(x);
 
                         // Add Vertical Vector Params if needed
-                        if (!conversionState280.IsLastZMotion) //Check if first Z Motion
+                        if (!conversionState280.IsLastVerticalMotion) //Check if first Z Motion
                         {
                             postCommands.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState280.CNCParameters.AgitoInternalFeedRateOverride,
                                                                            verticalVectorUnitsToCounts(conversionState280.CNCParameters.VerticalAcceleration),
@@ -100,7 +107,7 @@ namespace Essentium3D.Hse280.Models
                         // Add Z Motion
                         int feedRate = verticalVectorUnitsToCounts(node.Machine.Feedrate);
                         postCommands.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { zAxis.PortId }, new int[] { verticalVectorUnitsToCounts(node.Z + offsets[2]) }, feedRate, endSpeed: 0)); // Adds the Z offset to the Z command per hozzle. 
-                        conversionState.IsLastZMotion = true;
+                        conversionState.IsLastVerticalMotion = true;
                         isZadded = true;
                     }
                 }
@@ -123,7 +130,7 @@ namespace Essentium3D.Hse280.Models
                                     new int[] { distance, feedRate, 1, (int)ExtruderMotionModeType.PTP },
                                     cncAxisId: registerExtTarget.PortId);
 
-                        gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState280);
+                        conversionState.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID);
                         result.Add(eOnlyMotion);
 
                         if (!node.Arguments.ContainsKey('S'))
@@ -142,12 +149,12 @@ namespace Essentium3D.Hse280.Models
                     {
 
                         double eRatio = node.ERatio * feedRateFactor;
-                        gCodeUtilites.SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * (xAxis as AgitoMainAxis).UserUnits.UnitsPerCountRatio * eAxis.UserUnits.CountsPerUnitRatio), (int)toolHead.ID, conversionState280);
+                        conversionState.SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * (xAxis as AgitoMainAxis).UserUnits.UnitsPerCountRatio * eAxis.UserUnits.CountsPerUnitRatio), (int)toolHead.ID);
                     }
                 }
                 else
                 {
-                    gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState280);
+                    conversionState.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID);
                 }
 
             }
@@ -162,7 +169,7 @@ namespace Essentium3D.Hse280.Models
                 //For XY Vector Parameters Conversions
                 int pathVectorUnitsToCounts(double x) => toolHeads[0].X.ConvertToCounts(x);
 
-                if (conversionState.IsLastZMotion) //Check if last is Z Motion
+                if (conversionState.IsLastVerticalMotion) //Check if last is Z Motion
                 {
                     //Recover Path Vector Parameters
                     result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState.CNCParameters.AgitoInternalFeedRateOverride,
@@ -170,7 +177,7 @@ namespace Essentium3D.Hse280.Models
                                                                     pathVectorUnitsToCounts(conversionState.CNCParameters.PathDeceleration),
                                                                     (JerkType)conversionState.CNCParameters.PathJerk));
 
-                    conversionState.IsLastZMotion = false;
+                    conversionState.IsLastVerticalMotion = false;
                 }
                 int feedRate = pathVectorUnitsToCounts(node.Machine.Feedrate / feedRateFactor);
                 T1LinearMove newSegment = new T1LinearMove(axis, feedRate, feedRate);

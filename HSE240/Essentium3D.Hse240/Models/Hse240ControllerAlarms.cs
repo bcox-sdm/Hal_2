@@ -4,7 +4,7 @@ using Common.GatedEvents;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Monitors;
 using Essentium3D.Hse.Models;
 using System;
 using System.Collections.Generic;
@@ -117,7 +117,7 @@ namespace Essentium3D.Hse240.Models
                 if (!ReportedEvents.HasFlag(EventToDo))          // Haven't reported yet
                 {
                     ReportedEvents |= EventToDo;
-                    Task = HseEventArgs.Task(this, ErrorSeverity.NonCritical, (uint)EventToDo, Model, Message, Task);
+                    Task = HseEventArgs.Task(this, ErrorSeverity.Critical, (uint)EventToDo, Model, Message, Task);
                 }
             }
         }

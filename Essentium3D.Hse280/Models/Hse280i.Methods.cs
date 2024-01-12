@@ -6,10 +6,12 @@ using Essentium3D.Hse280.Settings;
 using Essentium3D.Hse.Models;
 using System;
 using System.Threading;
+using Essentium3D.Support.Extensions;
+using Essentium3D.Hse.Interfaces.Features;
 
 namespace Essentium3D.Hse280.Models
 {
-    public partial class Hse280iProduct
+    public partial class Hse280iProduct: IBedCalibration
     {
 
         public override void Park(ParkOptions parkOption = ParkOptions.Purge, bool retractExtruder = false)
@@ -119,22 +121,22 @@ namespace Essentium3D.Hse280.Models
             switch (toolhead)
             {
                 case 0:
-                    X0.SetPositionLimits(_toolHeads[0].X.MinPositionLimit, _toolHeads[0].X.MaxPositionLimit);
-                    X1.SetPositionLimits(_toolHeads[0].X.MaxPositionLimit + (CncSettings as CncSettings).ToolHeadSafeDistance, _toolHeads[1].X.MaxPositionLimit);
+                    X0.SetPositionLimits(ToolHeads[0].X.MinPositionLimit, ToolHeads[0].X.MaxPositionLimit);
+                    X1.SetPositionLimits(ToolHeads[0].X.MaxPositionLimit + (CncSettings as CncSettings).ToolHeadSafeDistance, ToolHeads[1].X.MaxPositionLimit);
                     break;
                 case 1:
-                    X0.SetPositionLimits(_toolHeads[0].X.MinPositionLimit, _toolHeads[1].X.MinPositionLimit - (CncSettings as CncSettings).ToolHeadSafeDistance);
-                    X1.SetPositionLimits(_toolHeads[1].X.MinPositionLimit, _toolHeads[1].X.MinPositionLimit);
+                    X0.SetPositionLimits(ToolHeads[0].X.MinPositionLimit, ToolHeads[1].X.MinPositionLimit - (CncSettings as CncSettings).ToolHeadSafeDistance);
+                    X1.SetPositionLimits(ToolHeads[1].X.MinPositionLimit, ToolHeads[1].X.MinPositionLimit);
                     break;
                 case -1:
                 default:
-                    X0.SetPositionLimits(_toolHeads[0].X.MinPositionLimit, _toolHeads[0].X.MaxPositionLimit);
-                    X1.SetPositionLimits(_toolHeads[1].X.MinPositionLimit, _toolHeads[1].X.MaxPositionLimit);
+                    X0.SetPositionLimits(ToolHeads[0].X.MinPositionLimit, ToolHeads[0].X.MaxPositionLimit);
+                    X1.SetPositionLimits(ToolHeads[1].X.MinPositionLimit, ToolHeads[1].X.MaxPositionLimit);
                     break;
             }
         }
 
-        public override void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
+        public void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
         {
             if (!IsSynchronized)
             {
@@ -238,7 +240,7 @@ namespace Essentium3D.Hse280.Models
             EnableDynamicJogLimits = true;
         }
 
-        public override void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
+        public void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
         {
             if (!IsSynchronized)
             {
@@ -272,11 +274,11 @@ namespace Essentium3D.Hse280.Models
             ActiveToolHeadId = toolHead == 0 ? 1 : 0;
             ZSpeed = UserSettings.ZSpeed;
             MoveToPoint(
-                _currentToolhead.X.HomePosition,
-                _currentToolhead.Y.HomePosition,
+                CurrentToolHead.X.HomePosition,
+                CurrentToolHead.Y.HomePosition,
                 BedMapSettings.SafeDistance, false);
 
-            while (_currentToolhead.IsInMotion)
+            while (CurrentToolHead.IsInMotion)
             {
                 if (_mre.WaitOne(100) == false)
                     return;
@@ -327,11 +329,11 @@ namespace Essentium3D.Hse280.Models
             ActiveToolHeadId = toolHead == 0 ? 1 : 0;
             ZSpeed = UserSettings.ZSpeed;
             MoveToPoint(
-                _currentToolhead.X.HomePosition,
-                _currentToolhead.Y.HomePosition,
+                CurrentToolHead.X.HomePosition,
+                CurrentToolHead.Y.HomePosition,
                 BedMapSettings.SafeDistance, false);
 
-            while (_currentToolhead.IsInMotion)
+            while (CurrentToolHead.IsInMotion)
             {
                 if (_mre.WaitOne(100) == false)
                     return;
@@ -352,11 +354,11 @@ namespace Essentium3D.Hse280.Models
         /// </summary>
         private void LoadTriggerDistances()
         {
-            foreach (var toolhead in _toolHeads)
+            foreach (var toolhead in ToolHeads)
             {
                 switch (toolhead.ID)
                 {
-                    case ToolHeadId.T0:
+                    case 0:
                         {
                             var settings = ToolheadT0Settings.Load($"{ConfigFilePath}{FilePaths.AGITO_FOLDER}T{(int)toolhead.ID}.json");
 
@@ -364,7 +366,7 @@ namespace Essentium3D.Hse280.Models
 
                             break;
                         }
-                    case ToolHeadId.T1:
+                    case 1:
                         {
                             var settings = ToolheadT1Settings.Load($"{ConfigFilePath}{FilePaths.AGITO_FOLDER}T{(int)toolhead.ID}.json");
 
@@ -380,7 +382,7 @@ namespace Essentium3D.Hse280.Models
             }
         }
 
-        public override void CalibrateAxesMaxLimit()
+        public void CalibrateAxesMaxLimit()
         {
             throw new NotImplementedException();
         }

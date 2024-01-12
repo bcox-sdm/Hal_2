@@ -1,5 +1,5 @@
 ﻿using System;
-using static Essentium3D.DeD.Models.GcodeSegmentStreamer;
+using static Essentium3D.DeD.Models.GCode.GcodeSegmentStreamer;
 
 namespace Essentium3D.DeD.Models
 {

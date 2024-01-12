@@ -43,5 +43,14 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
 
         Task SwapToolhead(int ToolHead, bool TouchMode);
         Task Park();
+
+        Task CanisterJog(int canisterId, bool isForward);
+        Task CanisterStop(int canisterId);
+        Task CanisterMoveSteps(int canisterId, int steps);
+        Task CanisterAutoMode(int canisterId, bool state);
+        Task CanisterReset(int canisterId);
+        Task CanisterRefresh(int canisterId);
+        Task CanisterDebug();
+        Task Wipe(int mode);
     }
 }

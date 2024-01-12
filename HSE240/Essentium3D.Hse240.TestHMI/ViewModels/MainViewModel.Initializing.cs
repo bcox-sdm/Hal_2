@@ -271,6 +271,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                             await ConnectAsync();
                             break;
                         }
+                    case Internal.Domain.Enums.MainState.CONNECTING:
                     case Internal.Domain.Enums.MainState.ENABLING:
                         {
                             await _startupPrinterServiceClient.ContinueConnectingAsync(new Google.Protobuf.WellKnownTypes.Empty());
