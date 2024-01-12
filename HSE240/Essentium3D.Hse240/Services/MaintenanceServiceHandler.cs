@@ -685,7 +685,6 @@ namespace Essentium3D.Hse240.Services
 
         }
 
-
         private async Task<Tuple<int, bool>> UnloadToolHeadByCanister(string Canister)
         {
 
@@ -744,7 +743,6 @@ namespace Essentium3D.Hse240.Services
             return new Tuple<int, bool>(canisterID, complete);
         }
 
-
         public async Task ConfigureControllerWithPrinterConfiguration()
         {
 
@@ -784,7 +782,6 @@ namespace Essentium3D.Hse240.Services
                     (_hseBase.ToolHeads[toolHeadID].Extruder as Acore.Axis).PeakCurrent = (int)(1000 * extruderPeakCurrent);
                 }
             }
-
         }
 
         public async Task LoadRoutine(string Canister, CancellationToken canToken, bool Purge = false, bool wipe = true)
@@ -858,13 +855,13 @@ namespace Essentium3D.Hse240.Services
             }
 
             // Proceed with Routine after validations
-            (_hseBase as IHse)?.Park();
+            _hseBase.Park();
 
             // preheat to stanby temp while Swap toolhead to print mode
             canToken.ThrowIfCancellationRequested();
             var toolHeadID = GetToolHeadID(canister.Id);
             double StandbyTemp = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "StandbyTemp");
-            (_hseBase as IHse)?.EnableHeaterWithoutWaitToReachTemperature(toolHeadID, StandbyTemp);
+            _hseBase.EnableHeaterWithoutWaitToReachTemperature(toolHeadID, StandbyTemp);
             (_hseBase as IDexToolhead)?.SwapToolhead(toolHeadID, SwapToolheadMode.PRINT_MODE);
 
             // Check if filament feeder is being used to proceed to load Material
@@ -940,10 +937,9 @@ namespace Essentium3D.Hse240.Services
             }
             else
             {
-                (_hseBase as IHse)?.EnableHeaterWithoutWaitToReachTemperature(toolHeadID, StandbyTemp);
+                _hseBase.EnableHeaterWithoutWaitToReachTemperature(toolHeadID, StandbyTemp);
             }
         }
-
 
         private int GetToolHeadID(string Canister)
         {

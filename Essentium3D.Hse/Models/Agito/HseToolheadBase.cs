@@ -22,7 +22,6 @@ namespace Essentium3D.Hse.Models.Agito
         public IDigitalOutput HozzleSafetyRelayClose { get; set; }
         public IDigitalOutput HozzleSafetyRelayOpen { get; set; }
         public double TriggerDistance { get; set; }
-        public double G27_P0_1_Z { get; set; }
 
         protected AgitoHeater _heater;
         protected AgitoSlowPwm _partFan;
@@ -43,10 +42,7 @@ namespace Essentium3D.Hse.Models.Agito
 
         public HseToolheadBase(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, IHseToolheadSettings settings) : base(axes, extruder, settings)
         {
-            Offsets = settings.Offsets;
-            ParkParameters = settings.ParkParameters;
-            G27_P0_1_Z = settings.G27_P0_1_Z;
-            _extruder = extruder;
+            
             _heater = heater;
             RTD_101 = new AnalogInput(_extruder, 1);
             TouchSensor = new AgitoDigitalInput(axes.First(axis => axis.PortIdChar == settings.TouchSensorPort), settings.TouchSensorInputNum);

@@ -11,5 +11,6 @@ namespace Essentium3D.Hse.Interfaces.Settings
         double MaxExtruderErrorMMPrinting { get; set; }
         double ToolOffset { get; set; }
         Dictionary<ParkOptions, double[]> ParkParameters { get; set; }
+        double G27_P0_1_Z { get; set; }
     }
 }

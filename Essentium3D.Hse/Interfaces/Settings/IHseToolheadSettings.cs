@@ -6,7 +6,6 @@ namespace Essentium3D.Hse.Interfaces.Settings
     public interface IHseToolheadSettings: IToolheadSettings
     {
         double[] CalibrationStartPoints { get; set; }
-        double G27_P0_1_Z { get; set; }
         double[] GainRTD { get; set; }
         int Hozzle_CTE_Den { get; set; }
         int Hozzle_CTE_Num { get; set; }

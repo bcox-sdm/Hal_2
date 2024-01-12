@@ -28,6 +28,8 @@ namespace Essentium3D.Hse.Models.Agito
         public bool IsHomeSuccessful => _x.IsHomeSuccessful && _y.IsHomeSuccessful && _z.IsHomeSuccessful;
         public bool IsCommutating => _x.IsCommutating || _y.IsCommutating || _z.IsCommutating;
 
+        public double G27_P0_1_Z { get; set; }
+
         protected AgitoExtruder _extruder;
 
         protected AgitoMainAxis _x;
@@ -40,15 +42,18 @@ namespace Essentium3D.Hse.Models.Agito
 
         public ToolheadBase(List<Axis> axes, AgitoExtruder extruder, IToolheadSettings settings)
         {
-            Settings = settings ?? throw new Exception($@"Settings cannot be null");
 
+            Offsets = settings.Offsets;
+            Settings = settings ?? throw new Exception($@"Settings cannot be null");
+ 
             _x = axes.First(axis => (axis as AgitoMainAxis).ID == AxisId.X0 || (axis as AgitoMainAxis).ID == AxisId.X1) as AgitoMainAxis;
             _y = axes.First(axis => (axis as AgitoMainAxis).ID == AxisId.Y0 || (axis as AgitoMainAxis).ID == AxisId.Y1) as AgitoMainAxis;
             _z = axes.First(axis => (axis as AgitoMainAxis).ID == AxisId.Z1) as AgitoMainAxis;
+            _extruder = extruder;
 
             Offsets = settings.Offsets;
             ParkParameters = settings.ParkParameters;
-            _extruder = extruder;
+            G27_P0_1_Z = settings.G27_P0_1_Z;
             ID = settings.Id;
             MaxExtruderErrorMMDefault = settings.MaxExtruderErrorMMDefault;
             MaxExtruderErrorMMPrinting = settings.MaxExtruderErrorMMPrinting;
