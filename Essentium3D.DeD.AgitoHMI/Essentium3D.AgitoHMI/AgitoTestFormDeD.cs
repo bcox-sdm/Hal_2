@@ -323,7 +323,7 @@ namespace Essentium3D.AgitoHMI
 
 
                 // Initialize topo buttons to current topo if disabled or for T0 or T1
-                CheckTopoState();
+                //CheckTopoState();
 
                 btnConnect.Text = "Disconnect";
 
@@ -377,7 +377,6 @@ namespace Essentium3D.AgitoHMI
             lbTotalAdjustment.Text = "0";
 
             _product.EnableAll();
-            DisableAllHozzles();
             Essentium3D.Hse.Models.HseBase.DisableEvents &= ~HseEvents.SYNC_AXES_ERROR;
 
             EnableUIButtons(true);
@@ -475,130 +474,126 @@ namespace Essentium3D.AgitoHMI
         private int LayerCount;
         private void btnPrint_Click(object sender, EventArgs e)
         {
-            DialogResult dialogResult = MessageBox.Show("Do you have the correct topo selected for this print?", "Topo Status", MessageBoxButtons.YesNo);
-            if (dialogResult == DialogResult.Yes)
+            EnableUIButtons(false);
+
+            _product.StepMode = false;
+            _product.FeedrateOverride = 100;
+
+            _product.ActiveToolHeadId = 0;
+            CurrentLayer = 1;
+
+            Task.Run(() =>
             {
-                EnableUIButtons(false);
-
-                _product.StepMode = false;
-                _product.FeedrateOverride = 100;
-
-                _product.ActiveToolHeadId = 0;
-                CurrentLayer = 1;
-
-                Task.Run(() =>
+                if (!cbArgonValve.Checked)
                 {
-                    if (!cbArgonValve.Checked)
+                    this.Invoke((Action)(() =>
                     {
+                        cbArgonValve.Checked = true;
+                        Thread.Sleep(_product.Laser.GasValveOpenDelay);
+                        // Allow flow to start before continuing
+                    }));
+                }
+
+                AgitoNuburoLaser _laser = _product.Laser as AgitoNuburoLaser;
+
+                while (CurrentLayer <= LayerCount)
+                {
+                    _product.FileName = _product.LayerFileName(CurrentLayer);
+
+                    if (_product.IsAborted)
+                        break;
+
+                    if (cbAutoStartStop.Checked)
+                        _product.StartDataLogging();
+
+                    if (_product.IsPaused)
+                    {
+                        _product.RestartCNC();
+                    }
+                    else
+                    {
+                        _product.StartCNC();
+                    }
+                    bool segmentsRemain = true;
+                    bool isprinting = _product.IsCnCRunning;
+                    int i = 0;
+                    while (isprinting)
+                    {
+                        try
+                        {
+                            if (segmentsRemain)
+                            {
+                                segmentsRemain = _product.FillBuffer(1000);
+                            }
+
+                            if (_product.IsAborted)
+                                break;
+
+                            if ((i & 1) == 1)
+                            {
+                                Logger.WriteDebug($"{(_product as IAgitoProduct)?.ReportExtruderRegisters(_product.ToolHeads[0].Extruder as AgitoExtruder)}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
+                                Logger.WriteInfo(_product.ReportPrintProgress());
+                            }
+                            i = (i + 1) % 60; //Log every minute
+                                              //if (i == 0)
+                                              //{
+                                              //    Logger.WriteInfo($"{_product.ReportPrintProgress()}");
+                                              //}
+                            isprinting = _product.IsCnCRunning;
+
+
+                            Thread.Sleep(_product.CncSettings.PrintLoopPeriod ?? 1000);
+                        }
+                        catch (Exception ex)
+                        {
+                            Logger.WriteError($"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}");
+                            if (cbAutoStartStop.Checked)
+                                _product.StopDataLogging();
+                        }
+                    }
+
+                    this.Invoke((Action)(() =>
+                    {
+                        tbarLaserOverride.Value = (int)_product.Laser.PowerOverride;
+                    }));
+
+                    Logger.WriteDebug($"{(_product as IAgitoProduct).ReportExtruderRegisters(_product.ToolHeads[0].Extruder as AgitoExtruder)}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
+
+                    _product.StopCNC();
+
+                    if (CurrentLayer != LayerCount && !_product.IsAborted && !_product.CheckAxesErrors())
+                    {
+                        _product.AdjustZOffset();
+
                         this.Invoke((Action)(() =>
                         {
-                            cbArgonValve.Checked = true;
-                            Thread.Sleep(_product.Laser.GasValveOpenDelay);
-                            // Allow flow to start before continuing
+                            tbT0offsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F3}";
+                            tbT0offsetZ?.Update();
                         }));
                     }
 
-                    AgitoNuburoLaser _laser = _product.Laser as AgitoNuburoLaser;
+                    CurrentLayer++;
 
-                    while (CurrentLayer <= LayerCount)
+                    // Put things in here that need to happen on exiting a print.
+                    if (cbAutoStartStop.Checked)
+                        _product.StopDataLogging();
+                }
+
+                Logger.WriteInfo($"Finished on:\n {_product.ReportPrintProgress()}");
+
+                _wireCounter += _product.ToolHeads[0].Extruder.Position;
+
+                if (cbArgonValve.Checked)
+                {
+                    Thread.Sleep(2000);                         // Arbitrary wait time for cooling before turning off argon flow
+
+                    cbArgonValve.Invoke((MethodInvoker)delegate ()
                     {
-                        _product.FileName = _product.LayerFileName(CurrentLayer);
+                        cbArgonValve.Checked = false;
+                    });
+                }
 
-                        if (_product.IsAborted)
-                            break;
-
-                        if (cbAutoStartStop.Checked)
-                            _product.StartDataLogging();
-
-                        if (_product.IsPaused)
-                        {
-                            _product.RestartCNC();
-                        }
-                        else
-                        {
-                            _product.StartCNC();
-                        }
-                        bool segmentsRemain = true;
-                        bool isprinting = _product.IsCnCRunning;
-                        int i = 0;
-                        while (isprinting)
-                        {
-                            try
-                            {
-                                if (segmentsRemain)
-                                {
-                                    segmentsRemain = _product.FillBuffer(1000);
-                                }
-
-                                if (_product.IsAborted)
-                                    break;
-
-                                if ((i & 1) == 1)
-                                {
-                                    Logger.WriteDebug($"{(_product as IAgitoProduct)?.ReportExtruderRegisters(_product.ToolHeads[0].Extruder as AgitoExtruder)}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
-                                    Logger.WriteInfo(_product.ReportPrintProgress());
-                                }
-                                i = (i + 1) % 60; //Log every minute
-                                //if (i == 0)
-                                //{
-                                //    Logger.WriteInfo($"{_product.ReportPrintProgress()}");
-                                //}
-                                isprinting = _product.IsCnCRunning;
-
-
-                                Thread.Sleep(_product.CncSettings.PrintLoopPeriod ?? 1000);
-                            }
-                            catch (Exception ex)
-                            {
-                                Logger.WriteError($"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}");
-                                if (cbAutoStartStop.Checked)
-                                    _product.StopDataLogging();
-                            }
-                        }
-
-                        this.Invoke((Action)(() =>
-                        {
-                            tbarLaserOverride.Value = (int)_product.Laser.PowerOverride;
-                        }));
-
-                        Logger.WriteDebug($"{(_product as IAgitoProduct).ReportExtruderRegisters(_product.ToolHeads[0].Extruder as AgitoExtruder)}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
-
-                        _product.StopCNC();
-
-                        if (CurrentLayer != LayerCount && !_product.IsAborted && !_product.CheckAxesErrors())
-                        {
-                            _product.AdjustZOffset();
-
-                            this.Invoke((Action)(() =>
-                            {
-                                tbT0offsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F3}";
-                                tbT0offsetZ?.Update();
-                            }));
-                        }
-
-                        CurrentLayer++;
-
-                        // Put things in here that need to happen on exiting a print.
-                        if (cbAutoStartStop.Checked)
-                            _product.StopDataLogging();
-                    }
-
-                    Logger.WriteInfo($"Finished on:\n {_product.ReportPrintProgress()}");
-
-                    _wireCounter += _product.ToolHeads[0].Extruder.Position;
-
-                    if (cbArgonValve.Checked)
-                    {
-                        Thread.Sleep(2000);                         // Arbitrary wait time for cooling before turning off argon flow
-
-                        cbArgonValve.Invoke((MethodInvoker)delegate ()
-                        {
-                            cbArgonValve.Checked = false;
-                        });
-                    }
-
-                });
-            }
+            });
         }
 
         private void Pause()
@@ -661,10 +656,6 @@ namespace Essentium3D.AgitoHMI
 
         }
 
-        private void DisableAllHozzles()
-        {
-            MessageBox.Show("No heaters available on this product");
-        }
 
         private void EnableUIButtons(bool enableDisable)
         {
