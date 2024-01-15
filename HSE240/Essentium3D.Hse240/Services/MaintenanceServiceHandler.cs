@@ -189,8 +189,13 @@ namespace Essentium3D.Hse240.Services
 
                 if (_hseBase.EnableHighVoltage())
                 {
+
                     if (hse.IsHVEnabled && hse.IsHomed && hse.IsCommutated)
                     {
+
+                        _hseBase.ResetAxes(); //SD-2560 Axis need to clear error before exiting
+                        if(_hseBase.GetAxesFault()) // Missing to add information about axes
+                            throw new EssentiumHSE240Exception(70022);
                         if (hse.IsPaused)
                             TriggerState(MainTrigger.EXIT_MAINTENANCE);
                         else
@@ -201,7 +206,7 @@ namespace Essentium3D.Hse240.Services
                         return;
                     }
 
-                    TriggerState(MainTrigger.ENABLE_HV);
+                    TriggerState(MainTrigger.ENABLE_HV); //TODO: Check if possible to bypass Pause state
                 }
                
                 //TODO: Service should return that is not possible to enable
