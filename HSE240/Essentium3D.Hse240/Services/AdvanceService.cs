@@ -305,20 +305,17 @@ namespace Essentium3D.Hse240.Services
 
         public async Task setInnerBedTemperature(double SetTemperature)
         {
-            if(_controller is IHse240)
-            {
-                _controller.SetChamberTemperature(SetTemperature);
-                return;
-            }
-            //var heater = _controller.HardwareDevices.Single<InnerBedHeater>();
-            //heater.Setpoint = SetTemperature;
+            var heater = _controller.HardwareDevices.Single<InnerBedHeater>();
+            heater.Setpoint = SetTemperature;
         }
 
         public async Task setOuterBedTemperature(double SetTemperature)
         {
-            // Bypass call if HSE 240
             if (_controller is IHse240)
+            {
+                _controller.SetChamberTemperature(SetTemperature);
                 return;
+            }
             var heater = _controller.HardwareDevices.Single<OuterBedHeater>();
             heater.Setpoint = SetTemperature;
         }
@@ -335,6 +332,9 @@ namespace Essentium3D.Hse240.Services
 
         public async Task setChamberHeater2Temperature(double SetTemperature)
         {
+            // Bypass call if HSE 240
+            if (_controller is IHse240)
+                return;
             var heater = _controller.HardwareDevices.Single<InfraredHeater2>();
             heater.Setpoint = SetTemperature;
         }
