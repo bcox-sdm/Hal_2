@@ -20,17 +20,28 @@ using System.Linq;
 using System.Threading.Tasks;
 using Canister = Essentium3D.Hardware.Models.Canister;
 using DB = Essentium3D.Storage.Model.MaterialManagment;
+using Stateless;
+using Essentium3D.Hse240.Error;
+using System.Reactive;
+using Essentium3D.Storage.Model.PrinterStatus;
+using Essentium3D.Hse240.Models.Observers;
 
 namespace Essentium3D.Hse240.Services
 {
-    public class AdvanceService : DeviceBase, IAdvanceService, IDescribe
+    public class AdvanceService : ServiceValidator, IAdvanceService, IDescribe
     {
         private readonly IHse240 _controller;
         private readonly IServiceProvider _serviceProvider;
         private readonly IMaterialConfigurationService _materialConfigurationService;
         private readonly IRepository<DB.PrinterModel> _repositoryPrinterModel;
 
-        public AdvanceService(IHse240 controller, IServiceProvider serviceProvider, IMaterialConfigurationService materialConfigurationService, IRepository<DB.PrinterModel> repositoryPrinterModel)
+        public AdvanceService(IHse240 controller, IServiceProvider serviceProvider,
+                                IMaterialConfigurationService materialConfigurationService, 
+                                IRepository<DB.PrinterModel> repositoryPrinterModel,
+                                StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository
+                                , ObserversList observer)
+
+        : base(stateMachine, repository, observer)
         {
             _controller = controller;
             _materialConfigurationService= materialConfigurationService;
@@ -45,6 +56,11 @@ namespace Essentium3D.Hse240.Services
         #region Jog
         public async Task Extrude(double Velocity, double Distance, int toolHeadID)
         {
+            if (GetCurrentState() == MainState.PRINTING)
+            {
+                throw new EssentiumHSE240Exception(70001);
+            }
+
             var hse240 = _controller as IHse240;
 
             if (_controller.ActiveToolHeadId != toolHeadID)
@@ -95,12 +111,24 @@ namespace Essentium3D.Hse240.Services
 
         public async Task Jog(JogDirection jogDirection, double Distance)
         {
+
+            if (GetCurrentState() == MainState.PRINTING)
+            {
+                throw new EssentiumHSE240Exception(70001);
+            }
+
             AxisId id = getAgisxID(jogDirection);
             Directions direction = getDirections(jogDirection);
             await _controller.JogDistance(id, direction, Distance);
         }
         public async Task Home(HomeAxis homeAxis)
         {
+
+            if (GetCurrentState() == MainState.PRINTING)
+            {
+                throw new EssentiumHSE240Exception(70001);
+            }
+
             switch (homeAxis)
             {
                 case HomeAxis.X:
@@ -122,6 +150,11 @@ namespace Essentium3D.Hse240.Services
         }
         public async Task MoveToPosition(double X, double Y, double Z)
         {
+
+            if (GetCurrentState() == MainState.PRINTING)
+            {
+                throw new EssentiumHSE240Exception(70001);
+            }
             _controller.MoveToPoint(X, Y, Z);
             while (_controller.ToolHeads[0].IsInMotion)
             {
@@ -131,6 +164,11 @@ namespace Essentium3D.Hse240.Services
 
         public async Task Retract(double Velocity, double Distance, int toolHeadID)
         {
+
+            if (GetCurrentState() == MainState.PRINTING)
+            {
+                throw new EssentiumHSE240Exception(70001);
+            }
             var hse240 = _controller as IHse240;
             if (_controller.ActiveToolHeadId != toolHeadID)
             {
@@ -154,6 +192,11 @@ namespace Essentium3D.Hse240.Services
 
         public async Task UpdateT1Offset(double ammount, bool isIncrement)
         {
+
+            if (GetCurrentState() == MainState.PRINTING)
+            {
+                throw new EssentiumHSE240Exception(70001);
+            }
             var offset = _controller.ToolHeads[1].Offsets[2];
             offset = isIncrement ? offset + ammount : offset - ammount;
             _controller.ToolHeads[1].Offsets[2] = offset;
@@ -163,6 +206,11 @@ namespace Essentium3D.Hse240.Services
 
         public async Task UpdateT1YOffset(double ammount, bool isIncrement)
         {
+
+            if (GetCurrentState() == MainState.PRINTING)
+            {
+                throw new EssentiumHSE240Exception(70001);
+            }
             var offset = _controller.ToolHeads[1].Offsets[1];
             offset = isIncrement ? offset + ammount : offset - ammount;
             _controller.ToolHeads[1].Offsets[1] = offset;
@@ -172,6 +220,11 @@ namespace Essentium3D.Hse240.Services
 
         public async Task UpdateT1XOffset(double ammount, bool isIncrement)
         {
+
+            if (GetCurrentState() == MainState.PRINTING)
+            {
+                throw new EssentiumHSE240Exception(70001);
+            }
             var offset = _controller.ToolHeads[1].Offsets[0];
             offset = isIncrement ? offset + ammount : offset - ammount;
             _controller.ToolHeads[1].Offsets[0] = offset;
@@ -181,6 +234,11 @@ namespace Essentium3D.Hse240.Services
 
         public async Task ForceZposition(double newPosition)
         {
+
+            if (GetCurrentState() == MainState.PRINTING)
+            {
+                throw new EssentiumHSE240Exception(70001);
+            }
             if (_controller.IsConnected)
             {
                 var z = _controller.CurrentToolHead.Z;
@@ -253,18 +311,30 @@ namespace Essentium3D.Hse240.Services
 
         public async Task setOuterBedTemperature(double SetTemperature)
         {
+            if (_controller is IHse240)
+            {
+                _controller.SetChamberTemperature(SetTemperature);
+                return;
+            }
             var heater = _controller.HardwareDevices.Single<OuterBedHeater>();
             heater.Setpoint = SetTemperature;
         }
 
         public async Task setChamberHeater1Temperature(double SetTemperature)
         {
+
+            // Bypass call if HSE 240
+            if (_controller is IHse240)
+                return;
             var heater = _controller.HardwareDevices.Single<InfraredHeater1>();
             heater.Setpoint = SetTemperature;
         }
 
         public async Task setChamberHeater2Temperature(double SetTemperature)
         {
+            // Bypass call if HSE 240
+            if (_controller is IHse240)
+                return;
             var heater = _controller.HardwareDevices.Single<InfraredHeater2>();
             heater.Setpoint = SetTemperature;
         }
@@ -318,6 +388,11 @@ namespace Essentium3D.Hse240.Services
         #region Swap Toolhead
 
         public async Task SwapToolhead(int ToolHead, bool TouchMode) {
+
+            if (GetCurrentState() == MainState.PRINTING)
+            {
+                throw new EssentiumHSE240Exception(70001);
+            }
             var TouchModeEnum = TouchMode ? SwapToolheadMode.TOUCH_MODE : SwapToolheadMode.PRINT_MODE;
             var toolHeadID = ToolHead;
             _controller.SwapToolhead(toolHeadID, TouchModeEnum);
@@ -326,12 +401,20 @@ namespace Essentium3D.Hse240.Services
 
         public async Task Park()
         {
+            if (GetCurrentState() == MainState.PRINTING)
+            {
+                throw new EssentiumHSE240Exception(70001);
+            }
             _controller.Park();
 
         }
 
         public async Task Wipe(int mode) {
 
+            if (GetCurrentState() != MainState.PRINTING)
+            {
+                throw new EssentiumHSE240Exception(70001);
+            }
             var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
 
             var toolHead = printer.ToolHeads.Where(D => D.Index == _controller.ActiveToolHeadId).FirstOrDefault();
@@ -414,6 +497,7 @@ namespace Essentium3D.Hse240.Services
             }
             return null;
         }
+
 
         #endregion
     }
