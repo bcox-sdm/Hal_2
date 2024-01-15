@@ -66,8 +66,8 @@
                 <Label Grid.Row="0" Grid.Column="2" FontWeight="Bold" HorizontalAlignment="Center" >Setpoint</Label>
                 <local:ScrollSelection Grid.Column="2" Grid.Row="1" HorizontalAlignment="Center" Value="{Binding InnerBedHeaterSetpoint}" MinValue="0" MaxValue="200" Increments="5" CommandEvent="{Binding InnerBedHeaterSetTemp}"/>
                 <local:ScrollSelection Grid.Column="2" Grid.Row="2" HorizontalAlignment="Center" Value="{Binding OuterBedHeaterSetpoint}" MinValue="0" MaxValue="200" Increments="5" CommandEvent="{Binding OuterBedHeaterSetTemp}"/>
-                <local:ScrollSelection Grid.Column="2" Grid.Row="3" HorizontalAlignment="Center" Value="{Binding InfraredHeater1Setpoint}" MinValue="0" MaxValue="200" Increments="5" CommandEvent="{Binding Infrared1HeaterSetTemp}" IsEnabled="False"/>
-                <local:ScrollSelection Grid.Column="2" Grid.Row="4" HorizontalAlignment="Center" Value="{Binding InfraredHeater2Setpoint}" MinValue="0" MaxValue="200" Increments="5" CommandEvent="{Binding Infrared2HeaterSetTemp}" IsEnabled="False"/>
+                <Label Grid.Column="2" Grid.Row="3" HorizontalAlignment="Right" Content="{Binding InfraredHeater1Setpoint}" />
+                <Label Grid.Column="2" Grid.Row="4" HorizontalAlignment="Right" Content="{Binding InfraredHeater2Setpoint}" />
                 <Label Grid.Row="0" Grid.Column="3" FontWeight="Bold" HorizontalAlignment="Center" >Current Temperature</Label>
                 <Label Content="{Binding InnerBedHeaterTemperature, Mode=OneWay,StringFormat=N2}" ContentStringFormat="F1" Grid.Column="3" Grid.Row="1" HorizontalAlignment="Center" />
                 <Label Content="{Binding OuterBedHeaterTemperature, Mode=OneWay,StringFormat=N2}"  ContentStringFormat="F1" Grid.Column="3" Grid.Row="2" HorizontalAlignment="Center" />
