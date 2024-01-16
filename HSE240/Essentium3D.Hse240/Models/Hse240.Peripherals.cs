@@ -619,12 +619,18 @@ namespace Essentium3D.Hse240.Models
         /// <returns></returns>
         public bool CanisterLoad(int canisterNum, CancellationToken cancellationToken)
         {
+            SmartFeeder.TorqueErrorDetected -= InitiateTorqueErrorRecovery;
             SmartFeeder.TorqueErrorDetected += InitiateTorqueErrorRecovery;
 
             // Initiate new instance of cancellation token in each loop cycle
             ctSourceCanister[canisterNum] = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
             var ct = ctSourceCanister[canisterNum].Token;
+
+
+            SmartFeeder.ResetMotor(canisterNum);
+
+            Thread.Sleep(500);
 
             var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
             //int thID = GetToolheadFromCanister(canisterNum); // Currently not used in CanisterLoad
@@ -757,6 +763,12 @@ namespace Essentium3D.Hse240.Models
             SmartFeeder.TorqueErrorDetected += InitiateTorqueErrorRecovery;
 
             var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}");
+
+            SmartFeeder.ResetMotor(canisterNum);
+
+            SmartFeeder.CanHandleTorqueError = true;
+
+            Thread.Sleep(500);
 
             // Try to UnLoad canister
             if (!SmartFeeder.Unload(canisterNum, CanisterJogSpeed))
