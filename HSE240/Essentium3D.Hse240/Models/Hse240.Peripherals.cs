@@ -753,14 +753,12 @@ namespace Essentium3D.Hse240.Models
 
             var ct = ctSourceCanister[canisterNum].Token;
 
+            SmartFeeder.TorqueErrorDetected -= InitiateTorqueErrorRecovery;
             SmartFeeder.TorqueErrorDetected += InitiateTorqueErrorRecovery;
 
             var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}");
 
-            int thID = GetToolheadFromCanister(canisterNum);
-
-
-            // Try to Load canister
+            // Try to UnLoad canister
             if (!SmartFeeder.Unload(canisterNum, CanisterJogSpeed))
             {
                 var error = CanisterGenericError(canisterNum, "Canister could not Unload");
@@ -768,10 +766,12 @@ namespace Essentium3D.Hse240.Models
                 return false;
             }
 
+            Thread.Sleep(50); // Wait to receive unload command on feeder
+
             // Wait for canister to unload
             var task = Task.Run(async () =>
             {
-                while (GetCanisterState(canisterNum) != CanisterState.Empty)
+                while (GetCanisterState(canisterNum) == CanisterState.Unloading)
                 {
                     if (ct.IsCancellationRequested)
                     {
@@ -788,7 +788,7 @@ namespace Essentium3D.Hse240.Models
 
             if (!task.Wait(config.UnLoadTimeOut * 1000))
             {
-                SmartFeeder.Stop(canisterNum);
+                CanisterStop(canisterNum);
                 var error = CanisterGenericError(canisterNum, "Unload Timeout");
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_LOAD_TIMEOUT, ModelNameConversions.Canister(canisterNum), error));
                 return false;
@@ -796,7 +796,7 @@ namespace Essentium3D.Hse240.Models
 
             ctSourceCanister[canisterNum]?.Dispose();
             ctSourceCanister[canisterNum] = null;
-            return true;
+            return GetCanisterState(canisterNum) == CanisterState.Empty;
         }
 
         public void CanisterJog(int canisterNum, Directions direction)
