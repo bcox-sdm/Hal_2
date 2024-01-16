@@ -1023,6 +1023,8 @@ namespace Essentium3D.Hse240.Models
             _alarmsMonitor.OnCycleEnded += AlarmMonitor.DoMonitorActions;
 
             TurnOnOffDryer1(true);
+            ActiveToolHeadId = SwapAxis.ActiveHead;
+            //TODO: Find a wayt to check if touch or print mode
 
             //Send Current Values 
             CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.T1ZOffset, new DoubleArgs() { D = ToolHeads[1].Offsets[2] }));
