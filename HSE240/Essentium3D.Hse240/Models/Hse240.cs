@@ -574,7 +574,8 @@ namespace Essentium3D.Hse240.Models
             }
 
             //Reset Watchdog
-            Messenger101.SetRegister<int>(Registers240.Controller101.WATCHDOG_COUNTER, 0);
+            if(Controllers.All(c => IsConnected))
+                Messenger101.SetRegister<int>(Registers240.Controller101.WATCHDOG_COUNTER, 0);
 
             // Check Connectivity
 

@@ -766,12 +766,14 @@ namespace Essentium3D.Hse240.Models
                 return false;
             }
 
-            Thread.Sleep(50); // Wait to receive unload command on feeder
 
             // Wait for canister to unload
             var task = Task.Run(async () =>
             {
-                while (GetCanisterState(canisterNum) == CanisterState.Unloading)
+
+                Thread.Sleep(1000); // Wait to receive unload command on feeder
+                var canisterState = GetCanisterState(canisterNum);
+                while (canisterState == CanisterState.Unloading)
                 {
                     if (ct.IsCancellationRequested)
                     {
@@ -783,6 +785,7 @@ namespace Essentium3D.Hse240.Models
                         return;
                     }
                     await Task.Delay(500);
+                    canisterState = GetCanisterState(canisterNum);
                 }
             }, ct);
 
@@ -791,11 +794,19 @@ namespace Essentium3D.Hse240.Models
                 CanisterStop(canisterNum);
                 var error = CanisterGenericError(canisterNum, "Unload Timeout");
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_LOAD_TIMEOUT, ModelNameConversions.Canister(canisterNum), error));
+
+                ctSourceCanister[canisterNum]?.Dispose();
+                ctSourceCanister[canisterNum] = null;
                 return false;
             }
 
+            if (GetCanisterState(canisterNum) != CanisterState.Empty)
+                CanisterStop(canisterNum);
+
             ctSourceCanister[canisterNum]?.Dispose();
             ctSourceCanister[canisterNum] = null;
+
+
             return GetCanisterState(canisterNum) == CanisterState.Empty;
         }
 
