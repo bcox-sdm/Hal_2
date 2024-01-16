@@ -2,7 +2,9 @@
 using NLog.Fluent;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
@@ -20,11 +22,22 @@ namespace Essentium3D.Hse240.TestHMI.UserControls
     /// <summary>
     /// Interaction logic for ScrollSelection.xaml
     /// </summary>
-    public partial class ScrollSelection : UserControl
+    public partial class ScrollSelection : UserControl , INotifyPropertyChanged
     {
         public ScrollSelection()
         {
             InitializeComponent();
+        }
+
+        public new event PropertyChangedEventHandler? PropertyChanged;
+
+        /// <summary>
+        /// Raises this object's PropertyChanged event.
+        /// </summary>
+        /// <param name="propertyName">The property that has a new value.</param>
+        protected virtual void NotifyPropertyChanged([CallerMemberName] string propertyName = null)
+        {
+            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
         public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
@@ -83,6 +96,7 @@ namespace Essentium3D.Hse240.TestHMI.UserControls
                         value = MaxValue.Value;
                     }
                 }
+                NotifyPropertyChanged("Value");
                 SetValue(ValueProperty, value);
                 bool isDistinc = _Value != value;
                 _Value = value;
