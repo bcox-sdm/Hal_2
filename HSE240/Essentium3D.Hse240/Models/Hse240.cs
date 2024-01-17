@@ -1057,6 +1057,22 @@ namespace Essentium3D.Hse240.Models
 
             return true;
         }
+
+        public sealed override void Recover()
+        {
+            if (Controller101.UPManager.ProgStateAll != ProgStat.RUNNING)
+            {
+                Logger.WriteDebug("User Program Error Detected. Resetting User Program Error...");
+
+                this.ResetControllerPrograms();
+            }
+            CloseSafetyRelay();
+            MainAxes.ForEach(a => a.Reset());
+            MainAxes.ForEach(a => a.MotionMode = MotionModeType.PTP);
+            Heaters.ForEach(h => h.Reset());
+            Heaters.ForEach(h => h.Disable());
+            IsAborted = false;
+        }
         #endregion Machine Methods
 
         #region Calibration Methods
