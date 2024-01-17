@@ -411,7 +411,8 @@ namespace Essentium3D.Hse240.Services
 
         public async Task Wipe(int mode) {
 
-            if (GetCurrentState() != PrinterStates.TakeLikePrinting)
+
+            if (GetCurrentState() == PrinterStates.TakeLikePrinting)
             {
                 throw new EssentiumHSE240Exception(70001);
             }

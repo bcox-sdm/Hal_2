@@ -34,6 +34,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _HomeXY = new DelegateCommand(async p => await HomeMethod(API.gRPC.HomeAxis.Xy), (object o) => true);
             _HomeAll = new DelegateCommand(async p => await HomeMethod(API.gRPC.HomeAxis.All), (object o) => true);
 
+
+            _Park = new DelegateCommand(async p => await ParkMethod(), (object o) => true);
+            _WipeBlade = new DelegateCommand(async p => await WipeMethod(API.gRPC.WipeOptionsEnum.Blade), (object o) => true);
+            _WipeBrush = new DelegateCommand(async p => await WipeMethod(API.gRPC.WipeOptionsEnum.Brush), (object o) => true);
+            _WipeBoth = new DelegateCommand(async p => await WipeMethod(API.gRPC.WipeOptionsEnum.Both), (object o) => true);
+
             _MovetoPoint = new DelegateCommand(async p => await MoveToPointMethod(), (object o) => true);
             _Extrude = new DelegateCommand(async p => await ExtrudeMethod(), (object o) => true);
             _Retract = new DelegateCommand(async p => await RetractMethod(), (object o) => true);
@@ -113,6 +119,18 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public ICommand HomeAll => _HomeAll;
         private DelegateCommand _HomeAll;
+
+        public ICommand Park => _Park;
+        private DelegateCommand _Park;
+
+        public ICommand WipeBlade => _WipeBlade;
+        private DelegateCommand _WipeBlade;
+
+        public ICommand WipeBrush => _WipeBrush;
+        private DelegateCommand _WipeBrush;
+
+        public ICommand WipeBoth => _WipeBoth;
+        private DelegateCommand _WipeBoth;
 
         public ICommand MovetoPoint => _MovetoPoint;
         private DelegateCommand _MovetoPoint;
@@ -371,7 +389,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private bool ValidateIsSomethingRunning()
         {
-            return Jogging is not null || Homing is not null || MoveToPoint is not null || Extruding is not null || Retracting is not null;
+            return Jogging is not null || Homing is not null || MoveToPoint is not null || Extruding is not null || Retracting is not null || Wiping is not null;
         }
 
         Grpc.Core.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty> Jogging;
@@ -393,7 +411,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             Jogging = null;
         }
 
-
         Grpc.Core.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty> Homing;
         public async Task HomeMethod(API.gRPC.HomeAxis Direction)
         {
@@ -408,9 +425,48 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
             catch (Exception ex)
             {
-                _dialogCoordinator.ShowError("Error message", $"Error on Jog:\n {ex.Message}");
+                _dialogCoordinator.ShowError("Error message", $"Error on Home:\n {ex.Message}");
             }
             Homing = null;
+        }
+
+        public async Task ParkMethod()
+        {
+            try
+            {
+                if (ValidateIsSomethingRunning())
+                {
+                    return;
+                }
+                await _advanceServiceClient.ParkAsync(new Google.Protobuf.WellKnownTypes.Empty());
+            }
+            catch (Exception ex)
+            {
+                _dialogCoordinator.ShowError("Error message", $"Error on Jog:\n {ex.Message}");
+            }
+        }
+
+        Grpc.Core.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty> Wiping;
+        public async Task WipeMethod(API.gRPC.WipeOptionsEnum wipeOptions)
+        {
+            try
+            {
+                if (ValidateIsSomethingRunning())
+                {
+                    return;
+                }
+                var wipeCommand = new API.gRPC.WipeMessage()
+                {
+                    Mode = wipeOptions
+                };
+                Wiping =  _advanceServiceClient.WipeAsync(wipeCommand);
+                await Wiping;
+            }
+            catch (Exception ex)
+            {
+                _dialogCoordinator.ShowError("Error message", $"Error on Wipe:\n {ex.Message}");
+            }
+            Wiping = null;
         }
 
         Grpc.Core.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty> MoveToPoint;
