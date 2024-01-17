@@ -389,7 +389,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private bool ValidateIsSomethingRunning()
         {
-            return Jogging is not null || Homing is not null || MoveToPoint is not null || Extruding is not null || Retracting is not null;
+            return Jogging is not null || Homing is not null || MoveToPoint is not null || Extruding is not null || Retracting is not null || Wiping is not null;
         }
 
         Grpc.Core.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty> Jogging;
@@ -446,6 +446,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
         }
 
+        Grpc.Core.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty> Wiping;
         public async Task WipeMethod(API.gRPC.WipeOptionsEnum wipeOptions)
         {
             try
@@ -458,12 +459,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 {
                     Mode = wipeOptions
                 };
-                await _advanceServiceClient.WipeAsync(wipeCommand);
+                Wiping =  _advanceServiceClient.WipeAsync(wipeCommand);
+                await Wiping;
             }
             catch (Exception ex)
             {
                 _dialogCoordinator.ShowError("Error message", $"Error on Wipe:\n {ex.Message}");
             }
+            Wiping = null;
         }
 
         Grpc.Core.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty> MoveToPoint;
