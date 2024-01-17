@@ -40,7 +40,8 @@ namespace Essentium3D.Hse240.Services
                         vacuumBed.VacuumBedSetEnable(false);
                         break;
                     case Internal.Domain.Enums.MainState.CALIBRATING:
-                    case PrinterStates.TakeLikePrinting:
+                    case Internal.Domain.Enums.MainState.PREPARE_TO_PRINTING:
+                    case Internal.Domain.Enums.MainState.PRINTING:
                         vacuumBed.VacuumBedSetEnable(true);
                         var duty =  _materialConfigurationService.GetValueOnToCanister0("VacuumPrintingTime");
                         vacuumBed.VacuumBedSetDutyCycle(duty);

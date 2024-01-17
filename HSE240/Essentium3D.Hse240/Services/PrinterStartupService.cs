@@ -84,7 +84,7 @@ namespace Essentium3D.Hse240.Services
                 throw new EssentiumHSE240Exception(99999);
             }
 
-            if (lastState == PrinterStates.TakeLikePrinting)
+            if (PrinterStates.TakeLikePrinting.HasFlag(lastState))
             {
                 _workflowFlags.IsPrintDisconnected = false;
                 // TODO: ABORT WHILE DEFINE RECOVERING PRINT ROUTINE
