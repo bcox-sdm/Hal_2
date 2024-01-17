@@ -56,7 +56,7 @@ namespace Essentium3D.Hse240.Services
         #region Jog
         public async Task Extrude(double Velocity, double Distance, int toolHeadID)
         {
-            if (GetCurrentState() == MainState.PRINTING)
+            if (PrinterStates.TakeLikePrinting.HasFlag(GetCurrentState()))
             {
                 throw new EssentiumHSE240Exception(70001);
             }
@@ -112,7 +112,7 @@ namespace Essentium3D.Hse240.Services
         public async Task Jog(JogDirection jogDirection, double Distance)
         {
 
-            if (GetCurrentState() == MainState.PRINTING)
+            if (PrinterStates.TakeLikePrinting.HasFlag(GetCurrentState()))
             {
                 throw new EssentiumHSE240Exception(70001);
             }
@@ -124,7 +124,7 @@ namespace Essentium3D.Hse240.Services
         public async Task Home(HomeAxis homeAxis)
         {
 
-            if (GetCurrentState() == MainState.PRINTING)
+            if (PrinterStates.TakeLikePrinting.HasFlag(GetCurrentState()))
             {
                 throw new EssentiumHSE240Exception(70001);
             }
@@ -151,7 +151,7 @@ namespace Essentium3D.Hse240.Services
         public async Task MoveToPosition(double X, double Y, double Z)
         {
 
-            if (GetCurrentState() == MainState.PRINTING)
+            if (PrinterStates.TakeLikePrinting.HasFlag(GetCurrentState()))
             {
                 throw new EssentiumHSE240Exception(70001);
             }
@@ -165,7 +165,7 @@ namespace Essentium3D.Hse240.Services
         public async Task Retract(double Velocity, double Distance, int toolHeadID)
         {
 
-            if (GetCurrentState() == MainState.PRINTING)
+            if (PrinterStates.TakeLikePrinting.HasFlag(GetCurrentState()))
             {
                 throw new EssentiumHSE240Exception(70001);
             }
@@ -193,7 +193,7 @@ namespace Essentium3D.Hse240.Services
         public async Task UpdateT1Offset(double ammount, bool isIncrement)
         {
 
-            if (GetCurrentState() == MainState.PRINTING)
+            if (PrinterStates.TakeLikePrinting.HasFlag(GetCurrentState()))
             {
                 throw new EssentiumHSE240Exception(70001);
             }
@@ -207,7 +207,7 @@ namespace Essentium3D.Hse240.Services
         public async Task UpdateT1YOffset(double ammount, bool isIncrement)
         {
 
-            if (GetCurrentState() == MainState.PRINTING)
+            if (PrinterStates.TakeLikePrinting.HasFlag(GetCurrentState()))
             {
                 throw new EssentiumHSE240Exception(70001);
             }
@@ -221,7 +221,7 @@ namespace Essentium3D.Hse240.Services
         public async Task UpdateT1XOffset(double ammount, bool isIncrement)
         {
 
-            if (GetCurrentState() == MainState.PRINTING)
+            if (PrinterStates.TakeLikePrinting.HasFlag(GetCurrentState()))
             {
                 throw new EssentiumHSE240Exception(70001);
             }
@@ -235,7 +235,7 @@ namespace Essentium3D.Hse240.Services
         public async Task ForceZposition(double newPosition)
         {
 
-            if (GetCurrentState() == MainState.PRINTING)
+            if (PrinterStates.TakeLikePrinting.HasFlag(GetCurrentState()))
             {
                 throw new EssentiumHSE240Exception(70001);
             }
@@ -389,7 +389,7 @@ namespace Essentium3D.Hse240.Services
 
         public async Task SwapToolhead(int ToolHead, bool TouchMode) {
 
-            if (GetCurrentState() == MainState.PRINTING)
+            if (PrinterStates.TakeLikePrinting.HasFlag(GetCurrentState()))
             {
                 throw new EssentiumHSE240Exception(70001);
             }
@@ -401,7 +401,7 @@ namespace Essentium3D.Hse240.Services
 
         public async Task Park()
         {
-            if (GetCurrentState() == MainState.PRINTING)
+            if (PrinterStates.TakeLikePrinting.HasFlag(GetCurrentState()))
             {
                 throw new EssentiumHSE240Exception(70001);
             }
@@ -411,7 +411,8 @@ namespace Essentium3D.Hse240.Services
 
         public async Task Wipe(int mode) {
 
-            if (GetCurrentState() == MainState.PRINTING)
+
+            if (PrinterStates.TakeLikePrinting.HasFlag(GetCurrentState()))
             {
                 throw new EssentiumHSE240Exception(70001);
             }

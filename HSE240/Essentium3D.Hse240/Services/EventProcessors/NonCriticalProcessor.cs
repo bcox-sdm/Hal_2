@@ -68,6 +68,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
         public async Task ProcessEvent(HseEventArgs args)
         {
+            // Here we wont use PrinterStates.TakeLikePrinting because on prepare printer to print we cant pause the process CNC because is not loaded yet
             if (_stateMachine.State == MainState.PRINTING && !ExcludeGoToPauseOnPrinting.Contains(args.ErrorCode))
             {
                 await _PrinteService.Pause();

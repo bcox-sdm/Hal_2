@@ -283,6 +283,8 @@ namespace Essentium3D.Hse240.Services
             StartPrintSetup();
             _controller.StartCNC();
             Task.Run(async () => await PushPrintStatus(cancellationTokenSource.Token, startTime, selectedFile));
+            TriggerState(MainTrigger.READY_TO_PRINT);
+
             await StartPrintingRoutine();
             await WaitUnitlPrintEnd(true);
             await Task.Delay(2000);

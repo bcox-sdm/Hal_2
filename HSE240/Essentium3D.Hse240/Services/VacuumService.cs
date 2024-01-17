@@ -1,6 +1,7 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
 using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -39,6 +40,7 @@ namespace Essentium3D.Hse240.Services
                         vacuumBed.VacuumBedSetEnable(false);
                         break;
                     case Internal.Domain.Enums.MainState.CALIBRATING:
+                    case Internal.Domain.Enums.MainState.PREPARE_TO_PRINTING:
                     case Internal.Domain.Enums.MainState.PRINTING:
                         vacuumBed.VacuumBedSetEnable(true);
                         var duty =  _materialConfigurationService.GetValueOnToCanister0("VacuumPrintingTime");
