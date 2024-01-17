@@ -411,7 +411,7 @@ namespace Essentium3D.Hse240.Services
 
         public async Task Wipe(int mode) {
 
-            if (GetCurrentState() != MainState.PRINTING)
+            if (GetCurrentState() == MainState.PRINTING)
             {
                 throw new EssentiumHSE240Exception(70001);
             }
