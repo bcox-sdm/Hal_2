@@ -34,7 +34,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
         private readonly Mock<IRepository<LastExecutedStatus>> _mockRepository;
         private readonly Mock<IHse240> _mockProductBase;
-        private readonly StateMachine<MainState, MainTrigger> _stateMachine;
+        private readonly IStateMachineIsolated  _stateMachine;
         private readonly Mock<IObserver<StatusUpdate>> _mockObserver;
         private readonly Mock<IWorkflowFlags> _mockWorkflowFlags;
         private readonly Mock<ObserversList> _mockObserversList;
@@ -52,7 +52,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             _mockRepository = new Mock<IRepository<LastExecutedStatus>>();
             _mockProductBase = new Mock<IHse240>();
-            _stateMachine =  SMHse240.Create();
+            _stateMachine = new StateMachineIsolated();
             _mockObserver = new Mock<IObserver<StatusUpdate>>();
             _mockWorkflowFlags = new Mock<IWorkflowFlags>();
             _mockObserversList = new Mock<ObserversList>();

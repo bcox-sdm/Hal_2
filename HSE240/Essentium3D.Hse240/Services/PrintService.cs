@@ -33,7 +33,7 @@ namespace Essentium3D.Hse240.Services
         private readonly IRepository<PreHeatRanges> _repository;
         private readonly IObserver<PreHeatStatus> _observer;
         private readonly IObserver<PrintStatus> _observerPrintStatus;
-        private readonly StateMachine<MainState, MainTrigger> _stateMachine;
+        private readonly IStateMachineIsolated _stateMachine;
         private readonly IHse240Peripherals _ioBoardService;
         private readonly IWorkflowFlags _workflowFlags;
         private readonly IHse240 _controller;
@@ -46,7 +46,7 @@ namespace Essentium3D.Hse240.Services
 
         public PrintService(IRepository<PreHeatRanges> repository,
                ObserversList observersList,
-               StateMachine<MainState, MainTrigger> stateMachine,
+               IStateMachineIsolated stateMachine,
                IRepository<LastExecutedStatus> repositoryLastExecution,
                IHse240Peripherals ioBoardService,
                IWorkflowFlags workflowFlags,

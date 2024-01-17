@@ -38,7 +38,7 @@ namespace Essentium3D.Hse240.Services
         public AdvanceService(IHse240 controller, IServiceProvider serviceProvider,
                                 IMaterialConfigurationService materialConfigurationService, 
                                 IRepository<DB.PrinterModel> repositoryPrinterModel,
-                                StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository
+                                IStateMachineIsolated stateMachine, IRepository<LastExecutedStatus> repository
                                 , ObserversList observer)
 
         : base(stateMachine, repository, observer)

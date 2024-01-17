@@ -3,6 +3,7 @@ using Common.Events;
 using Common.GatedEvents;
 using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Internal.Domain.Enums;
+using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
@@ -14,11 +15,11 @@ namespace Essentium3D.Hse240.Services
 {
     public class ServiceValidator : DeviceBase, IDescribe
     {
-        private readonly StateMachine<MainState, MainTrigger> _stateMachine;
+        private readonly IStateMachineIsolated _stateMachine;
         private readonly IRepository<LastExecutedStatus> _repository;
         private readonly IObserver<StatusUpdate> _observableStatus;
 
-        public ServiceValidator(StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository, ObserversList observableStatus) {
+        public ServiceValidator(IStateMachineIsolated stateMachine, IRepository<LastExecutedStatus> repository, ObserversList observableStatus) {
             _stateMachine = stateMachine;
             _repository = repository;
             _observableStatus = observableStatus.GetObserver<StatusUpdate>();

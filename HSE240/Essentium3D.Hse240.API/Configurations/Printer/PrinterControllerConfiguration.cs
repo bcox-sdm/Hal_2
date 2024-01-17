@@ -41,9 +41,10 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
 
 
             //State Machine
-            var stateMachine = SMHse240.Create();
+    
+            var stateMachine = new StateMachineIsolated();
             stateMachine.Fire(MainTrigger.INITIALIZED);
-            services.AddSingleton<StateMachine<MainState, MainTrigger>>(stateMachine);
+            services.AddSingleton<IStateMachineIsolated>(stateMachine);
 
             //State Services
             services.AddScoped<IPrinterStartupService, PrinterStartupService>();

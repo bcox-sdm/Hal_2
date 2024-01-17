@@ -37,7 +37,7 @@ namespace Essentium3D.Hse240.Services
     public class MaintenanceServiceHandler : ServiceValidator, IMaintenanceService, IDescribe
     {
 
-        private readonly StateMachine<MainState, MainTrigger> _stateMachine;
+        private readonly IStateMachineIsolated _stateMachine;
         private readonly IRepository<LastExecutedStatus> _repository;
         private readonly IRepository<DB.PrinterModel> _repositoryPrinterModel;
         private readonly IRepository<MaintenanceModeTable> _table;
@@ -50,7 +50,7 @@ namespace Essentium3D.Hse240.Services
         private readonly TokenHandler _cancellationTokenSource;
         private readonly IMaterialConfigurationService _materialConfigurationService;
 
-        public MaintenanceServiceHandler(IHseBase hseBase, StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository
+        public MaintenanceServiceHandler(IHseBase hseBase, IStateMachineIsolated stateMachine, IRepository<LastExecutedStatus> repository
                                                     , IRepository<MaintenanceModeTable> maintenanceTable
                                                     , ObserversList observer
                                                     , IWorkflowFlags workflowFlags
