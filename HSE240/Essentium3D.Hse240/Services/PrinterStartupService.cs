@@ -29,14 +29,14 @@ namespace Essentium3D.Hse240.Services
 {
     public class PrinterStartupService : ServiceValidator, IPrinterStartupService
     {
-        private readonly StateMachine<MainState, MainTrigger> _stateMachine;
+        private readonly IStateMachineIsolated _stateMachine;
         private readonly IRepository<LastExecutedStatus> _repository;
         private readonly IObserver<StatusUpdate> _observer;
         private readonly IWorkflowFlags _workflowFlags;
         private readonly IHse240 _controller;
         
 
-        public PrinterStartupService(StateMachine<MainState, MainTrigger> stateMachine
+        public PrinterStartupService(IStateMachineIsolated stateMachine
                                      , IRepository<LastExecutedStatus> repository
                                      , ObserversList observer
                                      , IWorkflowFlags workflowFlags

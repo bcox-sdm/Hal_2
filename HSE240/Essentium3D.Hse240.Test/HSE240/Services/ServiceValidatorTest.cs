@@ -42,7 +42,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         {
             //Arrange 
             ServiceValidator obj ;
-            var stateMachine= new StateMachine<MainState, MainTrigger>(MainState.INITIALIZING);
+            var stateMachine= new StateMachineIsolated();
             var mockRepository =  new Mock<IRepository<LastExecutedStatus>>();
             var mockObserver = new Mock<IObserver<StatusUpdate>>();
 
@@ -59,9 +59,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         {
             //Arrange 
             ServiceValidator obj;
-            var stateMachine = new StateMachine<MainState, MainTrigger>(MainState.INITIALIZING);
+            var stateMachine = new StateMachineIsolated();
             var mockObserver = new Mock<IObserver<StatusUpdate>>();
-            stateMachine.Configure(MainState.INITIALIZING)
+            stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.INITIALIZING);
+            stateMachine.StateMachine.Configure(MainState.INITIALIZING)
                 .Permit(MainTrigger.INITIALIZED, MainState.DISCONNECTED);
             var mockRepository = new Mock<IRepository<LastExecutedStatus>>();
             obj = new ServiceValidator(stateMachine, mockRepository.Object, _mockObserversList.Object);
@@ -81,8 +82,9 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
             ServiceValidator obj;
             var mockObserver = new Mock<IObserver<StatusUpdate>>();
-            var stateMachine = new StateMachine<MainState, MainTrigger>(MainState.INITIALIZING);
-            stateMachine.Configure(MainState.INITIALIZING)
+            var stateMachine = new StateMachineIsolated();
+            stateMachine.StateMachine=  new StateMachine<MainState, MainTrigger>(MainState.INITIALIZING);
+            stateMachine.StateMachine.Configure(MainState.INITIALIZING)
                 .Permit(MainTrigger.INITIALIZED, MainState.DISCONNECTED);
             var mockRepository = new Mock<IRepository<LastExecutedStatus>>();
             obj = new ServiceValidator(stateMachine, mockRepository.Object, _mockObserversList.Object);
@@ -105,8 +107,9 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockObserversList.Setup(S => S.GetObserver<Essentium3D.Internal.Domain.Model.StatusUpdate>()).Returns(mockObservable.Object);
 
             var mockObserver = new Mock<IObserver<StatusUpdate>>();
-            var stateMachine = new StateMachine<MainState, MainTrigger>(MainState.INITIALIZING);
-            stateMachine.Configure(MainState.INITIALIZING)
+            var stateMachine = new StateMachineIsolated();
+            stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.INITIALIZING);
+            stateMachine.StateMachine.Configure(MainState.INITIALIZING)
                 .Permit(MainTrigger.INITIALIZED, MainState.DISCONNECTED);
             var mockRepository = new Mock<IRepository<LastExecutedStatus>>();
             mockRepository.Setup(S => S.DeleteAll());
@@ -135,8 +138,9 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _dbContext.Database.EnsureCreated();
             ServiceValidator obj;
             var mockObserver = new Mock<IObserver<StatusUpdate>>();
-            var stateMachine = new StateMachine<MainState, MainTrigger>(MainState.INITIALIZING);
-            stateMachine.Configure(MainState.INITIALIZING)
+            var stateMachine = new StateMachineIsolated();
+            stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.INITIALIZING);
+            stateMachine.StateMachine.Configure(MainState.INITIALIZING)
                 .Permit(MainTrigger.INITIALIZED, MainState.DISCONNECTED);
             var repository = new GenericRepository<LastExecutedStatus>(_dbContext);
             obj = new ServiceValidator(stateMachine, repository, _mockObserversList.Object);
@@ -160,8 +164,9 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _dbContext.Database.EnsureCreated();
             ServiceValidator obj;
             var mockObserver = new Mock<IObserver<StatusUpdate>>();
-            var stateMachine = new StateMachine<MainState, MainTrigger>(MainState.INITIALIZING);
-            stateMachine.Configure(MainState.INITIALIZING)
+            var stateMachine = new StateMachineIsolated();
+            stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.INITIALIZING);
+            stateMachine.StateMachine.Configure(MainState.INITIALIZING)
                 .Permit(MainTrigger.INITIALIZED, MainState.DISCONNECTED);
             var repository = new GenericRepository<LastExecutedStatus>(_dbContext);
             obj = new ServiceValidator(stateMachine, repository, _mockObserversList.Object);

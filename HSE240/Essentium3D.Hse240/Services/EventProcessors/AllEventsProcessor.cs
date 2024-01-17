@@ -16,20 +16,21 @@ using Common.Events;
 using System.Linq;
 using Essentium3D.Internal.Domain.Error;
 using System.Threading.Tasks;
+using Essentium3D.Internal.Domain.Interfaces.Service;
 
 namespace Essentium3D.Hse240.Services.EventProcessors
 {
     public class AllEventsProcessor : DeviceBase, IDescribe
     {
         private readonly IServiceProvider _serviceProvider;
-        private readonly StateMachine<MainState, MainTrigger> _stateMachine;
+        private readonly IStateMachineIsolated _stateMachine;
         private readonly IObserver<StatusUpdate> _observableStatus;
         private readonly IHse240 _controller;
         private HseEventArgs _latchCriticalError;
         private readonly TokenHandler _cancellationTokenSource;
         public AllEventsProcessor(
                IServiceProvider serviceProvider,
-               StateMachine<MainState, MainTrigger> stateMachine,
+               IStateMachineIsolated stateMachine,
                ObserversList observersList,
                IHse240 controller,
                TokenHandler cancellationTokenSource

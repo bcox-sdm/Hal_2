@@ -22,7 +22,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
     public class CriticalProcessor : DeviceBase, IEventProcessor, IDescribe
     {
 
-        private readonly StateMachine<MainState, MainTrigger> _stateMachine;
+        private readonly IStateMachineIsolated _stateMachine;
         private readonly IObserver<StatusUpdate> _observableStatus;
         private readonly IHse240 _controller;
         private readonly TokenHandler _cancellationTokenSource;
@@ -31,7 +31,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
         private readonly IRepository<PrinterModel> _repository;
         private readonly IRepository<LastExecutedStatus> _repositoryLastStatus;
         public CriticalProcessor(
-               StateMachine<MainState, MainTrigger> stateMachine,
+               IStateMachineIsolated stateMachine,
                ObserversList observersList,
                IHse240 controller,
                TokenHandler cancellationTokenSource,

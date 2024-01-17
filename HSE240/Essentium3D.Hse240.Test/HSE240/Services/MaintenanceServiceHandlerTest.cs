@@ -5,6 +5,7 @@ using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Hse240.Services;
+using Essentium3D.Hse240.StateMachine;
 using Essentium3D.Hse240.Test.Attributes;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Error;
@@ -32,7 +33,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         private readonly Mock<IRepository<LastExecutedStatus>> _mockRepository;
         private readonly Mock<IRepository<MaintenanceModeTable>> _mockRepositoryModes;
         private readonly Mock<IHse240> _mockHse240;
-        private StateMachine<MainState, MainTrigger> _stateMachine;
+        private IStateMachineIsolated _stateMachine;
         private readonly Mock<IObserver<StatusUpdate>> _mockObserver;
         private readonly Mock<IWorkflowFlags> _mockWorkflowFlags;
         private readonly Mock<ObserversList> _mockObserversList;
@@ -64,7 +65,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             _mockRepository = new Mock<IRepository<LastExecutedStatus>>();
             _mockRepositoryModes = new Mock<IRepository<MaintenanceModeTable>>();
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.DISCONNECTED);
+            _stateMachine = new StateMachineIsolated();
             _mockObserver = new Mock<IObserver<StatusUpdate>>();
             _mockWorkflowFlags = new Mock<IWorkflowFlags>();
             _mockHse240 = new Mock<IHse240>();
@@ -105,10 +106,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
 
 
-            _stateMachine.Configure(MainState.STANDBY)
+            _stateMachine.StateMachine.Configure(MainState.STANDBY)
                 .Permit(MainTrigger.GO_TO_MAINTENANCE, MainState.MAINTENANCE);
 
             _mockHse240.Setup(S => S.OpenDoor());
@@ -132,8 +133,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
-            _stateMachine.Configure(MainState.STANDBY)
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
+            _stateMachine.StateMachine.Configure(MainState.STANDBY)
                 .Permit(MainTrigger.GO_TO_MAINTENANCE, MainState.MAINTENANCE);
 
             _mockHse240.Setup(S => S.OpenDoor());
@@ -159,10 +160,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.MAINTENANCE);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.MAINTENANCE);
 
 
-            _stateMachine.Configure(MainState.MAINTENANCE)
+            _stateMachine.StateMachine.Configure(MainState.MAINTENANCE)
                 .Permit(MainTrigger.EXIT_MAINTENANCE, MainState.PAUSED)
                 .Permit(MainTrigger.ENABLE_HV, MainState.ENABLING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
@@ -196,10 +197,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.MAINTENANCE);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.MAINTENANCE);
 
 
-            _stateMachine.Configure(MainState.MAINTENANCE)
+            _stateMachine.StateMachine.Configure(MainState.MAINTENANCE)
                 .Permit(MainTrigger.EXIT_MAINTENANCE, MainState.PAUSED)
                 .Permit(MainTrigger.ENABLE_HV, MainState.ENABLING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
@@ -237,10 +238,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.MAINTENANCE);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.MAINTENANCE);
 
 
-            _stateMachine.Configure(MainState.MAINTENANCE)
+            _stateMachine.StateMachine.Configure(MainState.MAINTENANCE)
                 .Permit(MainTrigger.EXIT_MAINTENANCE, MainState.PAUSED)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
 
@@ -275,10 +276,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.MAINTENANCE);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.MAINTENANCE);
 
 
-            _stateMachine.Configure(MainState.MAINTENANCE)
+            _stateMachine.StateMachine.Configure(MainState.MAINTENANCE)
                 .Permit(MainTrigger.EXIT_MAINTENANCE, MainState.PAUSED)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
 
@@ -318,7 +319,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
                 //Arrange 
                 MaintenanceServiceHandler obj;
 
-                _stateMachine = new StateMachine<MainState, MainTrigger>(state);
+                _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(state);
                 _mockHse240.SetupAllProperties();
                 _mockHse240.Setup(S => S.CloseDoor());
 
@@ -341,10 +342,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.MAINTENANCE);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.MAINTENANCE);
 
 
-            _stateMachine.Configure(MainState.MAINTENANCE)
+            _stateMachine.StateMachine.Configure(MainState.MAINTENANCE)
                 .Permit(MainTrigger.EXIT_MAINTENANCE, MainState.PAUSED)
                 .Permit(MainTrigger.ENABLE_HV, MainState.ENABLING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
@@ -374,7 +375,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
                 //Arrange 
                 MaintenanceServiceHandler obj;
 
-                _stateMachine = new StateMachine<MainState, MainTrigger>(state);
+                _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(state);
                 _mockHse240.SetupAllProperties();
                 _mockHse240.Setup(S => S.OpenDoor());
 
@@ -396,10 +397,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.MAINTENANCE);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.MAINTENANCE);
 
 
-            _stateMachine.Configure(MainState.MAINTENANCE)
+            _stateMachine.StateMachine.Configure(MainState.MAINTENANCE)
                 .Permit(MainTrigger.EXIT_MAINTENANCE, MainState.PAUSED)
                 .Permit(MainTrigger.ENABLE_HV, MainState.ENABLING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
@@ -424,7 +425,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
             _mockHse240.SetupAllProperties();
 
             obj = CreateMaintenanceServiceHandler();
@@ -445,7 +446,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.DISCONNECTED);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.DISCONNECTED);
             _mockHse240.SetupAllProperties();
 
             obj = CreateMaintenanceServiceHandler();
@@ -463,7 +464,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
             _mockHse240.SetupGet(S => S.IsPreHeated).Returns(true);
             _mockHse240.SetupGet(S => S.IsMaterialOk).Returns(true);
             _mockHse240.SetupGet(S => S.IsNozzlesOk).Returns(true);
@@ -481,10 +482,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine(It.IsAny<double?>(), It.IsAny<double?>(), It.IsAny<CancellationToken>())).Returns((0, 0, 0));
             _mockHse240.Setup(S => S.BedMapping(0, It.IsAny<double?>(), It.IsAny<double?>(),It.IsAny<CancellationToken>()));
 
-            _stateMachine.Configure(MainState.CALIBRATING)
+            _stateMachine.StateMachine.Configure(MainState.CALIBRATING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
 
-            _stateMachine.Configure(MainState.STANDBY)
+            _stateMachine.StateMachine.Configure(MainState.STANDBY)
                 .Permit(MainTrigger.CALIBRATE, MainState.CALIBRATING);
 
 
@@ -511,7 +512,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
             _mockHse240.SetupGet(S => S.IsPreHeated).Returns(true);
             _mockHse240.SetupGet(S => S.IsMaterialOk).Returns(true);
             _mockHse240.SetupGet(S => S.IsNozzlesOk).Returns(true);
@@ -529,10 +530,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine(It.IsAny<double?>(), It.IsAny<double?>(), It.IsAny<CancellationToken>())).Returns((0,0,0));
             _mockHse240.Setup(S => S.BedMapping(0, It.IsAny<double?>(), It.IsAny<double?>(), It.IsAny<CancellationToken>()));
 
-            _stateMachine.Configure(MainState.CALIBRATING)
+            _stateMachine.StateMachine.Configure(MainState.CALIBRATING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
 
-            _stateMachine.Configure(MainState.STANDBY)
+            _stateMachine.StateMachine.Configure(MainState.STANDBY)
                 .Permit(MainTrigger.CALIBRATE, MainState.CALIBRATING);
 
 
@@ -550,7 +551,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
             _mockHse240.SetupGet(S => S.IsPreHeated).Returns(true);
             _mockHse240.SetupGet(S => S.IsMaterialOk).Returns(true);
             _mockHse240.SetupGet(S => S.IsNozzlesOk).Returns(true);
@@ -568,10 +569,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine(It.IsAny<double?>(), It.IsAny<double?>(), It.IsAny<CancellationToken>())).Returns((double.NaN, double.NaN, double.NaN));
             _mockHse240.Setup(S => S.BedMapping(0, It.IsAny<double?>(), It.IsAny<double?>(), It.IsAny<CancellationToken>()));
 
-            _stateMachine.Configure(MainState.CALIBRATING)
+            _stateMachine.StateMachine.Configure(MainState.CALIBRATING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
 
-            _stateMachine.Configure(MainState.STANDBY)
+            _stateMachine.StateMachine.Configure(MainState.STANDBY)
                 .Permit(MainTrigger.CALIBRATE, MainState.CALIBRATING);
 
 
@@ -589,9 +590,9 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.CALIBRATING);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.CALIBRATING);
 
-            _stateMachine.Configure(MainState.CALIBRATING)
+            _stateMachine.StateMachine.Configure(MainState.CALIBRATING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
 
 
@@ -610,7 +611,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
             _mockHse240.SetupGet(S => S.IsPreHeated).Returns(false);
             _mockHse240.SetupGet(S => S.IsMaterialOk).Returns(true);
             _mockHse240.SetupGet(S => S.IsNozzlesOk).Returns(true);
@@ -627,10 +628,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine(It.IsAny<double?>(), It.IsAny<double?>(), It.IsAny<CancellationToken>()));
             _mockHse240.Setup(S => S.BedMapping(0, It.IsAny<double?>(), It.IsAny<double?>(), It.IsAny<CancellationToken>()));
 
-            _stateMachine.Configure(MainState.CALIBRATING)
+            _stateMachine.StateMachine.Configure(MainState.CALIBRATING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
 
-            _stateMachine.Configure(MainState.STANDBY)
+            _stateMachine.StateMachine.Configure(MainState.STANDBY)
                 .Permit(MainTrigger.CALIBRATE, MainState.CALIBRATING);
 
 
@@ -649,7 +650,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
             _mockHse240.SetupGet(S => S.IsPreHeated).Returns(true);
             _mockHse240.SetupGet(S => S.IsMaterialOk).Returns(false);
             _mockHse240.SetupGet(S => S.IsNozzlesOk).Returns(true);
@@ -666,10 +667,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine(It.IsAny<double?>(), It.IsAny<double?>(), It.IsAny<CancellationToken>()));
             _mockHse240.Setup(S => S.BedMapping(0, It.IsAny<double?>(), It.IsAny<double?>(), It.IsAny<CancellationToken>()));
 
-            _stateMachine.Configure(MainState.CALIBRATING)
+            _stateMachine.StateMachine.Configure(MainState.CALIBRATING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
 
-            _stateMachine.Configure(MainState.STANDBY)
+            _stateMachine.StateMachine.Configure(MainState.STANDBY)
                 .Permit(MainTrigger.CALIBRATE, MainState.CALIBRATING);
 
 
@@ -688,7 +689,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
             _mockHse240.SetupGet(S => S.IsPreHeated).Returns(true);
             _mockHse240.SetupGet(S => S.IsMaterialOk).Returns(true);
             _mockHse240.SetupGet(S => S.IsNozzlesOk).Returns(false);
@@ -705,10 +706,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine(It.IsAny<double?>(), It.IsAny<double?>(), It.IsAny<CancellationToken>()));
             _mockHse240.Setup(S => S.BedMapping(0, It.IsAny<double?>(), It.IsAny<double?>(), It.IsAny<CancellationToken>()));
 
-            _stateMachine.Configure(MainState.CALIBRATING)
+            _stateMachine.StateMachine.Configure(MainState.CALIBRATING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
 
-            _stateMachine.Configure(MainState.STANDBY)
+            _stateMachine.StateMachine.Configure(MainState.STANDBY)
                 .Permit(MainTrigger.CALIBRATE, MainState.CALIBRATING);
 
 
@@ -727,7 +728,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
             _mockHse240.SetupGet(S => S.IsPreHeated).Returns(true);
             _mockHse240.SetupGet(S => S.IsMaterialOk).Returns(true);
             _mockHse240.SetupGet(S => S.IsNozzlesOk).Returns(true);
@@ -744,10 +745,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine(It.IsAny<double?>(), It.IsAny<double?>(), It.IsAny<CancellationToken>()));
             _mockHse240.Setup(S => S.BedMapping(0, It.IsAny<double?>(), It.IsAny<double?>(), It.IsAny<CancellationToken>()));
 
-            _stateMachine.Configure(MainState.CALIBRATING)
+            _stateMachine.StateMachine.Configure(MainState.CALIBRATING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
 
-            _stateMachine.Configure(MainState.STANDBY)
+            _stateMachine.StateMachine.Configure(MainState.STANDBY)
                 .Permit(MainTrigger.CALIBRATE, MainState.CALIBRATING);
 
 
@@ -766,7 +767,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
             _mockHse240.SetupGet(S => S.IsPreHeated).Returns(true);
             _mockHse240.SetupGet(S => S.IsMaterialOk).Returns(true);
             _mockHse240.SetupGet(S => S.IsNozzlesOk).Returns(true);
@@ -783,10 +784,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine(It.IsAny<double?>(), It.IsAny<double?>(), It.IsAny<CancellationToken>()));
             _mockHse240.Setup(S => S.BedMapping(0, It.IsAny<double?>(), It.IsAny<double?>(), It.IsAny<CancellationToken>()));
 
-            _stateMachine.Configure(MainState.CALIBRATING)
+            _stateMachine.StateMachine.Configure(MainState.CALIBRATING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
 
-            _stateMachine.Configure(MainState.STANDBY)
+            _stateMachine.StateMachine.Configure(MainState.STANDBY)
                 .Permit(MainTrigger.CALIBRATE, MainState.CALIBRATING);
 
 
@@ -805,7 +806,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
             _mockHse240.SetupGet(S => S.IsPreHeated).Returns(true);
             _mockHse240.SetupGet(S => S.IsMaterialOk).Returns(true);
             _mockHse240.SetupGet(S => S.IsNozzlesOk).Returns(true);
@@ -822,10 +823,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine(It.IsAny<double?>(), It.IsAny<double?>(), It.IsAny<CancellationToken>()));
             _mockHse240.Setup(S => S.BedMapping(0, It.IsAny<double?>(), It.IsAny<double?>(), It.IsAny<CancellationToken>()));
 
-            _stateMachine.Configure(MainState.CALIBRATING)
+            _stateMachine.StateMachine.Configure(MainState.CALIBRATING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
 
-            _stateMachine.Configure(MainState.STANDBY)
+            _stateMachine.StateMachine.Configure(MainState.STANDBY)
                 .Permit(MainTrigger.CALIBRATE, MainState.CALIBRATING);
 
 
@@ -845,7 +846,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
 
             double temp = 100;
             _mockHse240.Setup(S => S.SetChamberTemperature(temp));
@@ -865,7 +866,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.DISCONNECTED);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.DISCONNECTED);
 
             double temp = 100;
             _mockHse240.Setup(S => S.SetChamberTemperature(temp));
@@ -885,7 +886,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
 
             double temp = 100;
             _mockHse240.Setup(S => S.SetBedTemperature(temp));
@@ -905,7 +906,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.DISCONNECTED);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.DISCONNECTED);
 
             double temp = 100;
             _mockHse240.Setup(S => S.SetBedTemperature(temp));
@@ -926,7 +927,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
 
             double temp = 100;
             int toolhead = 0;
@@ -950,7 +951,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.DISCONNECTED);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.DISCONNECTED);
 
             double temp = 100;
             int toolhead = 0;
@@ -973,7 +974,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.DISCONNECTED);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.DISCONNECTED);
 
             double temp = 100;
             _mockHse240.Setup(S => S.SetBedTemperature(temp));
@@ -997,7 +998,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             MaintenanceServiceHandler obj;
 
-            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.DISCONNECTED);
+            _stateMachine.StateMachine = new StateMachine<MainState, MainTrigger>(MainState.DISCONNECTED);
 
             double temp = 100;
             _mockHse240.Setup(S => S.SetBedTemperature(temp));
