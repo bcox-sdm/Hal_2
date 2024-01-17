@@ -2,6 +2,7 @@
 using Common.GatedEvents;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -37,7 +38,7 @@ namespace Essentium3D.Hse240.Services
                         yellowLight.SetState(Support.Enumerations.DigitalState.Low);
                         greenLight.SetState(Support.Enumerations.DigitalState.Low);
                         break;
-                    case Internal.Domain.Enums.MainState.PRINTING:
+                    case PrinterStates.TakeLikePrinting:
                         redLight.SetState(Support.Enumerations.DigitalState.Low);
                         yellowLight.SetState(Support.Enumerations.DigitalState.Low);
                         greenLight.SetState(Support.Enumerations.DigitalState.High);

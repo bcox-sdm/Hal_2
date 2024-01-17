@@ -611,7 +611,7 @@ namespace Essentium3D.Hse240.Services
 
         public async Task ReplaceSpool(string Canister, string Material, CancellationToken canToken)
         {
-            if (GetCurrentState() == MainState.PRINTING)
+            if (GetCurrentState() == PrinterStates.TakeLikePrinting)
             {
                 throw new EssentiumHSE240Exception(70001);
             }
@@ -646,7 +646,7 @@ namespace Essentium3D.Hse240.Services
         public async Task UnloadRoutine(string Canister, CancellationToken canToken)
         {
 
-            if (GetCurrentState() == MainState.PRINTING)
+            if (GetCurrentState() == PrinterStates.TakeLikePrinting)
             {
                 throw new EssentiumHSE240Exception(70001);
             }
@@ -792,7 +792,7 @@ namespace Essentium3D.Hse240.Services
         public async Task LoadRoutine(string Canister, CancellationToken canToken, bool Purge = false, bool wipe = true)
         {
 
-            if (GetCurrentState() == MainState.PRINTING)
+            if (GetCurrentState() == PrinterStates.TakeLikePrinting)
             {
                 throw new EssentiumHSE240Exception(70001);
             }
