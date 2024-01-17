@@ -570,6 +570,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             PrintService obj;
             GoToStandByState();
             _stateMachine.Fire(MainTrigger.PRINT);
+            _stateMachine.Fire(MainTrigger.READY_TO_PRINT);
             _mockWorkflowFlags.SetupGet(s => s.IsHomed).Returns(true);
             _mockWorkflowFlags.SetupGet(s => s.IsCalibrated).Returns(true);
 
