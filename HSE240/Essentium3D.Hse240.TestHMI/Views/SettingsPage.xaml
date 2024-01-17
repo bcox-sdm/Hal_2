@@ -119,19 +119,19 @@
 
 
                         <!--Home -->
-                        <Button Grid.Row="0" Grid.Column="3" Margin="97,50,48,165" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeAll}">
+                        <Button Grid.Row="0" Grid.Column="3" Margin="159,50,-14,165" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeAll}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
                                 <TextBlock Text="All" />
                             </StackPanel>
                         </Button>
-                        <Button Grid.Row="0" Grid.Column="3" Margin="97,100,48,115" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeX}">
+                        <Button Grid.Row="0" Grid.Column="3" Margin="159,100,-14,115" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeX}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
                                 <TextBlock Text="X" />
                             </StackPanel>
                         </Button>
-                        <Button Grid.Row="0" Grid.Column="3" Margin="97,150,48,65" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeY}">
+                        <Button Grid.Row="0" Grid.Column="3" Margin="159,150,-14,65" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeY}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
                                 <TextBlock Text="Y" />
@@ -179,6 +179,31 @@
                                 </StackPanel>
                             </Button>
                         </StackPanel>
+                        <Label Content="Wipe" FontWeight="Bold" Margin="70,12,138,209" Grid.Column="3" />
+                        <Button Grid.Row="0" Grid.Column="1" Margin="44,14,185,201" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding Park}" Grid.ColumnSpan="2">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Target" />
+                                <TextBlock Text="Park" />
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Row="0" Grid.Column="3" Margin="35,50,110,164" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding WipeBlade}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Wiper" />
+                                <TextBlock Text="Blade" />
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Row="0" Grid.Column="3" Margin="35,100,110,114" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding WipeBrush}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Margin="4,.5,5,0" Kind="BrushVariant" />
+                                <TextBlock Text="Brush" />
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Row="0" Grid.Column="3" Margin="35,150,110,65" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding WipeBoth}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Both" />
+                            </StackPanel>
+                        </Button>
+                        <Label Content="Home" FontWeight="Bold" Margin="193,12,15,209" Grid.Column="3" />
                     </Grid>
 
 
