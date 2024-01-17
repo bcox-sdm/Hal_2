@@ -40,7 +40,7 @@ namespace Essentium3D.Hse240.Error
             { 70016,"Invalid Nozzle Type" },
             { 70017,"Invalid Material Type" },
             { 70018,"ToolHead already loaded" },
-            { 70019,"ToolHead Safety error" },
+            { 70019,"ToolHead Nozzle Relay Safety error" },
             { 70020,"Unable to unload toolhead" },
             { 70021,"ToolHead is not loaded" },
             { 70022,"Axes have error"  },

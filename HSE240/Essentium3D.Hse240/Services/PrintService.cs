@@ -6,6 +6,7 @@ using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models.Observers;
+using Essentium3D.Hse240.Models;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
@@ -25,6 +26,10 @@ using System.Threading.Tasks;
 using DB = Essentium3D.Storage.Model.MaterialManagment;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Internal.Domain.Error;
+using Essentium3D.Hse240.Models;
+using Essentium3D.Hse.Interfaces.Peripherals;
+using Essentium3D.Hse.Models.Agito;
+using Essentium3D.Support.Extensions;
 
 namespace Essentium3D.Hse240.Services
 {
@@ -185,28 +190,32 @@ namespace Essentium3D.Hse240.Services
 
         public async Task StartPrinting(string selectedFile)
         {
-
+            // Check if is already printing
             if (GetCurrentState() == MainState.PRINTING)
             {
                 await WaitUnitlPrintEnd();
                 return;
             }
 
+            // Check if file exists
             if (!File.Exists(selectedFile))
             {
                 throw new EssentiumHSE240Exception(70101);
             }
 
+            // Check if state machine allows transition to print
             if (!CanTriggerState(MainTrigger.PRINT))
             {
                 throw new EssentiumHSE240Exception(70001);
             }
 
+            // Check is already homed
             if (!_workflowFlags.IsHomed)
             {
                 throw new EssentiumHSE240Exception(70102);
             }
 
+            // Check is already calibrated
             if (!_workflowFlags.IsCalibrated)
             {
                 throw new EssentiumHSE240Exception(70103);
@@ -218,6 +227,10 @@ namespace Essentium3D.Hse240.Services
             {
                 throw new EssentiumHSE240Exception(70104);
             }
+
+            // Check there are no axis errors
+            if(_controller.GetAxesFault() || _controller.ToolHeads.Any(t =>  t.HozzleSafetyStatus.GetState().ToLogicalState()))
+                throw new EssentiumHSE240Exception(70022);
 
             TriggerState(MainTrigger.PRINT);
 
