@@ -5,11 +5,13 @@ namespace Essentium3D.Hse.Interfaces
 {
     public interface IAxis
     {
+        PortId PortId { get; }
         AxisId ID { get; }
         bool IsInMotion { get; }
         public InTargetStatType InTargetStat { get; } //TODO: This is an Agito property not expected to be on all suppliers, need to remove or change
         double Position { get; }
         double Velocity { get; }
+        double JumpVelocity { get; set; }
 
         void MoveAbsolute(double position, double speed);
         void MoveRelative(Directions directions, double distance, double speed);

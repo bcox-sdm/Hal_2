@@ -5,15 +5,13 @@ using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Extensions;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace Essentium3D.Hse.Models.Agito
 {
     public class AgitoMainAxis : Axis, IMainAxis
     {
         public AxisId ID { get; }
-        public IDigitalInput HomeSensor { get; }
+        //bdc public IDigitalInput HomeSensor { get; }
         public double HomePosition { get; set; }
         public Register Reg_SampleMaxLimit { get; set; }
         public Register Reg_StartMaxLimitRoutine { get; set; }
@@ -34,7 +32,7 @@ namespace Essentium3D.Hse.Models.Agito
 
         public AgitoMainAxis(AxisConfiguration configuration, Messenger axisMessenger, AxisId axisId) : base(configuration, axisMessenger)
         {
-            HomeSensor = new AgitoDigitalInput(this, configuration.HomeSensorInput);
+           //bdc HomeSensor = new AgitoDigitalInput(this, configuration.HomeSensorInput);
             HomePosition = configuration.HomePosition;
             ID = axisId;
         }

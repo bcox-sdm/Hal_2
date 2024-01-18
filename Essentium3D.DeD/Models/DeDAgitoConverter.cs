@@ -16,11 +16,10 @@ namespace Essentium3D.DeD.Models
 {
     public class DeDAgitoConverter : AgitoConverterBase
     {
-        public DeDAgitoConverter(List<IToolhead> toolHeads, CncSettingsCommon cncParameters, LaserSettings laserSettings, Dictionary<string, ICode> codes) : base(toolHeads, cncParameters, codes)
+        public DeDAgitoConverter(List<IToolhead> toolHeads, CncSettingsCommon cncParameters, Dictionary<string, ICode> codes) : base(toolHeads, codes)
         {
             _conversionState = new DedConversionState(cncParameters, toolHeads)
             {
-                LaserSettings = laserSettings,
                 LaserMode = Enumerations.LaserMode.DISABLED
             };
         }

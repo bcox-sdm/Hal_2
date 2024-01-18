@@ -598,7 +598,7 @@ namespace Essentium3D.DeD.Models
             // File Conversion
             Logger.WriteDebug("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, ToolHeads.ToList<IToolhead>(), CncSettings, LaserSettings, Codes);
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, ToolHeads.ToList<IToolhead>(), CncSettings, Codes);
 
 
             // Buffer Preparation

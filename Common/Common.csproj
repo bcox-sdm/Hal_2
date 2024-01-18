@@ -101,6 +101,8 @@
     <Compile Include="Config\SerializableSettings.cs" />
     <Compile Include="Config\SerializableSettingsBase.cs" />
     <Compile Include="DeviceBase.cs" />
+    <Compile Include="DigitalInputSetting.cs" />
+    <Compile Include="Events\CNCStartArgs.cs" />
     <Compile Include="Events\ControllerInfoArgs.cs" />
     <Compile Include="MonitorItem.cs" />
     <Compile Include="MonitorItemBase.cs" />

@@ -66,6 +66,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Data\DEDAuxiliaryConstants.cs" />
     <Compile Include="Events\AOIArgs.cs" />
     <Compile Include="Events\AppEvents.cs" />
     <Compile Include="Events\PixelDepthArgs.cs" />

@@ -6,25 +6,24 @@ namespace Common
 {
     public class MonitorItem<T> : MonitorItemBase
     {
-        public int RawValue { get; private set; } = int.MaxValue;   // Force an initial value send
         public T Value { get; private set; }
         private readonly ConversionDelegate ConvertValue;           // Function to run to convert read value to internal stored value
 
         private readonly CreateTaskEventDelegate CreateTaskEvent;  // Function to create a TaskEvent to submit to the event processor to update all models
 
-        public MonitorItem(string controllerName, string MonitorName, string message, ConversionDelegate convertFunc, CreateTaskEventDelegate createTaskEvent = null)
+        public MonitorItem(string controllerName, string monitorName, string message, ConversionDelegate convertFunc, CreateTaskEventDelegate createTaskEvent = null)
         {
-            ControllerName = controllerName;
-            Name = MonitorName;
+            base.ControllerName = controllerName;
+            base.MonitorName = monitorName;
             Message = message;
             ConvertValue = convertFunc;
             CreateTaskEvent = createTaskEvent;
         }
 
-        public MonitorItem(string controllerName, string MonitorName, string Port, string message, ConversionDelegate convertFunc, CreateTaskEventDelegate createTaskEvent = null)
+        public MonitorItem(string controllerName, string monitorName, string Port, string message, ConversionDelegate convertFunc, CreateTaskEventDelegate createTaskEvent = null)
         {
-            ControllerName = controllerName;
-            Name = MonitorName;
+            base.ControllerName = controllerName;
+            base.MonitorName = monitorName;
             Message = Port + message;
             ConvertValue = convertFunc;
             CreateTaskEvent = createTaskEvent;

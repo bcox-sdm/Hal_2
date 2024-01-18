@@ -28,7 +28,7 @@ namespace Essentium3D.Hse.Models.Gcode
 
         public int ComputerBufferSize { get; set; } = 10000;
 
-        public AgitoConverterBase(List<IToolhead> toolHeads, CncSettingsCommon cncParameters, Dictionary<string, ICode> codes) 
+        public AgitoConverterBase(List<IToolhead> toolHeads, Dictionary<string, ICode> codes) 
         {
             ToolHeads = toolHeads;
             _codes = codes;  // Change the pass in to be all inclusive Codes dictionary. Alexi

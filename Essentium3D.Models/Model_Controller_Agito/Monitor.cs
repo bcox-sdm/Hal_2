@@ -1,10 +1,8 @@
 ﻿using Common;
-using Common.Events;
 using Essentium3D.Agito.Core;
 using System.Text;
 using Common.GatedEvents;
 using Model_Controller_Agito.Settings;
-using System.Collections.Generic;
 
 namespace Model_Controller_Agito
 {

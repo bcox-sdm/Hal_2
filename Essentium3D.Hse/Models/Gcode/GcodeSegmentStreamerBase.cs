@@ -3,9 +3,7 @@ using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Domain.Enums;
 using Essentium3D.Gnode;
 using Essentium3D.Hse.Interfaces.Cnc;
-using Essentium3D.Hse.Interfaces.Settings;
 using Essentium3D.Hse.Interfaces.ToolHeads;
-using Essentium3D.Hse.Models.Agito;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -27,7 +25,6 @@ namespace Essentium3D.Hse.Models.Gcode
         private Dictionary<int, Gnode.Gnode> _gnodeBuffer { get; }
         private readonly GnodeFactory _gnodeFactory;
         private readonly CncSettingsCommon _cncParameters;
-        private readonly IBedSettings _bedParameters;
         private readonly List<IToolhead> _toolheads;
         private int _bufSize { get; }
         private int _currentSegment { get; set; }
@@ -51,10 +48,10 @@ namespace Essentium3D.Hse.Models.Gcode
             _gnodeFactory = new GnodeFactory(); //Similar to a GnodeFactory 
             _gnodeFactory.InitializeMachineState();
             //TODO: Need to find a way to initialize specific parameters of the machine state
-            foreach (HseToolheadBase th in toolheads)
+            foreach (var th in toolheads)
             {
                 _gnodeFactory.CreateGnode($"T{th.ID}");
-                _gnodeFactory.CreateGnode($"M205 X{(th.X as AgitoMainAxis).JumpVelocity} Y{(th.Y as AgitoMainAxis).JumpVelocity} Z{(th.Z as AgitoMainAxis).JumpVelocity}");
+                _gnodeFactory.CreateGnode($"M205 X{th.X.JumpVelocity} Y{th.Y.JumpVelocity} Z{th.Z.JumpVelocity}");
                 _gnodeFactory.CreateGnode($"G92 X{th.X.Position} Y{th.Y.Position} Z{th.Z.Position}");
             }
             _gnodeBuffer = new Dictionary<int, Gnode.Gnode>();

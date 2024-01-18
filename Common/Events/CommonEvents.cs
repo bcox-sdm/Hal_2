@@ -13,6 +13,15 @@ namespace Common.Events
 
         public static GatedEventWithArgs<MonitorItemArgs>   MonitorItem;                // Received. Register an item to be monitored
         public static GatedEventWithArgs<ControllerInfoArgs> ControllerInfo;            // Sent with list of initialized controllers
+        public static GatedEventWithArgs<CNCStartArgs>      StartCNC;                   // Start CNC mode with the indicated GcodeSegmentStreamer
+        public static GatedEvent                            RestartCNC;                 // Restart CNC mode
+        public static GatedEventWithArgs<WaitForEventArgs>  WaitForCNC;                 // Wait for CNC printing to complete
+        public static GatedEventWithArgs<BoolArgs>          IsPrinting;
+        public static GatedEventWithArgs<BoolArgs>          IsPaused;
+        public static GatedEventWithArgs<BoolArgs>          AgitoStepMode;              // true - Enable step mode
+        public static GatedEventWithArgs<IntArgs>           AgitoFeedrateOverride;      // 0 - 100 percent feedrate override
+        public static GatedEventWithArgs<BoolArgs>          EnableDataLogging;          // True to enable, false to disable
+
 
         // Hardware Events
 

@@ -8,7 +8,8 @@ namespace Common
     public class MonitorItemDI : MonitorItemBase
     {
         private List<DigitalInput> InputList;
-        private int RawValue = -1;                                  // Force an update at the start
+        private int RawValue = -1;                                  // Raw value of all inputs at this port (all bits)
+                                                                    // Force an update at the start
         private DigitalInput DI;
 
         /// <summary>
@@ -17,14 +18,14 @@ namespace Common
         /// <param name="controllerName"></param>
         /// <param name="MonitorName"></param>
         /// <param name="message"></param>
-        /// <param name="bit"></param>
+        /// <param name="input">Input number, one's based</param>
         /// <param name="createTaskEvent">Function to create a TaskEvent to submit to the event processor to update all models</param>
-        public MonitorItemDI(string controllerName, string MonitorName, string message, int bit, CreateTaskEventDelegate createTaskEvent = null)
+        public MonitorItemDI(string controllerName, string MonitorName, string message, int input, CreateTaskEventDelegate createTaskEvent = null)
         {
             ControllerName = controllerName;
-            Name = MonitorName;
+            base.MonitorName = MonitorName;
             Message = message;
-            DI = new DigitalInput(bit, createTaskEvent);
+            DI = new DigitalInput(input, createTaskEvent);
         }
 
         /// <summary>
@@ -34,14 +35,33 @@ namespace Common
         /// <param name="MonitorName"></param>
         /// <param name="Port"></param>
         /// <param name="message"></param>
-        /// <param name="bit"></param>
+        /// <param name="input">Input number, one's based</param>
         /// <param name="createTaskEvent">Function to create a TaskEvent to submit to the event processor to update all models</param>
-        public MonitorItemDI(string controllerName, string MonitorName, string Port, string message, int bit, CreateTaskEventDelegate createTaskEvent = null)
+        public MonitorItemDI(string controllerName, string MonitorName, string Port, string message, int input, CreateTaskEventDelegate createTaskEvent = null)
         {
             ControllerName = controllerName;
-            Name = MonitorName;
+            base.MonitorName = MonitorName;
             Message = Port + message;
-            var DI = new DigitalInput(bit, createTaskEvent);
+            var DI = new DigitalInput(input, createTaskEvent);
+        }
+
+        /// <summary>
+        /// Digital Input on a specific port
+        /// </summary>
+        /// <param name="controllerName"></param>
+        /// <param name="MonitorName"></param>
+        /// <param name="Port"></param>
+        /// <param name="message"></param>
+        /// <param name="input">Input number, one's based</param>
+        /// <param name="createTaskEvent">Function to create a TaskEvent to submit to the event processor to update all models</param>
+        public MonitorItemDI(string controllerName, DigitalInputSetting ThisInput)
+        {
+            ControllerName = controllerName;
+            MonitorName = ThisInput.MonitorName;
+            Message = ThisInput.Port + "DInPort";
+            var ThisEvent = (GatedEventWithArgs<BoolArgs>)CommonEvents.FindEvent(ThisInput.Name);
+            CreateTaskEventDelegate createTaskEvent = x => new TaskEvent<BoolArgs>(this, ThisEvent, new BoolArgs() { B = x });
+            var DI = new DigitalInput(ThisInput.Input, createTaskEvent);
         }
 
         public override void Update(int RawValue)
@@ -94,9 +114,9 @@ namespace Common
             public int Mask;
             public CreateTaskEventDelegate CreateTaskEvent;
 
-            public DigitalInput(int bit, CreateTaskEventDelegate createTaskEvent) 
+            public DigitalInput(int input, CreateTaskEventDelegate createTaskEvent) 
             {
-                Mask = (1 << bit);
+                Mask = (1 << (input - 1));
                 CreateTaskEvent = createTaskEvent;
             }
         }

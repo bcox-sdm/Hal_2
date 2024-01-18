@@ -5,6 +5,7 @@ using Essentium3D.Agito.Core;
 using Model_Controller_Agito.Settings;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Agito.Core.Features;
+using Google.Protobuf;
 
 namespace Model_Controller_Agito
 {
@@ -12,6 +13,8 @@ namespace Model_Controller_Agito
     {
         PlaceHolder = 1000,
         MonitorNameNotFound = 1001,
+        PrintLoopException = 1002,
+        ImproperPrintInfo = 1003,
     }
 
     public class ControllerAgito : ModelBase
@@ -33,6 +36,7 @@ namespace Model_Controller_Agito
             GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
             GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
+            GatedEventBase.Subscribe(CommonEvents.Abort, AbortHandler);
         }
 
         public void CreateControllers()
@@ -55,41 +59,6 @@ namespace Model_Controller_Agito
             Logger.WriteError($"MessageErrorEvent_101: {error}");
             Logger.WriteError("-----------------------------");
         }
-
-        //public void CreateStatus()
-        //{
-        //    // Load Configuration 
-        //    // Instiate
-        //    ToolHeadStatusList = new List<IToolStatus>();
-
-        //    // create a monitor
-        //    _statusMonitor = new AgitoMonitor(_messengers, _statusSettings.StatusRefreshPeriod);
-        //    _statusMonitor.OnCycleEnded -= StatusMonitor_OnCycleEnded;
-        //    _statusMonitor.OnCycleEnded += StatusMonitor_OnCycleEnded;
-
-        //    _alarmsMonitor = new AgitoMonitor(_messengers, _eventSettingsCommon.EventRefreshPeriod);
-        //    _alarmsMonitor.OnCycleEnded -= CheckAlarms;
-        //    _alarmsMonitor.OnCycleEnded += CheckAlarms;
-
-        //    var controllerWareVersions = new Dictionary<ControllerWareVersions, Version>
-        //    {
-        //        {ControllerWareVersions.Firmware, MinFirmwareVersion },
-        //        {ControllerWareVersions.UserProgram, MinUserProgramVersion }
-        //    };
-
-        //    // Controller Alarms
-        //    for (int i = 0; i < Controllers.Count; i++)
-        //    {
-        //        var controllerAlarm = new AgitoControllerAlarms(Common.Events.ModelNameConversions.Controller(i), Controllers[i], controllerWareVersions);
-
-        //        ControllerAlarmList.Add(controllerAlarm);
-
-        //        _alarmsMonitor.agitoStatusItems.AddRange(controllerAlarm.CreateStatusList());
-        //    }
-
-        //    _statusMonitor.UpdateBulkMessage();
-        //    _alarmsMonitor.UpdateBulkMessage();
-        //}
 
         private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
@@ -240,8 +209,17 @@ namespace Model_Controller_Agito
                 controller.DataLogger.StopUploadTimer();
         }
 
-        protected MainState PrinterState = MainState.INITIALIZING;
+        private void AbortHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            foreach (var ThisController in Controllers)
+            {
+                ThisController.Abort();
+            }
+            Logger.WriteInfo("Aborted");
+            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.IsAborted, new BoolArgs() { B = true }));
+        }
 
+        protected MainState PrinterState = MainState.INITIALIZING;
         private void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
         {
             PrinterState = Args.PrinterState;

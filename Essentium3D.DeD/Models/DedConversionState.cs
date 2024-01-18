@@ -14,6 +14,5 @@ namespace Essentium3D.DeD.Models
         }
 
         public LaserMode LaserMode { get; set; } = LaserMode.DISABLED;
-        public LaserSettings LaserSettings { get; set; }
     }
 }

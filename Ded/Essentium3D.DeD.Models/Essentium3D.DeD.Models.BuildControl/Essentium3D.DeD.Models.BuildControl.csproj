@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
@@ -12,8 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\Common\Common.csproj" />
-    <ProjectReference Include="..\..\..\Essentium3D.DeD\Essentium3D.DeD.csproj" />
-    <ProjectReference Include="..\..\..\Essentium3D.Hse\Essentium3D.Hse.csproj" />
+    <ProjectReference Include="..\..\..\Essentium3D.Models\Device_Controller_Agito\Device_Controller_Agito.csproj" />
     <ProjectReference Include="..\..\CommonApp\CommonApp.csproj" />
   </ItemGroup>
 

@@ -5,11 +5,10 @@ namespace CommonApp.Events
 {
     public static class AppEvents
     {
-        // AgitoController events
-
+        // TooHead events
+        
+        public static GatedEventWithArgs<BoolArgs>          AdjustZOffset;          // True if requested from gui, false if requested from layer printing logic
         public static GatedEventWithArgs<DoubleArgs>        ZOffset;                // Current ZOffset
-        public static GatedEventWithArgs<StringArgs>        StartCNC;               // Start CNC mode with the indicated complete file path
-        public static GatedEventWithArgs<WaitForEventArgs>  WaitForCNC;             // Start CNC mode with the indicated complete file path
 
         // BuildControl Events
 

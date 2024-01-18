@@ -4,6 +4,9 @@ using Common.GatedEvents;
 using CommonApp;
 using CommonApp.Events;
 using Essentium3D.DeD.Models;
+using Essentium3D.DeD.Models.GCode;
+using Essentium3D.Hse.Interfaces.ToolHeads;
+using Essentium3D.Hse.Models.Agito;
 
 namespace Essentium3D.DeD.Models.BuildControl
 {
@@ -13,7 +16,6 @@ namespace Essentium3D.DeD.Models.BuildControl
 
         #region ControllerProperties
 
-        private DeDProduct _product;
 
         #endregion ControllerProperties
 
@@ -22,12 +24,12 @@ namespace Essentium3D.DeD.Models.BuildControl
             Settings = BuildControlSettings.Load(ConfigFile);
 
             GatedEventBase.Subscribe(AppEvents.SelectFile, SelectFileHandler);
-            //bdc GatedEventBase.Subscribe(AppEvents.Print, PrintHandler);
+            GatedEventBase.Subscribe(AppEvents.Print, PrintHandler);
             GatedEventBase.Subscribe(AppEvents.ArgonValveOpen, ArgonValveOpenHandler);
+            GatedEventBase.Subscribe(CommonEvents.IsPaused, IsPausedHandler);
             GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
         }
 
-        /* 
         private int CurrentLayer;
         private void PrintHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
@@ -37,11 +39,12 @@ namespace Essentium3D.DeD.Models.BuildControl
             if (!ArgonValveAlreadyOpen)
                 Thread.Sleep(Settings.GasValveOpenDelay);           // Allow flow to start before starting a print
 
-            _product.StepMode = false;
-            _product.FeedrateOverride = 100;
+            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.AgitoStepMode, new BoolArgs() { B = false },
+                                           new TaskEvent<IntArgs>(this, CommonEvents.AgitoFeedrateOverride, new IntArgs() { I = 100 },
+                                           new TaskEvent<IntArgs>(this, CommonEvents.ActiveToolhead, new IntArgs() { I = 0 }))));
 
-            _product.ActiveToolHeadId = 0;
             CurrentLayer = 1;
+            var ToolHeads = new List<IToolhead>() { Toolhead0 };
 
             Task.Run(() =>
             {
@@ -52,73 +55,37 @@ namespace Essentium3D.DeD.Models.BuildControl
                     if (IsAborted)
                         break;
 
-                    _product.StartDataLogging();
+                    TaskEventBase Task = new TaskEvent<BoolArgs>(this, CommonEvents.AgitoStepMode, new BoolArgs() { B = false },
+                                         new TaskEvent<BoolArgs>(this, CommonEvents.EnableDataLogging, new BoolArgs() { B = true }));
 
                     AutoResetEvent StillPrinting = new AutoResetEvent(false);
-                    if (_product.IsPaused)
+                    if (IsPaused)
                     {
-                        RestartCNC();
+                        Task.AddAsLastTask(new TaskEvent<BaseArgs>(this, CommonEvents.RestartCNC, null,
+                                           new TaskEvent<WaitForEventArgs>(this, CommonEvents.WaitForCNC, new WaitForEventArgs(StillPrinting))));
                     }
                     else
-                    {
-                        CommonEvents.Processor.AddTask(new TaskEvent<StringArgs>(this, AppEvents.StartCNC, new StringArgs() { S = FileToProcess },
-                                                       new TaskEvent<WaitForEventArgs>(this, AppEvents.WaitForCNC, new WaitForEventArgs(StillPrinting))));
-                    }
-                    bool segmentsRemain = true;
-                    bool isprinting = _product.IsCnCRunning;
-                    int i = 0;
-                    while (true)
-                    {
-                        try
-                        {
-                            if (segmentsRemain)
-                            {
-                                segmentsRemain = _product.FillBuffer(1000);
-                            }
-
-                            if (IsAborted)
-                                break;
-
-                            if ((i & 1) == 1)
-                            {
-                                Logger.WriteDebug($"{_product.ReportExtruderRegisters()}");
-                                Logger.WriteInfo(_product.ReportPrintProgress());
-                            }
-                            i = (i + 1) % 60; //Log every minute
-                                              //if (i == 0)
-                                              //{
-                                              //    Logger.WriteInfo($"{_product.ReportPrintProgress()}");
-                                              //}
-                            isprinting = _product.IsCnCRunning;
-
-
-                            Thread.Sleep(_product.CncSettings.PrintLoopPeriod ?? 1000);
-                        }
-                        catch (Exception ex)
-                        {
-                            Logger.WriteError($"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}");
-                            _product.StopDataLogging();
-                        }
+                    { 
+                        GcodeSegmentStreamer PrintInfo = new GcodeSegmentStreamer(FileToProcess, ToolHeads, Settings.CncSettings);
+                        Task.AddAsLastTask(new TaskEvent<CNCStartArgs>(this, CommonEvents.StartCNC, new CNCStartArgs(PrintInfo),
+                                           new TaskEvent<WaitForEventArgs>(this, CommonEvents.WaitForCNC, new WaitForEventArgs(StillPrinting))));
                     }
 
-                    Logger.WriteDebug($"{_product.ReportExtruderRegisters()}");
-
-                    StopCNC();
-
-                    if (CurrentLayer != LayerCount && !IsAborted && !_product.CheckAxesErrors())
+                    if (CurrentLayer != LayerCount && !IsAborted)
                     {
-                        _product.AdjustZOffset();
+                        Task.AddAsLastTask(new TaskEvent<BoolArgs>(this, AppEvents.AdjustZOffset, new BoolArgs() { B = false }));
                     }
+
+                    CommonEvents.Processor.AddTask(Task);
+
 
                     CurrentLayer++;
 
                     // Put things in here that need to happen on exiting a print.
-                   _product.StopDataLogging();
+                    CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.EnableDataLogging, new BoolArgs() { B = false }));
                 }
 
-                Logger.WriteInfo($"Finished on:\n {_product.ReportPrintProgress()}");
-
-                _wireCounter += _product.ToolHeads[0].Extruder.Position;
+                _wireCounter += Toolhead0.Extruder.Position;
 
 
                 if (ArgonValveOpen)
@@ -136,9 +103,11 @@ namespace Essentium3D.DeD.Models.BuildControl
         /// <summary>
         /// AdjustZOffset - Measure part height and set offset from ideal height specified
         /// </summary>
-        public void AdjustZOffset(double ToolOffset = double.MaxValue, bool ManualMeasurement = false)
+        public void AdjustZOffsetHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
-            var CurrentToolHead = _product.CurrentToolHead;
+            // from prior call (double ToolOffset = double.MaxValue, bool ManualMeasurement = false)
+
+            bool ManualMeasurement = Args.B;
 
             if (!IsSynchronized)
             {
@@ -146,16 +115,14 @@ namespace Essentium3D.DeD.Models.BuildControl
                 RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.BlTouch, message));
                 return;
             }
-            if (ToolOffset == double.MaxValue)
-                ToolOffset = CurrentToolHead.Settings.ToolOffset;
 
-            if (CurrentToolHead.IsInMotion)
+            if (Toolhead0.IsInMotion)
                 throw new Exception("Still in motion at beginning");
 
 
-            var SaveX = CurrentToolHead.X.Position;
-            var SaveY = CurrentToolHead.Y.Position;
-            var SaveZ = CurrentToolHead.Z.Position;
+            var SaveX = Toolhead0.X.Position;
+            var SaveY = Toolhead0.Y.Position;
+            var SaveZ = Toolhead0.Z.Position;
 
             try
             {
@@ -163,8 +130,8 @@ namespace Essentium3D.DeD.Models.BuildControl
                 {
                     double[] SamplePoint;
                     SamplePoint = new double[3];
-                    SamplePoint[0] = SaveX - CurrentToolHead.Offsets[0];// Make sample point current position relative to origin
-                    SamplePoint[1] = SaveY - CurrentToolHead.Offsets[1];
+                    SamplePoint[0] = SaveX - Toolhead0.Offsets[0];// Make sample point current position relative to origin
+                    SamplePoint[1] = SaveY - Toolhead0.Offsets[1];
 
                     CalibrationMinZ = SaveZ - 20;                       // Permit larger movement when requested by hand
                     MeasureOneHeight(SamplePoint);
@@ -172,7 +139,7 @@ namespace Essentium3D.DeD.Models.BuildControl
                 else
                 {
                     CalibrationMinZ = SaveZ - 2;                        // Only permit small movement past where it was last printing to avoid collisions.
-                    var SamplePoints = _gcodeSegmentStreamer.SamplingPoint();
+                    var SamplePoints = GcodeSegmentStreamer.SamplingPoint();
                     if (SamplePoints.Count == 0)                        // No printing on that layer, so no need to adjust offset
                         return;
 
@@ -205,7 +172,7 @@ namespace Essentium3D.DeD.Models.BuildControl
 
                 Logger.WriteDebug($"Moving x,y {SaveX:F3}, {SaveY:F3}");
                 _product.CurrentToolHead.X.MoveAbsolute(SaveX, CalibrationSettings.RoutineXYSpeed);
-                CurrentToolHead.Y.MoveAbsolute(SaveY, CalibrationSettings.RoutineXYSpeed);
+                Toolhead0.Y.MoveAbsolute(SaveY, CalibrationSettings.RoutineXYSpeed);
 
                 if (MotionResult(eMotionAxis.X | eMotionAxis.Y))
                     throw new Exception("Error moving back to original position");
@@ -220,21 +187,17 @@ namespace Essentium3D.DeD.Models.BuildControl
 
                 LastPartHeight = PartHeight;
 
-                // Set new z offset for each toolhead
-                foreach (AgitoToolheadBase t in ToolHeads)
-                {
-                    t.Settings.ToolOffset = ToolOffset;
-                    t.Offsets[2] = PartHeight + t.Settings.ToolOffset;
-                    Logger.WriteInfo($"Setting initial offset: {t.Offsets[2]:F3}, ToolOffset:{t.Settings.ToolOffset}, PartHeight: {PartHeight}");
-                    CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.ZOffset, new DoubleArgs() { D = t.Offsets[2] }));
+                // Set new z offset
+                Toolhead0.Offsets[2] = PartHeight + Toolhead0.Settings.ToolOffset;
+                Logger.WriteInfo($"Setting initial offset: {Toolhead0.Offsets[2]:F3}, ToolOffset:{Toolhead0.Settings.ToolOffset}, PartHeight: {PartHeight}");
+                CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.ZOffset, new DoubleArgs() { D = Toolhead0.Offsets[2] }));
 
-                    if (IsAborted)
-                        return;
+                if (IsAborted)
+                    return;
 
-                    t.Z.MoveAbsolute(t.Offsets[2], CalibrationSettings.RoutineZSpeed);
-                    if (MotionResult(eMotionAxis.Z))
-                        throw new Exception("Error moving Z back to start");
-                }
+                Toolhead0.Z.MoveAbsolute(Toolhead0.Offsets[2], CalibrationSettings.RoutineZSpeed);
+                if (MotionResult(eMotionAxis.Z))
+                    throw new Exception("Error moving Z back to start");
             }
             catch (Exception ex)
             {
@@ -255,13 +218,13 @@ namespace Essentium3D.DeD.Models.BuildControl
             if (IsAborted)
                 return false;
 
-            Logger.WriteDebug($"Moving x,y {SamplePoint[0] + CurrentToolHead.Offsets[0] - PartHeightSensorXOffset:F3}, {SamplePoint[1] + CurrentToolHead.Offsets[1] - PartHeightSensorYOffset:F3}");
+            Logger.WriteDebug($"Moving x,y {SamplePoint[0] + Toolhead0.Offsets[0] - PartHeightSensorXOffset:F3}, {SamplePoint[1] + Toolhead0.Offsets[1] - PartHeightSensorYOffset:F3}");
 
             if (IsAborted)
                 return false;
 
-            CurrentToolHead.X.MoveAbsolute(SamplePoint[0] + CurrentToolHead.Offsets[0] - PartHeightSensorXOffset, CalibrationSettings.RoutineXYSpeed);
-            CurrentToolHead.Y.MoveAbsolute(SamplePoint[1] + CurrentToolHead.Offsets[1] - PartHeightSensorYOffset, CalibrationSettings.RoutineXYSpeed);
+            Toolhead0.X.MoveAbsolute(SamplePoint[0] + Toolhead0.Offsets[0] - PartHeightSensorXOffset, Toolhead0.RoutineXYSpeed);
+            Toolhead0.Y.MoveAbsolute(SamplePoint[1] + Toolhead0.Offsets[1] - PartHeightSensorYOffset, CalibrationSettings.RoutineXYSpeed);
             if (MotionResult(eMotionAxis.X | eMotionAxis.Y))
                 throw new Exception("Error moving to touch Sensor");
 
@@ -301,7 +264,7 @@ namespace Essentium3D.DeD.Models.BuildControl
         {
             if (layer == 1)
             {
-                string filename = Path.Combine(_product.ConfigFilePath, $"Commands before first trace.gcode");
+                string filename = Path.Combine(ConfigFilePath, $"Commands before first trace.gcode");
                 FirstTrace = new List<string>();
                 if (File.Exists(filename))
                 {
@@ -316,7 +279,7 @@ namespace Essentium3D.DeD.Models.BuildControl
 
             if (!BeforeCommandsDone)
             {
-                string filename = Path.Combine(_product.ConfigFilePath, $"Layer {layer} commands before each trace.gcode");
+                string filename = Path.Combine(ConfigFilePath, $"Layer {layer} commands before each trace.gcode");
                 if (File.Exists(filename))
                 {
                     BeforeTrace = new List<string>();
@@ -335,7 +298,7 @@ namespace Essentium3D.DeD.Models.BuildControl
 
             if (!AfterCommandsDone)
             {
-                string filename = Path.Combine(_product.ConfigFilePath, $"Layer {layer} commands after each trace.gcode");
+                string filename = Path.Combine(ConfigFilePath, $"Layer {layer} commands after each trace.gcode");
                 if (File.Exists(filename))
                 {
                     AfterTrace = new List<string>();
@@ -480,6 +443,12 @@ namespace Essentium3D.DeD.Models.BuildControl
         private void ArgonValveOpenHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             ArgonValveOpen = Args.B;
+        }
+
+        private bool IsPaused = false;
+        private void IsPausedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            IsPaused = Args.B;
         }
 
         private bool IsAborted = false;

@@ -7,8 +7,9 @@ namespace Common
     public abstract class MonitorItemBase : IDescribe
     {
         public string ControllerName;
-        public string Name;
+        public string MonitorName;
         public string Message;
+        public int RawValue { get; protected set; } = int.MaxValue; // Force an initial value send
 
         public virtual bool AddToMonitor(List<MonitorItemBase> itemList)
         {
@@ -17,9 +18,9 @@ namespace Common
 
         public abstract void Update(int value);
 
-        public string Describe(string Preface = "")
+        public virtual string Describe(string Preface = "")
         {
-            return Preface + "MonitorItemArgs";
+            return Preface + Message;
         }
     }
 }
