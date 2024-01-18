@@ -17,6 +17,7 @@ using Essentium3D.Storage.Context;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Essentium3D.Storage.Repository;
+using Essentium3D.Support.Enumerations;
 using Essentium3D.Support.Interfaces;
 using FluentAssertions;
 using Microsoft.Data.Sqlite;
@@ -473,7 +474,11 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsPaused).Returns(false);
             _mockHse240.SetupGet(S => S.IsAborted).Returns(false);
             _mockHse240.SetupGet(S => S.IsCalibrated).Returns(false);
-
+            var _toolhead = new Mock<IHsehead>();
+            var _status = new Mock<IDigitalInput>();
+            _status.Setup(s => s.GetState()).Returns(DigitalState.Low);
+            _toolhead.SetupGet(S => S.HozzleSafetyStatus).Returns(_status.Object);
+            _mockHse240.Setup(S => S.ToolHeads).Returns(new List<IHsehead>() { _toolhead.Object, _toolhead.Object });
 
             _mockHse240.Setup(S => S.Wipe(0,It.IsAny<double?>(), It.IsAny<double?>(), WipeOptions.Blade)).Returns(true);
             _mockHse240.Setup(S => S.Wipe(1, It.IsAny<double?>(), It.IsAny<double?>(), WipeOptions.Blade)).Returns(true);
@@ -521,7 +526,11 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsPaused).Returns(false);
             _mockHse240.SetupGet(S => S.IsAborted).Returns(false);
             _mockHse240.SetupGet(S => S.IsCalibrated).Returns(false);
-
+            var _toolhead = new Mock<IHsehead>();
+            var _status = new Mock<IDigitalInput>();
+            _status.Setup(s => s.GetState()).Returns(DigitalState.Low);
+            _toolhead.SetupGet(S => S.HozzleSafetyStatus).Returns(_status.Object);
+            _mockHse240.Setup(S => S.ToolHeads).Returns(new List<IHsehead>() { _toolhead.Object, _toolhead.Object });
 
             _mockHse240.Setup(S => S.Wipe(0, It.IsAny<double?>(), It.IsAny<double?>(), WipeOptions.Blade)).Returns(false);
             _mockHse240.Setup(S => S.Wipe(1, It.IsAny<double?>(), It.IsAny<double?>(), WipeOptions.Blade)).Returns(false);
@@ -560,6 +569,11 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsPaused).Returns(false);
             _mockHse240.SetupGet(S => S.IsAborted).Returns(false);
             _mockHse240.SetupGet(S => S.IsCalibrated).Returns(false);
+            var _toolhead = new Mock<IHsehead>();
+            var _status = new Mock<IDigitalInput>();
+            _status.Setup(s => s.GetState()).Returns(DigitalState.Low);
+            _toolhead.SetupGet(S => S.HozzleSafetyStatus).Returns(_status.Object);
+            _mockHse240.Setup(S => S.ToolHeads).Returns(new List<IHsehead>() { _toolhead.Object, _toolhead.Object });
 
 
             _mockHse240.Setup(S => S.Wipe(0, It.IsAny<double?>(), It.IsAny<double?>(), WipeOptions.Blade)).Returns(true);
@@ -933,8 +947,15 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             int toolhead = 0;
 
             var _toolhead = new Mock<IHsehead>();
+
             _toolhead.SetupGet(S => S.Heater.Setpoint).Returns(0);
+
+            var _status = new Mock<IDigitalInput>();
+            _status.Setup(s => s.GetState()).Returns(DigitalState.Low);
+            _toolhead.SetupGet(S => S.HozzleSafetyStatus).Returns(_status.Object);
             _mockHse240.Setup(S => S.ToolHeads).Returns(new List<IHsehead>() { _toolhead.Object, _toolhead.Object});
+
+            _mockHse240.Setup(S => S.GetAxesFault()).Returns(false);
 
             obj = CreateMaintenanceServiceHandler();
             //Act 

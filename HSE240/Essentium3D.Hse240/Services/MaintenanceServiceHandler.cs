@@ -31,6 +31,7 @@ using Essentium3D.Storage.Model.MaterialManagment;
 using Essentium3D.Internal.Domain.Error;
 using Acore = Essentium3D.Agito.Core;
 using Essentium3D.Hse.Interfaces.Features;
+using Essentium3D.Support.Extensions;
 
 namespace Essentium3D.Hse240.Services
 {
@@ -383,6 +384,10 @@ namespace Essentium3D.Hse240.Services
             if (hse.IsAborted)
                 return true;
 
+            // Check there are no axis errors
+            if (_hseBase.GetAxesFault() || _hseBase.ToolHeads.Any(t => t.HozzleSafetyStatus.GetState().ToLogicalState()))
+                throw new EssentiumHSE240Exception(70022);
+
             canToken.ThrowIfCancellationRequested();
             TriggerState(MainTrigger.CALIBRATE);
 
@@ -584,6 +589,11 @@ namespace Essentium3D.Hse240.Services
             if (GetCurrentState() == MainState.DISCONNECTED)
                 throw new EssentiumHSE240Exception(70001);
 
+
+            // Check there are no nozzle safety errors
+            if (_hseBase.ToolHeads.Any(t => t.HozzleSafetyStatus.GetState().ToLogicalState()))
+                throw new EssentiumHSE240Exception(70019);
+
             (_hseBase as IHse).ToolHeads[toolheadId].Heater.Setpoint = (temperature);
         }
 
@@ -650,6 +660,11 @@ namespace Essentium3D.Hse240.Services
             {
                 throw new EssentiumHSE240Exception(70001);
             }
+
+
+            // Check there are no axis errors
+            if (_hseBase.GetAxesFault() || _hseBase.ToolHeads.Any(t => t.HozzleSafetyStatus.GetState().ToLogicalState()))
+                throw new EssentiumHSE240Exception(70022);
 
             IFilamentFeeder autoFilamentSwap = (_hseBase as IFilamentFeeder);
             IHse hse = (_hseBase as IHse);
@@ -796,6 +811,11 @@ namespace Essentium3D.Hse240.Services
             {
                 throw new EssentiumHSE240Exception(70001);
             }
+
+
+            // Check there are no axis errors
+            if (_hseBase.GetAxesFault() || _hseBase.ToolHeads.Any(t => t.HozzleSafetyStatus.GetState().ToLogicalState()))
+                throw new EssentiumHSE240Exception(70022);
 
             // Get Toolhead and Canister parameters from DB
             var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
