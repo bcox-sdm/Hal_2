@@ -19,6 +19,7 @@ using Essentium3D.Storage.Context;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Essentium3D.Storage.Repository;
+using Essentium3D.Support.Enumerations;
 using Essentium3D.Support.Interfaces;
 using FluentAssertions;
 using Microsoft.Data.Sqlite;
@@ -504,7 +505,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             mockToolHead.SetupGet(s => s.Extruder).Returns(mockExtruder.Object);
 
 
+            var _status = new Mock<IDigitalInput>();
+            _status.Setup(s => s.GetState()).Returns(DigitalState.Low);
             mockToolHead.SetupGet(s => s.Offsets).Returns(new double[]{5,5,5, 0 } );
+            mockToolHead.SetupGet(S => S.HozzleSafetyStatus).Returns(_status.Object);
             var toolheadList = new List<IHsehead>();
             toolheadList.Add(mockToolHead.Object);
             toolheadList.Add(mockToolHead.Object);
@@ -513,7 +517,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(s => s.StartCNC());
             _mockHse240.SetupGet(s => s.CncSettings).Returns(new Hse.Settings.CncSettingsCommon() { PrintLoopPeriod = 1 });
             _mockHse240.SetupGet(s => s.IsAborted).Returns(false);
-
+            _mockHse240.Setup(S => S.GetAxesFault()).Returns(false);
 
             int count = 0;
 
