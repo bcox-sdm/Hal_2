@@ -328,7 +328,11 @@ namespace Essentium3D.Hse240.Services
                         try
                         {
                             var text = sb.ToString();
-                            var result = JsonConvert.DeserializeObject<SetupParametersGCode>(text);
+                            JsonSerializerSettings settings = new JsonSerializerSettings
+                            {
+                                MissingMemberHandling = MissingMemberHandling.Ignore
+                            };
+                            var result = JsonConvert.DeserializeObject<SetupParametersGCode>(text, settings );
                             SetupParameters convertedResult = new SetupParameters();
                             convertedResult.Chamber = result.Chamber;
                             convertedResult.Bed = new Internal.Domain.Model.BedSetup();
