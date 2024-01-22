@@ -530,6 +530,11 @@ namespace Essentium3D.Hse240.Services
                     TriggerState(MainTrigger.GO_TO_STANDBY);
                     throw new EssentiumHSE240Exception(60004);
                 }
+                if ((offsets.Item1==-1) && (offsets.Item2==-1) && (offsets.Item3==-1))
+                {
+                    TriggerState(MainTrigger.GO_TO_STANDBY);
+                    throw new EssentiumHSE240Exception(60004);
+                }
             }
 
             canToken.ThrowIfCancellationRequested();
