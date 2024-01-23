@@ -12,6 +12,7 @@ using Essentium3D.Internal.Domain.Error;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
+using Essentium3D.Internal.Domain.Model.Config;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Newtonsoft.Json.Schema;
 using Stateless;
@@ -34,13 +35,15 @@ namespace Essentium3D.Hse240.Services
         private readonly IObserver<StatusUpdate> _observer;
         private readonly IWorkflowFlags _workflowFlags;
         private readonly IHse240 _controller;
-        
+        private readonly OverrideFlows _overrideFlows;
+
 
         public PrinterStartupService(IStateMachineIsolated stateMachine
                                      , IRepository<LastExecutedStatus> repository
                                      , ObserversList observer
                                      , IWorkflowFlags workflowFlags
                                      , IHse240 controller
+                                     , OverrideFlows overrideFlows
                         )
             : base(stateMachine, repository, observer)
         {
@@ -49,6 +52,7 @@ namespace Essentium3D.Hse240.Services
             _observer = observer.GetObserver<StatusUpdate>();
             _workflowFlags = workflowFlags;
             _controller = controller;
+            _overrideFlows= overrideFlows;
         }
 
         public void Connect()
@@ -150,10 +154,10 @@ namespace Essentium3D.Hse240.Services
             if( GetCurrentState() != MainState.ENABLING) 
                 TriggerState(MainTrigger.ENABLE_HV);
             // bdc test
-            //if (_controller.SafetyStatus != IOBoard.IOBoardLib.Enums.SafetyStatus.Normal)
-            //{
-            //    throw new EssentiumHSE240Exception(80004);
-            //}
+            if (_controller.SafetyStatus != IOBoard.IOBoardLib.Enums.SafetyStatus.Normal && !_overrideFlows.SerialPwmDeviceV1)
+            {
+                throw new EssentiumHSE240Exception(80004);
+            }
 
             if (_workflowFlags.IsHVEnabled)
                 return;
