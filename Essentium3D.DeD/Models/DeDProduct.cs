@@ -545,8 +545,8 @@ namespace Essentium3D.DeD.Models
                             }
                             ReadyToStartTrace = false;
                         }
-                        else if (tokens[3].StartsWith('f'))         // Either a move or the last segment of a weld
-                        {
+                        else if (tokens[3].StartsWith('f') && !ReadyToStartTrace)
+                        {                                           // Either a move or the last segment of a weld
                             string FeedrateStr = tokens[3].Substring(1, tokens[3].Length - 1);
                             if (int.TryParse(FeedrateStr, out int Feedrate))
                             {
