@@ -21,9 +21,9 @@ namespace MeasurePart.BLTouch
 
         private BLTouchSettings Settings;
 
-        public MeasurePart_BLTouch(BLTouchSettings settings) : base("BLTouch")
+        public MeasurePart_BLTouch(string Name, string ConfigFile) : base(Name)
         {
-            Settings = settings;
+            Settings = BLTouchSettings.Load(ConfigFile);
 
             GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
             GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);

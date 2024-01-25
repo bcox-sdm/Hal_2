@@ -30,6 +30,7 @@ message EventsMsg {
 		HseEventArgs HseEventArgs = 10;
 		PrinterStateArgs printerStateArgs = 11;
 		SafetyStatusArgs safetyStatusArgs = 12;
+		StringArgs stringArgs = 13;
 	}
 }
 
@@ -92,7 +93,7 @@ message IntIntArgs
 
 message StringArgs
 {
-	string S = 3;
+	string S = 1;
 }
 
 message String2Args

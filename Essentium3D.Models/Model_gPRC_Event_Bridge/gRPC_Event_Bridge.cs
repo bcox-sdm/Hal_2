@@ -120,6 +120,9 @@ namespace Model_gRPC_Event_Bridge
                     PArgs.PrinterState = (Essentium3D.Internal.Domain.Enums.MainState) PArgs.I;
                     Task = new TaskEvent<PrinterStateArgs>(this, (GatedEventWithArgs<PrinterStateArgs>) EventsList[msg.EventID], PArgs);
                     break;
+                case EventsMsg.EventArgsOneofCase.StringArgs:
+                    Task = new TaskEvent<StringArgs>(this, (GatedEventWithArgs<StringArgs>)EventsList[msg.EventID], msg.StringArgs);
+                    break;
                 default:
                     Task = HseEventArgs.Task(this, ErrorSeverity.Critical, (uint) ErrorCodes.UnrecognizedEvent, ModelNames.EventBridge, 
                                              $"Unrecognized event type {msg.EventArgsCase}"); 
@@ -282,6 +285,19 @@ namespace Model_gRPC_Event_Bridge
                 });
         }
 
+        private void SubscribeToEvent(GatedEventWithArgs<StringArgs> e, int Idx)
+        {
+            GatedEventBase.Subscribe(e,
+                (sender, @event, args) =>
+                {
+                    if (sender != this)
+                    {
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, StringArgs = args };
+                        QueueMessage(msg);
+                    }
+                });
+        }
+
         //private void SubscribeToEvent(GatedEventWithArgs<DigitalOutArgs> e, int Idx)
         //{
         //    GatedEventBase.Subscribe(e, 
@@ -428,7 +444,7 @@ namespace Model_gRPC_Event_Bridge
 
         private void SubscribeToEvent(GatedEventBase e, int Idx)
         {
-            Logger.WriteDebug("Not a recognized argument type for event: " + e.Name);
+            Logger.WriteError("Not a recognized argument type for event: " + e.Name);
         }
 
         #endregion Event Subscription Handling

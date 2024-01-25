@@ -14,7 +14,7 @@ namespace Common
         public static string LOG_DATA_FOLDER = @"LoggingData\\";
         public static string AGITO_FOLDER = @"Agito\\";
         public static string AXES_FOLDER = @"Axes\\";
-        public static string FEATURES_FOLDER = @"Features\\";
+        public static string FEATURES_FOLDER = "Features\\";
         public static string BED_MAP_LOG_FOLDER = $@"{ESSENTIUM_FOLDER}BedMapLog\\";
         public static string COMMON_CONFIG_FOLDER = $@"{ESSENTIUM_FOLDER}ConfigurationFiles_Common\\";
     }

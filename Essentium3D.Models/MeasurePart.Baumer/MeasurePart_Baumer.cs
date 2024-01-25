@@ -22,9 +22,9 @@ namespace MeasurePart.BaumerOM20
 
         private BaumerOM20Settings Settings;
 
-        public MeasurePart_Baumer(BaumerOM20Settings settings) : base("BaumerOM20")
+        public MeasurePart_Baumer(string Name, string ConfigFile) : base(Name)
         {
-            Settings = settings;
+            Settings = BaumerOM20Settings.Load(ConfigFile);
 
             GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
             GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);

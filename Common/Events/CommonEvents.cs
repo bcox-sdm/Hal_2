@@ -54,7 +54,7 @@ namespace Common.Events
                                                                                         // successful (enter idle state) or not (enter fault state).
         public static GatedEvent SoftInitComplete;                                      // Sent after all models have finished initializing.  All models should gate this event until they are done initializing,
                                                                                         // whether successful (enter idle state) or not (enter fault state).
-        public GatedEvent                                   SetupComplete;              // MachineSetup complete
+        public static GatedEvent                            SetupComplete;              // MachineSetup complete
         public static GatedEvent                            Abort;                      // Sent to abort
         public static GatedEventWithArgs<BoolArgs>          IsAborted;                  // Sent when IsAborted Status Changes. True if aborted
 

@@ -11,14 +11,16 @@ enum EventIDs {
 	UnknownEvent = 0;
 	Position = 1;
 	Velocity = 2;
-	H0Temperature = 3;
-	H0TargetTemperature = 4;
-	HeaterEnable = 5;
-	PartFanDuty = 6;                
-	PartFanEnable = 7;                
+	LaserEnable = 3;
+	LaserAiming = 4;
+	BLTouchDepressed = 5;
+	EStopPressed = 6;
+	ArgonValveOpen = 7;
 	TouchSensed = 8;                
-	Current = 9;                
-	KValue = 12;
+	Current = 9; 
+	PartHeightSensorXOffset = 10;
+	PartHeightSensorYOffset = 11;
+	PartHeightSensorZOffset = 12;
 	ControllerFault = 13;
 	HWProtectBits = 14;
 	StatusRegister = 15;
@@ -29,91 +31,16 @@ enum EventIDs {
 	MotionStatus = 20;
 	TriagedEvent = 21;
 	HseEvent = 22;
-	H1Temperature = 23;
-	H1TargetTemperature = 24;
+	FindBed = 23;
+	AgitoStepMode = 24;
 	BuildVolumeDoorOpen = 25;
-
-	InnerBedHeaterEnabled = 26;  
-    InnerBedHeaterSetpoint = 27;
-
-    OuterBedHeaterEnabled = 28;  
-    OuterBedHeaterSetpoint = 29;
-
-    InfraredHeater1Enabled = 30;  
-    InfraredHeater1Setpoint = 31;
-
-    InfraredHeater2Enabled = 32;  
-    InfraredHeater2Setpoint = 33;
-
+	AgitoFeedrateOverride = 26;
     RedBuildVolumeLightOn = 34;
     GreenBuildVolumeLightOn = 35;
     YellowBuildVolumeLightOn = 36;
     Alarm1LightOn = 37;
     Alarm2LightOn = 38;
     SpareLightOn = 39;
-
-    Dryer1On = 40;
-    Dryer2On = 41;
-
-    InnerBedHeaterTemperature = 42;
-    OuterBedHeaterTemperature = 43;
-
-    InfraredHeater1Temperature = 44;
-    InfraredHeater2Temperature = 45;
-
-    Canister0Closed = 46;
-    Canister1Closed = 47;
-    Canister2Closed = 48;
-    Canister3Closed = 49;
-    Canister4Closed = 50;
-    Canister5Closed = 51;
-
-    Button1Pressed = 52;
-    Button2Pressed = 53;
-    Button3Pressed = 54;
-    Button4Pressed = 55;
-    Button5Pressed = 56;
-    Button6Pressed = 57;
-
-    PwmBlower1Frequency = 58;
-    PwmBlower1Enabled = 59;  
-    PwmBlower1DutyCycle = 60;
-
-    PwmBlower2Frequency = 61;
-    PwmBlower2Enabled = 62;  
-    PwmBlower2DutyCycle = 63;
-
-    PwmLight1Frequency = 64;
-    PwmLight1Enabled = 65;  
-    PwmLight1DutyCycle = 66;
-
-    PwmLight2Frequency = 67;
-    PwmLight2Enabled = 68;  
-    PwmLight2DutyCycle = 69;
-
-    PwmFan1Frequency = 70;
-    PwmFan1Enabled = 71;  
-    PwmFan1DutyCycle = 72;
-
-    PwmFan2Frequency = 73;
-    PwmFan2Enabled = 74;  
-    PwmFan2DutyCycle = 75;
-
-    PwmFan3Frequency = 76;
-    PwmFan3Enabled = 77;  
-    PwmFan3DutyCycle = 78;
-
-    PwmFan4Frequency = 79;
-    PwmFan4Enabled = 80;  
-    PwmFan4DutyCycle = 81;
-
-    PwmFan5Frequency = 82;
-    PwmFan5Enabled = 83;  
-    PwmFan5DutyCycle = 84;
-
-    PwmFan6Frequency = 85;
-    PwmFan6Enabled = 86;  
-    PwmFan6DutyCycle = 87;
 
 	ToolHeadRelayOn = 88;
 	//89 unused

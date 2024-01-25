@@ -117,12 +117,10 @@ namespace Essentium3D.AgitoHMI
                 switch (ProductDef.PartHeightSensor)
                 {
                     case ProductSettings.PartHeightSensors.BaumerOM20:
-                        BaumerOM20Settings baumerSettings = BaumerOM20Settings.Load($"{_featuresPath}{FileNames.BAUMER}").Backup().Save();
-                        Baumer = new MeasurePart_Baumer(baumerSettings);
+                        Baumer = new MeasurePart_Baumer("Baumer", $"{_featuresPath}{FileNames.BAUMER}");
                         break;
                     case ProductSettings.PartHeightSensors.BLTouch:
-                        BLTouchSettings bLTouchSettings = BLTouchSettings.Load($"{_featuresPath}{FileNames.BLTOUCH}").Backup().Save();
-                        BLTouch = new MeasurePart_BLTouch(bLTouchSettings);
+                        BLTouch = new MeasurePart_BLTouch("BLTouch", $"{_featuresPath}{FileNames.BLTOUCH}");
                         break;
                     default:
                         throw new NotImplementedException("Product height sensor specified not recognized");
