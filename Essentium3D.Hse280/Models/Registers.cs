@@ -14,7 +14,7 @@ namespace Essentium3D.Hse280.Models
 
         #region Nested
 
-        public class Controller103Registers : RegistersCommon
+        public class Controller103Registers : RegistersHseCommon
         {
             #region Properties
             public sealed override string TEMPERATURE_REFERENCE_H1 { get; } = "AGenData[302]";  //From file: Controller103.tempcontrol.pup2

@@ -7,6 +7,12 @@ namespace Common
 {
     public class MonitorItemDI : MonitorItemBase
     {
+        private enum ErrorCodes
+        {
+            Placeholder = 3000,
+            InputNotFound = 3001,
+        };
+
         private List<DigitalInput> InputList;
         private int RawValue = -1;                                  // Raw value of all inputs at this port (all bits)
                                                                     // Force an update at the start
@@ -59,8 +65,13 @@ namespace Common
             ControllerName = controllerName;
             MonitorName = ThisInput.MonitorName;
             Message = ThisInput.Port + "DInPort";
-            var ThisEvent = (GatedEventWithArgs<BoolArgs>)CommonEvents.FindEvent(ThisInput.Name);
-            CreateTaskEventDelegate createTaskEvent = x => new TaskEvent<BoolArgs>(this, ThisEvent, new BoolArgs() { B = x });
+            var FoundEvent = GatedEventBase.FindEvent(ThisInput.Name) as GatedEventWithArgs<BoolArgs>;
+            if (FoundEvent == null)
+            {
+                var msg = $"Input {ThisInput.Name} not found or not of correct type";
+                CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.InputNotFound, ModelNames.Controller0, msg)));
+            }
+            CreateTaskEventDelegate createTaskEvent = x => new TaskEvent<BoolArgs>(this, FoundEvent, new BoolArgs() { B = x });
             var DI = new DigitalInput(ThisInput.Input, createTaskEvent);
         }
 

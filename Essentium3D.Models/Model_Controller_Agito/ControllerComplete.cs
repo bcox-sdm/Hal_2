@@ -1,19 +1,25 @@
 ﻿using Common;
 using Common.Events;
 using Common.GatedEvents;
+using Device_Controller_Agito.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
-using Model_Controller_Agito.Settings;
+using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Models.Gcode;
+using Model_Controller_Agito.Settings;
 using System.Text;
 
 namespace Model_Controller_Agito
 {
-    public class ControllerComplete : Controller, IController, IDescribe
+    public class ControllerComplete : Controller, IDescribe
     {
+        public static Version MinFirmwareVersion = new Version("1.5.0.915");
+        public static Version MinUserProgramVersion = new Version("1.6.9.0");
+        public static Version MinEssentiumFirmwareVersion = new Version("1.4.0");
+
         public string Name { get; set; }
-        public ControllerSettings Settings;
+        public ControllerSettings Settings { get; set; }
         public List<Monitor> Monitors = new List<Monitor>();
 
         public ControllerComplete(ControllerSettings controllerSettings, Messenger messenger) : base(messenger)
@@ -37,11 +43,11 @@ namespace Model_Controller_Agito
 
             GatedEventBase.Subscribe(CommonEvents.MonitorItem, MonitorItemHandler);
             GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
-            GatedEventBase.Subscribe(CommonEvents.StartCNC, StartCNCHandler);
-            GatedEventBase.Subscribe(CommonEvents.AgitoStepMode, AgitoStepModeHandler);
-            GatedEventBase.Subscribe(CommonEvents.AgitoFeedrateOverride, AgitoFeedRateOverrideHandler);
+            GatedEventBase.Subscribe(AgitoEvents.StartCNC, StartCNCHandler);
+            GatedEventBase.Subscribe(AgitoEvents.AgitoStepMode, AgitoStepModeHandler);
+            GatedEventBase.Subscribe(AgitoEvents.AgitoFeedrateOverride, AgitoFeedRateOverrideHandler);
 
-            CommonEvents.WaitForCNC.RegisterEventGate(this, WaitForCNCGateHandler);
+            AgitoEvents.WaitForCNC.RegisterEventGate(this, WaitForCNCGateHandler);
         }
 
         public static ControllerComplete Create(ControllerSettings controllerSettings)
@@ -65,7 +71,7 @@ namespace Model_Controller_Agito
             var ThisMonitor = Monitors.Find(x => x.Name == Settings.StatusMonitorName);
             if (ThisMonitor == null)
             {
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MonitorNameNotFound,
+                RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MonitorNameNotFound,
                                                ModelNames.Controller0, $"Status monitor {Settings.StatusMonitorName} not found"));
             }
             else                                                    // Add New Monitor Item to list
@@ -88,17 +94,32 @@ namespace Model_Controller_Agito
 
         private void CreateDigitalInputs()
         {
-            var list = new List<MonitorItemDI>();
             foreach (var ThisInput in Settings.DigitalInputSettings)
             {
-                list.Add(new MonitorItemDI(Settings.Name, ThisInput));
+                var item = new MonitorItemDI(Settings.Name, ThisInput);
+                Logger.WriteDebug($"Adding input {ThisInput.Name} to monitor {ThisInput.MonitorName}");
+                var ThisMonitor = Monitors.Find(x => x.Name == ThisInput.MonitorName);
+                if (ThisMonitor == null)
+                {
+                    RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MonitorNameNotFound,
+                                                     ModelNames.Controller0, $"Status monitor {ThisInput.MonitorName} not found"));
+                }
+                else                                                    // Add New Monitor Item to list
+                {
+                    ThisMonitor.Add(item);
+                }
             }
         }
 
         #region ControllerProperties
 
         public bool IsCnCRunning => CNCA.CNC_FIFO_MotionStatus == CNCFIFOMotionStatus.IN_MOTION;
-        public bool IsPaused { get => Messenger.GetRegister<bool>(Registers.Controller101.PRINT_PAUSED); set => Messenger.SetRegister(Registers.Controller101.PRINT_PAUSED, value); }
+        public bool IsPaused 
+        {
+            get { return Messenger.GetRegister<bool>(RegistersCommon.PRINT_PAUSED); }
+            set { Messenger.SetRegister(RegistersCommon.PRINT_PAUSED, value); }
+        }
+
         public int CNCFreeSpace => CNCA.FreeSpace;
 
         private bool StepMode { get { return CNCA.StepMode == ON_OFF.ON; } set { CNCA.StepMode = value? ON_OFF.ON: ON_OFF.OFF; } }
@@ -125,8 +146,8 @@ namespace Model_Controller_Agito
                 var ThisMonitor = Monitors.Find(x => x.Name == Args.Item.MonitorName);
                 if (ThisMonitor == null)
                 {
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MonitorNameNotFound,
-                                                   ModelNames.Controller0, $"{Args.Item.MonitorName} monitor specified by item {Args.Item.Message} not found"));
+                    RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MonitorNameNotFound,
+                                                     ModelNames.Controller0, $"{Args.Item.MonitorName} monitor specified by item {Args.Item.Message} not found"));
                 }
                 else                                                    // Add New Monitor Item to list
                 {
@@ -172,14 +193,15 @@ namespace Model_Controller_Agito
         protected GcodeSegmentStreamerBase gcodeSegmentStreamer;
         public void StartCNCHandler(IDescribe Sender, GatedEventBase ThisEvent, CNCStartArgs Args)
         {
-            IsPaused = false;
+            CommonEvents.Processor.DoTask(new TaskEvent<BoolArgs>(this, CommonEvents.IsPaused, new BoolArgs() { B = false }));
 
             Logger.WriteDebug("Converting Gcode...");
 
             gcodeSegmentStreamer = Args.PrintInfo as GcodeSegmentStreamerBase;
             if (gcodeSegmentStreamer == null)
             {
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ImproperPrintInfo, ModelNames.Controller0, "Print information sent not compatible with this controller"));
+                RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ImproperPrintInfo, ModelNames.Controller0, 
+                                                 "Print information sent not compatible with this controller"));
             }
             else
             {
@@ -196,17 +218,14 @@ namespace Model_Controller_Agito
                 Logger.WriteDebug($"After Preload Buffer size: {CNCFreeSpace}, number of Remaining Lines = {gcodeSegmentStreamer.TotalGcodeLines - gcodeSegmentStreamer.LastProcessedGcodeLine}");
 
                 CNCA.Start();
-
-                MonitorPrint();
             }
         }
 
-        private void MonitorPrint()
+        private void WaitForCNCHandler(IDescribe Sender, GatedEventBase ThisEvent, WaitForEventArgs Args)
         {
             bool segmentsRemain = true;
-            bool isprinting = IsCnCRunning;
             int i = 0;
-            while (true)
+            while (IsCnCRunning)
             {
                 try
                 {
@@ -228,7 +247,6 @@ namespace Model_Controller_Agito
                     //{
                     //    Logger.WriteInfo($"{ReportPrintProgress()}");
                     //}
-                    isprinting = IsCnCRunning;
 
 
                     Thread.Sleep(Settings.CncSettings.PrintLoopPeriod ?? 1000);
@@ -236,13 +254,12 @@ namespace Model_Controller_Agito
                 catch (Exception ex)
                 {
                     string msg = $"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}";
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.PrintLoopException, ModelNames.Controller0, msg));
+                    RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.PrintLoopException, ModelNames.Controller0, msg));
                 }
             }
-
-            //Logger.WriteDebug($"{ReportExtruderRegisters()}");
-
             StopCNC();
+
+            Args.AutoResetEvent.Set();                              // Signal calling program to continue
         }
 
         public virtual string ReportPrintProgress()
@@ -354,7 +371,7 @@ namespace Model_Controller_Agito
 
         public void StopCNC()
         {
-            IsPaused = false;
+            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.IsPaused, new BoolArgs() { B = false }));
             Logger.WriteDebug("Stopping CNC...");
             gcodeSegmentStreamer.Close();
 
@@ -435,8 +452,8 @@ namespace Model_Controller_Agito
                 }
                 catch (Exception ex)
                 {
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SOFTWARE_ERROR,
-                                                   ModelNames.Controller0, "Error processing the file please review it"));
+                    RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SOFTWARE_ERROR,
+                                                     ModelNames.Controller0, "Error processing the file please review it"));
                     Logger.WriteError($"Error downloading segments: \n{ex.Message}");
                 }
             }
@@ -446,10 +463,99 @@ namespace Model_Controller_Agito
 
         #endregion CNC
 
+        #region Version Checking
+
+        /// <summary>
+        /// Routine to validate FW and User Programs versions
+        /// </summary>
+        public void ValidateVersions()
+        {
+            Logger.WriteInfo($"Checking Controller with IP: {Settings.messengerSettings.IpAddress} ");
+            if (!Settings.EnableVersionCheck)
+                return;
+
+            var FirmwareVersionComparison = CheckFirmwareVersion();
+            if (FirmwareVersionComparison < 0)
+            {
+                RaiseErrorEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR,
+                                                 ModelNames.Controller0,
+                                                 $"{Name} controller firmware needs to be upgraded to {MinFirmwareVersion}"));
+                Logger.WriteError("Firmware Version: Older than expected or error parsing version");
+            }
+            else if (FirmwareVersionComparison == 0)
+            {
+                Logger.WriteInfo("Firmware Version: OK");
+            }
+            else if (FirmwareVersionComparison > 0)
+            {
+                Logger.WriteInfo("Firmware Version: Newer than expected");
+            }
+
+            var UPVersionComparison = CheckUserProgramVersion();
+            if (UPVersionComparison < 0)
+            {
+                RaiseErrorEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR,
+                                                 ModelNames.Controller0,
+                                                 $"{Name} user program version needs to be upgraded to {MinUserProgramVersion}"));
+                Logger.WriteError("User Program Version: Older than expected or error parsing version");
+            }
+            else if (UPVersionComparison == 0)
+            {
+                Logger.WriteInfo("User Program Version: OK");
+            }
+            else if (UPVersionComparison > 0)
+            {
+                Logger.WriteInfo("User Program Version: Newer than expected");
+            }
+
+            var EssentiumFirmwareComparison = CheckEssentiumFirmwareVersion();
+            if (EssentiumFirmwareComparison < 0)
+            {
+                RaiseErrorEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR,
+                                                 ModelNames.Controller0,
+                                                 $"{Name} Essentium firmware version needs to be upgraded to {MinEssentiumFirmwareVersion}"));
+                Logger.WriteError("Essentium Firmware Version: Older than expected or error parsing version");
+            }
+            else if (EssentiumFirmwareComparison == 0)
+            {
+                Logger.WriteInfo("Essentium Firmware Version: OK");
+            }
+            else if (EssentiumFirmwareComparison > 0)
+            {
+                Logger.WriteInfo("Essentium Firmware Version: Newer than expected");
+            }
+        }
+
+        public int CheckFirmwareVersion()
+        {
+            var version = GetMaskedAgitoVersion();
+            Logger.WriteDebug($"Firmware version: {version}");
+            return version.CompareTo(MinFirmwareVersion);
+        }
+
+        public int CheckUserProgramVersion()
+        {
+            var version = UPManager.GetVersion();
+            Logger.WriteDebug($"User Program version: {version}");
+            return version.CompareTo(MinUserProgramVersion);
+        }
+
+        protected int CheckEssentiumFirmwareVersion()
+        {
+            var major = Messenger.GetRegister<int>(RegistersCommon.MAJOR);
+            var minor = Messenger.GetRegister<int>(RegistersCommon.MINOR);
+            var patch = Messenger.GetRegister<int>(RegistersCommon.PATCH);
+            var version = new Version(major, minor, patch);
+            return version.CompareTo(MinEssentiumFirmwareVersion);
+        }
+
+
+        #endregion Version Checking
+
         private bool IsAborted = false;
         private void IsAbortedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
-            IsAborted = Args.B;                                     // Note that this will both record an abort (which we could set below), but also record when the abort flag is reset
+            IsAborted = Args.B;                                     // Note that this will both record an abort (which we could set below), but also record when set externally or reset
         }
 
         public void Abort()
@@ -457,7 +563,7 @@ namespace Model_Controller_Agito
             CNCA.Abort();
         }
 
-        private void RaiseHseEvent(HseEventArgs Args)
+        private void RaiseErrorEvent(HseEventArgs Args)
         {
             CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, Args));
         }

@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Essentium3D.DeD.Enumerations
+﻿namespace Essentium3D.DeD.Enumerations
 {
     /// <summary>
     /// Note these modes must synch with the modes specified in the user program and firmware

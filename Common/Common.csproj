@@ -103,7 +103,7 @@
     <Compile Include="DeviceBase.cs" />
     <Compile Include="DigitalInputSetting.cs" />
     <Compile Include="Events\CNCStartArgs.cs" />
-    <Compile Include="Events\ControllerInfoArgs.cs" />
+    <Compile Include="Events\GantryMoveArgs.cs" />
     <Compile Include="MonitorItem.cs" />
     <Compile Include="MonitorItemBase.cs" />
     <Compile Include="Events\BaseArgs.cs" />

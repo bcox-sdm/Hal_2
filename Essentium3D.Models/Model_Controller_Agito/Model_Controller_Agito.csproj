@@ -13,7 +13,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Common\Common.csproj" />
-    <ProjectReference Include="..\..\Ded\CommonApp\CommonApp.csproj" />
     <ProjectReference Include="..\Device_Controller_Agito\Device_Controller_Agito.csproj" />
   </ItemGroup>
 

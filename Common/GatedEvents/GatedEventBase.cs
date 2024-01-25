@@ -131,6 +131,8 @@ namespace Common.GatedEvents
         protected AutoResetEvent WaitingForGate = new AutoResetEvent(false);
         private List<ControlListEntry> ControlList = new List<ControlListEntry>();
 
+        private static Dictionary<string, GatedEventBase> EventList = new Dictionary<string, GatedEventBase>();
+
         /// <summary>
         /// Event Base class
         /// </summary>
@@ -140,6 +142,10 @@ namespace Common.GatedEvents
         {
             this.Name = Name;
             this.ProcessOnUIThread = ProcessOnUIThread;
+            lock (EventList)
+            {
+                EventList.Add(Name, this);
+            }
             CloseGates();
         }
         
@@ -271,6 +277,15 @@ namespace Common.GatedEvents
         {
             TerminateFlag = true;
             WaitingForGate.Set();                                   // Allow any threads waiting on gates to proceed and terminate
+        }
+
+        public static GatedEventBase FindEvent(string Name)
+        {
+            if (!EventList.TryGetValue(Name, out GatedEventBase FoundEvent))
+            {
+                Logger.WriteError($"Event {Name} not found in event list");
+            }
+            return FoundEvent;
         }
 
         #region IDescribe

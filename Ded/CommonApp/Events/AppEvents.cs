@@ -7,8 +7,8 @@ namespace CommonApp.Events
     {
         // TooHead events
         
-        public static GatedEventWithArgs<BoolArgs>          AdjustZOffset;          // True if requested from gui, false if requested from layer printing logic
-        public static GatedEventWithArgs<DoubleArgs>        ZOffset;                // Current ZOffset
+        public static GatedEventWithArgs<AdjustZOffsetArgs> AdjustZOffset;          // Measure part height and adjust z offset accordingly
+        public static GatedEventWithArgs<DoubleArgs>        ZOffset;                // Sent. Current ZOffset
 
         // BuildControl Events
 

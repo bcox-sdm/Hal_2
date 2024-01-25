@@ -83,8 +83,8 @@ namespace MeasurePart.BLTouch
             if (!AlreadyMoved)
             {
                 AlreadyMoved = true;
-                var args = new MovementArgs(AxisID.Z, 5, 0, true);  // Get some clearance, don't know if close or far from part
-                CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, args,
+                var args = new MovementArgs(AxisID.Z, 5);           // Get some clearance, don't know if close or far from part
+                CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, args,
                                               new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, args)));
             }
 
@@ -120,9 +120,8 @@ namespace MeasurePart.BLTouch
                 ZSearch(Settings.TouchFastSpeed);
                 if (!IsAborted)
                 {
-                    var args = new MovementArgs(AxisID.Z, 2, 0, true); 
-                                                                    // Move just off the sensor
-                    CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, args,
+                    var args = new MovementArgs(AxisID.Z, 2);       // Move just off the sensor
+                    CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, args,
                                                   new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, args)));
                                       
                     if (!IsAborted)

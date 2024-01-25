@@ -18,20 +18,10 @@
 
         #region Properties
 
+        public string PRINT_PAUSED { get; } = "AGenData[600]";	//From file: controller101.main.pup2
         public static string MAJOR { get; } = "AGenData[850]";
         public static string MINOR { get; } = "AGenData[851]";
         public static string PATCH { get; } = "AGenData[852]";
-        public abstract string TEMPERATURE_REFERENCE_H1 { get; }
-        public abstract string TEMPERATURE_REFERENCE_H0 { get; }
-        public abstract string TEMPERATURE_H0 { get; }
-        public abstract string TEMPERATURE_H1 { get; }
-        public string LOCK { get; } = "AGenData[806]";     //From file: Controller103.main.pup2
-        public string K2_H0 { get; } = "AGenData[803]";  //From file: Controller103.main.pup2
-        public string IS_SIMULATION_T1 { get; } = "AGenData[801]";  //(GLOBAL) From file: controller101.main.pup2
-        public string IS_SIMULATION_T0 { get; } = "AGenData[800]";	//From file: Controller103.main.pup2
-        public string K1_H1 { get; } = "AGenData[804]";     //(GLOBAL) From file: controller101.main.pup2
-        public string K2_H1 { get; } = "AGenData[805]";	//From file: Controller103.main.pup2
-        public string K1_H0 { get; } = "AGenData[802]";     //(GLOBAL) From file: controller101.main.pup2
 
         #endregion Properties
     }

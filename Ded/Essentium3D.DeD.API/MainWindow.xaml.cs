@@ -16,6 +16,8 @@ using System.Windows;
 using System.IO;
 using System.Threading;
 using DeD.Model_Toolhead;
+using DeD.Model_BuildControl;
+using Device_Controller_Agito.Events;
 
 namespace Essentium3D.DeD.API
 {
@@ -33,7 +35,8 @@ namespace Essentium3D.DeD.API
         private MeasurePart_BLTouch BLTouch;
         private MeasurePart_Baumer Baumer;
         private ControllerAgito Controller;
-        private Toolhead Gantry;
+        private Toolhead Toolhead;
+        private BuildControl BuildControl;
 
         public MainWindow()
         {
@@ -43,7 +46,7 @@ namespace Essentium3D.DeD.API
 
                 InitializeComponent();
 
-                var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
+                var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents), typeof(AgitoEvents) };
                 MachineMaker = new InitEventProcessor("Main Window", EventContainers);
 
                 // Load models here (hard code for now, Convert to config file later)
@@ -73,7 +76,8 @@ namespace Essentium3D.DeD.API
                         throw new NotImplementedException("Product height sensor specified not recognized");
                 }
                 Controller = new ControllerAgito("Controller101", $"{_configFilePath}Controller101.json");
-                Gantry = new Toolhead("Gantry", $"{_configFilePath}Gantry.json");
+                Toolhead = new Toolhead("Toolead", $"{_configFilePath}Toolhead.json");
+                BuildControl = new BuildControl("BuildControl", $"{_configFilePath}BuildControl.json");
 
                 GatedEventBase.Subscribe(CommonEvents.SoftInitComplete, SoftInitCompleteHandler);
 

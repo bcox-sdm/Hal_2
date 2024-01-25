@@ -2,10 +2,9 @@
 using Common.Events;
 using Common.GatedEvents;
 using Essentium3D.Agito.Core;
+using Device_Controller_Agito.Events;
 using Model_Controller_Agito.Settings;
 using Essentium3D.Internal.Domain.Enums;
-using Essentium3D.Agito.Core.Features;
-using Google.Protobuf;
 
 namespace Model_Controller_Agito
 {
@@ -19,9 +18,6 @@ namespace Model_Controller_Agito
 
     public class ControllerAgito : ModelBase
     {
-        public static Version MinFirmwareVersion = new Version("1.5.0.915");
-        public static Version MinUserProgramVersion = new Version("1.6.9.0");
-
         private string ConfigFile;
         private ControllerAgitoSettings ModelSettings;
         private List<ControllerComplete> Controllers;
@@ -36,22 +32,22 @@ namespace Model_Controller_Agito
             GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
             GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
-            GatedEventBase.Subscribe(CommonEvents.Abort, AbortHandler);
+            GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
         }
 
         public void CreateControllers()
         {
             Controllers = new List<ControllerComplete>();
-            List<IController> IControllerList = new List<IController>();
+            var MessengerInfoList = new List<Messenger>();
             foreach (var thisControllerSettings in ModelSettings.controllerListSettings)
             {
                 var ThisController = ControllerComplete.Create(thisControllerSettings);
-                IControllerList.Add(ThisController);                // Add to list to send to other models
                 Controllers.Add(ThisController);                    // Add to list with all properties for this model
+                MessengerInfoList.Add(ThisController.Messenger);
             }
 
-            CommonEvents.Processor.AddTask(new TaskEvent<ControllerInfoArgs>(this, CommonEvents.ControllerInfo, new ControllerInfoArgs(IControllerList)));
-                                                                    // Send controller info to other models which need it
+            CommonEvents.Processor.AddTask(new TaskEvent<MessengerInfoArgs>(this, AgitoEvents.MessengerInfo, new MessengerInfoArgs(Controllers[0].Name, MessengerInfoList, Controllers[0].Settings.CncSettings)));
+                                                                    // Send Messenger info to other models which need it
         }
 
         public void Messenger101_MessageErrorEvent(object sender, string error)
@@ -80,68 +76,12 @@ namespace Model_Controller_Agito
                 else if (controller.Settings.EnableVersionCheck)
                 {
                     Logger.WriteInfo("\n***** Checking Versions ****");
-                    ValidateVersions(controller);
+                    controller.ValidateVersions();
                 }
             }
             if (successful)
             {
                 StartStatusMonitor();
-            }
-        }
-
-        public int CheckFirmwareVersion(Controller controller)
-        {
-            var version = controller.GetMaskedAgitoVersion();
-            Logger.WriteDebug($"Firmware version: {version}");
-            return version.CompareTo(MinFirmwareVersion);
-        }
-
-        public int CheckUserProgramVersion(Controller controller)
-        {
-            var version = controller.UPManager.GetVersion();
-            Logger.WriteDebug($"User Program version: {version}");
-            return version.CompareTo(MinUserProgramVersion);
-        }
-
-        /// <summary>
-        /// Routine to validate FW and User Programs versions
-        /// </summary>
-        protected void ValidateVersions(ControllerComplete controller)
-        {
-            Logger.WriteInfo($"Checking Controller with IP: {controller.Settings.messengerSettings.IpAddress} ");
-
-            var FirmwareVersionComparison = CheckFirmwareVersion(controller);
-            if (FirmwareVersionComparison < 0)
-            {
-                RaiseErrorEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR,
-                                                 ModelNames.Controller0,
-                                                 $"{controller.Name} controller firmware needs to be upgraded to {MinFirmwareVersion}"));
-                Logger.WriteError("Firmware Version: Older than expected or error parsing version");
-            }
-            else if (FirmwareVersionComparison == 0)
-            {
-                Logger.WriteInfo("Firmware Version: OK");
-            }
-            else if (FirmwareVersionComparison > 0)
-            {
-                Logger.WriteInfo("Firmware Version: Newer than expected");
-            }
-
-            var UPVersionComparison = CheckUserProgramVersion(controller);
-            if (UPVersionComparison < 0)
-            {
-                RaiseErrorEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR,
-                                                 ModelNames.Controller0,
-                                                 $"{controller.Name} user program version needs to be upgraded to {MinUserProgramVersion}"));
-                Logger.WriteError("User Program Version: Older than expected or error parsing version");
-            }
-            else if (UPVersionComparison == 0)
-            {
-                Logger.WriteInfo("User Program Version: OK");
-            }
-            else if (UPVersionComparison > 0)
-            {
-                Logger.WriteInfo("User Program Version: Newer than expected");
             }
         }
 
@@ -209,14 +149,30 @@ namespace Model_Controller_Agito
                 controller.DataLogger.StopUploadTimer();
         }
 
-        private void AbortHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        private bool IsPaused = false;
+        public void IsPausedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
-            foreach (var ThisController in Controllers)
+            foreach (var ThisController in Controllers)             // Always set in case controller is paused at startup
             {
-                ThisController.Abort();
+                ThisController.IsPaused = Args.B;
             }
-            Logger.WriteInfo("Aborted");
-            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.IsAborted, new BoolArgs() { B = true }));
+            if (Args.B != IsPaused)
+            {
+                IsPaused = Args.B;
+                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.IsPaused, Args));
+            }
+        }
+
+        private void IsAbortedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            if (Args.B)
+            {
+                foreach (var ThisController in Controllers)
+                {
+                    ThisController.Abort();
+                }
+                Logger.WriteInfo("Aborted");
+            }
         }
 
         protected MainState PrinterState = MainState.INITIALIZING;
@@ -224,15 +180,6 @@ namespace Model_Controller_Agito
         {
             PrinterState = Args.PrinterState;
         }
-
-        #region IDescribe
-
-        public string Describe(string Preface = "")
-        {
-            return GetType().ToString();
-        }
-
-        #endregion IDescribe
 
         protected override void Dispose(bool Disposing)
         {

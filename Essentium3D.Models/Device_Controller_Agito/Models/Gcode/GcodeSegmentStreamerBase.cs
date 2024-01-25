@@ -20,17 +20,22 @@ namespace Essentium3D.Hse.Models.Gcode
         private Dictionary<int, Gnode.Gnode> _gnodeBuffer { get; }
         private readonly GnodeFactory _gnodeFactory;
         private readonly CncSettingsCommon _cncParameters;
-        private readonly List<IToolhead> _toolheads;
+        public static List<IToolhead> Toolheads;                    // This is static so that the Toolhead model may assign it without publishing to all models.  Kind of kludgy, but minimizes the linkage between models
+                                                                    // may find a better way in the future.
+
         private int _bufSize { get; }
         private int _currentSegment { get; set; }
         protected readonly List<int> _segmentToGcodeLine = new List<int>();
         private bool _closed;
 
-        public GcodeSegmentStreamerBase(string gcodeFileName, List<IToolhead> toolheads, CncSettingsCommon cncParameters, bool attachToPrint = false)
+        public GcodeSegmentStreamerBase(string gcodeFileName, CncSettingsCommon cncParameters, bool attachToPrint = false)
         {
             FileName = gcodeFileName;
             _cncParameters = cncParameters;
-            _toolheads = toolheads;
+            if (Toolheads == null)
+            {
+                throw new Exception("GcodeSegmentStreamerBase: Toolheads must not be null");
+            }
 
             int bufferSize = cncParameters.StreamBufferSize ?? 50;
             _bufSize = bufferSize == 0 ? 50 : bufferSize;
@@ -42,7 +47,7 @@ namespace Essentium3D.Hse.Models.Gcode
             _gnodeFactory = new GnodeFactory(); //Similar to a GnodeFactory 
             _gnodeFactory.InitializeMachineState();
             //TODO: Need to find a way to initialize specific parameters of the machine state
-            foreach (var th in toolheads)
+            foreach (var th in Toolheads)
             {
                 _gnodeFactory.CreateGnode($"T{th.ID}");
                 _gnodeFactory.CreateGnode($"M205 X{th.X.JumpVelocity} Y{th.Y.JumpVelocity} Z{th.Z.JumpVelocity}");
@@ -167,7 +172,7 @@ namespace Essentium3D.Hse.Models.Gcode
                                     {
                                         double virtualVMax = Math.Sqrt(s * (_cncParameters.AccelRatio_SmoothLookAhead * amax) + (vs * vs + ve * ve) / 2.0);
                                         motionGnodeA.Machine.Feedrate = (float)virtualVMax;
-                                        motionA.Speed = _toolheads[0].X.ConvertToCounts(virtualVMax);
+                                        motionA.Speed = Toolheads[0].X.ConvertToCounts(virtualVMax);
                                         //Check end velocity matches new speed
                                         motionA.EndVelocity = motionA.EndVelocity > motionA.Speed ? motionA.Speed : motionA.EndVelocity;
                                         motionGnodeA.EndVelocity = motionGnodeA.EndVelocity > motionGnodeA.Machine.Feedrate ? motionGnodeA.Machine.Feedrate : motionGnodeA.EndVelocity;
@@ -230,14 +235,14 @@ namespace Essentium3D.Hse.Models.Gcode
                                 }
                                 if (motionA.EndVelocity > motionB.EndVelocity)
                                 {
-                                    double decel = -_toolheads[0].X.ConvertToCounts(_cncParameters.PathDeceleration);
+                                    double decel = -Toolheads[0].X.ConvertToCounts(_cncParameters.PathDeceleration);
 
                                     int speedA = (int)motionA.Speed;
                                     int speedB = (int)motionB.Speed;
 
                                     // use corner velocities for end velocities
-                                    int endSpeedA = _toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity);
-                                    int endSpeedB = _toolheads[0].X.ConvertToCounts(motionGnodeB.EndVelocity);
+                                    int endSpeedA = Toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity);
+                                    int endSpeedB = Toolheads[0].X.ConvertToCounts(motionGnodeB.EndVelocity);
 
                                     List<int> endPosA = motionA.Parameters.GetRange(0, motionA.InvolvedAxes.Count);
                                     List<int> endPosB = motionB.Parameters.GetRange(0, motionB.InvolvedAxes.Count);
@@ -283,7 +288,7 @@ namespace Essentium3D.Hse.Models.Gcode
                                                 motionA.Parameters[motionA.Parameters.Count - 1] = (int)vo;
                                                 motionA.EndVelocity = (int)vo;
                                                 _gnodeBuffer[motionA.GcodeLine].EndVelocity =
-                                                (float)_toolheads[0].Y.ConvertToUserUnits((int)vo);
+                                                (float)Toolheads[0].Y.ConvertToUserUnits((int)vo);
                                             }
 
                                             if (Math.Abs(speedB - vo) < 1.0)
@@ -301,31 +306,31 @@ namespace Essentium3D.Hse.Models.Gcode
                                             {
                                                 motionB.Parameters[motionB.Parameters.Count - 2] = (int)vo;
                                                 _gnodeBuffer[motionB.GcodeLine].StartVelocity =
-                                                    (float)_toolheads[0].X.ConvertToUserUnits((int)vo);
+                                                    (float)Toolheads[0].X.ConvertToUserUnits((int)vo);
                                             }
                                         }
                                         else
                                         {
-                                            if (motionA.EndVelocity > _toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity))
+                                            if (motionA.EndVelocity > Toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity))
                                             {
                                                 motionA.GcodeSource +=
-                                                    $" ;A old velocity: {motionA.EndVelocity} new velocity: {_toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity)}";
+                                                    $" ;A old velocity: {motionA.EndVelocity} new velocity: {Toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity)}";
 
-                                                motionA.Parameters[motionA.Parameters.Count - 1] = _toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity);
-                                                motionA.EndVelocity = _toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity);
+                                                motionA.Parameters[motionA.Parameters.Count - 1] = Toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity);
+                                                motionA.EndVelocity = Toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity);
                                                 _gnodeBuffer[motionA.GcodeLine].EndVelocity = motionGnodeA.EndVelocity;
                                             }
                                         }
                                     }
                                     else
                                     {
-                                        if (motionA.EndVelocity > _toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity))
+                                        if (motionA.EndVelocity > Toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity))
                                         {
                                             motionA.GcodeSource +=
-                                                $" ;A old velocity: {motionA.EndVelocity} new velocity: {_toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity)}";
+                                                $" ;A old velocity: {motionA.EndVelocity} new velocity: {Toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity)}";
 
-                                            motionA.Parameters[motionA.Parameters.Count - 1] = _toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity);
-                                            motionA.EndVelocity = _toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity);
+                                            motionA.Parameters[motionA.Parameters.Count - 1] = Toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity);
+                                            motionA.EndVelocity = Toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity);
                                             _gnodeBuffer[motionA.GcodeLine].EndVelocity = motionGnodeA.EndVelocity;
                                         }
                                     }

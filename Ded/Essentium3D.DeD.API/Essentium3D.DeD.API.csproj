@@ -15,6 +15,7 @@
     <ProjectReference Include="..\..\Essentium3D.Models\Model_Controller_Agito\Model_Controller_Agito.csproj" />
     <ProjectReference Include="..\..\Essentium3D.Models\Model_gPRC_Event_Bridge\Model_gRPC_Event_Bridge.csproj" />
     <ProjectReference Include="..\CommonApp\CommonApp.csproj" />
+    <ProjectReference Include="..\Essentium3D.DeD.Models\Essentium3D.DeD.Models.BuildControl\Essentium3D.DeD.Model_BuildControl.csproj" />
     <ProjectReference Include="..\Essentium3D.DeD.Models\Essentium3D.DeD.Model_Toolhead\Essentium3D.DeD.Model_Toolhead.csproj" />
   </ItemGroup>
 

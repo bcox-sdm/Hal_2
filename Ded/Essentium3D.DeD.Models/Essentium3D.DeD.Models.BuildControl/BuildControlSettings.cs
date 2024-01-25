@@ -1,6 +1,6 @@
 ﻿using Common.Config;
 
-namespace Essentium3D.DeD.Models.BuildControl
+namespace DeD.Model_BuildControl
 {
     internal class BuildControlSettings : HseSerializableSettings<BuildControlSettings>
     {

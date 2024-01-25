@@ -99,8 +99,8 @@ namespace MeasurePart.BaumerOM20
             var Measurements = new List<double>();
             var LastX = 0.0;
             var LastY = 0.0;
-            var XArgs = new MovementArgs(AxisID.X, 0, 0, true);     // Relative move to 3:00 position
-            var YArgs =  new MovementArgs(AxisID.Y, 0, 0, true);
+            var XArgs = new MovementArgs(AxisID.X, 0);              // Initialize arguments to use below
+            var YArgs =  new MovementArgs(AxisID.Y, 0);
             for (int i = 0; i <= Points; i++)
             {
                 if (!IsAborted)
@@ -118,8 +118,8 @@ namespace MeasurePart.BaumerOM20
                     {
                         XArgs.Position -= R;
                     }
-                    CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, XArgs,
-                                                  new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, YArgs,
+                    CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, XArgs,
+                                                  new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, YArgs,
                                                   new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, XArgs,
                                                   new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, YArgs)))));
                 }

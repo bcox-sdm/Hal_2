@@ -105,6 +105,7 @@ namespace Essentium3D.DeD.Models
             GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
             GatedEventBase.Subscribe(CommonEvents.StartMove, StartMoveHandler);
+            GatedEventBase.Subscribe(CommonEvents.StartMoveRelative, StartMoveHandler);
             GatedEventBase.Subscribe(CommonEvents.WaitForMove, WaitForMoveHandler);
             Build();
         }
@@ -1197,36 +1198,40 @@ namespace Essentium3D.DeD.Models
 
         private void StartMoveHandler(IDescribe Sender, GatedEventBase ThisEvent, MovementArgs Args)
         {
-            double speed;
+            double speed = Args.Speed;
             IAxis ThisAxis;
             switch (Args.AxisID)
             {
                 case AxisID.X:
                     ThisAxis = X0;
-                    speed = CalibrationSettings.RoutineXYSpeed;
+                    if (speed == 0)
+                        speed = CalibrationSettings.RoutineXYSpeed;
                     break;
                 case AxisID.Y:
                     ThisAxis = Y0;
-                    speed = CalibrationSettings.RoutineXYSpeed;
+                    if (speed == 0)
+                        speed = CalibrationSettings.RoutineXYSpeed;
                     break;
                 case AxisID.Z:
                     if (!IsSynchronized)
                     {
                         string message = $"StartMove: Z axis not syncronized.";
+                        ThisEvent.CancelEvent(this);
                         RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, message));
                         return;
                     }
                     ThisAxis = Z0;
-                    speed = CalibrationSettings.RoutineZSpeed;
+                    if (speed == 0)
+                        speed = CalibrationSettings.RoutineZSpeed;
                     break;
                 default:
                     Logger.WriteDebug($"StartMoveHandler, unrecognized axis: {Args.AxisID}");
                     return;
             }
-            if (Args.IsRelativeMove)
-                ThisAxis.MoveRelative(Args.Position > 0 ? Directions.POSITIVE : Directions.NEGATIVE, Args.Position, Args.Speed == 0 ? speed : Args.Speed);
+            if (ThisEvent == CommonEvents.StartMoveRelative)
+                ThisAxis.MoveRelative(Args.Position > 0 ? Directions.POSITIVE : Directions.NEGATIVE, Args.Position, speed);
             else
-                ThisAxis.MoveAbsolute(Args.Position, Args.Speed == 0 ? speed : Args.Speed);
+                ThisAxis.MoveAbsolute(Args.IsPartCoordinates ? Args.Position + CurrentToolHead.Offsets[(int)Args.AxisID] : Args.Position, speed);
         }
 
         private void WaitForMoveHandler(IDescribe Sender, GatedEventBase ThisEvent, MovementArgs Args)
