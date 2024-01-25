@@ -1,6 +1,7 @@
 ﻿using Common;
 using Common.Events;
 using Common.GatedEvents;
+using CommonNet6;
 using Device_Controller_Agito.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Core.Segments;
@@ -78,7 +79,7 @@ namespace Model_Controller_Agito
             {
                 IsPrinting = new MonitorItem<bool>(Settings.Name, Settings.StatusMonitorName, $"ACNC{CNCA.Id}Status[10]", x => (CNCFIFOMotionStatus)x == CNCFIFOMotionStatus.IN_MOTION ? true : false, 
                                                    x => new TaskEvent<BoolArgs>(this, CommonEvents.IsPrinting, new BoolArgs() { B = x }));
-                FeedRate = new MonitorItem<double>(Settings.Name, Settings.StatusMonitorName, $"ACNC{CNCA.Id}DPosRef", x => CNCA.InvolvedAxes[0].ConvertToUserUnits(x));
+                FeedRate = new MonitorItem<double>(Settings.Name, Settings.StatusMonitorName, $"ACNC{CNCA.Id}DPosRef", x => ConversionUtilities.PathCountsToUnits(x));
                 FeedRateOverrideItem = new MonitorItem<int>(Settings.Name, Settings.StatusMonitorName, $"ACNC{CNCA.Id}Percents", x => x);
                 InMotionId = new MonitorItem<int>(Settings.Name, Settings.StatusMonitorName, $"ACNC{CNCA.Id}Status[9]", x => x);
                 LastInBufferId = new MonitorItem<int>(Settings.Name, Settings.StatusMonitorName, $"ACNC{CNCA.Id}Status[8]", x => x);

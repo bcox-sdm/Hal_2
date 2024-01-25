@@ -14,6 +14,8 @@ namespace DeD.Model_BuildControl
     {
         PlaceHolder = 2000,
         IncompatibleToolhead = 2001,
+        MustBeIdleToPrint = 2002,
+        MustBeIdleToSelectFile = 2003,
     }
 
     public class BuildControl : ModelBase
@@ -30,8 +32,11 @@ namespace DeD.Model_BuildControl
             Settings = BuildControlSettings.Load(ConfigFile);
 
             GatedEventBase.Subscribe(AgitoEvents.MessengerInfo, MessengerInfoHandler);
+            AppEvents.SelectFile.RegisterEventGate(this, SelectFileGateHandler);
             GatedEventBase.Subscribe(AppEvents.SelectFile, SelectFileHandler);
+            AppEvents.Print.RegisterEventGate(this, PrintGateHandler);
             GatedEventBase.Subscribe(AppEvents.Print, PrintHandler);
+            GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
             GatedEventBase.Subscribe(CommonEvents.InMotion, InMotionHandler);
             GatedEventBase.Subscribe(CommonEvents.Position, PositionHandler);
             GatedEventBase.Subscribe(AppEvents.ArgonValveOpen, ArgonValveOpenHandler);
@@ -45,12 +50,29 @@ namespace DeD.Model_BuildControl
             CncSettings = Args.Settings;
         }
 
+        public void PrintGateHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            if (PrinterState != MainState.STANDBY)
+            {
+                AppEvents.SelectFile.CancelEvent(this);
+                var msg = "The printer must be idle before you can print";
+                RaiseErrorEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.MustBeIdleToPrint, ModelNames.BuildControl, msg));
+            }
+            else
+                AppEvents.SelectFile.ReleaseEvent(this);
+        }
+
         private int CurrentLayer;
         private void PrintHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
             var ArgonValveAlreadyOpen = ArgonValveOpen;
             CommonEvents.Processor.DoTask(new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.PRINTING),
                                           new TaskEvent<BoolArgs>(this, AppEvents.ArgonValveOpen, new BoolArgs() { B = true })));
+            if (PrinterState != MainState.PRINTING)                 // Check that the state transition was allowed
+            {
+                return;
+            }
+
             if (!ArgonValveAlreadyOpen)
                 Thread.Sleep(Settings.GasValveOpenDelay);           // Allow flow to start before starting a print
 
@@ -184,6 +206,18 @@ namespace DeD.Model_BuildControl
             }
         }
 
+        public void SelectFileGateHandler(IDescribe Sender, GatedEventBase ThisEvent, StringArgs Args)
+        {
+            if (PrinterState != MainState.STANDBY)
+            {
+                AppEvents.SelectFile.CancelEvent(this);
+                var msg = "The printer must be idle before you can select a file to print";
+                RaiseErrorEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.MustBeIdleToSelectFile, ModelNames.BuildControl, msg));
+            }
+            else
+                AppEvents.SelectFile.ReleaseEvent(this);
+        }
+
         private int LayerCount;
         private string FileSourceNoExtension;
         private string FileDirectory;
@@ -286,6 +320,13 @@ namespace DeD.Model_BuildControl
             In.Close();
             Out.Close();
             CommonEvents.Processor.AddTask(new TaskEvent<Int2String2Args>(this, AppEvents.SelectFileResponse, new Int2String2Args() { I = LayerCount, S = filePath }));
+        }
+
+        private MainState PrinterState;
+
+        private void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
+        {
+            PrinterState = Args.PrinterState;
         }
 
         private bool InMotion = false;

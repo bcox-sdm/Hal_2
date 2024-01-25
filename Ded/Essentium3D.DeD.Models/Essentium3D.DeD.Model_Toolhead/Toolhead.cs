@@ -3,6 +3,7 @@ using Common.Events;
 using Common.GatedEvents;
 using CommonApp;
 using CommonApp.Events;
+using CommonNet6;
 using Device_Controller_Agito.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
@@ -119,6 +120,7 @@ namespace DeD.Model_Toolhead
         private void Build()
         {
             CreateAxes();
+            CreateCncAxes();
 
             var T0 = new ToolheadBase(new List<Axis> { X0, Y0, Z0, E0 }, E0, ToolheadSettings);
 
@@ -172,6 +174,25 @@ namespace DeD.Model_Toolhead
             E0 = new AgitoExtruder(Settings.E0.Load($"{_axisFilePath}{FileNames.E}").Backup().Save().Cast(), Messenger101);
 
             Axes = new Axis[] { X0, Y0, Z0, E0, Z2, Z3 };
+        }
+
+        public void CreateCncAxes()
+        {
+            E0.CncTarget = new Register(Registers.Controller101.EXTRUDER_TARGET_E0);
+            E0.CncKValue = new Register(Registers.Controller101.EXTRUDER_K_VALUE_E0);
+            E0.CncMotionMode = new Register(Registers.Controller101.EXTRUDER_MOTION_MODE_E0);
+            E0.CncRatio = new Register(Registers.Controller101.EXTRUDER_RATIO_E0);
+            E0.CncSpeed = new Register(Registers.Controller101.EXTRUDER_SPEED_E0);
+            E0.CncSynchronizationEnabled = new Register(Registers.Controller101.EXTRUDER_SYNCHRONIZATION_ENABLED_E0);
+            E0.JamDetectionCounter = new Register(Registers.Controller101.JAM_DETECTION_COUNTER_E0);
+            E0.SetRegisters();
+
+
+            //Initialize CNC Axes
+            //bdc CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z0 };
+
+            ConversionUtilities.ConfigurePathUnitsConversion(X0.InitialConfiguration.UserUnitsDenominator / X0.InitialConfiguration.UserUnitsNumerator);
+            ConversionUtilities.ConfigureVerticalUnitsConversion(Z0.InitialConfiguration.UserUnitsDenominator / Z0.InitialConfiguration.UserUnitsNumerator);
         }
 
         private bool SetupComplete = false;
