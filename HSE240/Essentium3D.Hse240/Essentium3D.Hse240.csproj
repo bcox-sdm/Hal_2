@@ -9,6 +9,7 @@
     <Folder Include="Controllers\" />
     <Folder Include="Extensions\" />
     <Folder Include="MachineConfiguration\InterfaceBoard\" />
+    <Folder Include="MachineConfiguration\TroubleshootSetups\" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Essentium3D.FilamentBuffer\Essentium3D.SmartFeeder.csproj" />
@@ -117,5 +118,8 @@
 	<None Update="MachineConfiguration\SmartFeeder\SmartFeederV2.0.14.bin">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+	<None Update="MachineConfiguration\TroubleshootSetups\CalibrationTouchRecordingSetup.ars">
+	  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	</None>
   </ItemGroup>
 </Project>
