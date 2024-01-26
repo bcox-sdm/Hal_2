@@ -43,6 +43,7 @@ namespace Model_Controller_Agito
             }
 
             GatedEventBase.Subscribe(CommonEvents.MonitorItem, MonitorItemHandler);
+            GatedEventBase.Subscribe(CommonEvents.MonitorMethod, MonitorMethodHandler);
             GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
             GatedEventBase.Subscribe(AgitoEvents.StartCNC, StartCNCHandler);
             GatedEventBase.Subscribe(AgitoEvents.AgitoStepMode, AgitoStepModeHandler);
@@ -139,7 +140,7 @@ namespace Model_Controller_Agito
 
         #region MonitorItem
 
-        private void MonitorItemHandler(IDescribe Sender, GatedEventBase ThisEvent, MonitorItemArgs Args)
+        private void MonitorItemHandler(IDescribe Sender, GatedEventBase ThisEvent, MonitorArgs Args)
         {
             if (Name == Args.Item.ControllerName)
             {
@@ -152,7 +153,25 @@ namespace Model_Controller_Agito
                 }
                 else                                                    // Add New Monitor Item to list
                 {
-                    ThisMonitor.Add(Args.Item);
+                    ThisMonitor.Add((MonitorItemBase)Args.Item);
+                }
+            }
+        }
+
+        private void MonitorMethodHandler(IDescribe Sender, GatedEventBase ThisEvent, MonitorArgs Args)
+        {
+            if (Name == Args.Item.ControllerName)
+            {
+                Logger.WriteDebug($"Adding item {Args.Item.Message} to monitor {Args.Item.MonitorName}");
+                var ThisMonitor = Monitors.Find(x => x.Name == Args.Item.MonitorName);
+                if (ThisMonitor == null)
+                {
+                    RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MonitorNameNotFound,
+                                                     ModelNames.Controller0, $"{Args.Item.MonitorName} monitor specified by item {Args.Item.Message} not found"));
+                }
+                else                                                    // Add New Monitor Item to list
+                {
+                    ThisMonitor.Add((MonitorMethod)Args.Item);
                 }
             }
         }

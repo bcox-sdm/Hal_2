@@ -4,9 +4,11 @@ using Common.GatedEvents;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
+using Essentium.Agito.Hse.Models;
+using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Models.Agito;
 
-namespace Essentium3D.DeD.Model_Toolhead
+namespace DeD.Model_Toolhead
 {
     public class ReportingExtruder : AgitoExtruder, IDescribe
     {
@@ -23,7 +25,9 @@ namespace Essentium3D.DeD.Model_Toolhead
         private MonitorItem<ConFlt> ConFlt;
         private MonitorItem<HWProtectBits> HWProtectBits;
         private MonitorItem<StatReg> StatReg;
-        private MonitorItem<CiStatus_1> CIStatus;
+        private MonitorItem<CiStatus_1> CiStatus_1;
+
+        public AxisErrorCodes Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFlt.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatReg.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1.Value);
 
         public ReportingExtruder(AxisConfiguration configuration, string ControllerName, Messenger axisMessenger) : base(configuration, axisMessenger)
         {
@@ -39,7 +43,7 @@ namespace Essentium3D.DeD.Model_Toolhead
             ConFlt = new MonitorItem<ConFlt>(ControllerName, StatusMon, PortIDStr, "ConFlt", x => (ConFlt)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.ControllerFault, new Int2String2Args(x) { I = (int)ID, I2 = (int)x }));
             HWProtectBits = new MonitorItem<HWProtectBits>(ControllerName, StatusMon, PortIDStr, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.HWProtectBits, new IntIntArgs() { I = (int)ID, I2 = (int)x }));
             StatReg = new MonitorItem<StatReg>(ControllerName, StatusMon, PortIDStr, "StatReg", x => (StatReg)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.StatusRegister, new IntIntArgs() { I = (int)ID, I2 = (int)x }));
-            CIStatus = new MonitorItem<CiStatus_1>(ControllerName, StatusMon, PortIDStr, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.CiStatus1, new IntIntArgs() { I = (int)ID, I2 = (int)x }));
+            CiStatus_1 = new MonitorItem<CiStatus_1>(ControllerName, StatusMon, PortIDStr, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.CiStatus1, new IntIntArgs() { I = (int)ID, I2 = (int)x }));
 
             List<MonitorItemBase> list = new List<MonitorItemBase>()
             {
@@ -53,19 +57,43 @@ namespace Essentium3D.DeD.Model_Toolhead
                 ConFlt,
                 HWProtectBits,
                 StatReg,
-                CIStatus
+                CiStatus_1
             };
 
-            TaskEventBase Task = new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(SetupCompleteHandler));
-            // Add routine to tell us when we are done
+            var ErrorCheckItem = new MonitorMethod(ControllerName, StatusMon, "ErrorCheck", ErrorCheck);
+            TaskEventBase Task = new TaskEvent<MonitorArgs>(this, CommonEvents.MonitorMethod, new MonitorArgs(ErrorCheckItem),
+                                 new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(SetupCompleteHandler)));
+                                                                    // Add routine to tell us when we are done
             foreach (var item in list)
             {
-                Task = new TaskEvent<MonitorItemArgs>(this, CommonEvents.MonitorItem, new MonitorItemArgs(item), Task);
+                Task = new TaskEvent<MonitorArgs>(this, CommonEvents.MonitorItem, new MonitorArgs(item), Task);
             }
 
             CommonEvents.Processor.AddTask(Task);
 
             CommonEvents.SoftInit.RegisterEventGate(this, SoftInitGateHandler);
+        }
+
+        private void ErrorCheck()
+        {
+            bool FoundError = false;
+            if (Errors != AxisErrorCodes.NO_ERROR)
+            {
+                string errorReport = null;
+
+                if (ConFlt.Value != Essentium3D.Agito.Domain.ConFlt.NO_FAULT)
+                    errorReport += AgitoErrorMapper.GetAgitoErrorDescription((int)ConFlt.Value) + "\n";
+                AxisErrorCodes error = AgitoErrorMapper.StatRegToHSEAxisErrors(StatReg.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1.Value);
+                if (error != AxisErrorCodes.NO_ERROR)
+                    errorReport += $"{error} \n";
+                if (errorReport != null)
+                {
+                    errorReport = $"Axis {ID} Error Report:\n{errorReport}";
+                    var args = new HseEventArgs((error & AxisErrorCodes.CRITICAL_ERROR) != 0 ? ErrorSeverity.Critical : ErrorSeverity.NonCritical,
+                                                (uint)ErrorCodes.AxisError, ModelNames.Extruder, errorReport);
+                    CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, args));
+                }
+            }
         }
 
         private bool SoftInitGateRequested = false;

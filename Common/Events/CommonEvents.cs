@@ -11,7 +11,8 @@ namespace Common.Events
 
         // ControllerAgito Events
 
-        public static GatedEventWithArgs<MonitorItemArgs>   MonitorItem;                // Received. Register an item to be monitored
+        public static GatedEventWithArgs<MonitorArgs>       MonitorItem;                // Received. Register an item to be monitored
+        public static GatedEventWithArgs<MonitorArgs>       MonitorMethod;              // Received. Register a method to be run during the monitor loop
         public static GatedEventWithArgs<BoolArgs>          IsPrinting;
         public static GatedEventWithArgs<BoolArgs>          IsPaused;
         public static GatedEventWithArgs<BoolArgs>          EnableDataLogging;          // True to enable, false to disable

@@ -22,6 +22,7 @@ namespace DeD.Model_Toolhead
         IncompatibleController = 1001,
         UnrecognizedAxis = 1002,
         ZAxisNotSynchronized = 1003,
+        AxisError = 1004,
     }
 
     public class Toolhead : ModelBase

@@ -22,15 +22,13 @@ namespace Common
         /// Digital Input not related to a specific port
         /// </summary>
         /// <param name="controllerName"></param>
-        /// <param name="MonitorName"></param>
+        /// <param name="monitorName"></param>
         /// <param name="message"></param>
         /// <param name="input">Input number, one's based</param>
         /// <param name="createTaskEvent">Function to create a TaskEvent to submit to the event processor to update all models</param>
-        public MonitorItemDI(string controllerName, string MonitorName, string message, int input, CreateTaskEventDelegate createTaskEvent = null)
+        public MonitorItemDI(string controllerName, string monitorName, string message, int input, CreateTaskEventDelegate createTaskEvent = null)
+                            : base(controllerName, monitorName, message)
         {
-            ControllerName = controllerName;
-            base.MonitorName = MonitorName;
-            Message = message;
             DI = new DigitalInput(input, createTaskEvent);
         }
 
@@ -38,16 +36,14 @@ namespace Common
         /// Digital Input on a specific port
         /// </summary>
         /// <param name="controllerName"></param>
-        /// <param name="MonitorName"></param>
+        /// <param name="monitorName"></param>
         /// <param name="Port"></param>
         /// <param name="message"></param>
         /// <param name="input">Input number, one's based</param>
         /// <param name="createTaskEvent">Function to create a TaskEvent to submit to the event processor to update all models</param>
-        public MonitorItemDI(string controllerName, string MonitorName, string Port, string message, int input, CreateTaskEventDelegate createTaskEvent = null)
+        public MonitorItemDI(string controllerName, string monitorName, string Port, string message, int input, CreateTaskEventDelegate createTaskEvent = null)
+                            : base(controllerName, monitorName, Port + message)
         {
-            ControllerName = controllerName;
-            base.MonitorName = MonitorName;
-            Message = Port + message;
             var DI = new DigitalInput(input, createTaskEvent);
         }
 
@@ -61,10 +57,8 @@ namespace Common
         /// <param name="input">Input number, one's based</param>
         /// <param name="createTaskEvent">Function to create a TaskEvent to submit to the event processor to update all models</param>
         public MonitorItemDI(string controllerName, DigitalInputSetting ThisInput)
+                            : base(controllerName, ThisInput.MonitorName, ThisInput.Port + "DInPort")
         {
-            ControllerName = controllerName;
-            MonitorName = ThisInput.MonitorName;
-            Message = ThisInput.Port + "DInPort";
             var FoundEvent = GatedEventBase.FindEvent(ThisInput.Name) as GatedEventWithArgs<BoolArgs>;
             if (FoundEvent == null)
             {

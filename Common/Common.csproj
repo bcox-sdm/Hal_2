@@ -104,6 +104,7 @@
     <Compile Include="DigitalInputSetting.cs" />
     <Compile Include="Events\CNCStartArgs.cs" />
     <Compile Include="Events\GantryMoveArgs.cs" />
+    <Compile Include="MonitorBase.cs" />
     <Compile Include="MonitorItem.cs" />
     <Compile Include="MonitorItemBase.cs" />
     <Compile Include="Events\BaseArgs.cs" />
@@ -115,7 +116,7 @@
     <Compile Include="Events\EventArgsHelpers.cs" />
     <Compile Include="Events\EventUpdateArgs.cs" />
     <Compile Include="Events\MonitorActionArgs.cs" />
-    <Compile Include="Events\MonitorItemArgs.cs" />
+    <Compile Include="Events\MonitorArgs.cs" />
     <Compile Include="Events\MovementArgs.cs" />
     <Compile Include="Events\PrinterStateArgs.cs" />
     <Compile Include="Events\IntStringArgs.cs" />
@@ -142,6 +143,7 @@
     <Compile Include="Logger.cs" />
     <Compile Include="ModelBase.cs" />
     <Compile Include="MonitorItemDigitalInput.cs" />
+    <Compile Include="MonitorMethod.cs" />
     <Compile Include="PlugInManager.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Resource.Designer.cs" />

@@ -11,20 +11,16 @@ namespace Common
 
         private readonly CreateTaskEventDelegate CreateTaskEvent;  // Function to create a TaskEvent to submit to the event processor to update all models
 
-        public MonitorItem(string controllerName, string monitorName, string message, ConversionDelegate convertFunc, CreateTaskEventDelegate createTaskEvent = null)
+        public MonitorItem(string controllerName, string monitorName, string message, ConversionDelegate convertFunc, CreateTaskEventDelegate createTaskEvent = null) 
+                           : base(controllerName, monitorName, message)
         {
-            base.ControllerName = controllerName;
-            base.MonitorName = monitorName;
-            Message = message;
             ConvertValue = convertFunc;
             CreateTaskEvent = createTaskEvent;
         }
 
         public MonitorItem(string controllerName, string monitorName, string Port, string message, ConversionDelegate convertFunc, CreateTaskEventDelegate createTaskEvent = null)
+                           : base(controllerName, monitorName, Port + message)
         {
-            base.ControllerName = controllerName;
-            base.MonitorName = monitorName;
-            Message = Port + message;
             ConvertValue = convertFunc;
             CreateTaskEvent = createTaskEvent;
         }

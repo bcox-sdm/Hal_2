@@ -13,6 +13,7 @@ namespace Model_Controller_Agito
         public string Name => Settings.Name;
 
         private List<MonitorItemBase> ItemList = new List<MonitorItemBase>();
+        private List<MonitorMethod> MonitorList = new List<MonitorMethod>();
 
         internal Monitor(Messenger messenger, MonitorSettings Settings)
         {
@@ -24,6 +25,11 @@ namespace Model_Controller_Agito
         {
             if (item.AddToMonitor(ItemList))
                 ItemList.Add(item);
+        }
+
+        public void Add(MonitorMethod item)
+        {
+            MonitorList.Add(item);
         }
 
         private bool _Stopped;
@@ -52,7 +58,11 @@ namespace Model_Controller_Agito
             }
 
             //CheckAACommConnectionStatus();
-            UpdateStatusItems();
+            UpdateStatusItems();                                    // Update all items first
+            foreach(var MonitorItem in MonitorList)                 // then check any monitoring routines
+            {
+                MonitorItem.Monitor();
+            }
         }
 
         //private void CheckAACommConnectionStatus()
