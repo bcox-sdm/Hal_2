@@ -79,6 +79,7 @@ namespace Model_Controller_Agito
                 }
                 catch (Exception)
                 {
+                    successful = false;
                     var msg = $"Not possible to connect {CurrentControllerName}, Check connection and configuration";
                     RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION,
                                                         ModelNames.Controller0, msg));

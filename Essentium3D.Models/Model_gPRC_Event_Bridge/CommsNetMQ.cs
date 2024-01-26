@@ -23,7 +23,7 @@ namespace Device_Comms_NetMQ
 
         //public Dictionary<string, Type> MsgTypes { get; set; }
 
-        public const bool LogCommsNetMQTraffic = false;
+        public const bool LogCommsNetMQTraffic = true;
 
         public event Common.Events.ErrorEventHandler ErrorEvent;
 
@@ -115,12 +115,12 @@ namespace Device_Comms_NetMQ
                     try
                     {
                         if (data[0] != RawTag)
-                            Logger.WriteError("NetMQMessage missing RawTag: " + HexByteString(data));
+                            Logger.WriteError("NetMQ, Message missing RawTag: " + HexByteString(data));
                         else
                         {
                             EventsMsg Msg = EventsMsg.Parser.ParseFrom(data);
                             if (Msg == null)
-                                Logger.WriteError("Unrecognized message: " + HexByteString(data));
+                                Logger.WriteError("NetMQ, Unrecognized message: " + HexByteString(data));
                             else
                             {
                                 if (LogCommsNetMQTraffic)

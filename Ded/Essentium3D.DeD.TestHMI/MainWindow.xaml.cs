@@ -51,7 +51,7 @@ namespace Essentium3D.DeD.TestHMI
 
         private void SoftInitCompleteHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.PwmBlower1Enabled, new BoolArgs() { B = true }));  // bdc test
+            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, CommonEvents.GUIReady, null));
         }
 
         private void TabControl_SelectionChanged(object sender, SelectionChangedEventArgs e)

@@ -39,6 +39,7 @@ namespace Common.Events
 
         // System Events
 
+        public static GatedEvent                            GUIReady;                   // Sent by GUI when it is ready for operation
         public static GatedEventWithArgs<HseEventArgs>      HseEvent;
         public static GatedEventWithArgs<HseEventArgs>      TriagedEvent;
         public static GatedEvent                            ResetEventLatch;            // Will reset event latch
@@ -262,7 +263,7 @@ namespace Common.Events
                     GatedEventBase NewEvent = (GatedEventBase)Activator.CreateInstance(Field.FieldType, Field.Name);
                     NewEvent.ProcessOnUIThread |= ProcessOnUIThread;// Create event and assign thread to process on
                     Field.SetValue(Field, NewEvent);                // Assign to static event pointer
-                    Logger.WriteDebug(s);
+                    Logger.WriteDebug("Initializing" + s);
                 }
                 else
                 {

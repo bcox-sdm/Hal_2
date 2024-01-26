@@ -14,8 +14,6 @@ namespace Common
         };
 
         private List<DigitalInput> InputList;
-        private int RawValue = -1;                                  // Raw value of all inputs at this port (all bits)
-                                                                    // Force an update at the start
         private DigitalInput DI;
 
         /// <summary>
@@ -65,8 +63,11 @@ namespace Common
                 var msg = $"Input {ThisInput.Name} not found or not of correct type";
                 CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.InputNotFound, ModelNames.Controller0, msg)));
             }
-            CreateTaskEventDelegate createTaskEvent = x => new TaskEvent<BoolArgs>(this, FoundEvent, new BoolArgs() { B = x });
-            var DI = new DigitalInput(ThisInput.Input, createTaskEvent);
+            else
+            {
+                CreateTaskEventDelegate createTaskEvent = x => new TaskEvent<BoolArgs>(this, FoundEvent, new BoolArgs() { B = x });
+                var DI = new DigitalInput(ThisInput.Input, createTaskEvent);
+            }
         }
 
         public override void Update(int RawValue)
@@ -91,18 +92,21 @@ namespace Common
         {
             bool AddToList = false;                                 // Assume an input is already present
 
-            var FoundItem = itemList.Find(x => Message == x.Message);
-            MonitorItemDI ParentItem = FoundItem as MonitorItemDI;
-            if (ParentItem == null)                                 // Not already in list or item with the same message is not a MonitorItemDI
+            if (DI != null)
             {
-                if (FoundItem != null)                              // Means that message has both a MonitorItem and a MonitorItemDI.  Not allowed unless we loop here and detect it.  Don't think this will happen with a real system.
-                    Logger.WriteError($"MonitorItem with message {Message} has a mixed type with another MonitorItem with the same message");
-                AddToList = true;
-                InputList = new List<DigitalInput>();
-                ParentItem = this;
-            }
+                var FoundItem = itemList.Find(x => Message == x.Message);
+                MonitorItemDI ParentItem = FoundItem as MonitorItemDI;
+                if (ParentItem == null)                                 // Not already in list or item with the same message is not a MonitorItemDI
+                {
+                    if (FoundItem != null)                              // Means that message has both a MonitorItem and a MonitorItemDI.  Not allowed unless we loop here and detect it.  Don't think this will happen with a real system.
+                        Logger.WriteError($"MonitorItem with message {Message} has a mixed type with another MonitorItem with the same message");
+                    AddToList = true;
+                    InputList = new List<DigitalInput>();
+                    ParentItem = this;
+                }
 
-            ParentItem.InputList.Add(DI);
+                ParentItem.InputList.Add(DI);
+            }
             return AddToList;
         }
 

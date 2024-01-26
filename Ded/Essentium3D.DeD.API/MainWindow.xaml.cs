@@ -70,10 +70,11 @@ namespace Essentium3D.DeD.API
                 Toolhead = new Toolhead("Toolhead", $"{_configFilePath}Toolhead.json");
                 BuildControl = new BuildControl("BuildControl", $"{_configFilePath}BuildControl.json");
 
-                GatedEventBase.Subscribe(CommonEvents.SoftInitComplete, SoftInitCompleteHandler);
+                GatedEventBase.Subscribe(CommonEvents.GUIReady, GUIReadyHandler);
+                //CommonEvents.SoftInit.RegisterEventGate(this, SoftInitGateHandler);
 
                 MachineMaker.DoSoftInit();
-                
+
                 Application.Current.Exit += OnApplicationExit;
             }
             catch (Exception ex)
@@ -83,10 +84,20 @@ namespace Essentium3D.DeD.API
             }
         }
 
-        private void SoftInitCompleteHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        private bool GUIReady = false;
+        private void GUIReadyHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            Thread.Sleep(1000);
-            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.PwmBlower2Enabled, new BoolArgs() { B = true }));  // bdc test
+            GUIReady = true;
+            if (SoftInitGateRequested)
+                CommonEvents.SoftInit.ReleaseEvent(this);
+        }
+
+        private bool SoftInitGateRequested = false;
+        private void SoftInitGateHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            SoftInitGateRequested = true;
+            if (GUIReady)
+                CommonEvents.SoftInit.ReleaseEvent(this);
         }
 
         private void OnApplicationExit(object sender, EventArgs e)

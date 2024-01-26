@@ -48,6 +48,7 @@ namespace Model_gRPC_Event_Bridge
 
         private void BridgeInfoHandler(IDescribe Sender, GatedEventBase ThisEvent, BridgeInfoArgs Args)
         {
+            Logger.WriteDebug("BridgeInfo");
             if (Args.Name == Name)                                  // Event may be used for multiple bridges in the future
             { 
                 if (EventsList.Length > 0)
@@ -214,7 +215,7 @@ namespace Model_gRPC_Event_Bridge
                     int Idx = Array.IndexOf(EventNames, Field.Name.ToUpper());
                     if (Idx >= 0)
                     {
-                        Logger.WriteDebug(Field.Name);
+                        Logger.WriteDebug("Subscribing "+ Field.Name);
                         dynamic EventBase = Field.GetValue(Field);
                         EventsList[Idx] = EventBase;
                         SubscribeToEvent(EventBase, Idx);
