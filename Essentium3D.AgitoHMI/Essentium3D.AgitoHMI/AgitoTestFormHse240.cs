@@ -374,7 +374,6 @@ namespace Essentium3D.AgitoHMI
 
                 if (_product.IsHomeSuccessful)
                 {
-                    _product.SetHomePositions();
 
                     lbTotalAdjustment.Text = "0";
 
