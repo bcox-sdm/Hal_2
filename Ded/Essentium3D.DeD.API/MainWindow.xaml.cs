@@ -3,11 +3,8 @@ using Common.GatedEvents;
 using Common.Events;
 using CommonApp;
 using CommonApp.Events;
-using Essentium3D.DeD.Models;
 using MeasurePart.BaumerOM20;
-using MeasurePart.BaumerOm20.Settings;
 using MeasurePart.BLTouch;
-using MeasurePart.BLTouch.Settings;
 using Model_Controller_Agito;
 using Model_gRPC_Event_Bridge;
 using System;
@@ -31,7 +28,6 @@ namespace Essentium3D.DeD.API
         
         private InitEventProcessor MachineMaker;
         public static gRPCEventBridge Bridge;
-        private readonly DeDProduct _product;
         private MeasurePart_BLTouch BLTouch;
         private MeasurePart_Baumer Baumer;
         private ControllerAgito Controller;
@@ -51,9 +47,6 @@ namespace Essentium3D.DeD.API
 
                 // Load models here (hard code for now, Convert to config file later)
 
-                //_product = new DeDProduct();                        // Note that this currently initializes the event processor.
-                                                                    // Since this is really a model, it should not do this; it should be done here.
-                                                                    // However, we need to change the base classes of 240 and 280 to change this, so wait for now.
                 var ConfigFile = Path.Combine(FilePaths.CONFIG_BASE_PATH, FilePaths.CONFIG_FOLDER, "EventBridge-DedAPI.json");
                
                 Bridge = new gRPCEventBridge("DedAPI", EventContainers, typeof(EventIDs), ConfigFile);               
@@ -98,7 +91,7 @@ namespace Essentium3D.DeD.API
 
         private void OnApplicationExit(object sender, EventArgs e)
         {
-            _product.MachineMaker.Shutdown(true);
+            MachineMaker.Shutdown(true);
             Application.Current.Exit -= OnApplicationExit;          // Handling is static, must remove handler or it will continue to consume memory
         }
 

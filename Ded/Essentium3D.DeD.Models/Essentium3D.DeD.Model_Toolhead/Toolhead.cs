@@ -7,6 +7,7 @@ using CommonNet6;
 using Device_Controller_Agito.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
+using Essentium3D.DeD.Model_Toolhead;
 using Essentium3D.DeD.Model_Toolhead.Settings;
 using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models;
@@ -94,7 +95,6 @@ namespace DeD.Model_Toolhead
             GatedEventBase.Subscribe(AppEvents.PartHeightSensorYOffset, PartHeightSensorYOffsetHandler);
             GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
 
-            CommonEvents.SoftInit.RegisterEventGate(this, SoftInitGateHandler);
             CommonEvents.StartMove.RegisterEventGate(this, StartMoveGateHandler);
             CommonEvents.StartMoveRelative.RegisterEventGate(this, StartMoveGateHandler);
             CommonEvents.GantryMove.RegisterEventGate(this, GantryMoveGateHandler);
@@ -109,14 +109,6 @@ namespace DeD.Model_Toolhead
             Build();
         }
 
-        // These const's are temporary, const strings below will be in a setup file
-        private const string Port_X = "A";      // bdc temp
-        private const string Port_Y = "B";      // bdc temp
-        private const string Port_Z = "C";      // bdc temp
-        private const string Port_E = "D";      // bdc temp
-
-        private const string StatusMon = "Status";
-
         private void Build()
         {
             CreateAxes();
@@ -126,52 +118,18 @@ namespace DeD.Model_Toolhead
 
             GcodeSegmentStreamerBase.Toolheads = new List<IToolhead>() { T0 };
                                                                     // Accomodate linked architecture of gcode processor
-
-            List<MonitorItemBase> list = new List<MonitorItemBase>()
-            {
-                new MonitorItem<ConFlt>(ControllerName, StatusMon, Port_X, "ConFlt", x => (ConFlt)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.X, I2 = (int)x })),
-                new MonitorItem<ConFlt>(ControllerName, StatusMon, Port_Y, "ConFlt", x => (ConFlt)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.Y, I2 = (int)x })),
-                new MonitorItem<ConFlt>(ControllerName, StatusMon, Port_Z, "ConFlt", x => (ConFlt)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.Y, I2 = (int)x })),
-                new MonitorItem<ConFlt>(ControllerName, StatusMon, Port_E, "ConFlt", x => (ConFlt)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.Z, I2 = (int)x })),
-
-                new MonitorItem<HWProtectBits>(ControllerName, StatusMon, Port_X, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.X, I2 = (int)x })),
-                new MonitorItem<HWProtectBits>(ControllerName, StatusMon, Port_Y, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.Y, I2 = (int)x })),
-                new MonitorItem<HWProtectBits>(ControllerName, StatusMon, Port_Z, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.Z, I2 = (int)x })),
-                new MonitorItem<HWProtectBits>(ControllerName, StatusMon, Port_E, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.E, I2 = (int)x })),
-
-                new MonitorItem<StatReg>(ControllerName, StatusMon, Port_X, "StatReg", x => (StatReg)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.X, I2 = (int)x })),
-                new MonitorItem<StatReg>(ControllerName, StatusMon, Port_Y, "StatReg", x => (StatReg)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.Y, I2 = (int)x })),
-                new MonitorItem<StatReg>(ControllerName, StatusMon, Port_Z, "StatReg", x => (StatReg)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.Z, I2 = (int)x })),
-                new MonitorItem<StatReg>(ControllerName, StatusMon, Port_E, "StatReg", x => (StatReg)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.E, I2 = (int)x })),
-
-                new MonitorItem<CiStatus_1>(ControllerName, StatusMon, Port_X, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.X, I2 = (int)x })),
-                new MonitorItem<CiStatus_1>(ControllerName, StatusMon, Port_Y, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.Y, I2 = (int)x })),
-                new MonitorItem<CiStatus_1>(ControllerName, StatusMon, Port_Z, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.Z, I2 = (int)x })),
-                new MonitorItem<CiStatus_1>(ControllerName, StatusMon, Port_E, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.E, I2 = (int)x })),
-
-               // new MonitorItem<int>(ControllerName, StatusMon, (this.Extruder as AgitoExtruder).JamDetectionCounter.Mnemonic, x => x, x => new TaskEvent<IntArgs>(this, CommonEvents.JammingCounter, new IntArgs() { I = x })),
-            };
-
-            TaskEventBase Task = new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(SetupCompleteHandler));
-                                                                    // Add routine to tell us when we are done
-            foreach (var item in list)
-            {
-                Task = new TaskEvent<MonitorItemArgs>(this, CommonEvents.MonitorItem, new MonitorItemArgs(item), Task);
-            }
-
-            CommonEvents.Processor.AddTask(Task);
         }
 
         public void CreateAxes()
         {
             string _axisFilePath = $"{FilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FilePathCommon.AGITO_FOLDER}";
 
-            X0 = new AgitoMainAxis(Settings.X0.Load($"{_axisFilePath}{FileNames.X}").Backup().Save().Cast(), Messenger101);
-            Y0 = new AgitoMainAxis(Settings.Y0.Load($"{_axisFilePath}{FileNames.Y}").Backup().Save().Cast(), Messenger101);
-            Z0 = new AgitoMainAxis(Settings.Z1.Load($"{_axisFilePath}{FileNames.Z}").Backup().Save().Cast(), Messenger101);
+            X0 = new ReportingAxis(Settings.X0.Load($"{_axisFilePath}{FileNames.X}").Backup().Save().Cast(), ControllerName, Messenger101);
+            Y0 = new ReportingAxis(Settings.Y0.Load($"{_axisFilePath}{FileNames.Y}").Backup().Save().Cast(), ControllerName, Messenger101);
+            Z0 = new ReportingAxis(Settings.Z1.Load($"{_axisFilePath}{FileNames.Z}").Backup().Save().Cast(), ControllerName, Messenger101);
             Z2 = AxisFactory.Instance.Create($"{_axisFilePath}{FileNames.Z2}", Messenger101); //Z2 xml configuration file
             Z3 = AxisFactory.Instance.Create($"{_axisFilePath}{FileNames.Z3}", Messenger101); //Z3 xml configuration file
-            E0 = new AgitoExtruder(Settings.E0.Load($"{_axisFilePath}{FileNames.E}").Backup().Save().Cast(), Messenger101);
+            E0 = new ReportingExtruder(Settings.E0.Load($"{_axisFilePath}{FileNames.E}").Backup().Save().Cast(), ControllerName, Messenger101);
 
             Axes = new Axis[] { X0, Y0, Z0, E0, Z2, Z3 };
         }
@@ -193,14 +151,6 @@ namespace DeD.Model_Toolhead
 
             ConversionUtilities.ConfigurePathUnitsConversion(X0.InitialConfiguration.UserUnitsDenominator / X0.InitialConfiguration.UserUnitsNumerator);
             ConversionUtilities.ConfigureVerticalUnitsConversion(Z0.InitialConfiguration.UserUnitsDenominator / Z0.InitialConfiguration.UserUnitsNumerator);
-        }
-
-        private bool SetupComplete = false;
-        private void SetupCompleteHandler(object obj)
-        {
-            SetupComplete = true;
-            if (SoftInitGateRequested)
-                CommonEvents.SoftInit.ReleaseEvent(this);
         }
 
         private void StartMoveHandler(IDescribe Sender, GatedEventBase ThisEvent, MovementArgs Args)
@@ -518,14 +468,6 @@ namespace DeD.Model_Toolhead
             {
                 Array.ForEach(Axes, a => a.Abort());
             }
-        }
-
-        private bool SoftInitGateRequested = false;
-        private void SoftInitGateHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
-        {
-            SoftInitGateRequested = true;
-            if (SetupComplete)
-                CommonEvents.SoftInit.ReleaseEvent(this);
         }
 
         private void StartMoveGateHandler(IDescribe Sender, GatedEventBase ThisEvent, MovementArgs Args)

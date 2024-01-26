@@ -50,12 +50,6 @@ namespace Model_Controller_Agito
                                                                     // Send Messenger info to other models which need it
         }
 
-        public void Messenger101_MessageErrorEvent(object sender, string error)
-        {
-            Logger.WriteError($"MessageErrorEvent_101: {error}");
-            Logger.WriteError("-----------------------------");
-        }
-
         private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
             ConnectHandler(Sender, ThisEvent, Args);                // Now that the machine is set up, connect
@@ -64,19 +58,30 @@ namespace Model_Controller_Agito
         private void ConnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
             bool successful = true;
+            string CurrentControllerName = "";
             foreach (var controller in Controllers)
             {
-                if (!controller.Connect())
+                try
                 {
-                    successful = false;
-                    var msg = $"Not possible to connect {controller.Name}, Check connection and configuration";
-                    RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION,
-                                                     ModelNames.Controller0, msg));
+                    CurrentControllerName = controller.Name;
+                    if (!controller.Connect())
+                    {
+                        successful = false;
+                        var msg = $"Not possible to connect {CurrentControllerName}, Check connection and configuration";
+                        RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION,
+                                                         ModelNames.Controller0, msg));
+                    }
+                    else if (controller.Settings.EnableVersionCheck)
+                    {
+                        Logger.WriteInfo("\n***** Checking Versions ****");
+                        controller.ValidateVersions();
+                    }
                 }
-                else if (controller.Settings.EnableVersionCheck)
+                catch (Exception)
                 {
-                    Logger.WriteInfo("\n***** Checking Versions ****");
-                    controller.ValidateVersions();
+                    var msg = $"Not possible to connect {CurrentControllerName}, Check connection and configuration";
+                    RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION,
+                                                        ModelNames.Controller0, msg));
                 }
             }
             if (successful)
