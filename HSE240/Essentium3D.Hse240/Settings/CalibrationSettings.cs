@@ -17,6 +17,6 @@ namespace Essentium3D.Hse240.Settings
         /// <summary>
         /// Height of Calibration Button 
         /// </summary>
-        public override double ButtonHeight { get; set; } = 0.6;
+        public override double ButtonHeight { get; set; } = 0.8;
     }
 }
