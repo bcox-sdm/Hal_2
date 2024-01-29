@@ -33,13 +33,13 @@ namespace DeD.Model_Toolhead
         {
             PortIDStr = PortId.ToString();
 
-            PositionX = new MonitorItem<double>(ControllerName, StatusMon, "Pos", x => this.ConvertToUserUnits(x), x => new TaskEvent<IntDoubleArgs>(this, CommonEvents.Position, new IntDoubleArgs() { I = (int)ID, D = x }));
-            VelX = new MonitorItem<double>(ControllerName, StatusMon, "Vel[3]", x => this.ConvertToUserUnits(x), x => new TaskEvent<IntDoubleArgs>(this, CommonEvents.Velocity, new IntDoubleArgs() { I = (int)ID, D = x }));
-            MotorOnX = new MonitorItem<ON_OFF>(ControllerName, StatusMon, "MotorOn", x => (ON_OFF)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.MotorOn, new Int2String2Args(x) { I = (int)ID, I2 = (int)x }));
-            XCurrent = new MonitorItem<double>(ControllerName, StatusMon, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER, x => new TaskEvent<IntDoubleArgs>(this, CommonEvents.Current, new IntDoubleArgs() { I = (int)ID, D = x }));
-            HomingStatX = new MonitorItem<HomingStatType>(ControllerName, StatusMon, "HomingStat", x => (HomingStatType)x, x => new TaskEvent<IntArgs>(this, CommonEvents.HomingStatX, new IntArgs() { I = (int)x }));
-            MotionStatusX = new MonitorItem<MotionStatType>(ControllerName, StatusMon, "MotionStat", x => (MotionStatType)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.MotionStatus, new Int2String2Args(x) { I = (int)ID, I2 = (int)x }));
-            MotionReasonX = new MonitorItem<MotionReasonType>(ControllerName, StatusMon, "MotionReason", x => (MotionReasonType)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.MotionReason, new Int2String2Args(x) { I = (int)ID, I2 = (int)x }));
+            PositionX = new MonitorItem<double>(ControllerName, StatusMon, PortIDStr, "Pos", x => this.ConvertToUserUnits(x), x => new TaskEvent<IntDoubleArgs>(this, CommonEvents.Position, new IntDoubleArgs() { I = (int)ID, D = x }));
+            VelX = new MonitorItem<double>(ControllerName, StatusMon, PortIDStr, "Vel[3]", x => this.ConvertToUserUnits(x), x => new TaskEvent<IntDoubleArgs>(this, CommonEvents.Velocity, new IntDoubleArgs() { I = (int)ID, D = x }));
+            MotorOnX = new MonitorItem<ON_OFF>(ControllerName, StatusMon, PortIDStr, "MotorOn", x => (ON_OFF)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.MotorOn, new Int2String2Args(x) { I = (int)ID, I2 = (int)x }));
+            XCurrent = new MonitorItem<double>(ControllerName, StatusMon, PortIDStr, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER, x => new TaskEvent<IntDoubleArgs>(this, CommonEvents.Current, new IntDoubleArgs() { I = (int)ID, D = x }));
+            HomingStatX = new MonitorItem<HomingStatType>(ControllerName, StatusMon, PortIDStr, "HomingStat", x => (HomingStatType)x, x => new TaskEvent<IntArgs>(this, CommonEvents.HomingStatX, new IntArgs() { I = (int)x }));
+            MotionStatusX = new MonitorItem<MotionStatType>(ControllerName, StatusMon, PortIDStr, "MotionStat", x => (MotionStatType)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.MotionStatus, new Int2String2Args(x) { I = (int)ID, I2 = (int)x }));
+            MotionReasonX = new MonitorItem<MotionReasonType>(ControllerName, StatusMon, PortIDStr, "MotionReason", x => (MotionReasonType)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.MotionReason, new Int2String2Args(x) { I = (int)ID, I2 = (int)x }));
             ConFlt = new MonitorItem<ConFlt>(ControllerName, StatusMon, PortIDStr, "ConFlt", x => (ConFlt)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.ControllerFault, new Int2String2Args(x) { I = (int)ID, I2 = (int)x }));
             HWProtectBits = new MonitorItem<HWProtectBits>(ControllerName, StatusMon, PortIDStr, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.HWProtectBits, new IntIntArgs() { I = (int)ID, I2 = (int)x }));
             StatReg = new MonitorItem<StatReg>(ControllerName, StatusMon, PortIDStr, "StatReg", x => (StatReg)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.StatusRegister, new IntIntArgs() { I = (int)ID, I2 = (int)x }));
