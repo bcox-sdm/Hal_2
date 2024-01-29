@@ -25,8 +25,10 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<BoolArgs>          LaserAiming;            // True if aiming laser enabled
 
         // Inputs
-        public static GatedEventWithArgs<BoolArgs>          BLTouchDepressed;        // True if depressed, false if extended
+        public static GatedEventWithArgs<BoolArgs>          BLTouchDepressed;       // True if depressed, false if extended
         public static GatedEventWithArgs<BoolArgs>          EStopPressed;           // True if estop pressed
+        public static GatedEventWithArgs<BoolArgs>          WireInContact;          // True if estop pressed
+
 
         // Outputs
         public static GatedEventWithArgs<BoolArgs>          ArgonValveOpen;         // True if valve open

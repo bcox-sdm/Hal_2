@@ -43,6 +43,7 @@ namespace Common.Events
         public static GatedEventWithArgs<HseEventArgs>      HseEvent;
         public static GatedEventWithArgs<HseEventArgs>      TriagedEvent;
         public static GatedEvent                            ResetEventLatch;            // Will reset event latch
+        public static GatedEvent                            HardwareComplete;           // Sent at initialization.  Models should gate event until all hardware-related initialization events are finished.
 
 
         public static GatedEvent HardInit;                                              // Initialize processor and start completely over.  All event and gate subscriptions will be re-initialized.

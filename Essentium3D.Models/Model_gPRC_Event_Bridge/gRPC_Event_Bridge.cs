@@ -86,6 +86,9 @@ namespace Model_gRPC_Event_Bridge
             TaskEventBase Task;
             switch (msg.EventArgsCase)
             {
+                case EventsMsg.EventArgsOneofCase.None:
+                    Task = new TaskEvent<BaseArgs>(this, (GatedEvent)EventsList[msg.EventID]);
+                    break;
                 case EventsMsg.EventArgsOneofCase.DoubleArgs:
                     Task = new TaskEvent<DoubleArgs>(this, (GatedEventWithArgs<DoubleArgs>)EventsList[msg.EventID], msg.DoubleArgs);
                     break;

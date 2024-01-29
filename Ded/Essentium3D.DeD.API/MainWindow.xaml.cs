@@ -70,9 +70,6 @@ namespace Essentium3D.DeD.API
                 Toolhead = new Toolhead("Toolhead", $"{_configFilePath}Toolhead.json");
                 BuildControl = new BuildControl("BuildControl", $"{_configFilePath}BuildControl.json");
 
-                GatedEventBase.Subscribe(CommonEvents.GUIReady, GUIReadyHandler);
-                //CommonEvents.SoftInit.RegisterEventGate(this, SoftInitGateHandler);
-
                 MachineMaker.DoSoftInit();
 
                 Application.Current.Exit += OnApplicationExit;
@@ -82,22 +79,6 @@ namespace Essentium3D.DeD.API
                 Logger.WriteError($"Initialization error: {ex.Message}");
                 Console.WriteLine("Initialization error: {0}", ex.Message);
             }
-        }
-
-        private bool GUIReady = false;
-        private void GUIReadyHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
-        {
-            GUIReady = true;
-            if (SoftInitGateRequested)
-                CommonEvents.SoftInit.ReleaseEvent(this);
-        }
-
-        private bool SoftInitGateRequested = false;
-        private void SoftInitGateHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
-        {
-            SoftInitGateRequested = true;
-            if (GUIReady)
-                CommonEvents.SoftInit.ReleaseEvent(this);
         }
 
         private void OnApplicationExit(object sender, EventArgs e)

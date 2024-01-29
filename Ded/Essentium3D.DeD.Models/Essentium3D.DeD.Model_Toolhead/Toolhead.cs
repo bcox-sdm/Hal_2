@@ -96,6 +96,7 @@ namespace DeD.Model_Toolhead
             GatedEventBase.Subscribe(AppEvents.PartHeightSensorYOffset, PartHeightSensorYOffsetHandler);
             GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
 
+            CommonEvents.HardwareComplete.RegisterEventGate(this, HardwareCompleteHandler);
             CommonEvents.StartMove.RegisterEventGate(this, StartMoveGateHandler);
             CommonEvents.StartMoveRelative.RegisterEventGate(this, StartMoveGateHandler);
             CommonEvents.GantryMove.RegisterEventGate(this, GantryMoveGateHandler);
@@ -103,11 +104,15 @@ namespace DeD.Model_Toolhead
 
         private string ControllerName;
         private Messenger Messenger101;
+        private bool HardwareInitializationComplete = false;
         private void MessengerInfoHandler(IDescribe Sender, GatedEventBase ThisEvent, MessengerInfoArgs Args)
         {
             ControllerName = Args.Name;
             Messenger101 = Args.Messengers[0];
             Build();
+            HardwareInitializationComplete = true;
+            if (HardwareCompleteGateRequested)
+                CommonEvents.HardwareComplete.ReleaseEvent(this);
         }
 
         private void Build()
@@ -471,6 +476,14 @@ namespace DeD.Model_Toolhead
             }
         }
 
+        private bool HardwareCompleteGateRequested = false;
+        private void HardwareCompleteHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            HardwareCompleteGateRequested = true;
+            if (HardwareInitializationComplete)
+                CommonEvents.HardwareComplete.ReleaseEvent(this);
+        }
+        
         private void StartMoveGateHandler(IDescribe Sender, GatedEventBase ThisEvent, MovementArgs Args)
         {
             var AxesIdx = (int)Args.AxisID;

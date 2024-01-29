@@ -62,17 +62,14 @@ namespace Essentium3D.DeD.Model_Toolhead
             };
 
             var ErrorCheckItem = new MonitorMethod(ControllerName, StatusMon, "ErrorCheck", ErrorCheck);
-            TaskEventBase Task = new TaskEvent<MonitorArgs>(this, CommonEvents.MonitorMethod, new MonitorArgs(ErrorCheckItem),
-                                 new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(SetupCompleteHandler)));
+            TaskEventBase Task = new TaskEvent<MonitorArgs>(this, CommonEvents.MonitorMethod, new MonitorArgs(ErrorCheckItem));
                                                                     // Add routine to tell us when we are done
             foreach (var item in list)
             {
                 Task = new TaskEvent<MonitorArgs>(this, CommonEvents.MonitorItem, new MonitorArgs(item), Task);
             }
 
-            CommonEvents.Processor.AddTask(Task);
-
-            CommonEvents.SoftInit.RegisterEventGate(this, SoftInitGateHandler);
+            CommonEvents.Processor.DoTask(Task);
         }
 
         private void ErrorCheck()
@@ -111,22 +108,6 @@ namespace Essentium3D.DeD.Model_Toolhead
                     CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, args));
                 }
             }
-        }
-
-        private bool SoftInitGateRequested = false;
-        private void SoftInitGateHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
-        {
-            SoftInitGateRequested = true;
-            if (SetupComplete)
-                CommonEvents.SoftInit.ReleaseEvent(this);
-        }
-
-        private bool SetupComplete = false;
-        private void SetupCompleteHandler(object obj)
-        {
-            SetupComplete = true;
-            if (SoftInitGateRequested)
-                CommonEvents.SoftInit.ReleaseEvent(this);
         }
 
         public string Describe(string Preface = "")					// Describes this model for use in a log file

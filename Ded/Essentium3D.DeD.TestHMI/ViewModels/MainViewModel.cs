@@ -1,18 +1,15 @@
 ﻿using Common;
 using Common.GatedEvents;
 using Essentium3D.Agito.Domain;
-//using Essentium3D.DesktopApps.Domain;
 using Essentium3D.DeD.TestHMI.Views;
 using Essentium3D.Internal.Domain.Enums;
 using Common.Events;
 using MahApps.Metro.IconPacks;
 using MaterialDesignThemes.Wpf;
-using System;
 using System.Collections.ObjectModel;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 using Essentium3D.DeD.TestHMI.UserControls.Notifications;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -91,7 +88,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             set => SetProperty(ref _Notifications, value);
         }
 
-        private void HseEventWarningHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
+        private void HseEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
         {
             HseEventWarning = Args.Message;
             MessageQueue.Enqueue(Args);
@@ -247,44 +244,6 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             }
         }
 
-        private void H0TemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
-        {
-            Axes[(int)AxisID.H0].Temperature = args.D;
-        }
-
-        private void H1TemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
-        {
-            Axes[(int)AxisID.H1].Temperature = args.D;
-        }
-
-        private void H0TargetTemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
-        {
-            Axes[(int)AxisID.H0].TargetTemperature = args.D;
-        }
-
-        private void H1TargetTemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
-        {
-            Axes[(int)AxisID.H1].TargetTemperature = args.D;
-        }
-
-        private void PartFanEnableHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
-        {
-            if (args.I >= 0 && args.I < Axes.Length)
-            {
-                Axes[args.I].PartFanEnableStr = args.S;
-            }
-        }
-
-        private void H0PartFanDutyHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
-        {
-            Axes[(int)AxisID.H0].PartFanDuty = args.I;
-        }
-
-        private void H1PartFan1DutyHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
-        {
-            Axes[(int)AxisID.H1].PartFanDuty = args.I;
-        }
-
         private string _Versions;
         public string Versions
         {
@@ -335,14 +294,8 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(CommonEvents.StatusRegister, StatusRegisterHandler);
                 GatedEventBase.Subscribe(CommonEvents.MotionReason, MotionReasonHandler);
                 GatedEventBase.Subscribe(CommonEvents.MotionStatus, MotionStatusHandler);
-                GatedEventBase.Subscribe(CommonEvents.H0Temperature, H0TemperatureHandler);
-                GatedEventBase.Subscribe(CommonEvents.H1Temperature, H1TemperatureHandler);
-                GatedEventBase.Subscribe(CommonEvents.H0TargetTemperature, H0TargetTemperatureHandler);
-                GatedEventBase.Subscribe(CommonEvents.H1TargetTemperature, H1TargetTemperatureHandler);
-                GatedEventBase.Subscribe(CommonEvents.PartFanEnable, PartFanEnableHandler);
-                GatedEventBase.Subscribe(CommonEvents.H0PartFanDuty, H0PartFanDutyHandler);
-                GatedEventBase.Subscribe(CommonEvents.H1PartFanDuty, H1PartFan1DutyHandler);
                 GatedEventBase.Subscribe(CommonEvents.DisplayStatusWindow, DisplayStatusWindowHandler);
+                GatedEventBase.Subscribe(CommonEvents.HseEvent, HseEventHandler);
                 GatedEventBase.Subscribe(CommonEvents.SelectTab, SelectTabHandler);
                 GatedEventBase.Subscribe(CommonEvents.HomingStatX, HomingStatXHandler);
                 GatedEventBase.Subscribe(CommonEvents.HomingStatY, HomingStatYHandler);
@@ -366,12 +319,6 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             MessageQueue.DiscardDuplicates = true;
 
             Notifications = new List<Notification>();
-        }
-
-        public MainViewModel()
-        : this(false)
-        {
-            System.Diagnostics.Debug.WriteLine($"MainViewModelAlternate");
         }
 
         private int _SelectedIndex = (int)Tabs.InitializingPage;
