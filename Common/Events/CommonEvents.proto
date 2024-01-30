@@ -118,6 +118,7 @@ enum eDigitalState	// NOTE: These definitions must have the same values as Essen
 message DigitalStateArgs
 {
 	eDigitalState State = 1;
+	bool Completed = 2;
 }
 
 enum ErrorSeverity

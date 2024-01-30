@@ -171,14 +171,12 @@ namespace Model_gRPC_Event_Bridge
 
         private void CreateAndSubscribeEvents(List<Type> EventContainers, Type EventIDsType)
         {
-            string[] EventNames;
             int[] values = (int[])Enum.GetValues(EventIDsType);
             int max = values.Max();
-            
 
             EventsList = new GatedEventBase[max + 1];
+            string[] EventNames = new string[max + 1];
             string[] EventNameSource = System.Enum.GetNames(EventIDsType);
-            EventNames = new string[max + 1];
             for (int i = 0; i < EventNameSource.Length; i++)
             {
                 int idx = values[i];

@@ -102,6 +102,7 @@
     <Compile Include="Config\SerializableSettingsBase.cs" />
     <Compile Include="DeviceBase.cs" />
     <Compile Include="DigitalInputSetting.cs" />
+    <Compile Include="DigitalOutputSetting.cs" />
     <Compile Include="Events\CNCStartArgs.cs" />
     <Compile Include="Events\GantryMoveArgs.cs" />
     <Compile Include="MonitorBase.cs" />
@@ -142,7 +143,7 @@
     <Compile Include="FilePathCommon.cs" />
     <Compile Include="Logger.cs" />
     <Compile Include="ModelBase.cs" />
-    <Compile Include="MonitorItemDigitalInput.cs" />
+    <Compile Include="MonitorItemDIO.cs" />
     <Compile Include="MonitorMethod.cs" />
     <Compile Include="PlugInManager.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

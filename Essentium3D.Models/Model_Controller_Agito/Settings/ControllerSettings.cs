@@ -16,5 +16,6 @@ namespace Model_Controller_Agito.Settings
         public List<MonitorSettings> MonitorsSettings { get; set; } = new List<MonitorSettings>();
         public bool DisableBulkSegments { get; set; } = false;
         public List<DigitalInputSetting> DigitalInputSettings { get; set; } = new List<DigitalInputSetting>();
+        public List<DigitalOutputSetting> DigitalOutputSettings { get; set; } = new List<DigitalOutputSetting>();
     }
 }
