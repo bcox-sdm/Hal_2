@@ -216,7 +216,7 @@ namespace Model_gRPC_Event_Bridge
                     int Idx = Array.IndexOf(EventNames, Field.Name.ToUpper());
                     if (Idx >= 0)
                     {
-                        Logger.WriteDebug("Subscribing "+ Field.Name);
+                        Logger.WriteDebug("Bridge subscribing "+ Field.Name);
                         dynamic EventBase = Field.GetValue(Field);
                         EventsList[Idx] = EventBase;
                         SubscribeToEvent(EventBase, Idx);

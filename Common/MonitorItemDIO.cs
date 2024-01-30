@@ -44,7 +44,7 @@ namespace Common
         public MonitorItemDIO(string controllerName, string monitorName, string Port, string message, int input, CreateTaskEventDelegate createTaskEvent = null)
                             : base(controllerName, monitorName, Port + message)
         {
-            var DI = new DigitalIO(input, createTaskEvent);
+            DI = new DigitalIO(input, createTaskEvent);
         }
 
         /// <summary>
@@ -64,7 +64,7 @@ namespace Common
             else
             {
                 CreateTaskEventDelegate createTaskEvent = x => new TaskEvent<BoolArgs>(this, FoundEvent, new BoolArgs() { B = x });
-                var DI = new DigitalIO(ThisInput.Input, createTaskEvent);
+                DI = new DigitalIO(ThisInput.Input, createTaskEvent);
             }
         }
 
@@ -87,7 +87,7 @@ namespace Common
             else
             {
                 CreateTaskEventDelegate createTaskEvent = x => new TaskEvent<DigitalStateArgs>(this, FoundEvent, new DigitalStateArgs() { State = x ? eDigitalState.True : eDigitalState.False, Completed = true });
-                var DI = new DigitalIO(ThisOutput.Input, createTaskEvent);
+                DI = new DigitalIO(ThisOutput.Input, createTaskEvent);
                 setOutput(FoundEvent);                              // Set output in response to this event being sent.
                                                                     // Change in output will be sent by monitor above
             }

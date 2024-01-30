@@ -123,6 +123,7 @@ namespace Model_Controller_Agito
                     {
                         if (ThisOutput.Register != null && ThisOutput.Register != "")
                         {                                           // Only handle ones that have an associated register to write
+                            Logger.WriteDebug($"Subscribing to output {ThisOutput.Name}");
                             GatedEventBase.Subscribe<DigitalStateArgs>(x, (Sender, @event, args) =>
                                 {
                                     if (!args.Completed)
