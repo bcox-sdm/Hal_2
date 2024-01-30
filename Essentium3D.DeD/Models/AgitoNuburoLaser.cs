@@ -22,7 +22,7 @@ namespace Essentium3D.DeD.Models
         public override bool IsEnabled => _IOPort.GetDigitalOutput(_settings.EnableDOut);
         public bool IsPulseEnabled => _IOPort.GetDigitalOutput(_settings.PulseSignalDOut);
 
-        public override bool GasValveOpen { 
+        public override bool GasValveOpen {                         // Deprecated.  Do not use
             get => _IOPort.GetDigitalOutput(_settings.GasValveDOut); 
             set => _IOPort.Messenger.SetRegister<bool>(Registers.Controller101.LASER_ARGON, value);
                                                                     // digital output is "owned" by firmware, command through register to write
@@ -38,7 +38,6 @@ namespace Essentium3D.DeD.Models
             _settings = settings;
             _IOPort = new IOModule(_port, messenger);
 
-            GatedEventBase.Subscribe(AppEvents.EStopPressed, EStopPressedHandler);
             GatedEventBase.Subscribe(AppEvents.LaserEnable, LaserEnableHandler);
             GatedEventBase.Subscribe(AppEvents.LaserAiming, LaserAimingHandler);
         }
@@ -54,14 +53,6 @@ namespace Essentium3D.DeD.Models
                 var power = Math.Min(200, value);
                 power = Math.Max(10, power);
                 _IOPort.Messenger.SetRegister<uint>(Registers.Controller101.LASER_OVERRIDE, power);
-            }
-        }
-
-        private void EStopPressedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
-        {
-            if (Args.B)
-            {
-                Disable();
             }
         }
 

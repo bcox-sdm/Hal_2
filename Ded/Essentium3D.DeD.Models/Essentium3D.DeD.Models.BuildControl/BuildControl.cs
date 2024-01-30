@@ -42,6 +42,7 @@ namespace DeD.Model_BuildControl
             GatedEventBase.Subscribe(AppEvents.ArgonValveOpen, ArgonValveOpenHandler);
             GatedEventBase.Subscribe(CommonEvents.IsPaused, IsPausedHandler);
             GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
+            GatedEventBase.Subscribe(AppEvents.EStopPressed, EStopPressedHandler);
         }
 
         private CncSettingsCommon CncSettings;
@@ -358,6 +359,16 @@ namespace DeD.Model_BuildControl
         private void IsAbortedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             IsAborted = Args.B;
+        }
+
+        private bool EStopPressed = false;
+        private void EStopPressedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            EStopPressed = Args.B;
+            if (EStopPressed)
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.IsAborted, new BoolArgs() { B = true }));
+            }
         }
 
         protected override void Dispose(bool IsDisposing)

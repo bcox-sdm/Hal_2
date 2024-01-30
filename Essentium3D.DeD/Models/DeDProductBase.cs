@@ -504,7 +504,6 @@ namespace Essentium3D.DeD.Models
             GatedEventBase.Subscribe(CommonEvents.ResetEventLatch, ResetEventLatchHandler);
             GatedEventBase.Subscribe(CommonEvents.Terminate, TerminateHandler);
             GatedEventBase.Subscribe(CommonEvents.TerminateMachine, TerminateMachineHandler);
-
         }
 
         #endregion Constructor
@@ -516,7 +515,6 @@ namespace Essentium3D.DeD.Models
             IsPaused = false;
             Laser.Abort();
             AbortCalibrationRoutine();
-            //base.AbortAll();  Commented out the base call because we need to switch the definition of Heaters to a laser class. 
             MainAxes.ForEach(a => a.Abort());
             MainAxes.ForEach(a => a.Disable());
             Extruders.ForEach(e => e.Abort());
