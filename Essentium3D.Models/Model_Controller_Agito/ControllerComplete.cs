@@ -107,7 +107,7 @@ namespace Model_Controller_Agito
                     RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MonitorNameNotFound,
                                                      ModelNames.Controller0, $"Status monitor {ThisInput.MonitorName} not found"));
                 }
-                else                                                    // Add New Monitor Item to list
+                else                                                // Add New Monitor Item to list
                 {
                     ThisMonitor.Add(item);
                 }
@@ -118,16 +118,19 @@ namespace Model_Controller_Agito
         {
             foreach (var ThisOutput in Settings.DigitalOutputSettings)
             {
-                // Subscribe to event to set a register to change the output when requested.  Note that a change in the actual output will be monitored and an event set when it changes.
+                // Subscribe to event to set a register to change the output when requested.  Note that a change in the actual output will trigger an event sent from the monitor when it changes.
                 var item = new MonitorItemDIO(Settings.Name, ThisOutput, (x) =>
                     {
-                        GatedEventBase.Subscribe<DigitalStateArgs>(x, (Sender, @event, args) =>
-                        {
-                            if (!args.Completed)
-                            {
-                                Messenger.SetRegister<bool>(ThisOutput.Register, args.State == eDigitalState.True);
-                            }
-                        });
+                        if (ThisOutput.Register != null && ThisOutput.Register != "")
+                        {                                           // Only handle ones that have an associated register to write
+                            GatedEventBase.Subscribe<DigitalStateArgs>(x, (Sender, @event, args) =>
+                                {
+                                    if (!args.Completed)
+                                    {
+                                        Messenger.SetRegister<bool>(ThisOutput.Register, args.State == eDigitalState.True);
+                                    }
+                                });
+                        }
                     });
                 Logger.WriteDebug($"Adding output {ThisOutput.Name} to {ThisOutput.MonitorName} monitor");
                 var ThisMonitor = Monitors.Find(x => x.Name == ThisOutput.MonitorName);
@@ -136,7 +139,7 @@ namespace Model_Controller_Agito
                     RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MonitorNameNotFound,
                                                      ModelNames.Controller0, $"Status monitor {ThisOutput.MonitorName} not found"));
                 }
-                else                                                    // Add New Monitor Item to list
+                else                                                // Add New Monitor Item to list
                 {
                     ThisMonitor.Add(item);
                 }

@@ -21,8 +21,9 @@ namespace CommonApp.Events
                                                                                     // I = number of layers in the file, S2, I2 not used
 
         // Laser Events
-        public static GatedEventWithArgs<BoolArgs>          LaserEnable;            // True if laser enabled
-        public static GatedEventWithArgs<BoolArgs>          LaserAiming;            // True if aiming laser enabled
+        public static GatedEventWithArgs<DigitalStateArgs>  LaserEnable;            // True if laser enabled (must be present to lase)
+        public static GatedEventWithArgs<DigitalStateArgs>  LaserPulse;             // True if laser pulse enabled (must be present to use analog power input to lase at high power)
+        public static GatedEventWithArgs<DigitalStateArgs>  LaserAiming;            // True if aiming laser enabled
 
         // Inputs
         public static GatedEventWithArgs<BoolArgs>          BLTouchDepressed;       // True if depressed, false if extended
@@ -31,7 +32,7 @@ namespace CommonApp.Events
 
 
         // Outputs
-        public static GatedEventWithArgs<BoolArgs>          ArgonValveOpen;         // True if valve open
+        public static GatedEventWithArgs<DigitalStateArgs>  ArgonValveOpen;         // True if valve open
 
         // MeasurePart events
         

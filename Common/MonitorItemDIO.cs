@@ -55,7 +55,7 @@ namespace Common
         public MonitorItemDIO(string controllerName, DigitalInputSetting ThisInput)
                             : base(controllerName, ThisInput.MonitorName, ThisInput.Port + "DInPort")
         {
-            var FoundEvent = GatedEventBase.FindEvent(ThisInput.Name) as GatedEventWithArgs<DigitalStateArgs>;
+            var FoundEvent = GatedEventBase.FindEvent(ThisInput.Name) as GatedEventWithArgs<BoolArgs>;
             if (FoundEvent == null)
             {
                 var msg = $"Input {ThisInput.Name} not found or not of correct type";
@@ -63,7 +63,7 @@ namespace Common
             }
             else
             {
-                CreateTaskEventDelegate createTaskEvent = x => new TaskEvent<DigitalStateArgs>(this, FoundEvent, new DigitalStateArgs() { State = x });
+                CreateTaskEventDelegate createTaskEvent = x => new TaskEvent<BoolArgs>(this, FoundEvent, new BoolArgs() { B = x });
                 var DI = new DigitalIO(ThisInput.Input, createTaskEvent);
             }
         }
@@ -86,7 +86,7 @@ namespace Common
             }
             else
             {
-                CreateTaskEventDelegate createTaskEvent = x => new TaskEvent<DigitalStateArgs>(this, FoundEvent, new DigitalStateArgs() { State= x });
+                CreateTaskEventDelegate createTaskEvent = x => new TaskEvent<DigitalStateArgs>(this, FoundEvent, new DigitalStateArgs() { State = x ? eDigitalState.True : eDigitalState.False, Completed = true });
                 var DI = new DigitalIO(ThisOutput.Input, createTaskEvent);
                 setOutput(FoundEvent);                              // Set output in response to this event being sent.
                                                                     // Change in output will be sent by monitor above
@@ -104,8 +104,8 @@ namespace Common
                     {
                         ThisInput.Value = NewValue;
                         if (ThisInput.CreateTaskEvent != null)
-                            CommonEvents.Processor.AddTask(ThisInput.CreateTaskEvent(NewValue != 0 ? eDigitalState.True : eDigitalState.False));
-                                                                    // Convert to State for create task delegate
+                            CommonEvents.Processor.AddTask(ThisInput.CreateTaskEvent(NewValue != 0));
+                                                                    // Convert to bool for create task delegate
                     }
                 }
             }
@@ -138,7 +138,7 @@ namespace Common
         /// </summary>
         /// <param name="value"></param>
         /// <returns></returns>
-        public delegate TaskEventBase CreateTaskEventDelegate(eDigitalState value);
+        public delegate TaskEventBase CreateTaskEventDelegate(bool value);
 
         public delegate void SetOutput(GatedEventWithArgs<DigitalStateArgs> OutputEvent);
 

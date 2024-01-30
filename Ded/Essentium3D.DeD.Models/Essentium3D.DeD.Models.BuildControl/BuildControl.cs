@@ -67,7 +67,7 @@ namespace DeD.Model_BuildControl
         {
             var ArgonValveAlreadyOpen = ArgonValveOpen;
             CommonEvents.Processor.DoTask(new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.PRINTING),
-                                          new TaskEvent<BoolArgs>(this, AppEvents.ArgonValveOpen, new BoolArgs() { B = true })));
+                                          new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs() { State = eDigitalState.True })));
             if (PrinterState != MainState.PRINTING)                 // Check that the state transition was allowed
             {
                 return;
@@ -136,7 +136,7 @@ namespace DeD.Model_BuildControl
                 {
                     Thread.Sleep(2000);                             // Arbitrary wait time for cooling before turning off argon flow
 
-                    CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.ArgonValveOpen, new BoolArgs() { B = false }));
+                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs() { State = eDigitalState.False }));
                 }
 
             });
@@ -342,9 +342,10 @@ namespace DeD.Model_BuildControl
         }
 
         private bool ArgonValveOpen = false;
-        private void ArgonValveOpenHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        private void ArgonValveOpenHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
-            ArgonValveOpen = Args.B;
+            if (Args.Completed)
+                ArgonValveOpen = Args.State == eDigitalState.True;
         }
 
         private bool IsPaused = false;
