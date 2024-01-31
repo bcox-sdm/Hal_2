@@ -17,8 +17,4 @@
     <ProjectReference Include="..\..\CommonNet6\CommonNet6.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Interfaces\Features\" />
-  </ItemGroup>
-
 </Project>

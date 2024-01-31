@@ -11,6 +11,7 @@ using Essentium3D.Hse.Interfaces.Features;
 using Essentium3D.Hse.Interfaces.Monitors;
 using Essentium3D.Hse.Interfaces.Settings;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Gcode;
 using Essentium3D.Hse.Models.Agito;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Client;

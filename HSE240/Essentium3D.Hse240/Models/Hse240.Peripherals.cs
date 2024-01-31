@@ -171,17 +171,26 @@ namespace Essentium3D.Hse240.Models
             // List of Mcode with the same conversion. 
             foreach (var mCode in PeripheralMCode)
             {
-                foreach (var requestSetParams in PeripheralMCode[mCode.Key].RequestSetParameterList)
+                foreach (var requestSetParamsBase in PeripheralMCode[mCode.Key].RequestSetParameterList)
                 {
-                    // Add request monitor for each request setpoint param group in this mcode
-                    Register requestRegisterSarg = requestSetParams.RequestRegister;
-                    requestSetParams.RequestMonitor = new AgitoStatusItem<bool>(Messenger101, requestRegisterSarg.ToString(), x => x != 0);
-                    _statusMonitor.agitoStatusItems.Add(requestSetParams.RequestMonitor);
+                    var requestSetParams = requestSetParamsBase as RequestSetParameters;
+                    // Check if the request has been set for this argument and head for this MCode.
+                    if (requestSetParams == null)
+                    {
+                        throw new Exception("StatusMonitor_OnCycledEnded, wrong type supplied");
+                    }
+                    else
+                    {
+                        // Add request monitor for each request setpoint param group in this mcode
+                        Register requestRegisterSarg = requestSetParams.RequestRegister;
+                        requestSetParams.RequestMonitor = new AgitoStatusItem<bool>(Messenger101, requestRegisterSarg.ToString(), x => x != 0);
+                        _statusMonitor.agitoStatusItems.Add(requestSetParams.RequestMonitor);
 
-                    // Add setpoint monitor for each request setpoint param group in this mcode
-                    Register setpointtRegisterSarg = requestSetParams.SetpointRegister;
-                    requestSetParams.SetpointMonitor = new AgitoStatusItem<double>(Messenger101, setpointtRegisterSarg.ToString(), x => x);
-                    _statusMonitor.agitoStatusItems.Add(requestSetParams.SetpointMonitor);
+                        // Add setpoint monitor for each request setpoint param group in this mcode
+                        Register setpointtRegisterSarg = requestSetParams.SetpointRegister;
+                        requestSetParams.SetpointMonitor = new AgitoStatusItem<double>(Messenger101, setpointtRegisterSarg.ToString(), x => x);
+                        _statusMonitor.agitoStatusItems.Add(requestSetParams.SetpointMonitor);
+                    }
                 }
             }
         }

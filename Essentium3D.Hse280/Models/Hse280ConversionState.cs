@@ -2,6 +2,7 @@
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Gcode;
 using Essentium3D.Hse280.Settings;
 using System.Collections.Generic;
 

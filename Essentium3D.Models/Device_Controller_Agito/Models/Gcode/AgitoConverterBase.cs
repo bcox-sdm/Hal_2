@@ -1,5 +1,4 @@
 ﻿using CommonNet6;
-using CommonNet6.Settings;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
@@ -21,6 +20,12 @@ namespace Essentium3D.Hse.Models.Gcode
         public List<IToolhead> ToolHeads { get; }
 
         public int ComputerBufferSize { get; set; } = 10000;
+
+        public AgitoConverterBase(List<IToolhead> toolHeads, Dictionary<string, ICode> codes) 
+        {
+            ToolHeads = toolHeads;
+            Codes = codes;                  // Change AgitoConverterBase descendants to add to the dictionary as per that machine.  Eliminate this constructor BDC
+        }
 
         public AgitoConverterBase(List<IToolhead> toolHeads)
         {

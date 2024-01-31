@@ -1,9 +1,8 @@
 ﻿using Essentium3D.Agito.Core.Segments;
-using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Interfaces.Cnc;
-using Essentium3D.Hse.Interfaces.ToolHeads;
+using Essentium3D.Hse.Models.Gcode;
 using Essentium3D.Hse.Models.Agito;
 using System.Collections.Generic;
 
@@ -20,7 +19,7 @@ namespace Essentium3D.Hse.Models
         public Mcode109()
         {
             // Instantiate this Mcodes RequestSetParameterList
-            RequestSetParameterList = new List<RequestSetParameters>();
+            RequestSetParameterList = new List<RequestSetParametersBase>();
         }
 
         /// <summary>

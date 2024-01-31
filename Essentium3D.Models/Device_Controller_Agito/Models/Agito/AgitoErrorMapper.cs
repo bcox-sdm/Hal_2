@@ -1,7 +1,7 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 
-namespace Essentium.Agito.Hse.Models
+namespace Essentium3D.Hse.Models.Agito
 {
     public static class AgitoErrorMapper
     {

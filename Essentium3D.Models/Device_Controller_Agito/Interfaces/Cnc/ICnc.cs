@@ -19,7 +19,7 @@ namespace Essentium3D.Hse.Interfaces.Cnc
         /// Return the feedrate of the machine
         /// </summary>
         double Feedrate { get; }
-        ICncStatus CNCStatus { get; }
+
         /// <summary>
         /// Contains the initial CNC configuration that will be used to convert Gcode to Agito CNCSegments
         /// </summary>

@@ -16,7 +16,7 @@ namespace Essentium3D.Hse.Models.Gcode
         #endregion
 
         #region Properties
-        public List<RequestSetParameters> RequestSetParameterList { get; set; } = new List<RequestSetParameters>();
+        public List<RequestSetParametersBase> RequestSetParameterList { get; set; } = new List<RequestSetParametersBase>();
         protected abstract bool HeadSpecificMcode { get; set; }
         #endregion
 
@@ -41,22 +41,22 @@ namespace Essentium3D.Hse.Models.Gcode
                 foreach (var toolHeadId in involvedToolHeads)
                 {
                     // Update request setpoint for S argument, per head, with new request and setpoint values. 
-                    RequestSetParameters requestSetPointArgS = ArgumentsRequestSetParams('S', toolHeadId);
+                    RequestSetParametersBase requestSetPointArgS = ArgumentsRequestSetParams('S', toolHeadId);
                     result = GenerateUpdatedRequestSetSegments(requestSetPointArgS, result);  // Adds S argument segments to list of cnc segments 
 
                     // Update request setpoint for L argument, per head, with new request and setpoint values. 
-                    RequestSetParameters requestSetPointArgL = ArgumentsRequestSetParams('L', toolHeadId);
+                    RequestSetParametersBase requestSetPointArgL = ArgumentsRequestSetParams('L', toolHeadId);
                     result = GenerateUpdatedRequestSetSegments(requestSetPointArgL, result);  // Adds L argument segments to list of cnc segments 
                 }
             }
             else
             {
                 // Update request setpoint for non head relate S argument, with new request and setpoint values. 
-                RequestSetParameters requestSetPointArgS = ArgumentsRequestSetParams('S');
+                RequestSetParametersBase requestSetPointArgS = ArgumentsRequestSetParams('S');
                 result = GenerateUpdatedRequestSetSegments(requestSetPointArgS, result);  // Adds S argument segments to list of cnc segments 
 
                 // Update request setpoint for non head relate L argument, with new request and setpoint values. 
-                RequestSetParameters requestSetPointArgL = ArgumentsRequestSetParams('L');
+                RequestSetParametersBase requestSetPointArgL = ArgumentsRequestSetParams('L');
                 result = GenerateUpdatedRequestSetSegments(requestSetPointArgL, result);  // Adds L argument segments to list of cnc segments 
             }
 
@@ -83,7 +83,7 @@ namespace Essentium3D.Hse.Models.Gcode
             foreach (var toolHeadId in involvedToolHeads)
             {
                 // Grab only the blocking rec/sets for the involved toolheads
-                List<RequestSetParameters> toolheadsBlockingRecSetList = RequestSetParameterList.FindAll(x => x.Blocking == true && x.ToolheadId == toolHeadId);
+                List<RequestSetParametersBase> toolheadsBlockingRecSetList = RequestSetParameterList.FindAll(x => x.Blocking == true && x.ToolheadId == toolHeadId);
 
                 // Add the blocking (waiting) segment. 
                 foreach (var blockingRequestSetPoint in toolheadsBlockingRecSetList)
@@ -101,17 +101,17 @@ namespace Essentium3D.Hse.Models.Gcode
             return result;
         }
 
-        public RequestSetParameters ArgumentsRequestSetParams(char arg, int toolHeadId = 0)
+        public RequestSetParametersBase ArgumentsRequestSetParams(char arg, int toolHeadId = 0)
         {
             return RequestSetParameterList.Find(x => x.CodeChar == arg && x.ToolheadId == toolHeadId);
         }
 
-        public RequestSetParameters ArgumentsRequestSetParams(char arg)
+        public RequestSetParametersBase ArgumentsRequestSetParams(char arg)
         {
             return RequestSetParameterList.Find(x => x.CodeChar == arg);
         }
 
-        private List<CNCSegment> GenerateUpdatedRequestSetSegments(RequestSetParameters requestSetPointArg, List<CNCSegment> result)
+        private List<CNCSegment> GenerateUpdatedRequestSetSegments(RequestSetParametersBase requestSetPointArg, List<CNCSegment> result)
         {
             if (requestSetPointArg != null)
             {

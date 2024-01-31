@@ -592,10 +592,15 @@ namespace Essentium3D.Hse240.Models
                 // Find the request/setpoint parameters only S arguments and iterate through those. 
                 var sArgRequestSetList = mCode.Value.RequestSetParameterList.Where(x => x.CodeChar == 'S');
 
-                foreach (var requestSetParam in sArgRequestSetList)
+                foreach (var requestSetParamBase in sArgRequestSetList)
                 {
+                    var requestSetParam = requestSetParamBase as RequestSetParameters;
                     // Check if the request has been set for this argument and head for this MCode.
-                    if (!requestSetParam.RequestMonitor.Value)
+                    if (requestSetParam == null)
+                    {
+                        throw new Exception("StatusMonitor_OnCycledEnded, wrong type supplied");
+                    }
+                    else if (!requestSetParam.RequestMonitor.Value)
                     {
                         continue;
                     }

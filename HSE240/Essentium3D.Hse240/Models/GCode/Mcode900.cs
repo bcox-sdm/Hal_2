@@ -2,9 +2,8 @@
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Interfaces.Cnc;
-using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Gcode;
 using Essentium3D.Hse.Models.Agito;
-using Essentium3D.Storage.Model.MaterialManagment;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse240.Models.GCode
