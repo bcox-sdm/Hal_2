@@ -297,7 +297,7 @@ namespace Essentium3D.Hse.Models
             return involvedToolheads;
 
         }
-        public abstract bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length);
+        public abstract bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length, CancellationToken canToken);
         public abstract bool LoadToolhead(int toolheadId, double tempRef, double speed, double length);
         public abstract bool EnableHeaterAndWaitTemperature(int toolheadId, double tempRef);
         public abstract bool EnableHeaterWithoutWaitToReachTemperature(int toolheadId, double tempRef);

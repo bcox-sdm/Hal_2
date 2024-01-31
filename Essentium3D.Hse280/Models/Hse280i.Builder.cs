@@ -6,6 +6,7 @@ using Essentium3D.Hse280.Models;
 using Essentium3D.Hse280.Settings;
 using System;
 using System.Collections.Generic;
+using System.Threading;
 
 namespace Essentium3D.Hse280.Models
 {
@@ -104,7 +105,7 @@ namespace Essentium3D.Hse280.Models
             ToolHeads.Add(T1);
         }
 
-        public override bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length)
+        public override bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length, CancellationToken canToken)
         {
             throw new NotImplementedException();
         }
