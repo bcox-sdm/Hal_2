@@ -137,6 +137,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.DeD.Model_Toolh
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Device_Controller_Agito", "Essentium3D.Models\Device_Controller_Agito\Device_Controller_Agito.csproj", "{7E4FA6D7-7C58-4AA8-BECF-4C3DC94477DB}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.DeD.Model_Laser_Nuburo", "Ded\Essentium3D.DeD.Models\Essentium3D.DeD.Model_Laser_Nuburo\Essentium3D.DeD.Model_Laser_Nuburo.csproj", "{5C3DB2C2-E9AA-4D61-986B-F607360FFB75}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -639,6 +641,18 @@ Global
 		{7E4FA6D7-7C58-4AA8-BECF-4C3DC94477DB}.Release|x64.Build.0 = Release|Any CPU
 		{7E4FA6D7-7C58-4AA8-BECF-4C3DC94477DB}.Release|x86.ActiveCfg = Release|Any CPU
 		{7E4FA6D7-7C58-4AA8-BECF-4C3DC94477DB}.Release|x86.Build.0 = Release|Any CPU
+		{5C3DB2C2-E9AA-4D61-986B-F607360FFB75}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5C3DB2C2-E9AA-4D61-986B-F607360FFB75}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5C3DB2C2-E9AA-4D61-986B-F607360FFB75}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{5C3DB2C2-E9AA-4D61-986B-F607360FFB75}.Debug|x64.Build.0 = Debug|Any CPU
+		{5C3DB2C2-E9AA-4D61-986B-F607360FFB75}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{5C3DB2C2-E9AA-4D61-986B-F607360FFB75}.Debug|x86.Build.0 = Debug|Any CPU
+		{5C3DB2C2-E9AA-4D61-986B-F607360FFB75}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5C3DB2C2-E9AA-4D61-986B-F607360FFB75}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5C3DB2C2-E9AA-4D61-986B-F607360FFB75}.Release|x64.ActiveCfg = Release|Any CPU
+		{5C3DB2C2-E9AA-4D61-986B-F607360FFB75}.Release|x64.Build.0 = Release|Any CPU
+		{5C3DB2C2-E9AA-4D61-986B-F607360FFB75}.Release|x86.ActiveCfg = Release|Any CPU
+		{5C3DB2C2-E9AA-4D61-986B-F607360FFB75}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -678,6 +692,7 @@ Global
 		{F01551DE-180B-4EE7-A892-3191F0F1CFBB} = {A0F76191-E185-4081-A5BB-8E59BC85AB63}
 		{59817225-DB41-404A-9741-75AECBF8FF9F} = {BFCBE1F2-1BC9-4A1E-B092-9B35208A6D3A}
 		{7E4FA6D7-7C58-4AA8-BECF-4C3DC94477DB} = {A0F76191-E185-4081-A5BB-8E59BC85AB63}
+		{5C3DB2C2-E9AA-4D61-986B-F607360FFB75} = {BFCBE1F2-1BC9-4A1E-B092-9B35208A6D3A}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {553BB71E-5C24-4FF3-ADE9-B30006176A0A}

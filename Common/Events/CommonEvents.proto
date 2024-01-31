@@ -162,6 +162,7 @@ enum ModelNames
 	BaumerOM20 = 27;
 	EventBridge = 28;
 	BuildControl = 29;
+	LaserNuburo = 30;
 }
 
 message HseEventArgs

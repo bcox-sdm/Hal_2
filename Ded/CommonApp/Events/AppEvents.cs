@@ -29,6 +29,9 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<BoolArgs>          BLTouchDepressed;       // True if depressed, false if extended
         public static GatedEventWithArgs<BoolArgs>          EStopPressed;           // True if estop pressed
         public static GatedEventWithArgs<BoolArgs>          WireInContact;          // True if estop pressed
+        public static GatedEventWithArgs<BoolArgs>          LaserWarning;           // True if estop pressed
+        public static GatedEventWithArgs<BoolArgs>          LaserError;             // True if estop pressed
+        public static GatedEventWithArgs<BoolArgs>          LaserStatus;            // True if estop pressed
 
 
         // Outputs

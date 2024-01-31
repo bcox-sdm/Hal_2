@@ -42,6 +42,10 @@ enum EventIDs {
     Alarm1LightOn = 37;
     Alarm2LightOn = 38;
     SpareLightOn = 39;
+	LaserPulse = 40;
+	LaserWarning = 41;
+	LaserError = 42;
+	LaserStatus = 43;
 
 	ToolHeadRelayOn = 88;
 	//89 unused
