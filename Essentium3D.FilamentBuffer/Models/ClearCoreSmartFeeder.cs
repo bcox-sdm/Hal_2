@@ -10,6 +10,7 @@ using NLog.Extensions.Logging;
 using NLog;
 using Google.Protobuf.WellKnownTypes;
 using System;
+using static Essentium3D.Hardware.Enums.FirmwareEnums;
 
 namespace Essentium3D.SmartFeeder.Models
 {
@@ -27,7 +28,7 @@ namespace Essentium3D.SmartFeeder.Models
         double[] _smallpulsesSyncMode; //Pulses accumulator
         double[] _integralValue; //Pulses accumulator
         DateTime[] _lastTime; //Time tracker for Ki calculation 
-
+        
         System.Timers.Timer timer = new System.Timers.Timer();
 
         private enum EventLocalCodes
@@ -228,8 +229,12 @@ namespace Essentium3D.SmartFeeder.Models
                             case Response.STATUS:
                                 for (int i = 0; i < NumberOfCanisters; i++)
                                 {
+                                    int lastValue = MotorStatus[i];
                                     MotorStatus[i] = responseMsg.Parameters[i];
-                                    CommonEvents.Processor.AddTask(new TaskEvent<IntIntArgs>(this, CommonEvents.CanisterVendorState, new IntIntArgs() { I = i, I2 = MotorStatus[i] }));
+                                    if (MotorStatus[i] != lastValue)
+                                    {
+                                        CommonEvents.Processor.AddTask(new TaskEvent<IntIntArgs>(this, CommonEvents.CanisterVendorState, new IntIntArgs() { I = i, I2 = MotorStatus[i] }));
+                                    }
                                 }
                                 ResetTimer = 0;
                                 break;
@@ -380,8 +385,26 @@ namespace Essentium3D.SmartFeeder.Models
             if (_clearcore.IsConnected)
             {
                 var failedTools = new List<string>();
-                for (int i = 0; i < 2; i++)
+                for (int i = 0; i < 2; i++) // Iterate through toolheads
                 {
+
+                    if (ToolheadSensors[i] && !PreloadSensors[2 * i] && !PreloadSensors[2 * i + 1])// there is filament in head but non of the canister are preloaded, possible runout issue
+                    {
+                        for (int j = 0; j < 2; j++)
+                        {
+                            int canisterNum = 2 * i + j;
+                            var state = CanisterState.RunOutError;
+                            _canisterSM[canisterNum] = new CanisterStateMachine(canisterNum, GetPreloadSensor, GetHeadSwitch, ref state);
+                            ReportInitialState(canisterNum, state);
+                            var args = new HseEventArgs(ErrorSeverity.NonCritical, (uint)EventLocalCodes.FILAMENT_RUNOUT,
+                            ModelNameFromCanisterNumber(canisterNum), $"Posible filament Runout on Canister {Hse240CanisterIdToTag(canisterNum)}");
+
+                        }
+
+                        failedTools.Add($"T{i}");
+
+                        continue;
+                    }
                     if (ToolheadSensors[i] && PreloadSensors[2 * i] && PreloadSensors[2 * i + 1]) // there is filament in head and both canisters are preloaded
                     {
 
@@ -445,7 +468,7 @@ namespace Essentium3D.SmartFeeder.Models
                 if (failedTools.Count > 0)
                 {
                     var failedToolsStr = String.Join(", ", failedTools.ToArray());
-                    var msg = $"Not possible to triage the loaded canister on {failedToolsStr}, user has to command load to correct canister";
+                    var msg = $"Not possible to triage the loaded canister on {failedToolsStr}, Please check canisters";
                     var eventFailed = new HseEventArgs(ErrorSeverity.NonCritical, (uint)EventLocalCodes.CANISTER_INITIALIZATION_FAILED,
                                                        ModelNames.SmartFeeder,
                                                        msg);
@@ -732,9 +755,36 @@ namespace Essentium3D.SmartFeeder.Models
             }
         }
 
-        #endregion Public
+            #endregion Public
 
-        #region Private
+            #region Private
+
+
+        /// <summary>
+        /// Hardware IO mapping to Canister Tag on HSE 240
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        private static string Hse240CanisterIdToTag(int id)
+        {
+            switch (id)
+            {
+                case 0:
+                    return "T0-A";
+
+                case 1:
+                    return "T0-B";
+
+                case 2:
+                    return "T1-A";
+
+                case 3:
+                    return "T1-B";
+                default:
+                    return "Not Identified";
+
+            }
+        }
 
         private void OnTimedEvent(Object source, System.Timers.ElapsedEventArgs e)
         {

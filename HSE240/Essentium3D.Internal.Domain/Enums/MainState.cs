@@ -25,6 +25,7 @@ namespace Essentium3D.Internal.Domain.Enums
         RECOVERING      = (1 << 16),
         RESUMING        = (1 << 17),
         RECOVERING_RUNOUT= (1 << 18),
+        PREPARE_TO_PRINTING = (1 << 19),
     }
 
     public static class PrinterStates
@@ -34,5 +35,7 @@ namespace Essentium3D.Internal.Domain.Enums
         public const MainState OperatingStates = MainState.HOMING | MainState.JOGGING | MainState.STANDBY | MainState.MAINTENANCE |
                                                  MainState.CALIBRATING | MainState.PRINTING | MainState.POSTPRINTING | MainState.PAUSING |
                                                  MainState.PAUSED | MainState.RECOVERING | MainState.RESUMING | MainState.RECOVERING_RUNOUT;
+
+        public const MainState TakeLikePrinting =   MainState.PRINTING | MainState.PREPARE_TO_PRINTING ;
     }
 }

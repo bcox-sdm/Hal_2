@@ -58,7 +58,7 @@ namespace Essentium3D.AgitoHMI
         private readonly bool[] _heaterEnabled = { false, false };
         private readonly int[] _heaterTemps = { 220, 220 };
         private string _filePath = string.Empty;
-        private Hse240Product _product;
+        private Essentium3D.Hse240.Models.Hse240 _product;
         private bool _UibuttonsStatus;
         private bool _pauseConsole;
         private bool _connected;
@@ -95,7 +95,7 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                _product = new Hse240Product();
+                _product = new Essentium3D.Hse240.Models.Hse240();
                 Logger.ConfigureNlogRecommended(NLog.LogLevel.Trace);
                 LoggingConfiguration loggingConfiguration = NLog.LogManager.Configuration;
                 loggingConfiguration.AddRule(target: new NLog.Windows.Forms.RichTextBoxTarget() { TargetForm = this, TargetRichTextBox = DebugConsole }, minLevel: NLog.LogLevel.Trace, maxLevel: NLog.LogLevel.Fatal);
@@ -374,7 +374,6 @@ namespace Essentium3D.AgitoHMI
 
                 if (_product.IsHomeSuccessful)
                 {
-                    _product.SetHomePositions();
 
                     lbTotalAdjustment.Text = "0";
 

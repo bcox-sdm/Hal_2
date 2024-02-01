@@ -58,8 +58,6 @@ namespace Essentium3D.Hse240.Settings
 
         public override double[] CalibrationStartPoints { get; set; } = { 147.0, 366.5, 8.8 };// { 152.25, 372.25, 4.65 }; Commented out only for Alpha machine, I think these are right for betas.
 
-        public virtual double LoadTorqueThreshold { get; set; } = .3;
-
         private static Dictionary<WipeOptions, List<double[]>> GetWipeMovements()
         {
             return new Dictionary<WipeOptions, List<double[]>>()

@@ -9,6 +9,7 @@ using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Interfaces.Features;
 using Essentium3D.Hse.Interfaces.Monitors;
+using Essentium3D.Hse.Interfaces.Peripherals;
 using Essentium3D.Hse.Interfaces.Settings;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Models.Gcode;
@@ -498,7 +499,7 @@ namespace Essentium3D.Hse240.Models
         /// <summary>
         /// Pulses digital output to enable machine. (this is a substitute for the hardware enable button).
         /// </summary>
-        public bool SoftwarePowerEnable()
+        private bool SoftwarePowerEnable()
         {
             if (IsHVEnabled)
             {
@@ -694,21 +695,6 @@ namespace Essentium3D.Hse240.Models
             Recover();
 
             return true;
-        }
-
-        public sealed override void Recover()
-        {
-            if(Controller101.UPManager.ProgStateAll != ProgStat.RUNNING)
-            {
-                Logger.WriteDebug("User Program Error Detected. Resetting User Program Error...");
-
-                this.ResetControllerPrograms();
-            }
-            MainAxes.ForEach(a => a.Reset());
-            MainAxes.ForEach(a => a.MotionMode = MotionModeType.PTP);
-            Heaters.ForEach(h => h.Reset());
-            Heaters.ForEach(h => h.Disable());
-            IsAborted = false;
         }
 
         public sealed override string ReportVendorSpecificError()

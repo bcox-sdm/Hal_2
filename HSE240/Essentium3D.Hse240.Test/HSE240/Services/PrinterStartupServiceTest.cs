@@ -34,7 +34,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
         private readonly Mock<IRepository<LastExecutedStatus>> _mockRepository;
         private readonly Mock<IHse240> _mockProductBase;
-        private readonly StateMachine<MainState, MainTrigger> _stateMachine;
+        private readonly IStateMachineIsolated  _stateMachine;
         private readonly Mock<IObserver<StatusUpdate>> _mockObserver;
         private readonly Mock<IWorkflowFlags> _mockWorkflowFlags;
         private readonly Mock<ObserversList> _mockObserversList;
@@ -52,7 +52,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             _mockRepository = new Mock<IRepository<LastExecutedStatus>>();
             _mockProductBase = new Mock<IHse240>();
-            _stateMachine =  SMHse240.Create();
+            _stateMachine = new StateMachineIsolated();
             _mockObserver = new Mock<IObserver<StatusUpdate>>();
             _mockWorkflowFlags = new Mock<IWorkflowFlags>();
             _mockObserversList = new Mock<ObserversList>();
@@ -61,13 +61,26 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _stateMachine.Fire(MainTrigger.INITIALIZED);
         }
 
+        private PrinterStartupService GenerateObj(IWorkflowFlags workflowFlags= null, IRepository<LastExecutedStatus> repository= null)
+        {
+            if (repository is null)
+            {
+                repository = _mockRepository.Object;
+            }
+            if (workflowFlags is null) {
+                workflowFlags = _mockWorkflowFlags.Object;
+            }
+            return new PrinterStartupService(_stateMachine, repository, _mockObserversList.Object, workflowFlags , _mockProductBase.Object, new Internal.Domain.Model.Config.OverrideFlows());
+        }
+
+
         [Fact]
         public void ShouldCreateTheObject()
         {
             //Arrange 
 
             //Act 
-            var obj = new PrinterStartupService(_stateMachine, _mockRepository.Object , _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            var obj = GenerateObj();
 
             //Assert
             obj.Should().NotBeNull();
@@ -88,7 +101,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.SetupGet(s => s.SafetyStatus).Returns(IOBoard.IOBoardLib.Enums.SafetyStatus.Normal);
             
 
-            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            obj = GenerateObj();
 
             //Act 
             obj.Connect();
@@ -113,7 +126,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             _mockProductBase.Setup(S => S.Connect());
 
-            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            obj = GenerateObj();
             Action act = () => obj.Connect();
 
 
@@ -133,7 +146,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             _mockProductBase.Setup(S => S.Connect()).Callback(() => throw new Exception("Test Error"));
 
-            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            obj = GenerateObj();
             Action act = () => obj.Connect();
 
 
@@ -163,7 +176,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
                         LastStatus = (int) MainState.PRINTING
             }); ;
 
-            obj = new PrinterStartupService(_stateMachine, repository, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            obj = GenerateObj(null,repository);
             Action act = () => obj.Connect();
 
 
@@ -186,7 +199,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.SetupGet(s => s.IsConnected).Returns(true);
 
 
-            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            obj = GenerateObj();
             Action act = () => obj.Connect();
 
 
@@ -207,7 +220,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.Setup(S => S.Connect());
             _mockProductBase.SetupGet(s => s.IsConnected).Returns(false);
 
-            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            obj = GenerateObj();
             Action act = () => obj.Connect();
 
             //Act 
@@ -234,7 +247,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             _stateMachine.Fire(MainTrigger.CONNECT);
 
-            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            obj = GenerateObj();
 
             //Act 
             obj.ContinueConnecting();
@@ -265,9 +278,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             bool value = true;
             _mockWorkflowFlags.SetupSet(S => S.IsPrintDisconnected).Callback(b=> value=b);
             _mockWorkflowFlags.SetupGet(S => S.IsPrintDisconnected).Returns(()=> value);
+            
             var workflags = _mockWorkflowFlags.Object;
             workflags.IsPrintDisconnected= true;
-            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, workflags, _mockProductBase.Object);
+            obj = GenerateObj(workflags);
 
             //Act 
             obj.ContinueConnecting();
@@ -285,7 +299,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             PrinterStartupService obj;
             StateMachineMoveToStateMachineFromINITIALIZING();
 
-            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            obj = GenerateObj();
             Action act = () => obj.ContinueConnecting();
 
             //Act 
@@ -308,7 +322,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             _stateMachine.Fire(MainTrigger.CONNECT);
 
-            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            obj = GenerateObj();
 
             //Act 
             obj.EnableHV(false);
@@ -329,7 +343,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             PrinterStartupService obj;
             StateMachineMoveToStateMachineFromINITIALIZING();
 
-            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            obj = GenerateObj();
             Action act = () => obj.EnableHV(false);
 
             //Act 
@@ -352,7 +366,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             _stateMachine.Fire(MainTrigger.CONNECT);
 
-            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            obj = GenerateObj();
 
             //Act 
             obj.EnableHV(true);
@@ -379,7 +393,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE)).Returns(true);
             _stateMachine.Fire(MainTrigger.CONNECT);
             _stateMachine.Fire(MainTrigger.ENABLE_HV);
-            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            obj = GenerateObj();
 
             //Act 
             obj.Commute(false);
@@ -405,7 +419,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE)).Returns(false);
             _stateMachine.Fire(MainTrigger.CONNECT);
             _stateMachine.Fire(MainTrigger.ENABLE_HV);
-            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            obj = GenerateObj();
             Action act = () => obj.Commute(false);
 
             //Act 
@@ -427,7 +441,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             PrinterStartupService obj;
             StateMachineMoveToStateMachineFromINITIALIZING();
             _stateMachine.Fire(MainTrigger.PRINT);
-            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            obj = GenerateObj();
             Action act = () => obj.Commute(false);
 
             //Act 
@@ -448,7 +462,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE)).Returns(true);
             _stateMachine.Fire(MainTrigger.CONNECT);
             _stateMachine.Fire(MainTrigger.ENABLE_HV);
-            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            obj = GenerateObj();
 
             //Act 
             obj.Commute(true);
@@ -475,7 +489,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _stateMachine.Fire(MainTrigger.CONNECT);
             _stateMachine.Fire(MainTrigger.ENABLE_HV);
             _stateMachine.Fire(MainTrigger.COMMUTATE);
-            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            obj = GenerateObj();
 
             //Act 
             obj.Home();
@@ -496,7 +510,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             PrinterStartupService obj;
             StateMachineMoveToStateMachineFromINITIALIZING();
             _stateMachine.Fire(MainTrigger.PRINT);
-            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            obj = GenerateObj();
             Action act = () => obj.Home();
 
             //Act 
@@ -519,7 +533,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _stateMachine.Fire(MainTrigger.ENABLE_HV);
             _stateMachine.Fire(MainTrigger.COMMUTATE);
 
-            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            obj = GenerateObj();
 
             //Act 
             obj.Home();
@@ -551,7 +565,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockWorkflowFlags.Setup(S => S.IsHomed).Returns(true);
             _mockWorkflowFlags.Setup(S => S.IsHVEnabled).Returns(true);
 
-            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            obj = GenerateObj();
 
             //Act 
             obj.ContinueConnecting();
@@ -578,7 +592,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE)).Returns(false);
             _mockProductBase.SetupGet(s => s.IsConnected).Returns(true);
             _mockProductBase.SetupGet(s => s.SafetyStatus).Returns(IOBoard.IOBoardLib.Enums.SafetyStatus.Normal);
-            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            obj = GenerateObj();
             Action act = () => obj.Connect();
 
             //Act 
@@ -610,7 +624,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.SetupGet(s => s.SafetyStatus).Returns(IOBoard.IOBoardLib.Enums.SafetyStatus.Normal);
 
 
-            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            obj = GenerateObj();
             Action act = () => obj.Connect();
 
             //Act 

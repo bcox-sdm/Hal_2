@@ -6,6 +6,7 @@ using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models.Observers;
+using Essentium3D.Hse240.Models;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
@@ -24,6 +25,11 @@ using System.Threading.Tasks;
 
 using DB = Essentium3D.Storage.Model.MaterialManagment;
 using Essentium3D.Hse.Interfaces;
+using Essentium3D.Internal.Domain.Error;
+using Essentium3D.Hse240.Models;
+using Essentium3D.Hse.Interfaces.Peripherals;
+using Essentium3D.Hse.Models.Agito;
+using Essentium3D.Support.Extensions;
 
 namespace Essentium3D.Hse240.Services
 {
@@ -32,7 +38,7 @@ namespace Essentium3D.Hse240.Services
         private readonly IRepository<PreHeatRanges> _repository;
         private readonly IObserver<PreHeatStatus> _observer;
         private readonly IObserver<PrintStatus> _observerPrintStatus;
-        private readonly StateMachine<MainState, MainTrigger> _stateMachine;
+        private readonly IStateMachineIsolated _stateMachine;
         private readonly IHse240Peripherals _ioBoardService;
         private readonly IWorkflowFlags _workflowFlags;
         private readonly IHse240 _controller;
@@ -41,10 +47,11 @@ namespace Essentium3D.Hse240.Services
         private readonly IRepository<DB.PrinterModel> _repositoryPrinterModel;
         private readonly IRepository<PrintJob> _repositoryPrintJob;
         private readonly OverrideFlows _overrideFlows;
+        private readonly CancellationTokenSource _cancellationTokenSource;
 
         public PrintService(IRepository<PreHeatRanges> repository,
                ObserversList observersList,
-               StateMachine<MainState, MainTrigger> stateMachine,
+               IStateMachineIsolated stateMachine,
                IRepository<LastExecutedStatus> repositoryLastExecution,
                IHse240Peripherals ioBoardService,
                IWorkflowFlags workflowFlags,
@@ -52,7 +59,8 @@ namespace Essentium3D.Hse240.Services
                IMaterialManagmentService materialManagmentService,
                IRepository<DB.PrinterModel> repositoryPrinterModel,
                IRepository<PrintJob> repositoryPrintJob,
-               OverrideFlows overrideFlows
+               OverrideFlows overrideFlows,
+               TokenHandler cancellationTokenSource
                )
          : base(stateMachine, repositoryLastExecution, observersList)
         {
@@ -66,6 +74,7 @@ namespace Essentium3D.Hse240.Services
             _repositoryPrinterModel = repositoryPrinterModel;
             _repositoryPrintJob = repositoryPrintJob;
             _overrideFlows = overrideFlows;
+            _cancellationTokenSource = cancellationTokenSource.GetValidToken();
         }
 
 
@@ -181,28 +190,32 @@ namespace Essentium3D.Hse240.Services
 
         public async Task StartPrinting(string selectedFile)
         {
-
+            // Check if is already printing
             if (GetCurrentState() == MainState.PRINTING)
             {
                 await WaitUnitlPrintEnd();
                 return;
             }
 
+            // Check if file exists
             if (!File.Exists(selectedFile))
             {
                 throw new EssentiumHSE240Exception(70101);
             }
 
+            // Check if state machine allows transition to print
             if (!CanTriggerState(MainTrigger.PRINT))
             {
                 throw new EssentiumHSE240Exception(70001);
             }
 
+            // Check is already homed
             if (!_workflowFlags.IsHomed)
             {
                 throw new EssentiumHSE240Exception(70102);
             }
 
+            // Check is already calibrated
             if (!_workflowFlags.IsCalibrated)
             {
                 throw new EssentiumHSE240Exception(70103);
@@ -214,6 +227,10 @@ namespace Essentium3D.Hse240.Services
             {
                 throw new EssentiumHSE240Exception(70104);
             }
+
+            // Check there are no axis errors
+            if(_controller.GetAxesFault() || _controller.ToolHeads.Any(t =>  t.HozzleSafetyStatus.GetState().ToLogicalState()))
+                throw new EssentiumHSE240Exception(70022);
 
             TriggerState(MainTrigger.PRINT);
 
@@ -240,13 +257,15 @@ namespace Essentium3D.Hse240.Services
             // Make sure Event Handler is activated
             _controller.ResetLatchedErrors();
             HseBase.DisableEvents = 0;
-
+            _cancellationTokenSource.Token.ThrowIfCancellationRequested();
             // Enable heaters
             // Heater.Enable = true is unreliable so we need to wait and call it again to ensure that the heaters are enabled.
             // This is a bandaid, the underlying method needs to be fixed or altered
             _controller.ToolHeads.ForEach(t => t.Heater.Enable = true);
             await Task.Delay(500);
             _controller.ToolHeads.ForEach(t => t.Heater.Enable = true);
+            _cancellationTokenSource.Token.ThrowIfCancellationRequested();
+            
 
             DateTime startTime = DateTime.UtcNow;
 
@@ -277,6 +296,8 @@ namespace Essentium3D.Hse240.Services
             StartPrintSetup();
             _controller.StartCNC();
             Task.Run(async () => await PushPrintStatus(cancellationTokenSource.Token, startTime, selectedFile));
+            TriggerState(MainTrigger.READY_TO_PRINT);
+
             await StartPrintingRoutine();
             await WaitUnitlPrintEnd(true);
             await Task.Delay(2000);
@@ -389,6 +410,7 @@ namespace Essentium3D.Hse240.Services
         /// </summary>
         private void StartPrintSetup()
         {
+            _controller.Park(); //Needs park before enabling Topo
             _controller.TopoEnable = _controller.ActiveToolHeadId == 0 ? TopoState.SetToT0 : TopoState.SetToT1;
             _controller.StartDataLogging();
             _controller.StopAll();
@@ -406,7 +428,7 @@ namespace Essentium3D.Hse240.Services
         private async Task PushPrintStatus(CancellationToken cancellationToken, DateTime startTime, string SelectedFile)
         {
 
-            while (!cancellationToken.IsCancellationRequested)
+            while (!cancellationToken.IsCancellationRequested && !_cancellationTokenSource.IsCancellationRequested)
             {
                 _observerPrintStatus.OnNext(new PrintStatus()
                 {
@@ -430,9 +452,11 @@ namespace Essentium3D.Hse240.Services
                 await Task.Delay(200);
                 //Logger.WriteInfo($"Waiting IsPrinting");
             }
+            _cancellationTokenSource.Token.ThrowIfCancellationRequested();
             _controller.ResetLatchedErrors();
             await Task.Delay(100);
             _controller.ResetLatchedErrors();
+            _cancellationTokenSource.Token.ThrowIfCancellationRequested();
         }
 
         public async Task WaitUnitlPrintEnd(bool IsMainThread= false)
@@ -440,6 +464,7 @@ namespace Essentium3D.Hse240.Services
 
             bool isPrinting = true;
             bool segmentsRemain = true;
+            int IdThread = new Random().Next();
             while (isPrinting)
             {
                 //Logger.WriteInfo($"Printing WaitUnitlPrintEnd IsPrinting");
@@ -447,6 +472,7 @@ namespace Essentium3D.Hse240.Services
                 {
                     if (IsMainThread && segmentsRemain)
                     {
+                        Logger.WriteInfo($"Call send Segment with threadID: {IdThread} ");
                         segmentsRemain = ProcessSegments();
                     }
                     await Task.Delay(_controller.CncSettings.PrintLoopPeriod ?? 100);
@@ -456,6 +482,7 @@ namespace Essentium3D.Hse240.Services
                         return ;
                     }
                     isPrinting = _controller.IsCnCRunning && !_controller.IsPaused;
+                    _cancellationTokenSource.Token.ThrowIfCancellationRequested();
                 }
                 catch (Exception ex)
                 {

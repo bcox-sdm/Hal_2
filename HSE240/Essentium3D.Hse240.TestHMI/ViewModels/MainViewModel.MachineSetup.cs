@@ -374,7 +374,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 {
                     // Get the selected file path
                     string filePath = openFileDialog.FileName;
-                    SelectedFile = Path.GetFileName(filePath);
                     _SelectedFileFullPath = filePath;
                     _maintenanceServiceClient.SelectFile(new SelectFileMsg() { FileName = filePath });
                     var parameters = await _maintenanceServiceClient.GetMetaDataAsync(new SelectFileMsg() { FileName = filePath });
@@ -385,9 +384,25 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     if (SetupParameters.isHeadsConfigured)
                     {
                         SelectedNozzleT0 = AllNozzleList.Where(D => D.Name == SetupParameters.Heads[0].Nozzle).FirstOrDefault();
+                        if (SelectedNozzleT0 == null)
+                        {
+                            throw new Exception($"The requested T0 nozzle \"{SetupParameters.Heads[0].Nozzle}\" cannot be found in the database. ");
+                        }
                         SelectedNozzleT1 = AllNozzleList.Where(D => D.Name == SetupParameters.Heads[1].Nozzle).FirstOrDefault();
+                        if (SelectedNozzleT1 == null)
+                        {
+                            throw new Exception($"The requested T1 nozzle \"{SetupParameters.Heads[1].Nozzle}\" cannot be found in the database. ");
+                        }
                         SelectedMaterialT0 = AllMaterialsList.Where(D => D.Name == SetupParameters.Heads[0].Material).FirstOrDefault();
+                        if (SelectedMaterialT0 == null)
+                        {
+                            throw new Exception($"The requested T0 material \"{SetupParameters.Heads[0].Material}\" cannot be found in the database. ");
+                        }
                         SelectedMaterialT1 = AllMaterialsList.Where(D => D.Name == SetupParameters.Heads[1].Material).FirstOrDefault();
+                        if (SelectedMaterialT1 == null)
+                        {
+                            throw new Exception($"The requested T1 material \"{SetupParameters.Heads[1].Material}\" cannot be found in the database. ");
+                        }
 
                         SetupParameters.Heads[0].Nozzle = SelectedNozzleT0.Name;
                         SetupParameters.Heads[1].Nozzle = SelectedNozzleT1.Name;
@@ -395,6 +410,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                         SetupParameters.Heads[1].Material = SelectedMaterialT1.Name;
 
                     }
+
+                    SelectedFile = Path.GetFileName(filePath);
 
                     if (!SetupParameters.isHeadsConfigured)
                     {

@@ -25,7 +25,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
     {
 
 
-        private readonly StateMachine<MainState, MainTrigger> _stateMachine;
+        private readonly IStateMachineIsolated _stateMachine;
         private readonly IObserver<StatusUpdate> _observableStatus;
         private readonly IHse240 _controller;
         private readonly TokenHandler _cancellationTokenSource;
@@ -36,7 +36,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
         public NonCriticalProcessor(
 
-               StateMachine<MainState, MainTrigger> stateMachine,
+               IStateMachineIsolated stateMachine,
                ObserversList observersList,
                IHse240 controller,
                TokenHandler cancellationTokenSource,
@@ -68,6 +68,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
         public async Task ProcessEvent(HseEventArgs args)
         {
+            // Here we wont use PrinterStates.TakeLikePrinting because on prepare printer to print we cant pause the process CNC because is not loaded yet
             if (_stateMachine.State == MainState.PRINTING && !ExcludeGoToPauseOnPrinting.Contains(args.ErrorCode))
             {
                 await _PrinteService.Pause();

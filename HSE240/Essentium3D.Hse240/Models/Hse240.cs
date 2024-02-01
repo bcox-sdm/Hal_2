@@ -359,6 +359,7 @@ namespace Essentium3D.Hse240.Models
             Gcode12 G12 = new Gcode12();
             Gcode27 G27 = new Gcode27();
             // Add machine specific gcodes to dictionary
+            Codes.Add("G0", G1);
             Codes.Add("G1", G1);
             Codes.Add("G12", G12);
             Codes.Add("G27", G27);
@@ -573,7 +574,8 @@ namespace Essentium3D.Hse240.Models
             }
 
             //Reset Watchdog
-            Messenger101.SetRegister<int>(Registers240.Controller101.WATCHDOG_COUNTER, 0);
+            if(Controllers.All(c => IsConnected))
+                Messenger101.SetRegister<int>(Registers240.Controller101.WATCHDOG_COUNTER, 0);
 
             // Check Connectivity
 
@@ -678,8 +680,8 @@ namespace Essentium3D.Hse240.Models
 
                                 bedHeater.Setpoint = mcodeSetpoint;
                                 bedHeater.Enable = true;
-                                // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
-                                if (Math.Abs(bedHeater.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp)
+                                // If we are above temp, write the request register flag back to 0, which unblocks the MCode. 
+                                if (bedHeater.Temperature > mcodeSetpoint - maxDeviationFromSetTemp)
                                 {
                                     Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
                                 }
@@ -708,10 +710,10 @@ namespace Essentium3D.Hse240.Models
 
                             SetAllBuildVolumeBlowerFans(BuildVolumeBlowerSettings.AutoOnSpeed);
 
-                            // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
-                            if (Math.Abs(bvHeater1.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp &&
-                                Math.Abs(bvHeater2.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp &&
-                                Math.Abs(bvHeater3.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp)
+                            // If we are above temp, write the request register flag back to 0, which unblocks the MCode. 
+                            if (bvHeater1.Temperature > bvHeater1.Setpoint - maxDeviationFromSetTemp &&
+                                bvHeater2.Temperature > bvHeater2.Setpoint - maxDeviationFromSetTemp &&
+                                bvHeater3.Temperature > bvHeater3.Setpoint - maxDeviationFromSetTemp)
                             {
                                 Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
                             }
@@ -1026,16 +1028,48 @@ namespace Essentium3D.Hse240.Models
             _alarmsMonitor.OnCycleEnded += AlarmMonitor.DoMonitorActions;
 
             TurnOnOffDryer1(true);
+            ActiveToolHeadId = SwapAxis.ActiveHead;
+            //TODO: Find a wayt to check if touch or print mode
 
             //Send Current Values 
+            PushCurrentStatusEvent();
+
+        }
+
+        private void PushCurrentStatusEvent() {
+            //Send all the data that the client need to start
             CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.T1ZOffset, new DoubleArgs() { D = ToolHeads[1].Offsets[2] }));
             CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.T1XOffset, new DoubleArgs() { D = ToolHeads[1].Offsets[0] }));
             CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.T1YOffset, new DoubleArgs() { D = ToolHeads[1].Offsets[1] }));
             CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.T0ZOffset, new DoubleArgs() { D = this.DynamicZOffset }));
 
+
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.H0TargetTemperature, new DoubleArgs() { D = ToolHeads[0].Heater.Setpoint }));
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.H0Temperature, new DoubleArgs() { D = ToolHeads[0].Heater.Temperature }));
+            CommonEvents.Processor.AddTask(new TaskEvent<Int2String2Args>(this, CommonEvents.MotorOn, new Int2String2Args() { I= (int)AxisID.H0,  I2 =  ToolHeads[0].Heater.Enable ? 1:0 }));
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.H1TargetTemperature, new DoubleArgs() { D = ToolHeads[1].Heater.Setpoint }));
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.H1Temperature, new DoubleArgs() { D = ToolHeads[1].Heater.Temperature }));
+            CommonEvents.Processor.AddTask(new TaskEvent<Int2String2Args>(this, CommonEvents.MotorOn, new Int2String2Args() { I = (int)AxisID.H1, I2 = ToolHeads[1].Heater.Enable ? 1 : 0 }));
+
+
             CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.ActiveToolHeadId, new IntArgs() { I = ActiveToolHeadId }));
             CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.ActiveToolHeadMode, new IntArgs() { I = (int)ActiveToolHeadMode }));
+            
+            var PwmFan2 = HardwareDevices.Single<PwmFan2>();
+            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.PwmFan2Enabled, new BoolArgs() { B= PwmFan2 .Enable}));
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.PwmFan2DutyCycle, new DoubleArgs() { D = PwmFan2.DutyCycle }));
 
+            var PwmFan4 = HardwareDevices.Single<PwmFan4>();
+            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.PwmFan4Enabled, new BoolArgs() { B = PwmFan4.Enable }));
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.PwmFan4DutyCycle, new DoubleArgs() { D = PwmFan4.DutyCycle }));
+
+            var PwmFan1 = HardwareDevices.Single<PwmFan1>();
+            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.PwmFan1Enabled, new BoolArgs() { B = PwmFan1.Enable }));
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.PwmFan1DutyCycle, new DoubleArgs() { D = PwmFan1.DutyCycle }));
+
+            var PwmFan3 = HardwareDevices.Single<PwmFan3>();
+            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.PwmFan3Enabled, new BoolArgs() { B = PwmFan3.Enable }));
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.PwmFan3DutyCycle, new DoubleArgs() { D = PwmFan3.DutyCycle }));
         }
 
         public override void Disconnect()
@@ -1057,6 +1091,22 @@ namespace Essentium3D.Hse240.Models
             SetVacuumBedParameters();
 
             return true;
+        }
+
+        public sealed override void Recover()
+        {
+            if (Controller101.UPManager.ProgStateAll != ProgStat.RUNNING)
+            {
+                Logger.WriteDebug("User Program Error Detected. Resetting User Program Error...");
+
+                this.ResetControllerPrograms();
+            }
+            CloseSafetyRelay();
+            MainAxes.ForEach(a => a.Reset());
+            MainAxes.ForEach(a => a.MotionMode = MotionModeType.PTP);
+            Heaters.ForEach(h => h.Reset());
+            Heaters.ForEach(h => h.Disable());
+            IsAborted = false;
         }
         #endregion Machine Methods
 

@@ -31,13 +31,14 @@ using Essentium3D.Storage.Model.MaterialManagment;
 using Essentium3D.Internal.Domain.Error;
 using Acore = Essentium3D.Agito.Core;
 using Essentium3D.Hse.Interfaces.Features;
+using Essentium3D.Support.Extensions;
 
 namespace Essentium3D.Hse240.Services
 {
     public class MaintenanceServiceHandler : ServiceValidator, IMaintenanceService, IDescribe
     {
 
-        private readonly StateMachine<MainState, MainTrigger> _stateMachine;
+        private readonly IStateMachineIsolated _stateMachine;
         private readonly IRepository<LastExecutedStatus> _repository;
         private readonly IRepository<DB.PrinterModel> _repositoryPrinterModel;
         private readonly IRepository<MaintenanceModeTable> _table;
@@ -50,7 +51,7 @@ namespace Essentium3D.Hse240.Services
         private readonly TokenHandler _cancellationTokenSource;
         private readonly IMaterialConfigurationService _materialConfigurationService;
 
-        public MaintenanceServiceHandler(IHseBase hseBase, StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository
+        public MaintenanceServiceHandler(IHseBase hseBase, IStateMachineIsolated stateMachine, IRepository<LastExecutedStatus> repository
                                                     , IRepository<MaintenanceModeTable> maintenanceTable
                                                     , ObserversList observer
                                                     , IWorkflowFlags workflowFlags
@@ -189,8 +190,13 @@ namespace Essentium3D.Hse240.Services
 
                 if (_hseBase.EnableHighVoltage())
                 {
+
                     if (hse.IsHVEnabled && hse.IsHomed && hse.IsCommutated)
                     {
+
+                        _hseBase.ResetAxes(); //SD-2560 Axis need to clear error before exiting
+                        if(_hseBase.GetAxesFault()) // Missing to add information about axes
+                            throw new EssentiumHSE240Exception(70022);
                         if (hse.IsPaused)
                             TriggerState(MainTrigger.EXIT_MAINTENANCE);
                         else
@@ -201,7 +207,7 @@ namespace Essentium3D.Hse240.Services
                         return;
                     }
 
-                    TriggerState(MainTrigger.ENABLE_HV);
+                    TriggerState(MainTrigger.ENABLE_HV); //TODO: Check if possible to bypass Pause state
                 }
                
                 //TODO: Service should return that is not possible to enable
@@ -322,7 +328,11 @@ namespace Essentium3D.Hse240.Services
                         try
                         {
                             var text = sb.ToString();
-                            var result = JsonConvert.DeserializeObject<SetupParametersGCode>(text);
+                            JsonSerializerSettings settings = new JsonSerializerSettings
+                            {
+                                MissingMemberHandling = MissingMemberHandling.Ignore
+                            };
+                            var result = JsonConvert.DeserializeObject<SetupParametersGCode>(text, settings );
                             SetupParameters convertedResult = new SetupParameters();
                             convertedResult.Chamber = result.Chamber;
                             convertedResult.Bed = new Internal.Domain.Model.BedSetup();
@@ -377,6 +387,10 @@ namespace Essentium3D.Hse240.Services
             // Check Machine is not aborted
             if (hse.IsAborted)
                 return true;
+
+            // Check there are no axis errors
+            if (_hseBase.GetAxesFault() || _hseBase.ToolHeads.Any(t => t.HozzleSafetyStatus.GetState().ToLogicalState()))
+                throw new EssentiumHSE240Exception(70022);
 
             canToken.ThrowIfCancellationRequested();
             TriggerState(MainTrigger.CALIBRATE);
@@ -516,6 +530,11 @@ namespace Essentium3D.Hse240.Services
                     TriggerState(MainTrigger.GO_TO_STANDBY);
                     throw new EssentiumHSE240Exception(60004);
                 }
+                if ((offsets.Item1==-1) && (offsets.Item2==-1) && (offsets.Item3==-1))
+                {
+                    TriggerState(MainTrigger.GO_TO_STANDBY);
+                    throw new EssentiumHSE240Exception(60004);
+                }
             }
 
             canToken.ThrowIfCancellationRequested();
@@ -579,6 +598,11 @@ namespace Essentium3D.Hse240.Services
             if (GetCurrentState() == MainState.DISCONNECTED)
                 throw new EssentiumHSE240Exception(70001);
 
+
+            // Check there are no nozzle safety errors
+            if (_hseBase.ToolHeads.Any(t => t.HozzleSafetyStatus.GetState().ToLogicalState()))
+                throw new EssentiumHSE240Exception(70019);
+
             (_hseBase as IHse).ToolHeads[toolheadId].Heater.Setpoint = (temperature);
         }
 
@@ -606,7 +630,7 @@ namespace Essentium3D.Hse240.Services
 
         public async Task ReplaceSpool(string Canister, string Material, CancellationToken canToken)
         {
-            if (GetCurrentState() == MainState.PRINTING)
+            if (PrinterStates.TakeLikePrinting.HasFlag(GetCurrentState()))
             {
                 throw new EssentiumHSE240Exception(70001);
             }
@@ -641,10 +665,15 @@ namespace Essentium3D.Hse240.Services
         public async Task UnloadRoutine(string Canister, CancellationToken canToken)
         {
 
-            if (GetCurrentState() == MainState.PRINTING)
+            if (PrinterStates.TakeLikePrinting.HasFlag(GetCurrentState()))
             {
                 throw new EssentiumHSE240Exception(70001);
             }
+
+
+            // Check there are no axis errors
+            if (_hseBase.GetAxesFault() || _hseBase.ToolHeads.Any(t => t.HozzleSafetyStatus.GetState().ToLogicalState()))
+                throw new EssentiumHSE240Exception(70022);
 
             IFilamentFeeder autoFilamentSwap = (_hseBase as IFilamentFeeder);
             IHse hse = (_hseBase as IHse);
@@ -787,10 +816,15 @@ namespace Essentium3D.Hse240.Services
         public async Task LoadRoutine(string Canister, CancellationToken canToken, bool Purge = false, bool wipe = true)
         {
 
-            if (GetCurrentState() == MainState.PRINTING)
+            if (PrinterStates.TakeLikePrinting.HasFlag(GetCurrentState()))
             {
                 throw new EssentiumHSE240Exception(70001);
             }
+
+
+            // Check there are no axis errors
+            if (_hseBase.GetAxesFault() || _hseBase.ToolHeads.Any(t => t.HozzleSafetyStatus.GetState().ToLogicalState()))
+                throw new EssentiumHSE240Exception(70022);
 
             // Get Toolhead and Canister parameters from DB
             var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();

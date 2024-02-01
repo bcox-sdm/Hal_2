@@ -10,6 +10,7 @@ using Essentium3D.Hse240.Services;
 using Essentium3D.Hse240.StateMachine;
 using Essentium3D.Hse240.Test.Attributes;
 using Essentium3D.Internal.Domain.Enums;
+using Essentium3D.Internal.Domain.Error;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
@@ -18,6 +19,7 @@ using Essentium3D.Storage.Context;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Essentium3D.Storage.Repository;
+using Essentium3D.Support.Enumerations;
 using Essentium3D.Support.Interfaces;
 using FluentAssertions;
 using Microsoft.Data.Sqlite;
@@ -38,7 +40,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
     {
         private readonly PrinterDBContext _dbContext;
         private readonly Mock<ObserversList> _mockObserversList;
-        private readonly StateMachine<MainState, MainTrigger> _stateMachine;
+        private readonly IStateMachineIsolated _stateMachine;
         private readonly Mock<IRepository<LastExecutedStatus>> _mockRepository;
         private readonly Mock<IHse240Peripherals> _mockPeripherals;
         private readonly Mock<IWorkflowFlags> _mockWorkflowFlags;
@@ -68,7 +70,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             Mock<IObserver<Essentium3D.Internal.Domain.Model.PrintStatus>> mockObservablePrintStatus = new Mock<IObserver<Internal.Domain.Model.PrintStatus>>();
             _mockObserversList.Setup(S => S.GetObserver<Essentium3D.Internal.Domain.Model.PrintStatus>()).Returns(mockObservablePrintStatus.Object);
 
-            _stateMachine = SMHse240.Create();
+            _stateMachine = new StateMachineIsolated();
             _mockRepository = new Mock<IRepository<LastExecutedStatus>>();
             _mockPeripherals = new Mock<IHse240Peripherals>();
             _mockWorkflowFlags = new Mock<IWorkflowFlags>();
@@ -85,7 +87,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         }
 
         private PrintService CreateObj() {
-            return new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object, _mockMaterialManagmentService.Object, _RepositoryPrinterModel, _RepositorPrintJob, _overrideFlows);
+            return new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object, _mockMaterialManagmentService.Object, _RepositoryPrinterModel, _RepositorPrintJob, _overrideFlows, new TokenHandler());
         }
 
         private void MockToolHeadProperty()
@@ -503,7 +505,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             mockToolHead.SetupGet(s => s.Extruder).Returns(mockExtruder.Object);
 
 
+            var _status = new Mock<IDigitalInput>();
+            _status.Setup(s => s.GetState()).Returns(DigitalState.Low);
             mockToolHead.SetupGet(s => s.Offsets).Returns(new double[]{5,5,5, 0 } );
+            mockToolHead.SetupGet(S => S.HozzleSafetyStatus).Returns(_status.Object);
             var toolheadList = new List<IHsehead>();
             toolheadList.Add(mockToolHead.Object);
             toolheadList.Add(mockToolHead.Object);
@@ -512,7 +517,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(s => s.StartCNC());
             _mockHse240.SetupGet(s => s.CncSettings).Returns(new Hse.Settings.CncSettingsCommon() { PrintLoopPeriod = 1 });
             _mockHse240.SetupGet(s => s.IsAborted).Returns(false);
-
+            _mockHse240.Setup(S => S.GetAxesFault()).Returns(false);
 
             int count = 0;
 
@@ -569,6 +574,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             PrintService obj;
             GoToStandByState();
             _stateMachine.Fire(MainTrigger.PRINT);
+            _stateMachine.Fire(MainTrigger.READY_TO_PRINT);
             _mockWorkflowFlags.SetupGet(s => s.IsHomed).Returns(true);
             _mockWorkflowFlags.SetupGet(s => s.IsCalibrated).Returns(true);
 
