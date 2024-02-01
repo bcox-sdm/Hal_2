@@ -11,12 +11,18 @@ import "google/protobuf/duration.proto";
 
 service FileManagerService{
 	rpc GetSources(google.protobuf.Empty) returns (ListGcodes);
-	rpc GetChilds(ItemGcodeID) returns (ListGcodes);
+	rpc GetChilds(GetChildsMessage) returns (ListGcodes);
 	rpc ChangeName(ChangeNameRequest) returns (google.protobuf.Empty);
 	rpc Delete(ItemGcodeID) returns (google.protobuf.Empty);
+    rpc DeleteMultiple(MultiplesItemGcodeID) returns (google.protobuf.Empty);
 	rpc Move(MoveFileRequest) returns (google.protobuf.Empty);
 }
 
+
+message GetChildsMessage{
+      string ParentId =1;
+      string Filter =2;
+}
 
 message ItemGcodeID{
        string Id =1;
@@ -30,9 +36,10 @@ message ListGcodes{
 message ItemGcode{
        string Id =1;
        string Name  =2;
-       bool isFolder  =3;
-       double Size  =4;
-	   google.protobuf.Timestamp LastUpdate=5;
+       string path  =3;
+       bool isFolder  =4;
+       double sizeKB  =5;
+	   google.protobuf.Timestamp timestamp=6;
 }
 
 message ChangeNameRequest{
@@ -43,4 +50,8 @@ message ChangeNameRequest{
 message MoveFileRequest{
        string OriginFileID =1;
        string DestinyParentID  =2;
+}
+
+message MultiplesItemGcodeID{
+       repeated string Id =1;
 }
