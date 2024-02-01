@@ -102,7 +102,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         }
         public async Task StopCanisterlMethod(object obj)
         {
-            await _maintenanceServiceClient.StopCanistersAsync(new LoadUnloadCanisterMessage() { Canister = SelectedCanisterSwap.NameIdentification });
+            await _maintenanceServiceClient.StopCanistersAsync(new Google.Protobuf.WellKnownTypes.Empty() );
             ReplaceSpoolTransationIndex = 0;
         }
 

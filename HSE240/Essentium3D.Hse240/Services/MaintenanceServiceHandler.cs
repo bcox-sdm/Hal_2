@@ -1098,20 +1098,13 @@ namespace Essentium3D.Hse240.Services
             return "MaintenanceServiceHandler";
         }
 
-        public void StopCanisters(string Canister)
+        public void StopCanisters( )
         {
-            var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
-            var toolHead = printer.ToolHeads.Where(th => th.Canisters.Any(D => D.NameIdentification == Canister)).FirstOrDefault();
-            var canister = toolHead.Canisters.Where(cn => cn.NameIdentification == Canister).FirstOrDefault();
-
-            if (canister is null)
-            {
-                return; //canister not found
-            }
-
-            int canisterID = GetCanisterID(canister.Id);
             IFilamentFeeder autoFilamentSwap = (_hseBase as IFilamentFeeder);
-            autoFilamentSwap.CanisterStop(canisterID);
+            for (int i = 0; i < 4; i++)
+            {
+                autoFilamentSwap.CanisterStop(i);
+            }
             _cancellationTokenSource.GetValidToken().Cancel();
         }
 
