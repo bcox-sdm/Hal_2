@@ -1,6 +1,7 @@
 ﻿// JJF -- Example separate interfaces into sub-catagories. Some of which can be more product specific if needed. 
 
 using System.Collections.Generic;
+using System.Threading;
 using Common.GatedEvents;
 using CommonNet6.Settings;
 using Essentium3D.Hse.Enumerations;
@@ -39,7 +40,7 @@ namespace Essentium3D.Hse.Interfaces
         /// </summary>
         UserSettingsCommon UserSettings { get; set; }
         List<int> GetInvolvedToolheadsOnGcode(string gcode);
-        bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length);
+        bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length, CancellationToken canToken);
         bool LoadToolhead(int toolheadId, double tempRef, double speed, double length);
         public bool EnableHeaterAndWaitTemperature(int toolheadId, double tempRef);
         public bool EnableHeaterWithoutWaitToReachTemperature(int toolheadId, double tempRef);

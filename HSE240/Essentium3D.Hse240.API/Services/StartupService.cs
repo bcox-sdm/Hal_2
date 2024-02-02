@@ -21,7 +21,7 @@ namespace Essentium3D.Hse240.API.Services
         {
             _printerStartupService = printerStartupService;
             _observableStatus = observableStatus.GetObservable<StatusUpdate>();
-            _observableEventMessages= observableStatus.GetObservable<EventsMsg>();
+            _observableEventMessages = observableStatus.GetObservable<EventsMsg>();
         }
         public async override Task<Empty> Connect(Empty request, ServerCallContext context)
         {
@@ -59,21 +59,23 @@ namespace Essentium3D.Hse240.API.Services
 
         public async override Task StateChange(Empty request, IServerStreamWriter<StatusTransicion> responseStream, ServerCallContext context)
         {
-            var subscription=  _observableStatus.Subscribe(async s =>
+            var subscription = _observableStatus.Subscribe(async s =>
             {
-                if (!context.CancellationToken.IsCancellationRequested)
+                try
                 {
-                    try
+                    if (!context.CancellationToken.IsCancellationRequested)
                     {
+
                         await responseStream.WriteAsync(new StatusTransicion
                         {
                             EventDate = s.EventDate.ToTimestamp(),
                             CurrentStatus = s.NewState,
                             LastStatus = s.PreviousState
                         });
+
                     }
-                    catch { }
                 }
+                catch { }
             });
             var currentStatus = _printerStartupService.GetCurrentStatus();
             await responseStream.WriteAsync(new StatusTransicion
@@ -90,25 +92,27 @@ namespace Essentium3D.Hse240.API.Services
                     await Task.Delay(1000);
                 }
             }
-            catch { }
+            finally
+            {
 
-            subscription.Dispose();
+                subscription.Dispose();
+            }
         }
 
         public async override Task EventsStream(IAsyncStreamReader<EventsMsg> requestStream, IServerStreamWriter<EventsMsg> responseStream, ServerCallContext context)
         {
-            var cancelationToken =CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken);
+            var cancelationToken = CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken);
 
             /* Thread thread = new Thread(() => SendProcess(responseStream, context));
              thread.Name = "BridgeProcessEvents";
              thread.Start();*/
-            
+
             var subscription = _observableEventMessages.Subscribe(async s =>
             {
-                if ( context.Status.StatusCode == StatusCode.Unknown )
+                if (context.Status.StatusCode == StatusCode.Unknown)
                 {
                     cancelationToken.Cancel();
-                    return; 
+                    return;
                 }
 
                 if (!cancelationToken.Token.IsCancellationRequested)
@@ -119,21 +123,26 @@ namespace Essentium3D.Hse240.API.Services
                             Common.Logger.WriteDebug($"Msg: Observer write, {s}");
                         await responseStream.WriteAsync(s);
                     }
-                    catch {
-                      
+                    catch
+                    {
+
                     }
                 }
             });
 
-
-            await foreach (var request in requestStream.ReadAllAsync(cancellationToken:cancelationToken.Token) )
+            try
             {
-                if (gRPCEventBridge.LogBridgeTraffic)
-                    Common.Logger.WriteDebug($"Msg: EventsStream Read, Msg: {request}");
-                Hse240.Models.Hse240.Bridge.Process(request);
+                await foreach (var request in requestStream.ReadAllAsync(cancellationToken: cancelationToken.Token))
+                {
+                    if (gRPCEventBridge.LogBridgeTraffic)
+                        Common.Logger.WriteDebug($"Msg: EventsStream Read, Msg: {request}");
+                    Hse240.Models.Hse240.Bridge.Process(request);
+                }
             }
-
-            subscription.Dispose();
+            finally
+            {
+                subscription.Dispose();
+            }
         }
 
         private void SendProcess(IServerStreamWriter<EventsMsg> responseStream, ServerCallContext context)

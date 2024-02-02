@@ -41,7 +41,7 @@ namespace Essentium3D.Hse240.API.Services
         /// <returns></returns>
         public async override Task<Empty> Enter(EnterMode request, ServerCallContext context)
         {
-            
+
             using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken, _cancellationTokenSource.GetValidToken().Token);
             await _serviceHandler.Enter((MaintenanceModes)request.Mode, linkedCts.Token);
             return new Empty();
@@ -57,7 +57,7 @@ namespace Essentium3D.Hse240.API.Services
         public async override Task<Empty> Exit(Empty request, ServerCallContext context)
         {
             using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken, _cancellationTokenSource.GetValidToken().Token);
-            await _serviceHandler.Exit( linkedCts.Token);
+            await _serviceHandler.Exit(linkedCts.Token);
             return new Empty();
         }
 
@@ -119,7 +119,7 @@ namespace Essentium3D.Hse240.API.Services
         {
             SetupParameters setup = _serviceHandler.ExtractMetaData(request.FileName);
 
-            if(setup == null)
+            if (setup == null)
             {
                 return new MachineSetupParameters();
             }
@@ -136,7 +136,7 @@ namespace Essentium3D.Hse240.API.Services
             };
             foreach (var head in setup.Heads)
             {
-                
+
                 response.Heads.Add(new gRPC.HeadSetup()
                 {
                     Material = head.Material,
@@ -160,13 +160,13 @@ namespace Essentium3D.Hse240.API.Services
         public async override Task<Empty> StartCalibration(Empty request, ServerCallContext context)
         {
             using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken, _cancellationTokenSource.GetValidToken().Token);
-            await _serviceHandler.CalibrateMachine( linkedCts.Token);
+            await _serviceHandler.CalibrateMachine(linkedCts.Token);
             return new Empty();
         }
 
         public async override Task<Empty> StopCalibration(Empty request, ServerCallContext context)
         {
-             _serviceHandler.StopCalibrateMachine();
+            _serviceHandler.StopCalibrateMachine();
             return new Empty();
         }
 
@@ -215,23 +215,29 @@ namespace Essentium3D.Hse240.API.Services
         {
             var subscription = _observableSwapToolHeadStatus.Subscribe(async s =>
             {
-                if (!context.CancellationToken.IsCancellationRequested)
+                try
                 {
-                    try
+                    if (!context.CancellationToken.IsCancellationRequested)
                     {
+
                         await responseStream.WriteAsync(new SwapNozzlePrepareToolHeadStatusMessage
                         {
                             Status = s.Status,
-                            Percentage= s.Percentage
+                            Percentage = s.Percentage
                         });
                     }
-                    catch { }
                 }
+                catch { }
             });
             using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken, _cancellationTokenSource.GetValidToken().Token);
-            await _serviceHandler.SwapNozzlePrepareToolHead(request.ToolHead, linkedCts.Token);
-
-            subscription.Dispose();
+            try
+            {
+                await _serviceHandler.SwapNozzlePrepareToolHead(request.ToolHead, linkedCts.Token);
+            }
+            finally
+            {
+                subscription.Dispose();
+            }
         }
 
         public async override Task<Empty> EndSwapNozzleToolHead(SwapNozzlePrepareToolHeadMessage request, ServerCallContext context)
@@ -241,7 +247,7 @@ namespace Essentium3D.Hse240.API.Services
             return new Empty();
         }
 
-       
+
         public async override Task<Empty> UnloadCanister(LoadUnloadCanisterMessage request, ServerCallContext context)
         {
             using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken, _cancellationTokenSource.GetValidToken().Token);
@@ -259,14 +265,14 @@ namespace Essentium3D.Hse240.API.Services
         public async override Task<Empty> PurgeCanister(LoadUnloadCanisterMessage request, ServerCallContext context)
         {
             using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken, _cancellationTokenSource.GetValidToken().Token);
-            await _serviceHandler.LoadRoutine(request.Canister, linkedCts.Token,true);
+            await _serviceHandler.LoadRoutine(request.Canister, linkedCts.Token, true);
             return new Empty();
         }
 
         public async override Task<Empty> ReplaceSpool(ReplaceSpoolMessage request, ServerCallContext context)
         {
             using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken, _cancellationTokenSource.GetValidToken().Token);
-            await _serviceHandler.ReplaceSpool(request.Canister,request.Material, linkedCts.Token);
+            await _serviceHandler.ReplaceSpool(request.Canister, request.Material, linkedCts.Token);
             return new Empty();
         }
 
@@ -282,10 +288,10 @@ namespace Essentium3D.Hse240.API.Services
             return new Empty();
         }
 
-        public async override Task<Empty> StopCanisters(LoadUnloadCanisterMessage request, ServerCallContext context)
+        public async override Task<Empty> StopCanisters(Empty request, ServerCallContext context)
         {
 
-            _serviceHandler.StopCanisters(request.Canister);
+            _serviceHandler.StopCanisters();
             return new Empty();
         }
 
@@ -293,10 +299,10 @@ namespace Essentium3D.Hse240.API.Services
         {
             using MemoryStream stream = new MemoryStream();
             _BedMappingGraph.GenerateSvg(request.ToolHead, stream);
-            SvgBedMappingMessage result = new SvgBedMappingMessage() ;
+            SvgBedMappingMessage result = new SvgBedMappingMessage();
             var array = stream.ToArray();
             byte[] Result = array.Skip(3).ToArray();
-            result.Svg = ByteString.CopyFrom(Result) ;
+            result.Svg = ByteString.CopyFrom(Result);
             return result;
         }
 

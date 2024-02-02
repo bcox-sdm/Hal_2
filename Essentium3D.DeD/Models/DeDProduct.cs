@@ -376,11 +376,12 @@ namespace Essentium3D.DeD.Models
 
             LoggerHeader loggerHeader = new LoggerHeader
             {
-                Version = new Version("1.0.2"),  // <---- CHANGE HERE 
+                Version = new Version("1.0.3"),  // <---- CHANGE HERE 
                 ProductModel = "DeD",
                 ColumnNames = columnNames,
                 Description = $"This file contains Axis data of: X, Y, Z, E, CNC Segment ID, LaserPower\n" +
-                $"Conversions: X=[{X0.ConvertToCounts(1)} counts/mm], Y=[{Y0.ConvertToCounts(1)} counts/mm], Z=[{Z0.ConvertToCounts(1)} counts/mm], E=[{E0.ConvertToCounts(1)} counts/mm]",
+                $"Conversions: X=[{X0.ConvertToCounts(1)} counts/mm], Y=[{Y0.ConvertToCounts(1)} counts/mm], Z=[{Z0.ConvertToCounts(1)} counts/mm], E=[{E0.ConvertToCounts(1)} counts/mm]\n" +
+                $"Working Distance: {CurrentToolHead.Settings.ToolOffset:F3}" ,
                 FileName = FileName,
                 MachineID = "000",
             };
@@ -557,8 +558,8 @@ namespace Essentium3D.DeD.Models
                             }
                             ReadyToStartTrace = false;
                         }
-                        else if (tokens[3].StartsWith('f'))         // Either a move or the last segment of a weld
-                        {
+                        else if (tokens[3].StartsWith('f') && !ReadyToStartTrace)
+                        {                                           // Either a move or the last segment of a weld
                             string FeedrateStr = tokens[3].Substring(1, tokens[3].Length - 1);
                             if (int.TryParse(FeedrateStr, out int Feedrate))
                             {
@@ -1002,17 +1003,18 @@ namespace Essentium3D.DeD.Models
                 {
                     double[] SamplePoint;
                     SamplePoint = new double[3];
-                    SamplePoint[0] = SaveX - CurrentToolHead.Offsets[0];// Make sample point current position relative to origin
+                    SamplePoint[0] = SaveX - CurrentToolHead.Offsets[0];
+                                                                    // Make sample point current position relative to origin
                     SamplePoint[1] = SaveY - CurrentToolHead.Offsets[1];
 
-                    CalibrationMinZ = SaveZ - 20;                       // Permit larger movement when requested by hand
+                    CalibrationMinZ = SaveZ - 20;                   // Permit larger movement when requested by hand
                     MeasureOneHeight(SamplePoint);
                 }
                 else
                 {
-                    CalibrationMinZ = SaveZ - 2;                        // Only permit small movement past where it was last printing to avoid collisions.
+                    CalibrationMinZ = SaveZ - 2;                    // Only permit small movement past where it was last printing to avoid collisions.
                     var SamplePoints = _gcodeSegmentStreamer.SamplingPoint();
-                    if (SamplePoints.Count == 0)                        // No printing on that layer, so no need to adjust offset
+                    if (SamplePoints.Count == 0)                    // No printing on that layer, so no need to adjust offset
                         return;
 
                     var SampleHeights = new List<double>();
@@ -1021,21 +1023,19 @@ namespace Essentium3D.DeD.Models
                         MeasureOneHeight(samplePoint);
                         SampleHeights.Add(PartHeight);
                     }
-                    double SelectedValue = SampleHeights[0];
-                    double TargetHeight = SaveZ + 0.6;                  // 0.6mm is the intended layer thickness
-                                                                        // Should not be hardcoded, but this is only a temporary workaround until we figure out the sensor issue
-                    if (SampleHeights.Count > 2)
+
+                    PartHeight = SampleHeights.Average();
+                    if (SampleHeights.Count > 1)
                     {
-                        string s = "";
-                        foreach (double value in SampleHeights)
+                        double SelectedValue = SampleHeights[0];
+                        for (int i = 1; i < SampleHeights.Count; i++)
                         {
-                            s += $"{value:F4}, ";
-                            if (Math.Abs(value - TargetHeight) < Math.Abs(SelectedValue - TargetHeight))
-                                SelectedValue = value;
+                            if (Math.Abs(SampleHeights[i] - PartHeight) > Math.Abs(SelectedValue - PartHeight))
+                                SelectedValue = SampleHeights[i];
                         }
-                        Logger.WriteDebug($"Final PartHeight: {SelectedValue}, Sequence: {s.Substring(0, s.Length - 2)}");
+                        SampleHeights.Remove(SelectedValue);        // Remove largest outlier
+                        PartHeight = SampleHeights.Average();       // Average remaining samples
                     }
-                    PartHeight = SelectedValue;                  
                 }
 
                 if (IsAborted)

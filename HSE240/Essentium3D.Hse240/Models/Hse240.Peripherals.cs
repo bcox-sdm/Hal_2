@@ -518,7 +518,7 @@ namespace Essentium3D.Hse240.Models
                                            $"Filament Runout on Canister {canister}"));
         }
 
-        public override bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length)
+        public override bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length, CancellationToken canToken)
         {
             int i = 0;
             Logger.WriteInfo($"Unload T{toolheadId}, {tempRef}, {speed}, {length}");
@@ -526,7 +526,7 @@ namespace Essentium3D.Hse240.Models
             int threashold = 5;
             var tokenSource2 = new CancellationTokenSource();
             CancellationToken ct = tokenSource2.Token;
-
+            using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(canToken, ct);
             this.EnableHeaterAndWaitTemperature(toolheadId, tempRef);
 
             Logger.WriteInfo("Starting Extruder Unload");
@@ -537,13 +537,16 @@ namespace Essentium3D.Hse240.Models
             {
                 while (ToolHeads[toolheadId].Extruder.IsInMotion)
                 {
-                    if (ct.IsCancellationRequested)
+                    if (linkedCts.IsCancellationRequested)
+                    {
+                        this.StopAll();
                         break;
+                    }
                     Task.Delay(500).Wait();
 
                 };
                 Logger.WriteError($"Extruder {toolheadId} motion ended: {(ToolHeads[toolheadId].Extruder as Axis).MotionReason}");
-            }, ct);
+            }, linkedCts.Token);
 
 
             if (!task.Wait(TimeSpan.FromMilliseconds(1500 * Math.Abs(length) / Math.Abs(speed))))

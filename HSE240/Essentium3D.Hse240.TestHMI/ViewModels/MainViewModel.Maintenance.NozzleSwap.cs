@@ -75,8 +75,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 navigationServiceEx.Navigate(new Uri("Views/Maintenance/NozzleSwap.xaml", UriKind.RelativeOrAbsolute));
                 NozzleSwapTransationIndex = 0;
             }
-            catch (Exception ex)
+            catch (RpcException ex)
             {
+                if (ex.StatusCode == StatusCode.Cancelled)
+                {
+                    return;
+                }
                 _dialogCoordinator.ShowError("Error message", $"Error on Enter Maintenance Swap Nozzle:\n {ex.Message}");
             }
         }
@@ -90,8 +94,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 await ProcessSwapNozzlePrepareToolHeadResponse(stream);
                
             }
-            catch (Exception ex)
+            catch (RpcException ex)
             {
+                if (ex.StatusCode == StatusCode.Cancelled)
+                {
+                    return;
+                }
                 _dialogCoordinator.ShowError("Error message", $"Error on Prepare Tool Head:\n {ex.Message}");
                 NozzleSwapTransationIndex = 0;
             }
@@ -111,6 +119,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
             catch (RpcException ex)
             {
+                if (ex.StatusCode == StatusCode.Cancelled)
+                {
+                    return;
+                }
                 await ProcessRpcExceptionsGlobal(ex);
                 NozzleSwapTransationIndex = 0;
             }

@@ -102,15 +102,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         }
         public async Task StopCanisterlMethod(object obj)
         {
-            if (SelectedCanisterSwap is null)
-            {
-                _dialogCoordinator.ShowError("Error message", $"Plese Select a canister");
-                return;
-            }
-
-            await _maintenanceServiceClient.StopCanistersAsync(new LoadUnloadCanisterMessage() { Canister = SelectedCanisterSwap.NameIdentification });
+            await _maintenanceServiceClient.StopCanistersAsync(new Google.Protobuf.WellKnownTypes.Empty() );
             ReplaceSpoolTransationIndex = 0;
-
         }
 
         public async Task ContinueReplaceSpoolMethod(object obj)
