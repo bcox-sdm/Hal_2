@@ -60,7 +60,7 @@ namespace Essentium3D.WeldView.Test
         private void LeftCameraEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             _LeftCameraEnable = Args.B;
-            OnPropertyChanged(nameof(LeftCameraEnable));
+            NotifyPropertyChanged(nameof(LeftCameraEnable));
         }
 
         private bool _RightCameraEnable;
@@ -76,7 +76,7 @@ namespace Essentium3D.WeldView.Test
         private void RightCameraEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             _RightCameraEnable = Args.B;
-            OnPropertyChanged(nameof(RightCameraEnable));
+            NotifyPropertyChanged(nameof(RightCameraEnable));
         }
 
         private Camera.ShutterModes _ShutterMode;
@@ -93,7 +93,7 @@ namespace Essentium3D.WeldView.Test
         private void ShutterModeHandler(IDescribe Sender, GatedEventBase ThisEvent, ShutterModeArgs Args)
         {
             _ShutterMode = Args.ShutterMode;
-            OnPropertyChanged(nameof(ShutterMode));
+            NotifyPropertyChanged(nameof(ShutterMode));
         }
 
         private double _ExposureTime;
@@ -109,7 +109,7 @@ namespace Essentium3D.WeldView.Test
         private void ExposureTimeHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             _ExposureTime = Args.D;
-            OnPropertyChanged(nameof(ExposureTime));
+            NotifyPropertyChanged(nameof(ExposureTime));
         }
 
         private bool _FrameRateLimitEnable;
@@ -125,7 +125,7 @@ namespace Essentium3D.WeldView.Test
         private void FrameRateLimitEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             _FrameRateLimitEnable = Args.B;
-            OnPropertyChanged(nameof(FrameRateLimitEnable));
+            NotifyPropertyChanged(nameof(FrameRateLimitEnable));
         }
 
         private int _FrameRateLimit;
@@ -141,7 +141,7 @@ namespace Essentium3D.WeldView.Test
         private void FrameRateLimitHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
         {
             _FrameRateLimit = Args.I;
-            OnPropertyChanged(nameof(FrameRateLimit));
+            NotifyPropertyChanged(nameof(FrameRateLimit));
         }
 
         private Camera.PixelDepths _BitDepth;
@@ -158,7 +158,7 @@ namespace Essentium3D.WeldView.Test
         private void PixelDepthHandler(IDescribe Sender, GatedEventBase ThisEvent, PixelDepthArgs Args)
         {
             _BitDepth = Args.PixelDepth;
-            OnPropertyChanged(nameof(BitDepth));
+            NotifyPropertyChanged(nameof(BitDepth));
         }
 
         private bool _TriggerType;
@@ -175,7 +175,7 @@ namespace Essentium3D.WeldView.Test
         private void TriggerTypeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             _TriggerType = Args.B;
-            OnPropertyChanged(nameof(TriggerType));
+            NotifyPropertyChanged(nameof(TriggerType));
         }
 
         private Camera.TriggerModes _TriggerMode;
@@ -192,7 +192,52 @@ namespace Essentium3D.WeldView.Test
         private void TriggerModeHandler(IDescribe Sender, GatedEventBase ThisEvent, TriggerModeArgs Args)
         {
             _TriggerMode = Args.TriggerMode;
-            OnPropertyChanged(nameof(TriggerMode));
+            NotifyPropertyChanged(nameof(TriggerMode));
+        }
+
+        private bool _VideoAutomatic = true;
+        public bool VideoAutomatic
+        {
+            get { return _VideoAutomatic; }
+            set
+            {
+                if (VideoAutomatic != value)
+                    CommonEvents.Processor.AddTask(new TaskEvent<RecordVideoArgs>(this, AppEvents.RecordVideo, new RecordVideoArgs(value, false)));
+            }
+        }
+
+        private bool _VideoRecordingOn = false;
+        public bool VideoRecordingOn
+        {
+            get { return _VideoRecordingOn; }
+            set
+            {
+                if (_VideoRecordingOn != value)
+                    CommonEvents.Processor.AddTask(new TaskEvent<RecordVideoArgs>(this, AppEvents.RecordVideo, new RecordVideoArgs(VideoAutomatic, value)));
+            }
+        }
+
+        private void RecordVideoHandler(IDescribe Sender, GatedEventBase ThisEvent, RecordVideoArgs Args)
+        {
+            ThisDispatcher.Invoke(() =>
+            {
+                _VideoAutomatic = Args.Automatic;
+                NotifyPropertyChanged(nameof(VideoAutomatic));
+                _VideoRecordingOn = Args.RecordingOn;
+                NotifyPropertyChanged(nameof(VideoRecordingOn));
+                ManualVideoControlsEnabled = !VideoAutomatic;
+            });
+        }
+
+        private bool _ManualVideoControlsEnabled = false;
+        public bool ManualVideoControlsEnabled
+        {
+            get { return _ManualVideoControlsEnabled; }
+            set
+            {
+                _ManualVideoControlsEnabled = value;
+                NotifyPropertyChanged();
+            }
         }
 
         private AOIArgs LeftAOI = new AOIArgs(0, 0, 0, 0);
@@ -237,10 +282,10 @@ namespace Essentium3D.WeldView.Test
         private void LeftAOIHandler(IDescribe Sender, GatedEventBase ThisEvent, AOIArgs Args)
         {
             LeftAOI = Args;
-            OnPropertyChanged(nameof(LeftCamAOITop));
-            OnPropertyChanged(nameof(LeftCamAOIRight));
-            OnPropertyChanged(nameof(LeftCamAOIBottom));
-            OnPropertyChanged(nameof(LeftCamAOILeft));
+            NotifyPropertyChanged(nameof(LeftCamAOITop));
+            NotifyPropertyChanged(nameof(LeftCamAOIRight));
+            NotifyPropertyChanged(nameof(LeftCamAOIBottom));
+            NotifyPropertyChanged(nameof(LeftCamAOILeft));
         }
 
         private AOIArgs RightAOI = new AOIArgs(0, 0, 0, 0);
@@ -285,10 +330,10 @@ namespace Essentium3D.WeldView.Test
         private void RightAOIHandler(IDescribe Sender, GatedEventBase ThisEvent, AOIArgs Args)
         {
             RightAOI = Args;
-            OnPropertyChanged(nameof(RightCamAOITop));
-            OnPropertyChanged(nameof(RightCamAOIRight));
-            OnPropertyChanged(nameof(RightCamAOIBottom));
-            OnPropertyChanged(nameof(RightCamAOILeft));
+            NotifyPropertyChanged(nameof(RightCamAOITop));
+            NotifyPropertyChanged(nameof(RightCamAOIRight));
+            NotifyPropertyChanged(nameof(RightCamAOIBottom));
+            NotifyPropertyChanged(nameof(RightCamAOILeft));
         }
 
         private int _TriggerFPS;
@@ -304,7 +349,7 @@ namespace Essentium3D.WeldView.Test
         private void TriggerFPSHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
         {
             _TriggerFPS = Args.I;
-            OnPropertyChanged(nameof(TriggerFPS));
+            NotifyPropertyChanged(nameof(TriggerFPS));
         }
 
         private MVImageType _BlobProcessAsType;
@@ -321,7 +366,7 @@ namespace Essentium3D.WeldView.Test
         private void BlobImageTypeHandler(IDescribe Sender, GatedEventBase ThisEvent, BlobImageTypeArgs Args)
         {
             _BlobProcessAsType = Args.ImageType;
-            OnPropertyChanged(nameof(BlobProcessAsType));
+            NotifyPropertyChanged(nameof(BlobProcessAsType));
         }
 
         private double _LowerThreshold;
@@ -340,7 +385,7 @@ namespace Essentium3D.WeldView.Test
         private void LowerThresholdHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             _LowerThreshold = Args.D;
-            OnPropertyChanged(nameof(LowerThreshold));
+            NotifyPropertyChanged(nameof(LowerThreshold));
         }
 
         private double _HigherThreshold;
@@ -359,7 +404,7 @@ namespace Essentium3D.WeldView.Test
         private void HigherThresholdHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             _HigherThreshold = Args.D;
-            OnPropertyChanged(nameof(HigherThreshold));
+            NotifyPropertyChanged(nameof(HigherThreshold));
         }
 
         private MBlob _LeftBlob;
@@ -369,7 +414,7 @@ namespace Essentium3D.WeldView.Test
             set
             {
                 _LeftBlob = value;
-                OnPropertyChanged();
+                NotifyPropertyChanged();
             }
         }
 
@@ -380,7 +425,7 @@ namespace Essentium3D.WeldView.Test
             set
             {
                 _LeftBlobCenter = value;
-                OnPropertyChanged();
+                NotifyPropertyChanged();
             }
         }
 
@@ -391,7 +436,7 @@ namespace Essentium3D.WeldView.Test
             set
             {
                 _LeftImage = value;
-                OnPropertyChanged();
+                NotifyPropertyChanged();
             }
         }
 
@@ -402,7 +447,7 @@ namespace Essentium3D.WeldView.Test
             set
             {
                 _LeftBlobImage = value;
-                OnPropertyChanged();
+                NotifyPropertyChanged();
             }
         }
 
@@ -413,7 +458,7 @@ namespace Essentium3D.WeldView.Test
             set
             {
                 _RightBlob = value;
-                OnPropertyChanged();
+                NotifyPropertyChanged();
             }
         }
 
@@ -424,7 +469,7 @@ namespace Essentium3D.WeldView.Test
             set
             {
                 _RightBlobCenter = value;
-                OnPropertyChanged();
+                NotifyPropertyChanged();
             }
         }
 
@@ -435,7 +480,7 @@ namespace Essentium3D.WeldView.Test
             set
             {
                 _RightImage = value;
-                OnPropertyChanged();
+                NotifyPropertyChanged();
             }
         }
 
@@ -446,7 +491,7 @@ namespace Essentium3D.WeldView.Test
             set
             {
                 _RightBlobImage = value;
-                OnPropertyChanged();
+                NotifyPropertyChanged();
             }
         }
 
@@ -473,7 +518,7 @@ namespace Essentium3D.WeldView.Test
             ThisDispatcher.Invoke(() =>
             {
                 _DesiredDiameter = Args.D;
-                OnPropertyChanged(nameof(DesiredDiameter));
+                NotifyPropertyChanged(nameof(DesiredDiameter));
             });
         }
 
@@ -492,7 +537,7 @@ namespace Essentium3D.WeldView.Test
             ThisDispatcher.Invoke(() =>
             {
                 _CorrectionFactor = Args.D;
-                OnPropertyChanged(nameof(CorrectionFactor));
+                NotifyPropertyChanged(nameof(CorrectionFactor));
             });
         }
 
@@ -572,7 +617,7 @@ namespace Essentium3D.WeldView.Test
 
         public event PropertyChangedEventHandler PropertyChanged;
 
-        protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        protected virtual void NotifyPropertyChanged([CallerMemberName] string propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }

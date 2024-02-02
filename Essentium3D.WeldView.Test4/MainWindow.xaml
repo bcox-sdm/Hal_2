@@ -83,6 +83,14 @@
                                 <Button Margin="5" Name="Single" Click="TriggerSingle_Click">Single</Button>
                             </StackPanel>
                         </GroupBox>
+                        <GroupBox Header="Video" Margin="5" BorderThickness="1" BorderBrush="LightGray">
+                            <StackPanel  Orientation="Horizontal">
+                                <CheckBox Margin="5" Name="VideoAutomatic" IsChecked="{Binding VideoAutomatic}">Automatic</CheckBox>
+                                <RadioButton Margin="5" Name="VideoOn" GroupName="VideoMode" IsChecked="{Binding VideoRecordingOn}" IsEnabled="{Binding ManualVideoControlsEnabled}">On</RadioButton>
+                                <RadioButton Margin="5" Name="VideoOff" GroupName="VideoMode" IsChecked="{Binding VideoRecordingOn, Converter={StaticResource NotConverter}}"
+                                    IsEnabled="{Binding ManualVideoControlsEnabled}">Off</RadioButton>
+                            </StackPanel>
+                        </GroupBox>
                     </StackPanel>
                 </TabItem>
                 <TabItem Header="AOI" Height="27" VerticalAlignment="Center">
