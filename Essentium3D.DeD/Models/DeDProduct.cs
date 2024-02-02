@@ -366,11 +366,12 @@ namespace Essentium3D.DeD.Models
 
             LoggerHeader loggerHeader = new LoggerHeader
             {
-                Version = new Version("1.0.2"),  // <---- CHANGE HERE 
+                Version = new Version("1.0.3"),  // <---- CHANGE HERE 
                 ProductModel = "DeD",
                 ColumnNames = columnNames,
                 Description = $"This file contains Axis data of: X, Y, Z, E, CNC Segment ID, LaserPower\n" +
-                $"Conversions: X=[{X0.ConvertToCounts(1)} counts/mm], Y=[{Y0.ConvertToCounts(1)} counts/mm], Z=[{Z0.ConvertToCounts(1)} counts/mm], E=[{E0.ConvertToCounts(1)} counts/mm]",
+                $"Conversions: X=[{X0.ConvertToCounts(1)} counts/mm], Y=[{Y0.ConvertToCounts(1)} counts/mm], Z=[{Z0.ConvertToCounts(1)} counts/mm], E=[{E0.ConvertToCounts(1)} counts/mm]\n" +
+                $"Working Distance: {CurrentToolHead.Settings.ToolOffset:F3}" ,
                 FileName = FileName,
                 MachineID = "000",
             };
