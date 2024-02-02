@@ -28,7 +28,7 @@ namespace Essentium3D.SmartFeeder.Models
         double[] _smallpulsesSyncMode; //Pulses accumulator
         double[] _integralValue; //Pulses accumulator
         DateTime[] _lastTime; //Time tracker for Ki calculation 
-
+        
         System.Timers.Timer timer = new System.Timers.Timer();
 
         private enum EventLocalCodes
@@ -229,8 +229,12 @@ namespace Essentium3D.SmartFeeder.Models
                             case Response.STATUS:
                                 for (int i = 0; i < NumberOfCanisters; i++)
                                 {
+                                    int lastValue = MotorStatus[i];
                                     MotorStatus[i] = responseMsg.Parameters[i];
-                                    CommonEvents.Processor.AddTask(new TaskEvent<IntIntArgs>(this, CommonEvents.CanisterVendorState, new IntIntArgs() { I = i, I2 = MotorStatus[i] }));
+                                    if (MotorStatus[i] != lastValue)
+                                    {
+                                        CommonEvents.Processor.AddTask(new TaskEvent<IntIntArgs>(this, CommonEvents.CanisterVendorState, new IntIntArgs() { I = i, I2 = MotorStatus[i] }));
+                                    }
                                 }
                                 ResetTimer = 0;
                                 break;

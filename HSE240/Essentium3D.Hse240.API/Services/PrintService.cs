@@ -29,10 +29,11 @@ namespace Essentium3D.Hse240.API.Services
         {
             var subscription = _observablePreHeatStatus.Subscribe(async s =>
             {
-                if (!context.CancellationToken.IsCancellationRequested)
+                try
                 {
-                    try
-                    {
+                    if (!context.CancellationToken.IsCancellationRequested)
+                {
+                    
                         await responseStream.WriteAsync(new PreHeatStatus
                         {
                             RemaningTimeMinutes = s.RemaningTimeMinutes,
@@ -40,12 +41,19 @@ namespace Essentium3D.Hse240.API.Services
                             TargetTemperature = s.TargetTemperature,
                         });
                     }
-                    catch (Exception ex)
-                    { }
+                   
                 }
+                catch (Exception ex)
+                { }
             });
-            await _service.PreHeat(request.TargetTemperature, context.CancellationToken);
-            subscription.Dispose();
+            try
+            {
+                await _service.PreHeat(request.TargetTemperature, context.CancellationToken);
+            }
+            finally
+            {
+                subscription.Dispose();
+            }
         }
         public async override Task<Empty> IsBedOk(TurnOnOFFFlag request, ServerCallContext context)
         {
@@ -82,25 +90,31 @@ namespace Essentium3D.Hse240.API.Services
         {
             var subscription = _observablePrintStatus.Subscribe(async s =>
             {
-                    try
+                try
+                {
+                    await responseStream.WriteAsync(new PrintStatus
                     {
-                        await responseStream.WriteAsync(new PrintStatus
-                        {
-                            TotalLines = s.TotalLines,
-                            CurrentLine = s.CurrentLine,
-                            File = s.File,
-                            Percentage = s.Percentage,
-                            ElapsedTime = s.ElapsedTime.ToDuration(),
-                            StartTime = s.StartTime.ToTimestamp(),
+                        TotalLines = s.TotalLines,
+                        CurrentLine = s.CurrentLine,
+                        File = s.File,
+                        Percentage = s.Percentage,
+                        ElapsedTime = s.ElapsedTime.ToDuration(),
+                        StartTime = s.StartTime.ToTimestamp(),
 
-                        });
-                    }
-                    catch (Exception ex)
-                    { }
-                
+                    });
+                }
+                catch (Exception ex)
+                { }
+
             });
-            await _service.StartPrinting(request.File);
-            subscription.Dispose();
+            try
+            {
+                await _service.StartPrinting(request.File);
+            }
+            finally
+            {
+                subscription.Dispose();
+            }
         }
 
         public async override Task<Empty> Abort(Empty request, ServerCallContext context)
@@ -138,8 +152,14 @@ namespace Essentium3D.Hse240.API.Services
                 { }
 
             });
-            await _service.ResumePrinting();
-            subscription.Dispose();
+            try
+            {
+                await _service.ResumePrinting();
+            }
+            finally
+            {
+                subscription.Dispose();
+            }
         }
     }
 }

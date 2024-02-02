@@ -1224,6 +1224,8 @@ namespace Essentium3D.Hse240.Models
                 case TriggerSourceType.SOURCE_T0 | TriggerSourceType.SOURCE_T1 | TriggerSourceType.SOURCE_CALIBRATION:
                     break;
                 case TriggerSourceType.SOURCE_ZMIN:
+                case TriggerSourceType.SOURCE_ZMIN | TriggerSourceType.SOURCE_T0:
+                case TriggerSourceType.SOURCE_ZMIN | TriggerSourceType.SOURCE_T1:
                     return isCalibration ? TouchRoutineResult.Successful : TouchRoutineResult.LimitError;
                 default:
                     return TouchRoutineResult.NotSuccessful;
