@@ -1,10 +1,13 @@
 ﻿using Common;
+using CommonApp;
 using CommonApp.Events;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Drawing;
 using XirisWeldSDK;
 using XirisWeldSDK.MV;
+using XVideoRecorder;
 
 namespace Essentium3D.WeldView
 {
@@ -98,6 +101,11 @@ namespace Essentium3D.WeldView
         /// <param name="e">Arguments describing the buffer and its contents.</param>
         private void Camera_BufferReady(object sender, CameraBufferReadyEventArgs e)
         {
+            if (RecordingInProgress)
+            {
+                Recorder.AddToVideo(e.Image);
+            }
+
             // Retrieve and display machine vision blob data
             List<IMVResults> results = e.Result as List<IMVResults>;
 
@@ -221,6 +229,44 @@ namespace Essentium3D.WeldView
             }
         }
 
+        private VideoRecorder Recorder;
+        private bool Automatic;
+        private bool RecordingInProgress = false;
+        public void VideoRecording(RecordVideoArgs Args)
+        {
+            string videoFile;
+            if (RecordingInProgress != Args.RecordingOn)
+            {
+                if (Args.RecordingOn)
+                {
+                    if (Args.Automatic)
+                    {
+                        // must get file name from control app so it will be in the right folder
+                        string VideoInformationFile = Path.Combine(FilePaths.CONFIG_BASE_PATH, FilePaths.CONFIG_FOLDER, "VideoRecordingInfo.json");
+                        var Settings = LayerVideoSettings.Load(VideoInformationFile);
+                        videoFile = Settings.FileName;
+                    }
+                    else
+                    {
+                        videoFile = Path.Combine(FilePaths.MISC_VIDEO_FOLDER, $"XirisMiscVideo_{DateTime.Now.ToString("yyyy-MM-dd_HH-mm")}");
+                    }
+                    Recorder = new VideoRecorder();
+                    Recorder.CreateVideo(videoFile, );
+                    RecordingInProgress = true;
+                }
+                else if (RecordingInProgress)
+                {
+                    RecordingInProgress = false;                    // Must stop sending frames before we stop recording
+                    if (Recorder != null)
+                    {
+                        Recorder.StopRecording();
+                        Recorder.Dispose();
+                        Recorder = null;
+                    }
+                }
+            }
+        }
+
         /// <summary>
         /// Close out camera and clean-up
         /// </summary>
@@ -231,6 +277,14 @@ namespace Essentium3D.WeldView
                 // Disconnect from incoming BufferReady events which may want to
                 // access the elements on this Form
                 Cam.BufferReady -= Camera_BufferReady;
+
+                if (Recorder != null)
+                {
+                    RecordingInProgress = false;
+                    Recorder.StopRecording();
+                    Recorder.Dispose();
+                    Recorder = null;
+                }
 
                 // This works OK here because there is minimal processing in 
                 // _camera_BufferReady.  In a more involved application, you 

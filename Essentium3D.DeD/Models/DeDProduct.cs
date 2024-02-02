@@ -351,9 +351,18 @@ namespace Essentium3D.DeD.Models
 
         public override void StartDataLogging()
         {
+            var BasePath = Path.GetFileNameWithoutExtension(FileName);
+
+            string VideoInformationFile = Path.Combine(FilePaths.CONFIG_BASE_PATH, FilePaths.CONFIG_FOLDER, "VideoRecordingInfo.json");
+            var Settings = LayerVideoSettings.Load(VideoInformationFile);
+            Settings.FileName = $"{BasePath}.avi";                  // Save file name for video recording
+            Settings.Save();
+            Messenger101.SetRegister<bool>(Registers.Controller101.VIDEO_RECORDING_ON, true);
+            Thread.Sleep(500);                                      // Allow time for video recording to start
+
             // NOTE: ANY CHANGE ON LOG FILE FORMAT PLEASE CHANGE VERSION
             ConfigureLogger(Controller101);
-            Controller101.DataLogger.LogFileName = $"{Path.GetFileNameWithoutExtension(FileName)}.csv";
+            Controller101.DataLogger.LogFileName = $"{BasePath}.csv";
             Controller101.DataLogger.LogFilePath = FileDirectory + "\\";
                                                                     // Logger does not use Path.Combine() or put in separator
             List<string> columnNames = new List<string> { "TimeStamp[sec]", "Samples",
@@ -416,6 +425,7 @@ namespace Essentium3D.DeD.Models
         public override void StopDataLogging()
         {
             Controller101.DataLogger.StopUploadTimer();
+            Messenger101.SetRegister<bool>(Registers.Controller101.VIDEO_RECORDING_ON, false);
         }
 
         public override void OpenLatestDataLog()

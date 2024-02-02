@@ -14,6 +14,10 @@ using XirisWeldSDK.MV;
 
 namespace Essentium3D.WeldView
 {
+    /// <summary>
+    /// Coordinate one or two Xiris camera objects which each observe the welding process and output melt pool information
+    /// 
+    /// </summary>
     public class WeldView4 : ModelBase, IDescribe
     {
         // MAC addresses of the networked cameras so we can distinguish between them
@@ -62,6 +66,7 @@ namespace Essentium3D.WeldView
             GatedEventBase.Subscribe(AppEvents.CorrectionFactor, CorrectionFactorHandler);
 
             GatedEventBase.Subscribe(AppEvents.SaveCameraSettings, SaveCameraSettingsHandler);
+            GatedEventBase.Subscribe(AppEvents.RecordVideo, RecordVideoHandler);
 
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
         }
@@ -190,6 +195,15 @@ namespace Essentium3D.WeldView
         private void SaveCameraSettingsHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
             Settings.Save();
+        }
+
+        private void RecordVideoHandler(IDescribe Sender, GatedEventBase ThisEvent, RecordVideoArgs Args)
+        {
+            if (LeftCamera != null)
+                LeftCamera.VideoRecording(Args);
+
+            if (RightCamera != null)
+                RightCamera.VideoRecording(Args);
         }
 
         private void DisconnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)

@@ -8,9 +8,17 @@ using Essentium3D.Agito.Domain.Configuration;
 using Newtonsoft.Json;
 using System;
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Essentium3D.XirisCameraLaserControl
 {
+    /// <summary>
+    /// LaserControl
+    /// 
+    /// Use information from recognized Blob to control laser through the Agito Controller registers
+    /// 
+    /// </summary>
     public class LaserControl : ModelBase, IDescribe
     {
         private DoubleMethod AdjustLaserPower;
@@ -90,6 +98,39 @@ namespace Essentium3D.XirisCameraLaserControl
                           $"{Registers.Controller101.MELT_POOL_CENTROID_Y}={Args.CentroidY:F0};";
                 Logger.WriteDebug(msg);
                 Messenger101.SendBulkMessage(msg);
+            }
+        }
+
+        private void RecordVideoHandler(IDescribe Sender, GatedEventBase ThisEvent, RecordVideoArgs Args)
+        {
+            if (Args.Automatic)
+            {
+                if (!Monitoring)
+                {
+                    Monitoring = true;
+                    Task.Run(MonitorRecordButton);
+                }
+            }
+            else
+            {
+                Monitoring = false;
+            }
+        }
+
+        private bool RecordingOn = false;
+        private bool Monitoring = false;
+        private void MonitorRecordButton()
+        {
+            while (Monitoring)
+            {
+                bool NewRecordingOn = Messenger101.GetRegister<bool>(Registers.Controller101.VIDEO_RECORDING_ON);
+                if (NewRecordingOn != RecordingOn)
+                {
+                    CommonEvents.Processor.AddTask(new TaskEvent<RecordVideoArgs>(this, AppEvents.RecordVideo, new RecordVideoArgs(true, NewRecordingOn)));
+                    RecordingOn = NewRecordingOn;
+                }
+
+                Thread.Sleep(500);
             }
         }
 
