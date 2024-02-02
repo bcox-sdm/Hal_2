@@ -355,8 +355,8 @@ namespace Essentium3D.DeD.Models
 
             string VideoInformationFile = Path.Combine(FilePaths.CONFIG_BASE_PATH, FilePaths.CONFIG_FOLDER, "VideoRecordingInfo.json");
             var Settings = LayerVideoSettings.Load(VideoInformationFile);
-            Settings.FileName = $"{BasePath}.avi";                  // Save file name for video recording
-            Settings.Save();
+            Settings.FileName = Path.Combine(FileDirectory, $"{BasePath}.avi");
+            Settings.Save();                                        // Save file name for video recording
             Messenger101.SetRegister<bool>(Registers.Controller101.VIDEO_RECORDING_ON, true);
             Thread.Sleep(500);                                      // Allow time for video recording to start
 
