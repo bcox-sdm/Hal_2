@@ -439,7 +439,7 @@ namespace Essentium3D.Hse.Models
                 default:
                     AbortAll();
                     var message = $"{TouchStep}: Touch Routine T{ActiveToolHeadId} {result.ToString()}";
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.Calibrations, message));
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.Calibrations, message));
                     Z0.MinPositionLimit = Z0.InitialConfiguration.MinPositionLimit;
                     return true;
             }
