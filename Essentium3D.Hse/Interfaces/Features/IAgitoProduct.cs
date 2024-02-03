@@ -42,5 +42,12 @@ namespace Essentium3D.Hse.Interfaces
         bool CommutateMainAxes(ComtMode comtMode);  //TODO: Check if possible to combine the two methods 
         bool CommutateMainAxes();
         void OpenLatestDataLog();
+
+
+        /// <summary>
+        /// Returns all system status for error analysis
+        /// </summary>
+        /// <returns></returns>
+        List<IStatusItem<int>> GetErrorsSnapshot();
     }
 }

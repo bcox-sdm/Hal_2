@@ -18,7 +18,6 @@ namespace Essentium3D.Hse240.Models
         // Flags
         public IStatusItem<bool> Hozzle0Safety { get; private set; }
         public IStatusItem<bool> Hozzle1Safety { get; private set; }
-        public IStatusItem<int> JammingCounter { get; private set; }
 
         //public bool _jamCounterActivated = false;
 
@@ -48,7 +47,6 @@ namespace Essentium3D.Hse240.Models
             hozzleSafety = toolhead.HozzleSafetyStatus as AgitoDigitalInput;
             Hozzle1Safety = new AgitoStatusItem<bool>(hozzleSafety.IOSource, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent<IntBoolArgs>(toolhead, CommonEvents.ToolHeadRelayOn, new IntBoolArgs() { I = 1, B = x }));
 
-            JammingCounter = new AgitoStatusItem<int>(toolhead.Extruder as AgitoExtruder, (toolhead.Extruder as AgitoExtruder).JamDetectionCounter.Mnemonic, x => x, x => new TaskEvent<IntArgs>(toolhead, CommonEvents.JammingCounter, new IntArgs() { I = x }));            
             VacuumPressure = new AgitoStatusItem<double>((toolhead.X as AgitoMainAxis).Messenger, "AAInPort[1]", x => x, x => new TaskEvent<DoubleArgs>(toolhead, CommonEvents.VacuumPressure, new DoubleArgs() { D = x }));
 
             GatedEventBase.Subscribe(CommonEvents.ResetEventLatch, ResetEventLatchHandler);

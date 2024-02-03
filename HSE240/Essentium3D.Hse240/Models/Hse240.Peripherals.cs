@@ -121,7 +121,7 @@ namespace Essentium3D.Hse240.Models
 
             // Configure vacuum bed pressure sensor
             VacuumBedPWMSettings = VacuumBedPWMSettings.Load($"{_featuresPath}{FileNames.VACUUM_BED_PARAMS}").Save();
-            PressureSensor = new AnalogInput(X0, 1);
+            PressureSensor = new AgitoAnalogInput(X0, 1); //TODO change to config files (PortId = A, Channel = 1) 
 
             // This peripheal is using MonitorClientBase architecture
             // This is useful to create monitors for different devices with different monitoring rates

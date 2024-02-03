@@ -12,7 +12,7 @@ namespace Essentium3D.Hse.Models
         public string Message { get; private set; }
         public int RawValue { get; private set; } = int.MaxValue;   // Force an initial value send
         public T Value { get; private set; }
-        public string Name { get; internal set; }
+        public string Name { get; set; }
 
         public AgitoStatusItem(Messenger msgr, string message, ConversionDelegate convertFunc, CreateTaskEventDelegate createTaskEvent = null)
         {

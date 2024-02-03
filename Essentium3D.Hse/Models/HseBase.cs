@@ -1,7 +1,7 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
+using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Interfaces.Cnc;
@@ -9,12 +9,12 @@ using Essentium3D.Hse.Interfaces.Monitors;
 using Essentium3D.Hse.Interfaces.Settings;
 using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models.Agito;
-using Essentium3D.Hse.Models.Features;
 using Essentium3D.Internal.Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading;
 using Logger = Essentium3D.Agito.Domain.Utilities.Logger;
 
@@ -222,6 +222,8 @@ namespace Essentium3D.Hse.Models
 
             _statusMonitor.UpdateBulkMessage();
             _alarmsMonitor.UpdateBulkMessage();
+
+            BuildErrorSnapshot();
         }
         /// <summary>
         /// Create the peripheral status, intended to be called inside CreateStatus before updating the monitors
@@ -408,6 +410,92 @@ namespace Essentium3D.Hse.Models
             //Z0.Disable();
             Z0.SetPositionLimits(zBedMinPosition, ToolHeads[0].Z.HomePosition);
             //Z0.Enable();
+        }
+
+        #endregion
+
+        #region AgitoProduct
+        public virtual void BuildErrorSnapshot()
+        {
+
+
+            // Add Messenger Items
+            var messengerList = new List<IStatusItem<int>>();
+            foreach (var msg in _messengers)
+            {
+                messengerList.Add(new AgitoStatusItem<int>(msg, "AProgStatAll", x => x));
+            }
+
+            _agitoSnapshotItems.AddRange(messengerList);
+
+            // Add CNCStatus
+            var cncStatusList = new List<IStatusItem<int>>()
+            {
+                new AgitoStatusItem<int>(Messenger101, "CNCAStatus[9]", x=> x){ Name = "SegmentId"}
+            };
+
+            // Add Singlehead Items
+
+            AgitoDigitalInput hozzleSafety_T0 = ToolHeads[0].HozzleSafetyStatus as AgitoDigitalInput;
+            var singleHeadList = new List<IStatusItem<int>>()
+            {
+               new AgitoStatusItem<int>(ToolHeads[0].X as Axis, "ConFlt", x => x),
+               new AgitoStatusItem<int>(ToolHeads[0].Y as Axis, "ConFlt", x => x),
+               new AgitoStatusItem<int>(ToolHeads[0].Z as Axis, "ConFlt", x => x),
+               new AgitoStatusItem<int>(ToolHeads[0].Extruder as Axis, "ConFlt", x => x),
+               new AgitoStatusItem<int>(ToolHeads[0].Heater as Axis, "ConFlt", x => x),
+
+
+                new AgitoStatusItem<int>(ToolHeads[0].X as Axis, "HWProtectBits", x => x),
+                new AgitoStatusItem<int>(ToolHeads[0].Y as Axis, "HWProtectBits", x => x),
+                new AgitoStatusItem<int>(ToolHeads[0].Z as Axis, "HWProtectBits", x => x),
+                new AgitoStatusItem<int>(ToolHeads[0].Extruder as Axis, "HWProtectBits", x => x),
+                new AgitoStatusItem<int>(ToolHeads[0].Heater as Axis, "HWProtectBits", x => x),
+
+
+                new AgitoStatusItem<int>(hozzleSafety_T0.IOSource, "DInPort", x => (x & (1 << hozzleSafety_T0.InputNum - 1)) != 0 ? 1 : 0)
+                {
+                    Name = "H0_SafetyRelay"
+                },
+
+                new AgitoStatusItem<int>(ToolHeads[0].X as Axis, "StatReg", x => x),
+                new AgitoStatusItem<int>(ToolHeads[0].Y as Axis, "StatReg", x => x),
+                new AgitoStatusItem<int>(ToolHeads[0].Z as Axis, "StatReg", x => x),
+                new AgitoStatusItem<int>(ToolHeads[0].Extruder as Axis, "StatReg", x => x),
+                new AgitoStatusItem<int>(ToolHeads[0].Heater as Axis, "StatReg", x => x),
+
+                new AgitoStatusItem<int>(ToolHeads[0].X as Axis, "CIStatus[1]", x => x),
+                new AgitoStatusItem<int>(ToolHeads[0].Y as Axis, "CIStatus[1]", x => x),
+                new AgitoStatusItem<int>(ToolHeads[0].Z as Axis, "CIStatus[1]", x => x),
+                new AgitoStatusItem<int>(ToolHeads[0].Extruder as Axis, "CIStatus[1]", x => x),
+                new AgitoStatusItem<int>(ToolHeads[0].Heater as Axis, "CIStatus[1]", x => x),
+
+                new AgitoStatusItem<int>(ToolHeads[0].X as Axis, "MotionReason", x => x),
+                new AgitoStatusItem<int>(ToolHeads[0].Y as Axis, "MotionReason", x => x),
+                new AgitoStatusItem<int>(ToolHeads[0].Z as Axis, "MotionReason", x => x),
+                new AgitoStatusItem<int>(ToolHeads[0].Extruder as Axis, "MotionReason", x => x),
+
+                new AgitoStatusItem<int>(Messenger101, (T0.Heater as AgitoHeater).Reg_Temperature.ToString(), x => x ){ Name = "H0_Temperature"},
+                new AgitoStatusItem<int>(Messenger101, (T0.Heater as AgitoHeater).Reg_TemperatureReference.ToString(), x => x ){ Name = "H0_Setpoint"},
+                new AgitoStatusItem<int>(T0.Heater as AgitoHeater, "MotorOn", x => x){ Name = "H0_Enabled"},
+
+            };
+
+            _agitoSnapshotItems.AddRange(singleHeadList);
+
+            // Split items in corresponding messenger
+            foreach (Messenger msgr in _messengers)
+            {
+                _messengersSnapshotList.Add(_agitoSnapshotItems.Where(items => ((IAgitoStatusItem)items).Messenger == msgr).ToList());
+            }
+
+            // Create BulkMessage
+            foreach (var itemList in _messengersSnapshotList)
+            {
+                StringBuilder sb = new StringBuilder();
+                itemList.ForEach(item => sb.Append(((IAgitoStatusItem)item).Message + ";"));
+                _snapshotBulkMessage.Add(sb.ToString());
+            }
         }
 
         #endregion

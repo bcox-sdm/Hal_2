@@ -4,6 +4,7 @@
     {
         int RawValue { get; }
         T Value { get; }
+        string Name { get; }
     }
 
     public interface IStatusItem
