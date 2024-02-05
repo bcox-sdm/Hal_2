@@ -103,7 +103,7 @@ namespace Essentium3D.WeldView
         {
             if (RecordingInProgress)
             {
-                Recorder.AddToVideo(e.Image);
+                Recorder.AddToVideo(e.Image, null);
             }
 
             // Retrieve and display machine vision blob data
@@ -251,7 +251,9 @@ namespace Essentium3D.WeldView
                         videoFile = Path.Combine(FilePaths.MISC_VIDEO_FOLDER, $"XirisMiscVideo_{DateTime.Now.ToString("yyyy-MM-dd_HH-mm")}");
                     }
                     Recorder = new VideoRecorder();
-                    Recorder.CreateVideo(videoFile, );
+                    Recorder.CreateVideo(videoFile, 1280, 1024, 55, (int) Math.Round(1280 * 1024 * 3 * 8 * 55 * 0.015));
+                                                                    // BitRate = 1280 (pixels wide) * 1024 (pixels high) * 3 bytes/pixel * 8 bits/byte * 55 frames/sec * factor
+                                                                    // factor for WeldStudio modes: "Space Saver" = 0.005, "Balanced" = 0.015, "High Quality" = 0.05
                     RecordingInProgress = true;
                 }
                 else if (RecordingInProgress)
