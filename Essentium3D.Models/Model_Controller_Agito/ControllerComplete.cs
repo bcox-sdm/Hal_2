@@ -7,7 +7,6 @@ using Device_Controller_Agito.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Models.Gcode;
@@ -178,7 +177,7 @@ namespace Model_Controller_Agito
             foreach (var entry in Settings.DataLoggerEntries)
             {
                 columnNames.Add(entry.ColumnName);
-                ConfigureLogDataEntry(entry.Port, entry.Mneumonic, entry.IsArray, entry.Index, GroupIdx, EntryIdx++);
+                ConfigureLogDataEntry(entry.Port, entry.Mnemonic, entry.IsArray, entry.Index, GroupIdx, EntryIdx++);
                 if (EntryIdx > 5)
                 {
                     GroupIdx++;
