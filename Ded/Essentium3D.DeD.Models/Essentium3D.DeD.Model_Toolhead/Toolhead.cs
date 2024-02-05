@@ -13,6 +13,7 @@ using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse.Models.Gcode;
+using Essentium3D.Internal.Domain.Enums;
 
 namespace DeD.Model_Toolhead
 {
@@ -90,6 +91,7 @@ namespace DeD.Model_Toolhead
             GatedEventBase.Subscribe(CommonEvents.WaitForMove, WaitForMoveHandler);
             GatedEventBase.Subscribe(CommonEvents.GantryMove, GantryMoveHandler);
             GatedEventBase.Subscribe(CommonEvents.WaitForGantryMove, WaitForGantryMoveHandler);
+            GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
             GatedEventBase.Subscribe(AppEvents.AdjustZOffset, AdjustZOffsetHandler);
             GatedEventBase.Subscribe(AppEvents.PartHeight, PartHeightHandler);
             GatedEventBase.Subscribe(AppEvents.PartHeightSensorXOffset, PartHeightSensorXOffsetHandler);
@@ -263,6 +265,21 @@ namespace DeD.Model_Toolhead
             }
         }
 
+        public void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
+        {
+            if (Args.PrinterState == MainState.PRINTING)
+            {
+                SendDataLoggingHeaderText();
+            }
+        }
+
+        private void SendDataLoggingHeaderText()
+        {
+            var Desc = $"Conversions: X=[{X0.ConvertToCounts(1)} counts/mm], Y=[{Y0.ConvertToCounts(1)} counts/mm], Z=[{Z0.ConvertToCounts(1)} counts/mm], E=[{E0.ConvertToCounts(1)} counts/mm]\n" +
+                       $"Working Distance: {Toolhead0.Settings.ToolOffset:F3}";
+            CommonEvents.Processor.DoTask(new TaskEvent<IntStringArgs>(this, CommonEvents.DataLoggingHeaderText, new IntStringArgs(0, Desc)));
+        }
+
         private double LastPartHeight = 0;
         private AutoResetEvent WaitForMeasurement = new AutoResetEvent(false);
         /// <summary>
@@ -353,6 +370,7 @@ namespace DeD.Model_Toolhead
                 Toolhead0.Offsets[2] = PartHeight + Toolhead0.Settings.ToolOffset;
                 Logger.WriteInfo($"Setting initial offset: {Toolhead0.Offsets[2]:F3}, ToolOffset:{Toolhead0.Settings.ToolOffset}, PartHeight: {PartHeight}");
                 CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.ZOffset, new DoubleArgs() { D = Toolhead0.Offsets[2] }));
+                SendDataLoggingHeaderText();                        // Send with new offset in case modified
 
                 if (IsAborted)
                     return;

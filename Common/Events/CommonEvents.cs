@@ -16,6 +16,8 @@ namespace Common.Events
         public static GatedEventWithArgs<BoolArgs>          IsPrinting;
         public static GatedEventWithArgs<BoolArgs>          IsPaused;
         public static GatedEventWithArgs<BoolArgs>          EnableDataLogging;          // True to enable, false to disable
+        public static GatedEventWithArgs<StringArgs>        FileBeingPrinted;           // Complete Path and name of file being process without extension
+        public static GatedEventWithArgs<IntStringArgs>     DataLoggingHeaderText;      // Text to add to description in each data logger file for the Controller number specified
 
         // Toolhead Events
 

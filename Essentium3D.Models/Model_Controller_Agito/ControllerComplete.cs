@@ -1,4 +1,5 @@
-﻿using Common;
+﻿using AAComm.Services;
+using Common;
 using Common.Events;
 using Common.GatedEvents;
 using CommonNet6;
@@ -6,6 +7,8 @@ using Device_Controller_Agito.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Models.Gcode;
 using Model_Controller_Agito.Settings;
@@ -22,6 +25,7 @@ namespace Model_Controller_Agito
         public string Name { get; set; }
         public ControllerSettings Settings { get; set; }
         public List<Monitor> Monitors = new List<Monitor>();
+        public string DataLoggingHeaderText = "";
 
         public ControllerComplete(ControllerSettings controllerSettings, Messenger messenger) : base(messenger)
         {
@@ -146,6 +150,78 @@ namespace Model_Controller_Agito
                 }
             }
         }
+
+        #region Logging
+
+        public void StartDataLogging(string filePath)
+        {
+            DataLogger.LogFileName = filePath;
+            // NOTE: ANY CHANGE ON LOG FILE FORMAT PLEASE CHANGE VERSION BELOW
+            DataLogger.Gap = InitialConfiguration.DataLoggerGap;
+            DataLogger.LogMode = InitialConfiguration.DataLoggerMode;
+            DataLogger.UploadRefreshPeriod = InitialConfiguration.UploadRefreshPeriod;
+            DataLogger.ConfigureLoggerDefault(AxesList);
+
+            //// First 4 groups are filled in by the Agito.Core Base, the rest is contained in the settings file
+            //// Port     A B C D Misc
+            //// Group    1 2 3 4 5
+            //// Axis     X Y Z E Misc
+
+            List<string> columnNames = new List<string>(Settings.DataLoggerEntries.Count)
+                { "TimeStamp[sec]", "Samples",
+                "X_PosRef",         "X_Pos",        "X_VelRef",     "X_Vel",        "X_Current",
+                "Y_PosRef",         "Y_Pos",        "Y_VelRef",     "Y_Vel",        "Y_Current",
+                "Z_PosRef",         "Z_Pos",        "Z_VelRef",     "Z_Vel",        "Z_Current" };
+
+            int GroupIdx = 5;
+            int EntryIdx = 1;
+            foreach (var entry in Settings.DataLoggerEntries)
+            {
+                columnNames.Add(entry.ColumnName);
+                ConfigureLogDataEntry(entry.Port, entry.Mneumonic, entry.IsArray, entry.Index, GroupIdx, EntryIdx++);
+                if (EntryIdx > 5)
+                {
+                    GroupIdx++;
+                    EntryIdx = 1;
+                }
+            }
+
+            LoggerHeader loggerHeader = new LoggerHeader
+            {
+                Version = new Version("1.0.3"),  // <---- CHANGE HERE 
+                ProductModel = "DeD",
+                ColumnNames = columnNames,
+                Description = $"This file contains Axis and selected data\n" + DataLoggingHeaderText,
+                FileName = filePath,
+                MachineID = "000",
+            };
+            DataLogger.StartUploadTimer(loggerHeader);
+        }
+
+        public void ConfigureLogDataEntry(string port, string mnemonic, bool isArray, int index, int group, int entryNum)
+        {
+            int value = new CanDescriptionBuilder().GetCanDescription(CANCode: Messenger.CommAPI.MessagesContainer.GetDataFromMnemonic(mnemonic).CANCode, axisLeter: $"{port}", isArray: isArray, index: index);
+            if (group > 8 || group < 1)
+            {
+                throw new AgitoException(AgitoWrapperErrorCodes.GROUP_NOT_VALID, $"Access invalid to group: {group}");
+            }
+
+            if (entryNum > 5 || entryNum < 1)
+            {
+                throw new AgitoException(AgitoWrapperErrorCodes.GROUP_ENTRY_NOT_VALID, $"Access invalid to group entry: {entryNum}");
+            }
+
+            int value2 = (group - 1) * 5 + entryNum;
+            Messenger.SetParameter($"LoggerParams[{value2}]", value);
+        }
+
+        public void StopDataLogging()
+        {
+            DataLogger.StopUploadTimer();
+        }
+
+        #endregion Logging
+
 
         #region ControllerProperties
 

@@ -1,6 +1,6 @@
 ﻿using Common;
-using CommonNet6;
 using CommonNet6.Settings;
+using Device_Controller_Agito.Models;
 using Essentium3D.Agito.Domain.Configuration;
 
 namespace Model_Controller_Agito.Settings
@@ -17,5 +17,6 @@ namespace Model_Controller_Agito.Settings
         public bool DisableBulkSegments { get; set; } = false;
         public List<DigitalInputSetting> DigitalInputSettings { get; set; } = new List<DigitalInputSetting>();
         public List<DigitalOutputSetting> DigitalOutputSettings { get; set; } = new List<DigitalOutputSetting>();
+        public List<DataLoggerEntry> DataLoggerEntries { get; set; } = new List<DataLoggerEntry>();
     }
 }

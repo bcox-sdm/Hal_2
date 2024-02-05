@@ -77,10 +77,6 @@ namespace DeD.Model_BuildControl
             if (!ArgonValveAlreadyOpen)
                 Thread.Sleep(Settings.GasValveOpenDelay);           // Allow flow to start before starting a print
 
-            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AgitoEvents.AgitoStepMode, new BoolArgs() { B = false },
-                                           new TaskEvent<IntArgs>(this, AgitoEvents.AgitoFeedrateOverride, new IntArgs() { I = 100 },
-                                           new TaskEvent<IntArgs>(this, CommonEvents.ActiveToolhead, new IntArgs() { I = 0 }))));
-
             CurrentLayer = 1;
 
             Task.Run(() =>
@@ -92,8 +88,10 @@ namespace DeD.Model_BuildControl
                     if (IsAborted)
                         break;
 
-                    TaskEventBase Task = new TaskEvent<BoolArgs>(this, AgitoEvents.AgitoStepMode, new BoolArgs() { B = false },
-                                         new TaskEvent<BoolArgs>(this, CommonEvents.EnableDataLogging, new BoolArgs() { B = true }));
+                    TaskEventBase Task = new TaskEvent<StringArgs>(this, CommonEvents.FileBeingPrinted, new StringArgs() { S = Path.GetFileNameWithoutExtension(FileToProcess) },
+                                         new TaskEvent<BoolArgs>(this, AgitoEvents.AgitoStepMode, new BoolArgs() { B = false },
+                                         new TaskEvent<BoolArgs>(this, CommonEvents.EnableDataLogging, new BoolArgs() { B = true },
+                                         new TaskEvent<IntArgs>(this, CommonEvents.ActiveToolhead, new IntArgs() { I = 0 }))));
 
                     AutoResetEvent StillPrinting = new AutoResetEvent(false);
                     GcodeSegmentStreamer PrintInfo = null;

@@ -31,6 +31,9 @@ namespace Model_Controller_Agito
             ModelSettings.Save(); // bdc
             GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
             GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);
+            GatedEventBase.Subscribe(CommonEvents.FileBeingPrinted, FileToPrintHandler);
+            GatedEventBase.Subscribe(CommonEvents.DataLoggingHeaderText, DataLoggingHeaderTextHandler);
+            GatedEventBase.Subscribe(CommonEvents.EnableDataLogging, EnableDataLoggingHandler);
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
             GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
         }
@@ -117,6 +120,33 @@ namespace Model_Controller_Agito
             }
         }
 
+        private string FileName = "";
+        private void FileToPrintHandler(IDescribe Sender, GatedEventBase ThisEvent, StringArgs Args)
+        {
+            FileName = Args.S;
+        }
+
+        private void DataLoggingHeaderTextHandler(IDescribe Sender, GatedEventBase ThisEvent, IntStringArgs Args)
+        {
+            if (Args.i >= 0 && Args.i < Controllers.Count)
+                Controllers[Args.i].DataLoggingHeaderText = Args.s;
+        }
+
+        private bool DataIsLogging = false;
+        private void EnableDataLoggingHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            if (DataIsLogging)
+            {
+                StopDataLogging();
+            }
+            if (Args.B)
+            {
+                foreach (var controller in Controllers)
+                    controller.StartDataLogging(FileName);
+            }
+            DataIsLogging = Args.B;
+        }
+
         private void DisconnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
             StopStatusMonitor();
@@ -142,11 +172,6 @@ namespace Model_Controller_Agito
         {
             foreach (var ThisController in Controllers)
                 ThisController.StopMonitors();
-        }
-
-        public virtual void StartDataLogging()
-        {
-
         }
 
         public virtual void StopDataLogging()
