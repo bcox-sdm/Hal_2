@@ -230,7 +230,6 @@ namespace Essentium3D.WeldView
         }
 
         private VideoRecorder Recorder;
-        private bool Automatic;
         private bool RecordingInProgress = false;
         public void VideoRecording(RecordVideoArgs Args)
         {
@@ -248,7 +247,7 @@ namespace Essentium3D.WeldView
                     }
                     else
                     {
-                        videoFile = Path.Combine(FilePaths.MISC_VIDEO_FOLDER, $"XirisMiscVideo_{DateTime.Now.ToString("yyyy-MM-dd_HH-mm")}");
+                        videoFile = Path.Combine(FilePaths.MISC_VIDEO_FOLDER, $"XirisMiscVideo_{DateTime.Now.ToString("yyyy-MM-dd_HH-mm")}.avi");
                     }
                     Recorder = new VideoRecorder();
                     Recorder.CreateVideo(videoFile, 1280, 1024, 55, (int) Math.Round(1280 * 1024 * 3 * 8 * 55 * 0.015));

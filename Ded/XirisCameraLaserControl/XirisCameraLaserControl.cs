@@ -52,7 +52,7 @@ namespace Essentium3D.XirisCameraLaserControl
             GatedEventBase.Subscribe(AppEvents.DesiredDiameter, DesiredDiameterHandler);
             GatedEventBase.Subscribe(AppEvents.CorrectionFactor, CorrectionFactorHandler);
             GatedEventBase.Subscribe(AppEvents.BlobFound, BlobFoundHandler);
-
+            GatedEventBase.Subscribe(AppEvents.RecordVideo, RecordVideoHandler);
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
 
             CommonEvents.Processor.AddTask(new TaskEvent<DoubleMethodArgs>(this, AppEvents.LaserPowerControlMethod, new DoubleMethodArgs(AdjustMeltPoolFactor)));
@@ -63,6 +63,7 @@ namespace Essentium3D.XirisCameraLaserControl
             var configuration = JsonConvert.DeserializeObject<MessagingConfiguration>(File.ReadAllText(MessengerSettings));
 
             Messenger101 = new Messenger(configuration);
+            Messenger101.MessageMode = Agito.Domain.SyncMode.SYNC;
             Messenger101.Connect();
         }
 
@@ -123,11 +124,18 @@ namespace Essentium3D.XirisCameraLaserControl
         {
             while (Monitoring)
             {
-                bool NewRecordingOn = Messenger101.GetRegister<bool>(Registers.Controller101.VIDEO_RECORDING_ON);
-                if (NewRecordingOn != RecordingOn)
+                try
                 {
-                    CommonEvents.Processor.AddTask(new TaskEvent<RecordVideoArgs>(this, AppEvents.RecordVideo, new RecordVideoArgs(true, NewRecordingOn)));
-                    RecordingOn = NewRecordingOn;
+                    bool NewRecordingOn = Messenger101.GetRegister<bool>(Registers.Controller101.VIDEO_RECORDING_ON);
+                    if (NewRecordingOn != RecordingOn)
+                    {
+                        CommonEvents.Processor.AddTask(new TaskEvent<RecordVideoArgs>(this, AppEvents.RecordVideo, new RecordVideoArgs(true, NewRecordingOn)));
+                        RecordingOn = NewRecordingOn;
+                    }
+                }
+                catch (Exception e)
+                {
+                    Logger.WriteError($"Monitor exception: {e}");
                 }
 
                 Thread.Sleep(500);

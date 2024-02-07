@@ -304,8 +304,9 @@ namespace Essentium3D.WeldView
                                           new TaskEvent<DoubleArgs>(this, AppEvents.LowerThreshold, new DoubleArgs() { D = Settings.LowerThreshold },
                                           new TaskEvent<DoubleArgs>(this, AppEvents.HigherThreshold, new DoubleArgs() { D = Settings.HigherThreshold },
                                           new TaskEvent<DoubleArgs>(this, AppEvents.DesiredDiameter, new DoubleArgs() { D = Settings.DesiredDiameter },
-                                          new TaskEvent<DoubleArgs>(this, AppEvents.CorrectionFactor, new DoubleArgs() { D = Settings.CorrectionFactor }
-                                          ))))))))))))));
+                                          new TaskEvent<DoubleArgs>(this, AppEvents.CorrectionFactor, new DoubleArgs() { D = Settings.CorrectionFactor },
+                                          new TaskEvent<RecordVideoArgs>(this, AppEvents.RecordVideo, new RecordVideoArgs(true, false)
+                                          )))))))))))))));
         }
 
         private bool Processing = true;

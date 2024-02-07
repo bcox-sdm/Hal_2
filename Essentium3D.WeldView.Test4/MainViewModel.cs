@@ -30,6 +30,7 @@ namespace Essentium3D.WeldView.Test
             GatedEventBase.Subscribe(AppEvents.PixelDepth, PixelDepthHandler);
             GatedEventBase.Subscribe(AppEvents.TriggerType, TriggerTypeHandler);
             GatedEventBase.Subscribe(AppEvents.TriggerMode, TriggerModeHandler);
+            GatedEventBase.Subscribe(AppEvents.RecordVideo, RecordVideoHandler);
             GatedEventBase.Subscribe(AppEvents.LeftAOI, LeftAOIHandler);
             GatedEventBase.Subscribe(AppEvents.RightAOI, RightAOIHandler);
             GatedEventBase.Subscribe(AppEvents.TriggerFPS, TriggerFPSHandler);
@@ -195,7 +196,7 @@ namespace Essentium3D.WeldView.Test
             NotifyPropertyChanged(nameof(TriggerMode));
         }
 
-        private bool _VideoAutomatic = true;
+        private bool _VideoAutomatic = false;
         public bool VideoAutomatic
         {
             get { return _VideoAutomatic; }
