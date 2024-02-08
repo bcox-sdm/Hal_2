@@ -347,16 +347,9 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             Menu.Add(new MenuItem()
             {
                 Icon = new PackIconOcticons() { Kind = PackIconOcticonsKind.File },
-                Label = "Select File",
+                Label = "Setup",
                 NavigationType = typeof(MachineSetupPage),
                 NavigationDestination = new Uri("Views/MachineSetupPage.xaml", UriKind.RelativeOrAbsolute)
-            });
-            Menu.Add(new MenuItem()
-            {
-                Icon = new PackIconFontAwesome() { Kind = PackIconFontAwesomeKind.ToolboxSolid },
-                Label = "Setup",
-                NavigationType = typeof(MaintenancePage),
-                NavigationDestination = new Uri("Views/MaintenancePage.xaml", UriKind.RelativeOrAbsolute)
             });
             Menu.Add(new MenuItem()
             {

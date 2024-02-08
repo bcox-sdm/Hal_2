@@ -17,14 +17,13 @@ using System.Windows.Shapes;
 namespace Essentium3D.DeD.TestHMI.Views
 {
     /// <summary>
-    /// Interaction logic for MaintenancePage.xaml
+    /// Interaction logic for SettingsPage.xaml
     /// </summary>
-    public partial class MaintenancePage : Page
+    public partial class SettingsPage : Page
     {
-        public MaintenancePage()
+        public SettingsPage()
         {
             InitializeComponent();
-
             this.DataContext = ViewModelStorage.MainViewModel;
         }
     }

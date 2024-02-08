@@ -90,12 +90,7 @@
                         <RowDefinition />
                         <RowDefinition />
                     </Grid.RowDefinitions>
-                    <Label Grid.Row="9" Content="Part Fan" FontWeight="Bold" />
-                    <Label Grid.Row="10" Content="Enable" />
-                    <Label Grid.Row="11" Content="Duty Cycle" />
                 </Grid>
-                <!--<local:HeaterView DataContext="{Binding Axes[4]}" Grid.Column="6" />-->
-                <!--<local:HeaterView DataContext="{Binding Axes[5]}" Grid.Column="7" />-->
             </Grid>
         </GroupBox>
         <StackPanel DataContext="{Binding IOBoardVM}">

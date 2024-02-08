@@ -1,5 +1,4 @@
-﻿using Essentium3D.DeD.TestHMI.ViewModels;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -14,17 +13,16 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-namespace Essentium3D.DeD.TestHMI.Views
+namespace Essentium3D.DeD.TestHMI.UserControls
 {
     /// <summary>
-    /// Interaction logic for SettingsPage.xaml
+    /// Interaction logic for Movement.xaml
     /// </summary>
-    public partial class SettingsPage : Page
+    public partial class Movement : UserControl
     {
-        public SettingsPage()
+        public Movement()
         {
             InitializeComponent();
-            this.DataContext = ViewModelStorage.MainViewModel;
         }
     }
 }

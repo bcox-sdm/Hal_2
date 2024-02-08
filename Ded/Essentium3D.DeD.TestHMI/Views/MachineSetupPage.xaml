@@ -5,19 +5,17 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:viewModels="clr-namespace:Essentium3D.DeD.TestHMI.ViewModels"
       xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
-      xmlns:local="clr-namespace:Essentium3D.DeD.TestHMI.Views" xmlns:i="http://schemas.microsoft.com/xaml/behaviors" xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+      xmlns:local="clr-namespace:Essentium3D.DeD.TestHMI.Views" 
+      xmlns:i="http://schemas.microsoft.com/xaml/behaviors" 
+      xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+      xmlns:controls="clr-namespace:Essentium3D.DeD.TestHMI.UserControls"
       mc:Ignorable="d" 
       FontFamily="{StaticResource Roboto}"
       d:DesignHeight="450" d:DesignWidth="800"
       Title="MachineSetupPage">
 
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="67"/>
-            <RowDefinition Height="81"/>
-            <RowDefinition/>
-        </Grid.RowDefinitions>
+    <StackPanel>
         <StackPanel Orientation="Vertical" Grid.Row="0">
             <Label Content="{Binding PrinterStateStr}" FontSize="48" />
             <iconPacks:PackIconOcticons Width="48"
@@ -27,17 +25,30 @@
                                        Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
                                        Kind="Checklist" />
         </StackPanel>
-        <StackPanel Orientation="Horizontal" Grid.Row="1" Margin="0,0,0,4">
-            <Button Content="Select File" Click="btnSelectFile_Click" Margin="20,0,0,0" Height="67" Width="125" FontSize="20"/>
-            <Label Content="{Binding SelectedFile}" Margin="20,0,0,0"/>
+        <GroupBox Header="File Selection">
+            <StackPanel Orientation="Horizontal" Grid.Row="1" Margin="0,0,0,4">
+                <Button Content="Select File" Click="btnSelectFile_Click" Margin="20,0,0,0" Height="67" Width="125" FontSize="20"/>
+                <Label Content="{Binding SelectedFile, FallbackValue=Not Selected}" Margin="20,0,0,0" Height="67" FontSize="18" VerticalContentAlignment="Center" />
+            </StackPanel>
+        </GroupBox>
+        <StackPanel Grid.Row="2">
+            <GroupBox Header="Part Origin">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <TextBox Width="70" Margin="10,10" materialDesign:HintAssist.Hint="X" Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
+                        <TextBox Width="70" Margin="15,10" materialDesign:HintAssist.Hint="Y" Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
+                        <Button Margin="15,0" >Set Origin</Button>
+                        <TextBox Width="70" Margin="15,10" materialDesign:HintAssist.Hint="Z" Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
+                        <Button Margin="15,0" >Measure</Button>
+                        <TextBox Width="130" Margin="15,10" materialDesign:HintAssist.Hint="Working Distance" Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
+                        <Label FontWeight="Bold" VerticalContentAlignment="Center" >Head Height:</Label>
+                        <Label Content="{Binding Z, FallbackValue=0}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </StackPanel>
+            </GroupBox>
+            <GroupBox Header="Movement">
+                <controls:Movement />
+            </GroupBox>
         </StackPanel>
-        <UniformGrid Grid.Row="2">
-            <ScrollViewer>
-                <TextBlock Text="{Binding GcodeHeader}" Height="131" />
-            </ScrollViewer>
-            <ScrollViewer>
-                <TextBlock Text="{Binding DatabaseParameters}" />
-            </ScrollViewer>
-        </UniformGrid>
-    </Grid>
+    </StackPanel>
 </Page>

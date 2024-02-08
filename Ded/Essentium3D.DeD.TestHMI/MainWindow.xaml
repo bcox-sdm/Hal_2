@@ -13,7 +13,7 @@
         TextOptions.TextRenderingMode="Auto"
         Background="{DynamicResource MaterialDesignPaper}"
         FontFamily="{DynamicResource MaterialDesignFont}"
-        Title="Test HMI DeD" Width="1288" Height="900" >
+        Title="Test HMI DeD" Width="1288" Height="950" >
     <i:Interaction.Triggers>
         <i:EventTrigger EventName="Loaded">
             <i:InvokeCommandAction Command="{Binding InitializeViewModelCommand}"/>
@@ -177,12 +177,12 @@
             <StackPanel Orientation="Vertical" Margin="0">
                 <StackPanel Orientation="Horizontal" Margin="0">
                     <TabControl
-            materialDesign:NavigationRailAssist.ShowSelectionBackground="True"
-            SnapsToDevicePixels="True"
-            Style="{StaticResource MaterialDesignNavigationRailTabControl}"
-            TabStripPlacement="Left"
-            SelectionChanged="TabControl_SelectionChanged"
-            SelectedIndex="{Binding SelectedIndex}">
+                        materialDesign:NavigationRailAssist.ShowSelectionBackground="True"
+                        SnapsToDevicePixels="True"
+                        Style="{StaticResource MaterialDesignNavigationRailTabControl}"
+                        TabStripPlacement="Left"
+                        SelectionChanged="TabControl_SelectionChanged"
+                        SelectedIndex="{Binding SelectedIndex}">
                         <TabItem Width="110" Tag="Views/InitializingPage.xaml">
                             <TabItem.Header>
                                 <StackPanel Width="auto" Height="auto">
@@ -195,15 +195,7 @@
                             <TabItem.Header>
                                 <StackPanel Width="auto" Height="auto">
                                     <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="FileCad" />
-                                    <TextBlock HorizontalAlignment="Center" Text="Select File" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </TabItem.Header>
-                        </TabItem>
-                        <TabItem Width="110" Tag="Views/MaintenancePage.xaml">
-                            <TabItem.Header>
-                                <StackPanel Width="auto" Height="auto">
-                                    <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Toolbox" />
-                                    <TextBlock HorizontalAlignment="Center" Text="Setup" />
+                                    <TextBlock HorizontalAlignment="Center" Text="Setup" TextWrapping="Wrap" />
                                 </StackPanel>
                             </TabItem.Header>
                         </TabItem>
@@ -223,11 +215,11 @@
                                 </StackPanel>
                             </TabItem.Header>
                         </TabItem>
-                        <TabItem Width="110" Tag="Views/SettingsPage.xaml">
+                        <TabItem Width="110" Tag="Views/MaintenancePage.xaml">
                             <TabItem.Header>
                                 <StackPanel Width="auto" Height="auto">
                                     <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Cogs" />
-                                    <TextBlock HorizontalAlignment="Center" Text="Advanced" />
+                                    <TextBlock HorizontalAlignment="Center" Text="Maintenance" />
                                 </StackPanel>
                             </TabItem.Header>
                         </TabItem>
