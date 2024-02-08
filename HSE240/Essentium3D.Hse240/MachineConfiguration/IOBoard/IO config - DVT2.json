@@ -2,17 +2,17 @@
   "gain": {
     "bedin_gain": 1.01,
     "bedin_offset": 0.0,
-    "bedout_gain": 0.95,
-    "bedout_offset": 10.0,
-    "ir1_gain": 0.95,
+    "bedout_gain": 1.05,
+    "bedout_offset": 10,
+    "ir1_gain": 1.05,
     "ir1_offset": 10.0,
-    "ir2_gain": 0.95,
+    "ir2_gain": 1.05,
     "ir2_offset": 10.0
   },
   "mux": {
     "Ch1FarCh4Far": {
       "ch1_on": 0,
-      "ch1_off": 0,
+      "ch1_off": 401,
       "ch2_on": 0,
       "ch2_off": 401,
       "ch3_on": 0,
@@ -22,7 +22,7 @@
     },
     "Ch1NearCh4Far": {
       "ch1_on": 0,
-      "ch1_off": 50,
+      "ch1_off": 401,
       "ch2_on": 0,
       "ch2_off": 401,
       "ch3_on": 0,
@@ -32,17 +32,17 @@
     },
     "Ch1FarCh4Near": {
       "ch1_on": 0,
-      "ch1_off": 300,
+      "ch1_off": 401,
       "ch2_on": 0,
       "ch2_off": 401,
       "ch3_on": 0,
       "ch3_off": 401,
-      "ch4_on": 21,
+      "ch4_on": 301,
       "ch4_off": 401
     },
     "Ch1NearCh4Near": {
       "ch1_on": 0,
-      "ch1_off": 100,
+      "ch1_off": 401,
       "ch2_on": 0,
       "ch2_off": 401,
       "ch3_on": 0,
@@ -52,17 +52,17 @@
     },
     "Else": {
       "ch1_on": 0,
-      "ch1_off": 300,
+      "ch1_off": 401,
       "ch2_on": 0,
       "ch2_off": 401,
       "ch3_on": 0,
       "ch3_off": 401,
-      "ch4_on": 301,
+      "ch4_on": 0,
       "ch4_off": 401
     },
     "Ch4VeryNear": {
       "ch1_on": 0,
-      "ch1_off": 350,
+      "ch1_off": 401,
       "ch2_on": 0,
       "ch2_off": 401,
       "ch3_on": 0,
@@ -88,8 +88,8 @@
     "Ch3C3": 1.0,
     "Ch3C4": 0.0,
     "Ch4C1": 0.0,
-    "Ch4C2": 0.5,
-    "Ch4C3": 0.5,
-    "Ch4C4": 0.0
+    "Ch4C2": 0.0,
+    "Ch4C3": 0.0,
+    "Ch4C4": 1.0
   }
 }
