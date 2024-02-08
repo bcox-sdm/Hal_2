@@ -16,6 +16,7 @@ service FileManagerService{
 	rpc Delete(ItemGcodeID) returns (google.protobuf.Empty);
     rpc DeleteMultiple(MultiplesItemGcodeID) returns (google.protobuf.Empty);
 	rpc Move(MoveFileRequest) returns (google.protobuf.Empty);
+    
 }
 
 
@@ -37,9 +38,10 @@ message ItemGcode{
        string Id =1;
        string Name  =2;
        string path  =3;
-       bool isFolder  =4;
-       double sizeKB  =5;
-	   google.protobuf.Timestamp timestamp=6;
+       int32 specialType  =4;
+       bool isFolder  =5;
+       double sizeKB  =6;
+	   google.protobuf.Timestamp timestamp=7;
 }
 
 message ChangeNameRequest{
@@ -53,5 +55,5 @@ message MoveFileRequest{
 }
 
 message MultiplesItemGcodeID{
-       repeated string Id =1;
+       repeated string Ids =1;
 }

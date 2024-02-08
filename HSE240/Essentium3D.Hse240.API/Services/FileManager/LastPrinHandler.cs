@@ -25,10 +25,11 @@ namespace Essentium3D.Hse240.API.Services.FileManager
             throw new Exception("Invalid operation for this source");
         }
 
-        public async Task<List<FileInnerDetails>> GetChilds(FileInnerDetails parent)
+        public async Task<List<FileInnerDetails>> GetChilds(FileInnerDetails parent, string Filter)
         {
             List<FileInnerDetails> result = new List<FileInnerDetails>();
-            var list = await _repository.All().Where(D => D.EndTime != null).OrderByDescending(D => D.EndTime).Take(20).ToListAsync();
+            var list = await _repository.All().Where(D => D.EndTime != null ).OrderByDescending(D => D.EndTime).Take(20).ToListAsync();
+            list= list.Where(d=>d.Name.ToUpper().Contains(Filter.ToUpper())).ToList();
             foreach (PrintJob child in list)
             {
 
