@@ -1,0 +1,9 @@
+﻿namespace Essentium3D.Hse240.API.Services.MetaData
+{
+    public class PlotMetaData
+    {
+        public double EstimatedPrintTime { get; set; } = 0;
+
+        public Camera Camera { get; set; } = new Camera();
+    }
+}
