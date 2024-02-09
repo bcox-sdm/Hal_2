@@ -1,5 +1,6 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
+using CommonNet6.Interfaces;
 using CommonNet6.Settings;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
@@ -462,7 +463,11 @@ namespace Essentium3D.Hse.Models
         public abstract bool CommutateMainAxes();
         public abstract bool CommutateMainAxes(ComtMode comtMode);
 
-        public List<IStatusItem<int>> GetErrorsSnapshot()
+        /// <summary>
+        /// Returns control system error items
+        /// </summary>
+        /// <returns></returns>
+        public virtual List<IStatusItem<int>> GetErrorsSnapshot()
         {
             // Send Bulk Message
             string[] statuses = new string[_snapshotBulkMessage.Count];
@@ -479,7 +484,7 @@ namespace Essentium3D.Hse.Models
             );
             var allErrorItems = new List<IStatusItem<int>>();
             allErrorItems.AddRange(_agitoSnapshotItems);
-            return _agitoSnapshotItems;
+            return allErrorItems;
         }
 
         

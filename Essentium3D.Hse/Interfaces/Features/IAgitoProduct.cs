@@ -1,4 +1,5 @@
-﻿using CommonNet6.Settings;
+﻿using CommonNet6.Interfaces;
+using CommonNet6.Settings;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Interfaces.Features;
 using Essentium3D.Hse.Interfaces.Monitors;

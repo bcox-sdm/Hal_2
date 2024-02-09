@@ -1,5 +1,6 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
+using CommonNet6.Interfaces;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;

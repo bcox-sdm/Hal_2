@@ -3,10 +3,10 @@ using Common.GatedEvents;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Models;
 using System.Collections.Generic;
-using Essentium3D.Hse.Interfaces.Monitors;
 using Essentium3D.Hse.Models.Monitors;
 using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse.Interfaces.ToolHeads;
+using CommonNet6.Interfaces;
 
 namespace Essentium3D.Hse240.Models
 {

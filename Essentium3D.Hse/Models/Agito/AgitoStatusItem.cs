@@ -3,6 +3,7 @@ using Common.Events;
 using Common.GatedEvents;
 using System.Collections.Generic;
 using Essentium3D.Hse.Interfaces.Monitors;
+using CommonNet6.Interfaces;
 
 namespace Essentium3D.Hse.Models
 {

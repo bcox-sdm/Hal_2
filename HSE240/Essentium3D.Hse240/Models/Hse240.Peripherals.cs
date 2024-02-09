@@ -1,5 +1,6 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
+using CommonNet6.Interfaces;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
@@ -184,6 +185,26 @@ namespace Essentium3D.Hse240.Models
                     _statusMonitor.agitoStatusItems.Add(requestSetParams.SetpointMonitor);
                 }
             }
+        }
+
+        /// <summary>
+        /// Returns control system error status items and peripherals status items
+        /// </summary>
+        /// <returns></returns>
+        public override List<IStatusItem<int>> GetErrorsSnapshot()
+        {
+            // Initialize
+            var allErrorItems = new List<IStatusItem<int>>();
+
+            // Get control system error items
+            var agitoSnapshotItems = base.GetErrorsSnapshot();
+            allErrorItems.AddRange(agitoSnapshotItems);
+
+            // Get Peripherals Errors
+            allErrorItems.Add(new );
+
+            // Return all errors
+            return allErrorItems;
         }
 
         #region Interface Boards / PWM Board

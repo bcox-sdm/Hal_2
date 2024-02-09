@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.Diagnostics.Eventing.Reader;
 using Essentium3D.Hse.Interfaces.Monitors;
 using CommonNet6.Settings;
+using CommonNet6.Interfaces;
 
 namespace Essentium3D.Hse240.Models
 {

@@ -1,6 +1,7 @@
 ﻿using Common;
 using Common.Events;
 using Common.GatedEvents;
+using CommonNet6.Interfaces;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces.Monitors;
 using Essentium3D.Hse.Interfaces.ToolHeads;

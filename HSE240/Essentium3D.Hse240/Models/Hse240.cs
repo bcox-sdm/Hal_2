@@ -36,6 +36,7 @@ using CommonNet6.Settings;
 using Essentium3D.Hse240.Models.GCode;
 using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Interfaces.Settings;
+using CommonNet6.Interfaces;
 
 namespace Essentium3D.Hse240.Models
 {

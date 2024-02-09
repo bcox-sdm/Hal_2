@@ -1,4 +1,4 @@
-﻿namespace Essentium3D.Hse.Interfaces.Monitors
+﻿namespace CommonNet6.Interfaces
 {
     public interface IStatusItem<out T> : IStatusItem
     {
