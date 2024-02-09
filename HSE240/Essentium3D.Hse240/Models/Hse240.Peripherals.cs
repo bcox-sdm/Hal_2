@@ -24,6 +24,7 @@ using Essentium3D.Support.Models;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Linq;
 using System.Net.NetworkInformation;
 using System.Threading;
@@ -193,6 +194,9 @@ namespace Essentium3D.Hse240.Models
         /// <returns></returns>
         public override List<ReportItem> GetSnapshot()
         {
+            // Create snapshot an measure execution time
+            Stopwatch stopwatch = new Stopwatch();
+            stopwatch.Start();
             // Initialize
             var snapshotItems = new List<ReportItem>();
 
@@ -334,6 +338,17 @@ namespace Essentium3D.Hse240.Models
 
             #endregion
 
+
+            stopwatch.Stop();
+            TimeSpan ts = stopwatch.Elapsed;
+            var elapsedTimeInMilliseconds = (int)ts.TotalMilliseconds;
+
+            snapshotItems.Add(new ReportItem()
+                {
+                    Name = "ReportExecutionTime",
+                    Value = elapsedTimeInMilliseconds
+                }
+            );
             // Return all errors
             return snapshotItems;
         }

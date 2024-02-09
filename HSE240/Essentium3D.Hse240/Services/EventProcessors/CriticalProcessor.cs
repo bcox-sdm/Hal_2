@@ -113,12 +113,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             int prevState = (int)_stateMachine.State;
 
             // Create snapshot an measure execution time
-            Stopwatch stopwatch = new Stopwatch();
-            stopwatch.Start();
             var snapshot = _controller.GetSnapshot();
-            stopwatch.Stop();
-            TimeSpan ts = stopwatch.Elapsed;
-            var elapsedTimeInMilliseconds = (int)ts.TotalMilliseconds;
 
             snapshot.AddRange(new List<CommonNet6.Models.Monitoring.ReportItem>(){
                 new CommonNet6.Models.Monitoring.ReportItem()
@@ -135,11 +130,6 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                     {
                         Name = "LastState",
                         Value = prevState
-                    },
-                new CommonNet6.Models.Monitoring.ReportItem()
-                    {
-                        Name = "ReportExecutionTime",
-                        Value = elapsedTimeInMilliseconds
                     },
             });
 
