@@ -204,7 +204,6 @@ namespace Essentium3D.Hse240.Models
             var agitoSnapshotItems = base.GetSnapshot();
             snapshotItems.AddRange(agitoSnapshotItems);
 
-
             // TODO: Get Abort Event on Service layer instead of this layer
             //allErrorItems.Add(new ReportItem()
             //{
