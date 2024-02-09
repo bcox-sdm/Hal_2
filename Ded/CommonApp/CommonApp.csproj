@@ -83,7 +83,7 @@
     <Compile Include="Events\RequestResponseArgs.cs" />
     <Compile Include="Events\ShutterModeArgs.cs" />
     <Compile Include="Events\TriggerModeArgs.cs" />
-    <Compile Include="Events\VideoControlArgs.cs" />
+    <Compile Include="Events\RecordVideoArgs.cs" />
     <Compile Include="FileNames.cs" />
     <Compile Include="FilePaths.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
