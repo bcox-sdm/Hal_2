@@ -559,6 +559,8 @@ namespace Essentium3D.Hse240.Models
 
             _statusMonitor.UpdateBulkMessage();
             _alarmsMonitor.UpdateBulkMessage();
+
+            BuildErrorSnapshot();
         }
         #endregion Build Methods
 
