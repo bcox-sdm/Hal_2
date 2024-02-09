@@ -1,6 +1,5 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
-using CommonNet6.Interfaces;
 using CommonNet6.Models.Monitoring;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
@@ -22,14 +21,11 @@ using Essentium3D.SmartFeeder.Models;
 using Essentium3D.Support.Extensions;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Models;
-using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.IO;
 using System.Linq;
 using System.Net.NetworkInformation;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Timers;
@@ -341,34 +337,6 @@ namespace Essentium3D.Hse240.Models
             // Return all errors
             return snapshotItems;
         }
-
-        public static void LogSnapshot(List<ReportItem> errorSnapshot)
-        {
-            try
-            {
-                var fileName = $"{DateTime.Now.ToString("yyyy-MM-dd--HH-mm-ss")}_ErrorSignature";
-                string errorLog = $"{Common.FilePathCommon.ESSENTIUM_FOLDER}{Common.FilePathCommon.LOG_DATA_FOLDER}{fileName}.json";
-                File.WriteAllText(errorLog, JsonConvert.SerializeObject(errorSnapshot, Formatting.Indented));
-                List<string> headers = new List<string>();
-                List<int> values = new List<int>();
-                foreach (var error in errorSnapshot)
-                {
-                    headers.Add($"{error.Name}");
-                    values.Add(error.Value);
-                }
-                StringBuilder sb = new StringBuilder();
-                sb.AppendLine(String.Join("|", headers.ToArray()));
-                sb.AppendLine(String.Join("|", values.ToArray()));
-                string errorLogCsv = $"{Common.FilePathCommon.ESSENTIUM_FOLDER}{Common.FilePathCommon.LOG_DATA_FOLDER}{fileName}.csv";
-                File.WriteAllText(errorLogCsv, sb.ToString());
-
-            }
-            catch (Exception ex)
-            {
-                Logger.WriteError($"Error On Error Signature Serialization:\n{ex}");
-            }
-        }
-
 
         #region Interface Boards / PWM Board
 

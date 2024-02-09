@@ -153,6 +153,7 @@ namespace Essentium3D.Hse.Interfaces
         void ResetLatchedErrors();
 
         List<ReportItem> GetSnapshot();
+        void LogSnapshot(List<ReportItem> reportItems);
 
     }
 }

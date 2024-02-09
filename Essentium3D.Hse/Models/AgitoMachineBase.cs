@@ -16,9 +16,11 @@ using Essentium3D.Hse.Models.Features;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Models;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -434,6 +436,34 @@ namespace Essentium3D.Hse.Models
 
 
             return allErrorItems;
+        }
+
+
+        public void LogSnapshot(List<ReportItem> errorSnapshot)
+        {
+            try
+            {
+                var fileName = $"{DateTime.Now.ToString("yyyy-MM-dd--HH-mm-ss")}_ErrorSignature";
+                string errorLog = $"{Common.FilePathCommon.ESSENTIUM_FOLDER}{Common.FilePathCommon.LOG_DATA_FOLDER}{fileName}.json";
+                File.WriteAllText(errorLog, JsonConvert.SerializeObject(errorSnapshot, Formatting.Indented));
+                List<string> headers = new List<string>();
+                List<int> values = new List<int>();
+                foreach (var error in errorSnapshot)
+                {
+                    headers.Add($"{error.Name}");
+                    values.Add(error.Value);
+                }
+                StringBuilder sb = new StringBuilder();
+                sb.AppendLine(String.Join(",", headers.ToArray()));
+                sb.AppendLine(String.Join(",", values.ToArray()));
+                string errorLogCsv = $"{Common.FilePathCommon.ESSENTIUM_FOLDER}{Common.FilePathCommon.LOG_DATA_FOLDER}{fileName}.csv";
+                File.WriteAllText(errorLogCsv, sb.ToString());
+
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteError($"Error On Error Signature Serialization:\n{ex}");
+            }
         }
 
         #endregion
