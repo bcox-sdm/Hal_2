@@ -57,6 +57,10 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             if (!_stateMachine.CanFire(MainTrigger.GO_TO_RECOVERY))
                 return;
 
+
+            // Create snapshot an measure execution time
+            var snapshot = _controller.GetSnapshot();
+
             _controller.AbortAll();
             _controller.DisableAll();
             _cancellationTokenSource.GetValidToken().Cancel();
@@ -99,6 +103,9 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 scopedRepository.Add(dbUpdate);
             }
             CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, args));
+
+            //TODO: Report snapshot to DataBase for showing information
+            _controller.LogSnapshot(snapshot);
         }
 
         public void ClearLatchedErrors(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
