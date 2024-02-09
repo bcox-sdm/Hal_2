@@ -3,6 +3,7 @@ using Common.Events;
 using Common.GatedEvents;
 using System.Collections.Generic;
 using Essentium3D.Hse.Interfaces.Monitors;
+using CommonNet6.Interfaces;
 
 namespace Essentium3D.Hse.Models
 {
@@ -12,7 +13,7 @@ namespace Essentium3D.Hse.Models
         public string Message { get; private set; }
         public int RawValue { get; private set; } = int.MaxValue;   // Force an initial value send
         public T Value { get; private set; }
-        public string Name { get; internal set; }
+        public string Name { get; set; } = null;
 
         public AgitoStatusItem(Messenger msgr, string message, ConversionDelegate convertFunc, CreateTaskEventDelegate createTaskEvent = null)
         {

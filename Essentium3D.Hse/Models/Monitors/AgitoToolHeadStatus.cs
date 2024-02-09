@@ -1,5 +1,6 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
+using CommonNet6.Interfaces;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Interfaces.Monitors;
 using Essentium3D.Hse.Interfaces.ToolHeads;
@@ -76,6 +77,7 @@ namespace Essentium3D.Hse.Models.Monitors
         public IStatusItem<MotionStatType> MotionStatusE { get; private set; }
 
         protected readonly HseToolheadBase _toolHead;
+        protected List<IStatusItem> _statusItems = new List<IStatusItem>();
 
         public AgitoToolheadStatus(IHsehead toolhead)
         {
@@ -132,7 +134,7 @@ namespace Essentium3D.Hse.Models.Monitors
         public List<IStatusItem> CreateStatusList()
         {
 
-            List<IStatusItem> statusItems = new List<IStatusItem>
+            _statusItems = new List<IStatusItem>
             {
                 PositionX,
                 PositionY,
@@ -169,7 +171,14 @@ namespace Essentium3D.Hse.Models.Monitors
                 YCurrent,
                 ZCurrent,
             };
-            return statusItems;
+            return _statusItems;
+        }
+
+
+        public List<IStatusItem> GetStatusSnapshot()
+        {
+            return _statusItems;
+
         }
     }
 }

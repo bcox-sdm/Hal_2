@@ -16,6 +16,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Essentium3D.Hse.Enumerations;
+using System.Diagnostics;
 
 namespace Essentium3D.Hse240.Services.EventProcessors
 {
@@ -108,6 +109,30 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 return;
             }
 
+
+            int prevState = (int)_stateMachine.State;
+
+            // Create snapshot an measure execution time
+            var snapshot = _controller.GetSnapshot();
+
+            snapshot.AddRange(new List<CommonNet6.Models.Monitoring.ReportItem>(){
+                new CommonNet6.Models.Monitoring.ReportItem()
+                    {
+                        Name = "CriticalEventCode",
+                        Value = (int)args.ErrorCode
+                    },
+                new CommonNet6.Models.Monitoring.ReportItem()
+                    {
+                        Name = "CriticalEventModel",
+                        Value = (int)args.Model
+                    },
+                new CommonNet6.Models.Monitoring.ReportItem()
+                    {
+                        Name = "LastState",
+                        Value = prevState
+                    },
+            });
+
             _controller.AbortAll();
             _controller.DisableAll();
             _controller.TopoEnable = TopoState.Disabled;
@@ -120,7 +145,6 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 _controller.CanisterStop(CanisterIndex);
             }
 
-            int prevState = (int)_stateMachine.State;
 
             _stateMachine.Fire(MainTrigger.GO_TO_RECOVERY);
             if (CommonEvents.PrinterState != null)
@@ -146,6 +170,10 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             _repositoryLastStatus.Add(dbUpdate);
 
             CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, args));
+
+
+            //TODO: Report snapshot to DataBase for showing information
+            _controller.LogSnapshot(snapshot);
         }
     }
 }

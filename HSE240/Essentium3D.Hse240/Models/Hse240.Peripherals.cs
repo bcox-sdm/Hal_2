@@ -1,5 +1,6 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
+using CommonNet6.Models.Monitoring;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
@@ -23,6 +24,7 @@ using Essentium3D.Support.Models;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Linq;
 using System.Net.NetworkInformation;
 using System.Threading;
@@ -121,7 +123,7 @@ namespace Essentium3D.Hse240.Models
 
             // Configure vacuum bed pressure sensor
             VacuumBedPWMSettings = VacuumBedPWMSettings.Load($"{_featuresPath}{FileNames.VACUUM_BED_PARAMS}").Save();
-            PressureSensor = new AnalogInput(X0, 1);
+            PressureSensor = new AgitoAnalogInput(X0, 1); //TODO change to config files (PortId = A, Channel = 1) 
 
             // This peripheal is using MonitorClientBase architecture
             // This is useful to create monitors for different devices with different monitoring rates
@@ -184,6 +186,171 @@ namespace Essentium3D.Hse240.Models
                     _statusMonitor.agitoStatusItems.Add(requestSetParams.SetpointMonitor);
                 }
             }
+        }
+
+        /// <summary>
+        /// Returns control system error status items and peripherals status items
+        /// </summary>
+        /// <returns></returns>
+        public override List<ReportItem> GetSnapshot()
+        {
+            // Create snapshot an measure execution time
+            Stopwatch stopwatch = new Stopwatch();
+            stopwatch.Start();
+            // Initialize
+            var snapshotItems = new List<ReportItem>();
+
+            // Get control system error items
+            var agitoSnapshotItems = base.GetSnapshot();
+            snapshotItems.AddRange(agitoSnapshotItems);
+
+            // TODO: Get Abort Event on Service layer instead of this layer
+            //allErrorItems.Add(new ReportItem()
+            //{
+            //    Name = "HAL_Event",
+            //    Value = (int)HAL_EventHandler.Events,
+            //});
+
+            // TODO: MISSING TO IMPLEMENT GetCNCStopReason
+            //allErrorItems.Add(new ReportItem()
+            //{
+            //    Name = "CNCA_StopReason",
+            //    Value = (int)GetCNCStopReason(CNCModule.CNCA)
+            //});
+
+            #region IOBoard
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "SafetyBoard",
+                Value = (int)SafetyStatus,
+            });
+
+            var tempsStatus = IOBoardHeaterStatus;
+
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "BedTemp",
+                Value = (int)tempsStatus.BedInTemperature
+            });
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "Chamber1",
+                Value = (int)tempsStatus.BedOutTemperature
+            });
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "Chamber2",
+                Value = (int)tempsStatus.IR1Temperature
+            });
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "Chamber3",
+                Value = (int)tempsStatus.IR2Temperature
+            });
+            #endregion
+
+            #region Canister States
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "Canister_T0_A_State",
+                Value = (int)SmartFeeder.GetState(0)
+            });
+
+
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "Canister_T0_B_State",
+                Value = (int)SmartFeeder.GetState(1)
+            });
+
+
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "Canister_T1_A_State",
+                Value = (int)SmartFeeder.GetState(2)
+            });
+
+
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "Canister_T1_B_State",
+                Value = (int)SmartFeeder.GetState(3)
+            });
+
+
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "Headswitch_T0",
+                Value = SmartFeeder.GetHeadSwitch(0) ? 1 : 0
+            }) ;
+
+
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "Headswitch_T1",
+                Value = SmartFeeder.GetHeadSwitch(2) ? 1 : 0
+            });
+
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "Canister_PreloadSwitch_T0_A",
+                Value = SmartFeeder.GetPreloadSensor(0) ? 1 : 0
+            });
+
+
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "Canister_PreloadSwitch_T0_B",
+                Value = SmartFeeder.GetPreloadSensor(1) ? 1 : 0
+            });
+
+
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "Canister_PreloadSwitch_T1_A",
+                Value = SmartFeeder.GetPreloadSensor(2) ? 1 : 0
+            });
+
+
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "Canister_PreloadSwitch_T1_B",
+                Value = SmartFeeder.GetPreloadSensor(3) ? 1 : 0
+            });
+
+
+
+            #endregion
+
+            #region VacuumBed
+
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "VacuumBed_Enable",
+                Value = _vacuumBed.Enable ? 1 : 0
+            });
+
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "Vacuum_DutyCycle",
+                Value = (int)Math.Round(_vacuumBed.DutyCycle,0)
+            });
+
+            #endregion
+
+
+            stopwatch.Stop();
+            TimeSpan ts = stopwatch.Elapsed;
+            var elapsedTimeInMilliseconds = (int)ts.TotalMilliseconds;
+
+            snapshotItems.Add(new ReportItem()
+                {
+                    Name = "ReportExecutionTime",
+                    Value = elapsedTimeInMilliseconds
+                }
+            );
+            // Return all errors
+            return snapshotItems;
         }
 
         #region Interface Boards / PWM Board
