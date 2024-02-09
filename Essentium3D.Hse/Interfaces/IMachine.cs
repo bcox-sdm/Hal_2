@@ -1,6 +1,7 @@
 ﻿// JJF -- Example separate interfaces into sub-catagories. Some of which can be more product specific if needed. 
 
 using System.Collections.Generic;
+using CommonNet6.Models.Monitoring;
 using CommonNet6.Settings;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces.Cnc;
@@ -150,6 +151,8 @@ namespace Essentium3D.Hse.Interfaces
         /// Reset the latched axes error flag
         /// </summary>
         void ResetLatchedErrors();
+
+        List<ReportItem> GetSnapshot();
 
     }
 }

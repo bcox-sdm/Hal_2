@@ -1,6 +1,7 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
 using CommonNet6.Interfaces;
+using CommonNet6.Models.Monitoring;
 using CommonNet6.Settings;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
@@ -399,6 +400,42 @@ namespace Essentium3D.Hse.Models
         /// <param name="inCnc"></param>
         public abstract void SetZLimits(bool inCnc = false);
 
+
+        /// <summary>
+        /// Returns control system error items
+        /// </summary>
+        /// <returns></returns>
+        public virtual List<ReportItem> GetSnapshot()
+        {
+            // Send Bulk Message
+            string[] statuses = new string[_snapshotBulkMessage.Count];
+            Parallel.For(0, _messengers.Count, i =>
+            {
+                string response = _messengers[i].SendBulkMessage(_snapshotBulkMessage[i]);
+                string[] results = response.Split('>');
+                List<IStatusItem<int>> items = _messengersSnapshotList[i];
+                for (int j = 0; j < results.Length; j++)
+                {
+                    items[j].Update(int.Parse(results[j]));
+                }
+            }
+            );
+
+            var allErrorItems = new List<ReportItem>();
+            // Get Peripherals Errors
+            foreach (var item in _agitoSnapshotItems)
+            {
+                allErrorItems.Add(new ReportItem()
+                {
+                    Name = item.Name is null ? (item as AgitoStatusItem<int>).Messenger.IpAddress.Split('.')[3] + "_" + (item as AgitoStatusItem<int>).Message : item.Name,
+                    Value = item.Value
+                });
+            }
+
+
+            return allErrorItems;
+        }
+
         #endregion
 
         #region AgitoProduct
@@ -462,34 +499,6 @@ namespace Essentium3D.Hse.Models
         }
         public abstract bool CommutateMainAxes();
         public abstract bool CommutateMainAxes(ComtMode comtMode);
-
-        /// <summary>
-        /// Returns control system error items
-        /// </summary>
-        /// <returns></returns>
-        public virtual List<IStatusItem<int>> GetErrorsSnapshot()
-        {
-            // Send Bulk Message
-            string[] statuses = new string[_snapshotBulkMessage.Count];
-            Parallel.For(0, _messengers.Count, i =>
-            {
-                string response = _messengers[i].SendBulkMessage(_snapshotBulkMessage[i]);
-                string[] results = response.Split('>');
-                List<IStatusItem<int>> items = _messengersSnapshotList[i];
-                for (int j = 0; j < results.Length; j++)
-                {
-                    items[j].Update(int.Parse(results[j]));
-                }
-            }
-            );
-            var allErrorItems = new List<IStatusItem<int>>();
-            allErrorItems.AddRange(_agitoSnapshotItems);
-            return allErrorItems;
-        }
-
-        
-
-        
 
         #endregion
 

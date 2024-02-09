@@ -1,6 +1,7 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
 using CommonNet6.Interfaces;
+using CommonNet6.Models.Monitoring;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
@@ -21,11 +22,14 @@ using Essentium3D.SmartFeeder.Models;
 using Essentium3D.Support.Extensions;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Models;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Net.NetworkInformation;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Timers;
@@ -191,21 +195,91 @@ namespace Essentium3D.Hse240.Models
         /// Returns control system error status items and peripherals status items
         /// </summary>
         /// <returns></returns>
-        public override List<IStatusItem<int>> GetErrorsSnapshot()
+        public override List<ReportItem> GetSnapshot()
         {
             // Initialize
-            var allErrorItems = new List<IStatusItem<int>>();
+            var snapshotItems = new List<ReportItem>();
 
             // Get control system error items
-            var agitoSnapshotItems = base.GetErrorsSnapshot();
-            allErrorItems.AddRange(agitoSnapshotItems);
+            var agitoSnapshotItems = base.GetSnapshot();
+            snapshotItems.AddRange(agitoSnapshotItems);
 
-            // Get Peripherals Errors
-            allErrorItems.Add(new );
+
+            // TODO: Get Abort Event on Service layer instead of this layer
+            //allErrorItems.Add(new ReportItem()
+            //{
+            //    Name = "HAL_Event",
+            //    Value = (int)HAL_EventHandler.Events,
+            //});
+
+            // TODO: MISSING TO IMPLEMENT GetCNCStopReason
+            //allErrorItems.Add(new ReportItem()
+            //{
+            //    Name = "CNCA_StopReason",
+            //    Value = (int)GetCNCStopReason(CNCModule.CNCA)
+            //});
+
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "SafetyBoard",
+                Value = (int)SafetyStatus,
+            });
+
+            var tempsStatus = IOBoardHeaterStatus;
+
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "BedTemp",
+                Value = (int)tempsStatus.BedInTemperature
+            });
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "Chamber1",
+                Value = (int)tempsStatus.BedOutTemperature
+            });
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "Chamber2",
+                Value = (int)tempsStatus.IR1Temperature
+            });
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "Chamber3",
+                Value = (int)tempsStatus.IR2Temperature
+            });
 
             // Return all errors
-            return allErrorItems;
+            return snapshotItems;
         }
+
+
+        public static void LogSnapshot(List<IStatusItem<int>> errorSnapshot)
+        {
+            try
+            {
+                var fileName = $"{DateTime.Now.ToString("yyyy-MM-dd--HH-mm-ss")}_ErrorSignature";
+                string errorLog = $"{Common.FilePathCommon.ESSENTIUM_FOLDER}{Common.FilePathCommon.LOG_DATA_FOLDER}{fileName}.json";
+                File.WriteAllText(errorLog, JsonConvert.SerializeObject(errorSnapshot, Formatting.Indented));
+                List<string> headers = new List<string>();
+                List<int> values = new List<int>();
+                foreach (var error in errorSnapshot)
+                {
+                    headers.Add($"{error.Name}");
+                    values.Add(error.Value);
+                }
+                StringBuilder sb = new StringBuilder();
+                sb.AppendLine(String.Join("|", headers.ToArray()));
+                sb.AppendLine(String.Join("|", values.ToArray()));
+                string errorLogCsv = $"{Common.FilePathCommon.ESSENTIUM_FOLDER}{Common.FilePathCommon.LOG_DATA_FOLDER}{fileName}.csv";
+                File.WriteAllText(errorLogCsv, sb.ToString());
+
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteError($"Error On Error Signature Serialization:\n{ex}");
+            }
+        }
+
 
         #region Interface Boards / PWM Board
 

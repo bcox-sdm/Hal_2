@@ -44,11 +44,5 @@ namespace Essentium3D.Hse.Interfaces
         bool CommutateMainAxes();
         void OpenLatestDataLog();
 
-
-        /// <summary>
-        /// Returns all system status for error analysis
-        /// </summary>
-        /// <returns></returns>
-        List<IStatusItem<int>> GetErrorsSnapshot();
     }
 }
