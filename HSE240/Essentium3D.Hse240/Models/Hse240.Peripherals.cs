@@ -8,6 +8,7 @@ using Essentium3D.Hardware.Interfaces;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Hse.Interfaces.Peripherals;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Monitors;
 using Essentium3D.Hse.Settings.Peripherals;
 using Essentium3D.Hse240.Data;
 using Essentium3D.Hse240.Interfaces;
@@ -30,6 +31,7 @@ using System.Net.NetworkInformation;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Timers;
+using static NetMQ.NetMQSelector;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -204,12 +206,17 @@ namespace Essentium3D.Hse240.Models
             var agitoSnapshotItems = base.GetSnapshot();
             snapshotItems.AddRange(agitoSnapshotItems);
 
-            // TODO: Get Abort Event on Service layer instead of this layer
-            //allErrorItems.Add(new ReportItem()
-            //{
-            //    Name = "HAL_Event",
-            //    Value = (int)HAL_EventHandler.Events,
-            //});
+            foreach (AxisAlarms alarm in AxisAlarmsList)
+            {
+                var item = alarm.FaultStatus;
+                snapshotItems.Add(new ReportItem()
+                {
+                    Name = item.Name is null ? alarm.ModelName + "_" + item.Message : item.Name,
+                    Value = (int)alarm.FaultStatus.Value
+                });
+            }
+
+           
 
             // TODO: MISSING TO IMPLEMENT GetCNCStopReason
             //allErrorItems.Add(new ReportItem()
