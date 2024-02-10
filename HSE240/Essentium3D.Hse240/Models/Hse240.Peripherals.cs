@@ -206,17 +206,25 @@ namespace Essentium3D.Hse240.Models
             var agitoSnapshotItems = base.GetSnapshot();
             snapshotItems.AddRange(agitoSnapshotItems);
 
+            // Get latest Alarm status
             foreach (AxisAlarms alarm in AxisAlarmsList)
             {
-                var item = alarm.FaultStatus;
                 snapshotItems.Add(new ReportItem()
                 {
-                    Name = item.Name is null ? alarm.ModelName + "_" + item.Message : item.Name,
-                    Value = (int)alarm.FaultStatus.Value
+                    Name = alarm.ModelName.ToString() + "_AxisErrorCode",
+                    Value = (int)alarm.Errors
                 });
             }
 
-           
+            var th = ToolHeadStatusList[0] as Hse240ToolheadStatus;
+            snapshotItems.AddRange(new List<ReportItem>() {
+                    new ReportItem() {Name = "X_Pos", Value = (int)th.PositionX.Value},
+                    new ReportItem() {Name = "Y_Pos", Value = (int)th.PositionY.Value},
+                    new ReportItem() {Name = "Z_Pos", Value = (int)th.PositionZ.Value},
+                    new ReportItem() {Name = "E_Pos", Value = (int)th.PositionE.Value},
+             });
+
+
 
             // TODO: MISSING TO IMPLEMENT GetCNCStopReason
             //allErrorItems.Add(new ReportItem()
