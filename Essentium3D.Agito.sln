@@ -48,6 +48,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Protos", "Protos", "{F9E890
 		HSE240\Protos\Calibrate.proto = HSE240\Protos\Calibrate.proto
 		HSE240\Protos\EventArgs.proto = HSE240\Protos\EventArgs.proto
 		HSE240\Protos\FileManager.proto = HSE240\Protos\FileManager.proto
+		HSE240\Protos\FileMetadata.proto = HSE240\Protos\FileMetadata.proto
 		HSE240\Protos\General.proto = HSE240\Protos\General.proto
 		HSE240\Protos\Jogging.proto = HSE240\Protos\Jogging.proto
 		HSE240\Protos\Maintenance.proto = HSE240\Protos\Maintenance.proto
@@ -55,6 +56,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Protos", "Protos", "{F9E890
 		HSE240\Protos\Print.proto = HSE240\Protos\Print.proto
 		HSE240\Protos\Readme.txt = HSE240\Protos\Readme.txt
 		HSE240\Protos\Recovery.proto = HSE240\Protos\Recovery.proto
+		HSE240\Protos\Snapshot.proto = HSE240\Protos\Snapshot.proto
 		HSE240\Protos\StartupPrinter.proto = HSE240\Protos\StartupPrinter.proto
 	EndProjectSection
 EndProject
@@ -121,7 +123,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Model_gRPC_Event_Bridge", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "XirisCameraLaserControl", "Ded\XirisCameraLaserControl\XirisCameraLaserControl.csproj", "{199EA187-9E5C-4D21-A827-4E2D61C6FC38}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CommonNet6", "CommonNet6\CommonNet6.csproj", "{B2233177-E913-4115-8C64-495EA2076195}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CommonNet6", "CommonNet6\CommonNet6.csproj", "{B2233177-E913-4115-8C64-495EA2076195}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+option csharp_namespace = "Essentium3D.Hse240.API.gRPC";
+package Essentium3D.Hse240.API;
+
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/wrappers.proto";
+import "google/protobuf/timestamp.proto";
+
+service FileMetaDataService{
+	rpc GenerateFileData(FileDataRequest) returns (google.protobuf.Empty);
+}
+
+
+message PreviewImageRequest {
+  string path = 1;
+}
+
+message RenamePathRequest {
+  string newPath = 1;
+  string oldPath = 2;
+}
+
+
+message FileSystemRequest {
+  string path = 1;
+}
+
+message FileDataRequest {
+  string path = 1;
+}
+
+message PreviewImageResponse {
+  string path = 1;
+}
+
+message GCodeDataPoint {
+   double point = 1;
+   repeated double colors = 2;
+}
