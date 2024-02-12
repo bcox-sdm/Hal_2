@@ -389,7 +389,6 @@ namespace Essentium3D.Hse240.Models
                 }
             );
 
-
             stopwatch.Stop();
             ts = stopwatch.Elapsed;
             elapsedTimeInMilliseconds = (int)ts.TotalMilliseconds;
