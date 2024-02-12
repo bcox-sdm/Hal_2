@@ -369,6 +369,39 @@ namespace Essentium3D.Hse240.Models
             }
             );
 
+            stopwatch = new Stopwatch();
+            stopwatch.Start();
+
+            snapshotItems.AddRange(new List<ReportItem>(){
+                new ReportItem() {Name = "IsHVEnabled"         ,Value = IsHVEnabled         ? 1:0},
+                new ReportItem() {Name = "IsCommutated"        ,Value = IsCommutated        ? 1:0},
+                new ReportItem() {Name = "IsHomed"             ,Value = IsHomed             ? 1:0},
+                new ReportItem() {Name = "IsPrintDisconnected" ,Value = IsPrintDisconnected ? 1:0},
+                new ReportItem() {Name = "IsControlConfigured" ,Value = IsControlConfigured ? 1:0},
+                new ReportItem() {Name = "IsCalibrated"        ,Value = IsCalibrated        ? 1:0},
+                new ReportItem() {Name = "IsPreHeated"         ,Value = IsPreHeated         ? 1:0},
+                new ReportItem() {Name = "IsPrintAborted"      ,Value = IsPrintAborted      ? 1:0},
+                new ReportItem() {Name = "IsPrintDone"         ,Value = IsPrintDone         ? 1:0},
+                new ReportItem() {Name = "IsPowerFail"         ,Value = IsPowerFail         ? 1:0},
+                new ReportItem() {Name = "IsNozzlesOk"         ,Value = IsNozzlesOk         ? 1:0},
+                new ReportItem() {Name = "IsMaterialOk"        ,Value = IsMaterialOk        ? 1:0},
+                new ReportItem() {Name = "IsBedOk"             ,Value = IsBedOk             ? 1:0}
+                }
+            );
+
+
+            stopwatch.Stop();
+            ts = stopwatch.Elapsed;
+            elapsedTimeInMilliseconds = (int)ts.TotalMilliseconds;
+
+
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "WorkflowFlagsReportTime",
+                Value = elapsedTimeInMilliseconds
+            }
+            );
+
             // Return all errors
             return snapshotItems;
         }
