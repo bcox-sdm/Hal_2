@@ -15,6 +15,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Essentium3D.Hse.Enumerations;
 using CommonNet6.Models.Monitoring;
+using Essentium3D.Hse240.Models;
 
 namespace Essentium3D.Hse240.Services.EventProcessors
 {
@@ -136,6 +137,74 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             _controller.TopoEnable = TopoState.Disabled;
             _controller.StopDataLogging();
             _cancellationTokenSource.GetValidToken().Cancel();
+
+            #region Peripherals Snapshot
+            var snapshotItems = new List<ReportItem>();
+            // TODO: MISSING TO IMPLEMENT GetCNCStopReason
+            //allErrorItems.Add(new ReportItem()
+            //{
+            //    Name = "CNCA_StopReason",
+            //    Value = (int)GetCNCStopReason(CNCModule.CNCA)
+            //});
+
+            #region IOBoard
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "SafetyBoard",
+                Value = (int)_controller.SafetyStatus,
+            });
+
+            var tempsStatus = _controller.IOBoardHeaterStatus;
+
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "BedTemp",
+                Value = (int)tempsStatus.BedInTemperature
+            });
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "Chamber1",
+                Value = (int)tempsStatus.BedOutTemperature
+            });
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "Chamber2",
+                Value = (int)tempsStatus.IR1Temperature
+            });
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "Chamber3",
+                Value = (int)tempsStatus.IR2Temperature
+            });
+            #endregion
+            #region Canister States
+
+            if (_controller is Hse240.Models.Hse240)
+            {
+                var hse240 = _controller as Hse240.Models.Hse240;
+            }
+            
+
+            #endregion
+
+            #region VacuumBed
+
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "VacuumBed_Enable",
+                Value = _controller_vacuumBed.Enable ? 1 : 0
+            });
+
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "Vacuum_DutyCycle",
+                Value = (int)Math.Round(_vacuumBed.DutyCycle, 0)
+            });
+
+            #endregion
+
+            snapshot.AddRange(snapshotItems);
+            #endregion
 
             // Add peripherals ReportItems
             snapshot.AddRange(new List<ReportItem>(){

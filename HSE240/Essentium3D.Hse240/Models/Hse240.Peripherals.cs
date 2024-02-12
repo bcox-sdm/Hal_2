@@ -196,9 +196,6 @@ namespace Essentium3D.Hse240.Models
         /// <returns></returns>
         public override List<ReportItem> GetSnapshot()
         {
-            // Create snapshot an measure execution time
-            Stopwatch stopwatch = new Stopwatch();
-            stopwatch.Start();
             // Initialize
             var snapshotItems = new List<ReportItem>();
 
@@ -206,171 +203,6 @@ namespace Essentium3D.Hse240.Models
             var agitoSnapshotItems = base.GetSnapshot();
             snapshotItems.AddRange(agitoSnapshotItems);
 
-            
-            stopwatch.Stop();
-            TimeSpan ts = stopwatch.Elapsed;
-            var elapsedTimeInMilliseconds = (int)ts.TotalMilliseconds;
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "ControllerReportTime",
-                Value = elapsedTimeInMilliseconds
-            }
-            );
-
-            stopwatch = new Stopwatch();
-            stopwatch.Start();
-
-            // Get latest Alarm status
-            foreach (AxisAlarms alarm in AxisAlarmsList)
-            {
-                snapshotItems.Add(new ReportItem()
-                {
-                    Name = alarm.ModelName.ToString() + "_AxisErrorCode",
-                    Value = (int)alarm.Errors
-                });
-            }
-            // TODO: MISSING TO IMPLEMENT GetCNCStopReason
-            //allErrorItems.Add(new ReportItem()
-            //{
-            //    Name = "CNCA_StopReason",
-            //    Value = (int)GetCNCStopReason(CNCModule.CNCA)
-            //});
-
-            #region IOBoard
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "SafetyBoard",
-                Value = (int)SafetyStatus,
-            });
-
-            var tempsStatus = IOBoardHeaterStatus;
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "BedTemp",
-                Value = (int)tempsStatus.BedInTemperature
-            });
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Chamber1",
-                Value = (int)tempsStatus.BedOutTemperature
-            });
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Chamber2",
-                Value = (int)tempsStatus.IR1Temperature
-            });
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Chamber3",
-                Value = (int)tempsStatus.IR2Temperature
-            });
-            #endregion
-
-            #region Canister States
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Canister_T0_A_State",
-                Value = (int)SmartFeeder.GetState(0)
-            });
-
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Canister_T0_B_State",
-                Value = (int)SmartFeeder.GetState(1)
-            });
-
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Canister_T1_A_State",
-                Value = (int)SmartFeeder.GetState(2)
-            });
-
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Canister_T1_B_State",
-                Value = (int)SmartFeeder.GetState(3)
-            });
-
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Headswitch_T0",
-                Value = SmartFeeder.GetHeadSwitch(0) ? 1 : 0
-            }) ;
-
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Headswitch_T1",
-                Value = SmartFeeder.GetHeadSwitch(2) ? 1 : 0
-            });
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Canister_PreloadSwitch_T0_A",
-                Value = SmartFeeder.GetPreloadSensor(0) ? 1 : 0
-            });
-
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Canister_PreloadSwitch_T0_B",
-                Value = SmartFeeder.GetPreloadSensor(1) ? 1 : 0
-            });
-
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Canister_PreloadSwitch_T1_A",
-                Value = SmartFeeder.GetPreloadSensor(2) ? 1 : 0
-            });
-
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Canister_PreloadSwitch_T1_B",
-                Value = SmartFeeder.GetPreloadSensor(3) ? 1 : 0
-            });
-
-
-
-            #endregion
-
-            #region VacuumBed
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "VacuumBed_Enable",
-                Value = _vacuumBed.Enable ? 1 : 0
-            });
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Vacuum_DutyCycle",
-                Value = (int)Math.Round(_vacuumBed.DutyCycle,0)
-            });
-
-            #endregion
-
-            stopwatch.Stop();
-            ts = stopwatch.Elapsed;
-            elapsedTimeInMilliseconds = (int)ts.TotalMilliseconds;
-
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "PeripheralsReportTime",
-                Value = elapsedTimeInMilliseconds
-            }
-            );
-
-            stopwatch = new Stopwatch();
-            stopwatch.Start();
 
             snapshotItems.AddRange(new List<ReportItem>(){
                 new ReportItem() {Name = "IsHVEnabled"         ,Value = IsHVEnabled         ? 1:0},
@@ -389,17 +221,6 @@ namespace Essentium3D.Hse240.Models
                 }
             );
 
-            stopwatch.Stop();
-            ts = stopwatch.Elapsed;
-            elapsedTimeInMilliseconds = (int)ts.TotalMilliseconds;
-
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "WorkflowFlagsReportTime",
-                Value = elapsedTimeInMilliseconds
-            }
-            );
 
             // Return all errors
             return snapshotItems;
