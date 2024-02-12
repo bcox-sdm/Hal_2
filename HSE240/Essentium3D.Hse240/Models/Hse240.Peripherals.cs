@@ -206,6 +206,21 @@ namespace Essentium3D.Hse240.Models
             var agitoSnapshotItems = base.GetSnapshot();
             snapshotItems.AddRange(agitoSnapshotItems);
 
+            
+            stopwatch.Stop();
+            TimeSpan ts = stopwatch.Elapsed;
+            var elapsedTimeInMilliseconds = (int)ts.TotalMilliseconds;
+
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "ControllerReportTime",
+                Value = elapsedTimeInMilliseconds
+            }
+            );
+
+            stopwatch = new Stopwatch();
+            stopwatch.Start();
+
             // Get latest Alarm status
             foreach (AxisAlarms alarm in AxisAlarmsList)
             {
@@ -215,17 +230,6 @@ namespace Essentium3D.Hse240.Models
                     Value = (int)alarm.Errors
                 });
             }
-
-            var th = ToolHeadStatusList[0] as Hse240ToolheadStatus;
-            snapshotItems.AddRange(new List<ReportItem>() {
-                    new ReportItem() {Name = "X_Pos", Value = (int)th.PositionX.Value},
-                    new ReportItem() {Name = "Y_Pos", Value = (int)th.PositionY.Value},
-                    new ReportItem() {Name = "Z_Pos", Value = (int)th.PositionZ.Value},
-                    new ReportItem() {Name = "E_Pos", Value = (int)th.PositionE.Value},
-             });
-
-
-
             // TODO: MISSING TO IMPLEMENT GetCNCStopReason
             //allErrorItems.Add(new ReportItem()
             //{
@@ -353,17 +357,18 @@ namespace Essentium3D.Hse240.Models
 
             #endregion
 
-
             stopwatch.Stop();
-            TimeSpan ts = stopwatch.Elapsed;
-            var elapsedTimeInMilliseconds = (int)ts.TotalMilliseconds;
+            ts = stopwatch.Elapsed;
+            elapsedTimeInMilliseconds = (int)ts.TotalMilliseconds;
+
 
             snapshotItems.Add(new ReportItem()
-                {
-                    Name = "ReportExecutionTime",
-                    Value = elapsedTimeInMilliseconds
-                }
+            {
+                Name = "PeripheralsReportTime",
+                Value = elapsedTimeInMilliseconds
+            }
             );
+
             // Return all errors
             return snapshotItems;
         }

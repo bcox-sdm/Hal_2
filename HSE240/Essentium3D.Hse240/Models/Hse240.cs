@@ -3214,6 +3214,8 @@ namespace Essentium3D.Hse240.Models
                 new AgitoStatusItem<int>(touchT1.IOSource, "DInPort", x => (x & (1 << touchT1.InputNum - 1)) != 0 ? 1 : 0){Name = "TouchT1" },
             };
 
+            _agitoSnapshotItems.AddRange(Peripherals);
+
             base.BuildErrorSnapshot();
         }
 
