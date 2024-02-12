@@ -1,7 +1,6 @@
 ﻿using Common;
 using Common.Events;
 using Common.GatedEvents;
-using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Internal.Domain.Enums;
@@ -11,12 +10,11 @@ using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Essentium3D.Storage.Model.MaterialManagment;
-using Stateless;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Essentium3D.Hse.Enumerations;
-using System.Diagnostics;
+using CommonNet6.Models.Monitoring;
 
 namespace Essentium3D.Hse240.Services.EventProcessors
 {
@@ -112,32 +110,51 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
             int prevState = (int)_stateMachine.State;
 
-            // Create snapshot an measure execution time
-            var snapshot = _controller.GetSnapshot();
 
-            snapshot.AddRange(new List<CommonNet6.Models.Monitoring.ReportItem>(){
-                new CommonNet6.Models.Monitoring.ReportItem()
-                    {
-                        Name = "CriticalEventCode",
-                        Value = (int)args.ErrorCode
-                    },
-                new CommonNet6.Models.Monitoring.ReportItem()
-                    {
-                        Name = "CriticalEventModel",
-                        Value = (int)args.Model
-                    },
-                new CommonNet6.Models.Monitoring.ReportItem()
-                    {
-                        Name = "LastState",
-                        Value = prevState
-                    },
-            });
+            // TODO: Encapsulate Create Snapshot
+
+            var snapshotMsg = new HseEventArgs()
+            {
+                ErrorCode = (int)HseEvents.SOFTWARE_ERROR,
+                Model = ModelNames.SafetyMonitor,
+                Severity = ErrorSeverity.Information
+            };
+            var snapshot = new List<ReportItem>();
+            try
+            {
+                // Create snapshot an measure execution time
+                snapshot = _controller.GetSnapshot();
+            }
+            catch (Exception ex)
+            {
+                snapshotMsg.Message = $"Error Getting Snapshot from Controller, \n{ex.Message}";
+                CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, snapshotMsg));
+            }
 
             _controller.AbortAll();
             _controller.DisableAll();
             _controller.TopoEnable = TopoState.Disabled;
             _controller.StopDataLogging();
             _cancellationTokenSource.GetValidToken().Cancel();
+
+            // Add peripherals ReportItems
+            snapshot.AddRange(new List<ReportItem>(){
+                new ReportItem()
+                    {
+                        Name = "CriticalEventCode",
+                        Value = (int)args.ErrorCode
+                    },
+                new ReportItem()
+                    {
+                        Name = "CriticalEventModel",
+                        Value = (int)args.Model
+                    },
+                new ReportItem()
+                    {
+                        Name = "LastState",
+                        Value = prevState
+                    },
+            });
 
             int CanisterIndex = 0;
             for (CanisterIndex = 0; CanisterIndex < 4; CanisterIndex++)
@@ -171,9 +188,28 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
             CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, args));
 
-
-            //TODO: Report snapshot to DataBase for showing information
-            _controller.LogSnapshot(snapshot);
+            // TODO: Report snapshot to DataBase for showing information
+            // TODO: Encapsulate Log Snapshot
+            try
+            {
+                if (snapshot.Count > 0)
+                {
+                    _controller.LogSnapshot(snapshot);
+                    snapshotMsg.Message = $"Snapshot Created succesfully";
+                    snapshotMsg.ErrorCode = (int)HseEvents.NO_EVENT;
+                    CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, snapshotMsg));
+                }
+                else
+                {
+                    snapshotMsg.Message = $"No Items on Snapshot";
+                    CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, snapshotMsg));
+                }
+            }
+            catch (Exception ex)
+            {
+                snapshotMsg.Message = $"Error Logging Snapshot\n {ex.Message}";
+                CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, snapshotMsg));
+            }
         }
     }
 }

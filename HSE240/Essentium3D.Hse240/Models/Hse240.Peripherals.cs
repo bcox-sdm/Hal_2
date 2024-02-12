@@ -382,7 +382,7 @@ namespace Essentium3D.Hse240.Models
                 new ReportItem() {Name = "IsPreHeated"         ,Value = IsPreHeated         ? 1:0},
                 new ReportItem() {Name = "IsPrintAborted"      ,Value = IsPrintAborted      ? 1:0},
                 new ReportItem() {Name = "IsPrintDone"         ,Value = IsPrintDone         ? 1:0},
-                new ReportItem() {Name = "IsPowerFail"         ,Value = IsPowerFail         ? 1:0},
+                //new ReportItem() {Name = "IsPowerFail"         ,Value = IsPowerFail         ? 1:0},
                 new ReportItem() {Name = "IsNozzlesOk"         ,Value = IsNozzlesOk         ? 1:0},
                 new ReportItem() {Name = "IsMaterialOk"        ,Value = IsMaterialOk        ? 1:0},
                 new ReportItem() {Name = "IsBedOk"             ,Value = IsBedOk             ? 1:0}
