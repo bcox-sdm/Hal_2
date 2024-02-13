@@ -1140,7 +1140,7 @@ namespace Essentium3D.Hse240.Models
                 throw new Exception("Vacuum Bed Parameters loading error", ex);
             }
 
-            _vacuumBed.Frequency = config.Frequency;
+            VacuumBedDevice.Frequency = config.Frequency;
 
             // Configure parameters for vacuum pressure reading 
             PressureSensor.Gain = VacuumBedPWMSettings.Gain;
@@ -1149,24 +1149,24 @@ namespace Essentium3D.Hse240.Models
 
         public VacuumBedPWMSettings VacuumBedPWMSettings { get; internal set; }
 
-        PwmFan5 _vacuumBed => HardwareDevices.Single<PwmFan5>();
+        public PwmFan5 VacuumBedDevice => HardwareDevices.Single<PwmFan5>();
         public void VacuumBedSetDutyCycle(double dutyCycle)
         {
             if (!InterfaceBoard.IsConnected())
                 return;
 
-            _vacuumBed.DutyCycle = dutyCycle;
+            VacuumBedDevice.DutyCycle = dutyCycle;
         }
-        public double VacuumBedGetDutyCycle() => _vacuumBed.DutyCycle;
+        public double VacuumBedGetDutyCycle() => VacuumBedDevice.DutyCycle;
         public void VacuumBedSetEnable(bool enable)
         {
 
             if (!InterfaceBoard.IsConnected())
                 return;
 
-            _vacuumBed.Enable = enable;
+            VacuumBedDevice.Enable = enable;
         }
-        public bool VacuumBedGetEnable() => _vacuumBed.Enable;
+        public bool VacuumBedGetEnable() => VacuumBedDevice.Enable;
 
         #endregion VacuumBed
 

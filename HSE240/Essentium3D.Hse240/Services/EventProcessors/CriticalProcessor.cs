@@ -177,34 +177,94 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 Value = (int)tempsStatus.IR2Temperature
             });
             #endregion
-            #region Canister States
-
+           
             if (_controller is Hse240.Models.Hse240)
             {
                 var hse240 = _controller as Hse240.Models.Hse240;
+                var SmartFeeder = hse240.SmartFeeder;
+
+                snapshotItems.Add(new ReportItem()
+                {
+                    Name = "Canister_T0_A_State",
+                    Value = (int)SmartFeeder.GetState(0)
+                });
+
+
+                snapshotItems.Add(new ReportItem()
+                {
+                    Name = "Canister_T0_B_State",
+                    Value = (int)SmartFeeder.GetState(1)
+                });
+
+
+                snapshotItems.Add(new ReportItem()
+                {
+                    Name = "Canister_T1_A_State",
+                    Value = (int)SmartFeeder.GetState(2)
+                });
+
+
+                snapshotItems.Add(new ReportItem()
+                {
+                    Name = "Canister_T1_B_State",
+                    Value = (int)SmartFeeder.GetState(3)
+                });
+
+
+                snapshotItems.Add(new ReportItem()
+                {
+                    Name = "Headswitch_T0",
+                    Value = SmartFeeder.GetHeadSwitch(0) ? 1 : 0
+                });
+
+
+                snapshotItems.Add(new ReportItem()
+                {
+                    Name = "Headswitch_T1",
+                    Value = SmartFeeder.GetHeadSwitch(2) ? 1 : 0
+                });
+
+                snapshotItems.Add(new ReportItem()
+                {
+                    Name = "Canister_PreloadSwitch_T0_A",
+                    Value = SmartFeeder.GetPreloadSensor(0) ? 1 : 0
+                });
+
+
+                snapshotItems.Add(new ReportItem()
+                {
+                    Name = "Canister_PreloadSwitch_T0_B",
+                    Value = SmartFeeder.GetPreloadSensor(1) ? 1 : 0
+                });
+
+
+                snapshotItems.Add(new ReportItem()
+                {
+                    Name = "Canister_PreloadSwitch_T1_A",
+                    Value = SmartFeeder.GetPreloadSensor(2) ? 1 : 0
+                });
+
+
+                snapshotItems.Add(new ReportItem()
+                {
+                    Name = "Canister_PreloadSwitch_T1_B",
+                    Value = SmartFeeder.GetPreloadSensor(3) ? 1 : 0
+                });
+
+                snapshotItems.Add(new ReportItem()
+                {
+                    Name = "VacuumBed_Enable",
+                    Value = hse240.VacuumBedDevice.Enable ? 1 : 0
+                });
+
+                snapshotItems.Add(new ReportItem()
+                {
+                    Name = "Vacuum_DutyCycle",
+                    Value = (int)Math.Round(hse240.VacuumBedDevice.DutyCycle, 0)
+                });
             }
             
-
-            #endregion
-
-            #region VacuumBed
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "VacuumBed_Enable",
-                Value = _controller_vacuumBed.Enable ? 1 : 0
-            });
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Vacuum_DutyCycle",
-                Value = (int)Math.Round(_vacuumBed.DutyCycle, 0)
-            });
-
-            #endregion
-
             snapshot.AddRange(snapshotItems);
-            #endregion
 
             // Add peripherals ReportItems
             snapshot.AddRange(new List<ReportItem>(){
@@ -224,6 +284,8 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                         Value = prevState
                     },
             });
+
+            #endregion
 
             int CanisterIndex = 0;
             for (CanisterIndex = 0; CanisterIndex < 4; CanisterIndex++)
