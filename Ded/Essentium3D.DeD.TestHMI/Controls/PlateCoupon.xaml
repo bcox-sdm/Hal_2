@@ -1,0 +1,34 @@
+﻿<UserControl x:Class="Essentium3D.DeD.TestHMI.UserControls.PlateCoupon"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="850">
+    <Grid Margin="0,40,0,0">
+        <Canvas Height="200" Width="850">
+            <Rectangle Width="100" Height="80" Fill="#81d4fa" Canvas.Left="285" Canvas.Top="43" HorizontalAlignment="Left" VerticalAlignment="Center" />
+            <Button Canvas.Left="270" Canvas.Top="24" HorizontalAlignment="Left" VerticalAlignment="Center" />
+            <Button Canvas.Left="370" Canvas.Top="24" HorizontalAlignment="Left" VerticalAlignment="Center" />
+            <Button Canvas.Left="370" Canvas.Top="107" HorizontalAlignment="Left" VerticalAlignment="Center" />
+            <Button Canvas.Left="270" Canvas.Top="104" HorizontalAlignment="Left" VerticalAlignment="Center" />
+            <Button Background="Yellow" Canvas.Left="320" Canvas.Top="67" HorizontalAlignment="Left" VerticalAlignment="Center" />
+            <Label Content="{Binding OriginStr, FallbackValue=000.000- 000.000}" Canvas.Left="280" Canvas.Top="148" Width="110" HorizontalContentAlignment="Center" />
+            <Label Content="Set Origin" Canvas.Left="298" Canvas.Top="170" FontSize="16" FontWeight="Bold"/>
+            <StackPanel Orientation="Horizontal" Canvas.Top="17" Canvas.Left="460" HorizontalAlignment="Center" VerticalAlignment="Top">
+                <Button Content="Measure" />
+                <Label VerticalAlignment="Center" Margin="20,0,0,0" Content="Z:" />
+                <TextBox Text="{Binding PartHeight, FallbackValue=000.000}" VerticalAlignment="Center" Width="50" Margin="5,0"/>
+            </StackPanel>
+            <TextBox Width="130" materialDesign:HintAssist.Hint="Working Distance" Style="{StaticResource MaterialDesignOutlinedTextBox}" Canvas.Left="460" Canvas.Top="66"/>
+            <StackPanel Orientation="Horizontal" Canvas.Left="460" Canvas.Top="131">
+                <Label VerticalContentAlignment="Center" Content="Head Height:" />
+                <Label Content="{Binding Z, FallbackValue=000.000}" VerticalAlignment="Top" Canvas.Left="549" Canvas.Top="126"/>
+            </StackPanel>
+            <Label FontSize="16" Canvas.Left="479" Canvas.Top="170" HorizontalAlignment="Left" VerticalAlignment="Center" Content="Set Height" FontWeight="Bold"/>
+            <Button Canvas.Bottom="50" Canvas.Right="10" Content="MoveTo Origin" />
+        </Canvas>
+    </Grid>
+</UserControl>

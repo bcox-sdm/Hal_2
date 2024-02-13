@@ -18,7 +18,7 @@
         <Converters:DigitalStateToBoolConverter x:Key="DigitalStateToBool"/>
     </UserControl.Resources>
 
-    <StackPanel Width="850" Height="931">
+    <StackPanel Width="600" Height="600" >
         <GroupBox Header="Printer Status" >
             <StackPanel Orientation="Horizontal">
                 <Label>Printer Status: </Label>
@@ -30,10 +30,6 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="140"/>
                     <ColumnDefinition />
-                    <ColumnDefinition />
-                    <ColumnDefinition />
-                    <ColumnDefinition />
-                    <ColumnDefinition Width="140" />
                     <ColumnDefinition />
                     <ColumnDefinition />
                     <ColumnDefinition />
@@ -94,31 +90,16 @@
             </Grid>
         </GroupBox>
         <StackPanel DataContext="{Binding IOBoardVM}">
-            <GroupBox Header="Inputs" IsEnabled="{Binding IOBoardConnected}" >
-                <StackPanel>
-                    <DockPanel>
-                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-                            <Label VerticalAlignment="Center" DockPanel.Dock="Left" Width="175">IO Board Connected:</Label>
-                            <CheckBox IsChecked="{Binding IOBoardConnected}" DockPanel.Dock="Left" IsHitTestVisible="False" Focusable="False" ></CheckBox>
-                        </StackPanel>
-                        <Label Content="{Binding SafetyStatusStr, Mode=OneWay}" DockPanel.Dock="Right" Width="120"></Label>
-                        <Label VerticalAlignment="Center" DockPanel.Dock="Right">IO Board Safety Status:</Label>
-                        <Label/>
-                    </DockPanel>
-                    <DockPanel>
-                        <Label VerticalAlignment="Center" DockPanel.Dock="Left" Width="175">Build Chamber Door Open:</Label>
-                        <ToggleButton IsChecked="{Binding BuildVolumeDoorOpen, Converter={StaticResource DigitalStateToBool}}" DockPanel.Dock="Left" ></ToggleButton>
-                        <CheckBox IsChecked="{Binding HozzleSafety1}" DockPanel.Dock="Right" IsHitTestVisible="False" Focusable="False" Width="30" Margin="5,0,0,0"></CheckBox>
-                        <Label VerticalAlignment="Center" DockPanel.Dock="Right">H1</Label>
-                        <CheckBox IsChecked="{Binding HozzleSafety}" DockPanel.Dock="Right" IsHitTestVisible="False" Focusable="False" Width="30" Margin="5,0,0,0"></CheckBox>
-                        <Label VerticalAlignment="Center" DockPanel.Dock="Right">H0</Label>
-                        <Label VerticalAlignment="Center" DockPanel.Dock="Right">Safety Relay:</Label>
-                        <Label/>
-                    </DockPanel>
-                    <Grid Margin="0,10,0,0">
+            <GroupBox Header="Safety System" IsEnabled="{Binding IOBoardConnected}" >
+                <DockPanel>
+                    <StackPanel>
+                        <Label DockPanel.Dock="Left" FontSize="16" FontWeight="Bold">Safety Status</Label>
+                        <Label Content="{Binding SafetyStatusStr, Mode=OneWay, FallbackValue=Ready}" DockPanel.Dock="Left" Width="60" FontSize="16" ></Label>
+                    </StackPanel>
+                    <Rectangle Width="5" Height="70" Margin="5,0,5,0" Fill="LightBlue"/>
+                    <Grid DockPanel.Dock="Left" Width="480" HorizontalAlignment="Left">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="130"/>
-                            <ColumnDefinition />
+                            <ColumnDefinition Width="50"/>
                             <ColumnDefinition />
                             <ColumnDefinition />
                             <ColumnDefinition />
@@ -129,49 +110,28 @@
                             <RowDefinition />
                             <RowDefinition />
                             <RowDefinition />
+                            <RowDefinition />
                         </Grid.RowDefinitions>
-                        <Label Grid.Column="0" Grid.Row="0" FontWeight="Bold" >Miscellenous Inputs</Label>
-                        <Label Grid.Column="0" Grid.Row="2" >Button Pressed</Label>
-                        <Label Grid.Row="0" Grid.Column="1" FontWeight="Bold" HorizontalAlignment="Center">1</Label>
-                        <CheckBox IsChecked="{Binding Button1Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="1" Grid.Row="2" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
-                        <Label Grid.Row="0" Grid.Column="2" FontWeight="Bold" HorizontalAlignment="Center">2</Label>
-                        <CheckBox IsChecked="{Binding Button2Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="2" Grid.Row="2" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
-                        <Label Grid.Row="0" Grid.Column="3" FontWeight="Bold" HorizontalAlignment="Center">3</Label>
-                        <CheckBox IsChecked="{Binding Button3Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="3" Grid.Row="2" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
-                        <Label Grid.Row="0" Grid.Column="4" FontWeight="Bold" HorizontalAlignment="Center">4</Label>
-                        <CheckBox IsChecked="{Binding Button4Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="4" Grid.Row="2" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
-                        <Label Grid.Row="0" Grid.Column="5" FontWeight="Bold" HorizontalAlignment="Center">5</Label>
-                        <CheckBox IsChecked="{Binding Button5Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="5" Grid.Row="2" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
-                        <Label Grid.Row="0" Grid.Column="6" FontWeight="Bold" HorizontalAlignment="Center">6</Label>
-                        <CheckBox IsChecked="{Binding Button6Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="6" Grid.Row="2" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
+                        <Label Grid.Column="0" Grid.Row="0" FontWeight="Bold" >Door</Label>
+                        <Label Grid.Column="0" Grid.Row="2" FontWeight="Bold" >Closed</Label>
+                        <Label Grid.Column="0" Grid.Row="3" FontWeight="Bold" >Lock</Label>
+                        <Label Grid.Row="0" Grid.Column="1" FontWeight="Bold" HorizontalAlignment="Center">Chamber</Label>
+                        <ToggleButton IsChecked="{Binding Button1Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="1" Grid.Row="2" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
+                        <ToggleButton IsChecked="{Binding Button1Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="1" Grid.Row="3" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
+                        <Label Grid.Row="0" Grid.Column="2" FontWeight="Bold" HorizontalAlignment="Center">Inner Airlock</Label>
+                        <ToggleButton IsChecked="{Binding Button2Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="2" Grid.Row="2" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
+                        <ToggleButton IsChecked="{Binding Button2Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="2" Grid.Row="3" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
+                        <Label Grid.Row="0" Grid.Column="3" FontWeight="Bold" HorizontalAlignment="Center">Outer Airlock</Label>
+                        <ToggleButton IsChecked="{Binding Button3Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="3" Grid.Row="2" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
+                        <ToggleButton IsChecked="{Binding Button3Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="3" Grid.Row="3" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
+                        <Label Grid.Row="0" Grid.Column="4" FontWeight="Bold" HorizontalAlignment="Center">Glove Cover</Label>
+                        <ToggleButton IsChecked="{Binding Button4Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="4" Grid.Row="2" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
+                        <ToggleButton IsChecked="{Binding Button4Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="4" Grid.Row="3" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
+                        <Label Grid.Row="0" Grid.Column="5" FontWeight="Bold" HorizontalAlignment="Center">Top</Label>
+                        <ToggleButton IsChecked="{Binding Button5Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="5" Grid.Row="2" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
+                        <ToggleButton IsChecked="{Binding Button5Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="5" Grid.Row="3" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
                     </Grid>
-                </StackPanel>
-            </GroupBox>
-            <GroupBox Header="Lights" IsEnabled="{Binding IOBoardConnected}" >
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                    </Grid.ColumnDefinitions>
-                    <Label VerticalAlignment="Center" Grid.Column="0" HorizontalAlignment="Right">Red</Label>
-                    <ToggleButton IsChecked="{Binding RedBuildVolumeLightOn, Converter={StaticResource DigitalStateToBool}}" Grid.Column="1" ></ToggleButton>
-                    <Label VerticalAlignment="Center" Grid.Column="2" HorizontalAlignment="Right">Yellow</Label>
-                    <ToggleButton IsChecked="{Binding YellowBuildVolumeLightOn, Converter={StaticResource DigitalStateToBool}}" Grid.Column="3" ></ToggleButton>
-                    <Label VerticalAlignment="Center" Grid.Column="4"  HorizontalAlignment="Right">Green</Label>
-                    <ToggleButton IsChecked="{Binding GreenBuildVolumeLightOn, Converter={StaticResource DigitalStateToBool}}"  Grid.Column="5" ></ToggleButton>
-                    <Label VerticalAlignment="Center" Grid.Column="6"  HorizontalAlignment="Right">Alarm1</Label>
-                    <ToggleButton IsChecked="{Binding Alarm1LightOn, Converter={StaticResource DigitalStateToBool}}" Grid.Column="7" ></ToggleButton>
-                    <Label VerticalAlignment="Center" Grid.Column="8"  HorizontalAlignment="Right">Alarm2</Label>
-                    <ToggleButton IsChecked="{Binding Alarm2LightOn, Converter={StaticResource DigitalStateToBool}}"  Grid.Column="9" ></ToggleButton>
-                </Grid>
+                </DockPanel>
             </GroupBox>
         </StackPanel>
     </StackPanel>

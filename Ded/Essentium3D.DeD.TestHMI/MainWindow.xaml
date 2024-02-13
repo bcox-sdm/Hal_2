@@ -240,14 +240,6 @@
                                 <Label VerticalAlignment="Center" Margin="15, 0, 0, 0" FontSize="20">Show Status:</Label>
                                 <ToggleButton IsChecked="{Binding ShowStatusWindow}" VerticalAlignment="Top"  Margin="42, 0, 0, 0" Height="30" Width="62" ></ToggleButton>
                             </StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,5,0,0" >
-                                <Label VerticalAlignment="Center" Margin="15, 0, 0, 0" FontSize="20">Canister Status:</Label>
-                                <ToggleButton IsChecked="{Binding ShowCanisterStatusWindow}" VerticalAlignment="Top"  Margin="18, 0, 0, 0" Height="30" Width="62" ></ToggleButton>
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,5,0,0" >
-                                <Label VerticalAlignment="Center" Margin="15, 0, 0, 0" FontSize="20">Light:</Label>
-                                <ToggleButton IsChecked="{Binding LightEnable}" Command="{Binding LightOnOff}" VerticalAlignment="Top"  Margin="110, 0, 0, 0" Height="30" Width="62" ></ToggleButton>
-                            </StackPanel>
                         </StackPanel>
                         <notifications:NotificationContainer Margin="0,232,0,0" Notifications="{Binding Notifications, Mode=TwoWay}"></notifications:NotificationContainer>
                     </Grid>

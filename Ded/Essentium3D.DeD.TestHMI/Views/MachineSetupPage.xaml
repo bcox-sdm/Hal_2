@@ -11,9 +11,8 @@
       xmlns:controls="clr-namespace:Essentium3D.DeD.TestHMI.UserControls"
       mc:Ignorable="d" 
       FontFamily="{StaticResource Roboto}"
-      d:DesignHeight="900" d:DesignWidth="800"
+      d:DesignHeight="900" d:DesignWidth="850"
       Title="MachineSetupPage">
-
 
     <StackPanel>
         <DockPanel>
@@ -31,68 +30,40 @@
                 <Label Content="{Binding SelectedFile, FallbackValue=Not Selected}" Margin="20,0,0,0" Height="67" FontSize="18" VerticalContentAlignment="Center" />
             </StackPanel>
         </GroupBox>
-        <StackPanel  Background="White" >
-            <GroupBox Header="Print Origin" >
-                <Canvas Height="200">
-                    <StackPanel Canvas.Top="65" >
-                        <Label HorizontalAlignment="Center" Content="Xmin"/>
-                        <TextBox Text="{Binding XMin, FallbackValue=000.000}" />
+        <StackPanel >
+            <GroupBox Header="Print Origin" Background="White" Margin="0">
+                <Canvas Height="250">
+                    <StackPanel Orientation="Horizontal" >
+                        <Label VerticalAlignment="Center">Select Coupon Type:</Label>
+                        <ComboBox ItemsSource="{Binding Coupons}" Width="180" BorderThickness="0" HorizontalAlignment="Left" VerticalAlignment="Center">
+                            <ComboBoxItem>
+                                <StackPanel Orientation="Horizontal" >
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <Canvas DockPanel.Dock="Left" Height="30">
+                                            <Ellipse Width="30" Height="30" Fill="#81d4fa" />
+                                            <Ellipse Width="20" Height="20" Fill="White" Canvas.Left="5" Canvas.Top="5"/>
+                                        </Canvas>
+                                    </StackPanel>
+                                    <Label Margin="40,0,0,0" VerticalAlignment="Center">Hollow Cylinder</Label>
+                                </StackPanel>
+                            </ComboBoxItem>
+                            <ComboBoxItem>
+                                <StackPanel Orientation="Horizontal" >
+                                    <Rectangle Width="6" Height="30" Fill="#81d4fa" Margin="12,0,0,0"/>
+                                    <Label Margin="22,0,0,0"  VerticalAlignment="Center">Vertical Plate</Label>
+                                </StackPanel>
+                            </ComboBoxItem>
+                            <ComboBoxItem>
+                                <StackPanel Orientation="Horizontal" >
+                                    <Rectangle Width="30" Height="30" Fill="#81d4fa" />
+                                    <Label Margin="10,0,0,0" VerticalAlignment="Center">Flat Plate</Label>
+                                </StackPanel>
+                            </ComboBoxItem>
+                        </ComboBox>
                     </StackPanel>
-                    <StackPanel Canvas.Left="195" Canvas.Top="65" >
-                        <Label HorizontalAlignment="Center" Content="Xmax"/>
-                        <TextBox Text="{Binding XMax, FallbackValue=000.000}" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Canvas.Left="83" Canvas.Top="148">
-                        <Label Content="Ymin:" />
-                        <TextBox Text="{Binding YMin, FallbackValue=000.000}" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="80,0,607,328">
-                        <Label Content="Ymax:" />
-                        <TextBox Text="{Binding YMax, FallbackValue=000.000}" />
-                    </StackPanel>
-                    <Rectangle Width="100" Height="86" Fill="#81d4fa" Canvas.Left="79" Canvas.Top="42" HorizontalAlignment="Center" VerticalAlignment="Top" />
-                    <Button Canvas.Left="61" Canvas.Top="69" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    <Button Canvas.Left="160" Canvas.Top="69" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    <Button Canvas.Left="113" Canvas.Top="111" HorizontalAlignment="Center" VerticalAlignment="Top" />
-                    <Button Canvas.Left="113" Canvas.Top="27" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    <Label DockPanel.Dock="Bottom" Canvas.Left="88" Canvas.Top="170" FontSize="16" Content="Set Limits" FontWeight="Bold"/>
-                    <Rectangle Width="100" Height="80" Fill="#81d4fa" Canvas.Left="285" Canvas.Top="43" HorizontalAlignment="Left" VerticalAlignment="Center" />
-                    <Button Canvas.Left="270" Canvas.Top="24" HorizontalAlignment="Left" VerticalAlignment="Center" />
-                    <Button Canvas.Left="370" Canvas.Top="24" HorizontalAlignment="Left" VerticalAlignment="Center" />
-                    <Button Canvas.Left="370" Canvas.Top="107" HorizontalAlignment="Left" VerticalAlignment="Center" />
-                    <Button Canvas.Left="270" Canvas.Top="104" HorizontalAlignment="Left" VerticalAlignment="Center" />
-                    <Button Background="Yellow" Canvas.Left="320" Canvas.Top="67" HorizontalAlignment="Left" VerticalAlignment="Center" />
-                    <Label FontSize="16" Canvas.Left="298" Canvas.Top="170" Content="Set Origin" FontWeight="Bold"/>
-                    <StackPanel Orientation="Horizontal" Canvas.Top="0" Canvas.Right="0" HorizontalAlignment="Left" VerticalAlignment="Top">
-                        <Label VerticalAlignment="Center" Content="Z:" />
-                        <TextBox Text="{Binding PartHeight, FallbackValue=000.000}" VerticalAlignment="Center" Width="50" Margin="5,0"/>
-                        <Button Margin="10,0,0,0" Content="Measure" />
-                        <Label VerticalAlignment="Center" Margin="5,0,0,0" Content="Variation:" />
-                        <Grid ShowGridLines="True" Margin="5,0,0,0">
-                            <Grid.RowDefinitions>
-                                <RowDefinition />
-                                <RowDefinition />
-                                <RowDefinition />
-                            </Grid.RowDefinitions>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition />
-                                <ColumnDefinition />
-                                <ColumnDefinition />
-                            </Grid.ColumnDefinitions>
-                            <Label Content="{Binding PartHeightDiff[0], FallbackValue=0.000}" Grid.Row="0" Grid.Column="1" />
-                            <Label Content="{Binding PartHeightDiff[1], FallbackValue=0.000}" Grid.Row="1" Grid.Column="0" />
-                            <Label Content="{Binding PartHeightDiff[2], FallbackValue=0.000}" Grid.Row="2" Grid.Column="1" />
-                            <Label Content="{Binding PartHeightDiff[3], FallbackValue=0.000}" Grid.Row="1" Grid.Column="2" />
-                        </Grid>
-                    </StackPanel>
-                    <TextBox Width="130" materialDesign:HintAssist.Hint="Working Distance" Style="{StaticResource MaterialDesignOutlinedTextBox}" Canvas.Left="459" Canvas.Top="66"/>
-                    <StackPanel Orientation="Horizontal" Canvas.Left="459" Canvas.Top="131">
-                        <Label VerticalContentAlignment="Center" Content="Head Height:" />
-                        <Label Content="{Binding Z, FallbackValue=000.000}" VerticalAlignment="Top" Canvas.Left="549" Canvas.Top="126"/>
-                    </StackPanel>
-                    <Label FontSize="16" Canvas.Left="479" Canvas.Top="170" HorizontalAlignment="Left" VerticalAlignment="Center" Content="Set Height" FontWeight="Bold"/>
-                    <Button Canvas.Bottom="50" Canvas.Right="10" Content="MoveTo Origin" />
-                    <Button Canvas.Bottom="10" Canvas.Right="10" Content="Dry Run" />
+                    <controls:RoundCoupon x:Name="RoundCoupon" Visibility="Hidden"/>
+                    <controls:VerticalPlateCoupon x:Name="VerticalPlateCoupon" Visibility="Hidden"/>
+                    <controls:PlateCoupon x:Name="PlateCoupon" />
                 </Canvas>
             </GroupBox>
             <GroupBox Header="Movement">

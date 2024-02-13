@@ -88,12 +88,6 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             set => SetProperty(ref _Notifications, value);
         }
 
-        private void HseEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
-        {
-            HseEventWarning = Args.Message;
-            MessageQueue.Enqueue(Args);
-        }
-
         private string ConvertStatus(bool state)
         {
             return !state ? "Closed" : "Open";
@@ -138,6 +132,96 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         }
 
 
+
+        private void HseEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs args)
+        {
+            Guid id = Guid.NewGuid();
+            bool TryRecover = args.ErrorCode != (1 << 1);
+            bool AtLeastOneNotificationActive = false;
+            var foundNotifications = Notifications.FindAll(x => x.Args.Model == args.Model && x.Args.ErrorCode == args.ErrorCode);
+            var doActionStates = MainState.STANDBY | MainState.MAINTENANCE | MainState.RECOVERING;
+
+            switch (args.Severity)
+            {
+                case ErrorSeverity.ResolveError:
+                    foreach (Notification thisNotification in foundNotifications)
+                    {
+                        thisNotification.Resolved = true;
+                    }
+
+                    HseEventCritical = "";
+                    break;
+                case ErrorSeverity.Critical:
+                    foreach (Notification thisNotification in foundNotifications)
+                        AtLeastOneNotificationActive |= !thisNotification.ActionTaken;
+                    if (!AtLeastOneNotificationActive)
+                    {
+                        Notifications.Add(new Notification()
+                        {
+                            Id = id,
+                            Args = args,
+                            Action = async () =>
+                            {
+                                //if (doActionStates.HasFlag(PrinterState))
+                                //{
+                                //    if (TryRecover)
+                                //    {
+                                //        await TryToRecoverSmallMethod(null);
+                                //    }
+                                //    await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
+                                //}
+                            },
+                            Dismiss = () => { removeNotification(id); }
+                        });
+                    }
+                    HseEventCritical = args.Message;
+                    SelectedIndex = (int)Tabs.Recovery;
+                    break;
+                case ErrorSeverity.NonCritical:
+                    foreach (Notification thisNotification in foundNotifications)
+                        AtLeastOneNotificationActive |= !thisNotification.ActionTaken;
+                    if (!AtLeastOneNotificationActive)
+                    {
+                        Notifications.Add(new Notification()
+                        {
+                            Id = id,
+                            Args = args,
+                            Action = async () =>
+                            {
+                                if (doActionStates.HasFlag(PrinterState))
+                                {
+                                    //bdc await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
+                                }
+                            },
+                            Dismiss = () => { removeNotification(id); }
+                        });
+                    }
+                    break;
+                default:
+                    foreach (Notification thisNotification in foundNotifications)
+                        AtLeastOneNotificationActive |= !thisNotification.ActionTaken;
+                    if (!AtLeastOneNotificationActive)
+                    {
+                        Notifications.Add(new Notification()
+                        {
+                            Id = id,
+                            Args = args,
+                            Action = () =>
+                            {
+
+                            },
+                            Dismiss = () => { removeNotification(id); }
+                        });
+                    }
+                    HseEventCritical = args.Message;
+                    break;
+
+            }
+            var aux = Notifications.Select(D => D).ToList();
+            Notifications = null; // force update
+            Notifications = aux; // force update
+            NotifyPropertyChanged(nameof(Notifications));
+        }
 
         private void removeNotification(Guid Id)
         {
