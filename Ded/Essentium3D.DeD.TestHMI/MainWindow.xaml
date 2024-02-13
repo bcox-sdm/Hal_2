@@ -13,7 +13,7 @@
         TextOptions.TextRenderingMode="Auto"
         Background="{DynamicResource MaterialDesignPaper}"
         FontFamily="{DynamicResource MaterialDesignFont}"
-        Title="Test HMI DeD" Width="1288" Height="950" >
+        Title="Test HMI DeD" Width="1288" Height="1200" >
     <i:Interaction.Triggers>
         <i:EventTrigger EventName="Loaded">
             <i:InvokeCommandAction Command="{Binding InitializeViewModelCommand}"/>
@@ -173,8 +173,8 @@
                             OptionsItemsSource="{Binding OptionsMenu}" 
                             />-->
     <materialDesign:DialogHost DialogTheme="Inherit" Margin="0">
-        <Grid Margin="0">
-            <StackPanel Orientation="Vertical" Margin="0">
+        <Grid >
+            <StackPanel Orientation="Vertical" >
                 <StackPanel Orientation="Horizontal" Margin="0">
                     <TabControl
                         materialDesign:NavigationRailAssist.ShowSelectionBackground="True"
@@ -232,7 +232,7 @@
                             </TabItem.Header>
                         </TabItem>
                     </TabControl>
-                    <Frame Width="880" x:Uid="frm_MainViewNavigator" Name="frm_MainViewNavigator"  Navigating="frm_MainViewNavigator_Navigating" NavigationUIVisibility="Hidden" Height="881"></Frame>
+                    <Frame Width="880" x:Uid="frm_MainViewNavigator" Name="frm_MainViewNavigator"  Navigating="frm_MainViewNavigator_Navigating" NavigationUIVisibility="Hidden" Height="1100"></Frame>
                     <Grid>
                         <StackPanel>
                             <Button Content="ABORT" VerticalAlignment="Top" Margin="15, 10, 0, 0" Width="200" FontSize="20" Height="80" Background="Red" Click="Abort_Click" ></Button>

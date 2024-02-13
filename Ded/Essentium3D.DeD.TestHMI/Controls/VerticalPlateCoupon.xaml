@@ -7,31 +7,22 @@
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="850">
-    <StackPanel >
+    <StackPanel>
         <TextBox Text="{Binding YMin, FallbackValue=000.000}" Margin="0,8,0,0" 
                  Width="120" materialDesign:HintAssist.Hint="Plate Thickness (mm)" Style="{StaticResource MaterialDesignOutlinedTextBox}" />
-        <Canvas Height="200" Width="850">
-            <StackPanel Canvas.Top="61" Canvas.Left="42" >
-                <Label Content="Xmin"/>
-                <TextBox Text="{Binding XMin, FallbackValue=000.000}" />
-            </StackPanel>
-            <StackPanel Canvas.Left="175" Canvas.Top="60" >
-                <Label Content="Xmax"/>
-                <TextBox Text="{Binding XMax, FallbackValue=000.000}" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Canvas.Left="83" Canvas.Top="148">
-                <Label Content="Ymin:" />
-                <TextBox Text="{Binding YMin, FallbackValue=000.000}" />
-            </StackPanel>
-            <Rectangle Width="10" Height="86" Fill="#81d4fa" Canvas.Left="124" Canvas.Top="38" HorizontalAlignment="Left" VerticalAlignment="Top" />
-            <Button Canvas.Left="114" Canvas.Top="70" HorizontalAlignment="Center" VerticalAlignment="Center" />
-            <Button Canvas.Left="114" Canvas.Top="111" HorizontalAlignment="Left" VerticalAlignment="Center" />
-            <Label Content="Set Limits" DockPanel.Dock="Bottom" Canvas.Left="88" Canvas.Top="170" FontSize="16" FontWeight="Bold"/>
+        <Canvas Height="220" Width="850">
+            <Button Content="1" Canvas.Top="49" Canvas.Left="60" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <Button Content="2" Canvas.Left="59" Canvas.Top="94" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <Button Content="3" Canvas.Left="110" Canvas.Top="145" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <Rectangle Width="10" Height="100" Fill="#81d4fa" Canvas.Left="124" Canvas.Top="38" HorizontalAlignment="Left" VerticalAlignment="Top" />
+            <Button Canvas.Left="114" Canvas.Top="49" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Button Canvas.Left="114" Canvas.Top="94" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Label Content="Set Limits" DockPanel.Dock="Bottom" Canvas.Left="88" Canvas.Top="185" FontSize="16" FontWeight="Bold"/>
             <Rectangle Width="100" Height="80" Fill="#81d4fa" Canvas.Left="285" Canvas.Top="43" HorizontalAlignment="Left" VerticalAlignment="Center" />
             <Button Background="Yellow" Canvas.Left="320" Canvas.Top="105" HorizontalAlignment="Left" VerticalAlignment="Top" />
             <Button Canvas.Left="320" Canvas.Top="67" HorizontalAlignment="Left" VerticalAlignment="Center" />
             <Label Content="{Binding OriginStr, FallbackValue=000.000- 000.000}" Canvas.Left="280" Canvas.Top="148" Width="110" HorizontalContentAlignment="Center" />
-            <Label Content="Set Origin" Canvas.Left="298" Canvas.Top="170" FontSize="16" FontWeight="Bold"/>
+            <Label Content="Set Origin" Canvas.Left="292" Canvas.Top="185" FontSize="16" FontWeight="Bold" HorizontalAlignment="Left" VerticalAlignment="Center"/>
             <StackPanel Orientation="Horizontal" Canvas.Top="0" Canvas.Left="460" HorizontalAlignment="Left" VerticalAlignment="Top">
                 <Button Content="Measure" />
                 <Label VerticalAlignment="Center" Margin="20,0,0,0" Content="Z:" />
@@ -40,7 +31,7 @@
                 <Grid ShowGridLines="True" Margin="5,0,0,0">
                     <Grid.RowDefinitions>
                         <RowDefinition />
-                        <RowDefinition />
+                        <RowDefinition Height="20"/>
                         <RowDefinition />
                     </Grid.RowDefinitions>
                     <Grid.ColumnDefinitions>
@@ -49,17 +40,15 @@
                         <ColumnDefinition />
                     </Grid.ColumnDefinitions>
                     <Label Content="{Binding PartHeightDiff[0], FallbackValue=0.000}" Grid.Row="0" Grid.Column="1" />
-                    <Label Content="{Binding PartHeightDiff[1], FallbackValue=0.000}" Grid.Row="1" Grid.Column="0" />
                     <Label Content="{Binding PartHeightDiff[2], FallbackValue=0.000}" Grid.Row="2" Grid.Column="1" />
-                    <Label Content="{Binding PartHeightDiff[3], FallbackValue=0.000}" Grid.Row="1" Grid.Column="2" />
                 </Grid>
             </StackPanel>
-            <TextBox Width="130" materialDesign:HintAssist.Hint="Working Distance (mm)" Style="{StaticResource MaterialDesignOutlinedTextBox}" Canvas.Left="460" Canvas.Top="66"/>
+            <TextBox Width="160" materialDesign:HintAssist.Hint="Working Distance (mm)" Style="{StaticResource MaterialDesignOutlinedTextBox}" Canvas.Left="460" Canvas.Top="66"/>
             <StackPanel Orientation="Horizontal" Canvas.Left="460" Canvas.Top="131">
                 <Label VerticalContentAlignment="Center" Content="Head Height:" />
                 <Label Content="{Binding Z, FallbackValue=000.000}" VerticalAlignment="Top" Canvas.Left="549" Canvas.Top="126"/>
             </StackPanel>
-            <Label FontSize="16" Canvas.Left="479" Canvas.Top="170" HorizontalAlignment="Left" VerticalAlignment="Center" Content="Set Height" FontWeight="Bold"/>
+            <Label FontSize="16" Canvas.Left="479" Canvas.Top="185" HorizontalAlignment="Left" VerticalAlignment="Center" Content="Set Height" FontWeight="Bold"/>
             <Button Canvas.Bottom="50" Canvas.Right="10" Content="MoveTo Origin" />
             <Button Canvas.Bottom="10" Canvas.Right="10" Content="Dry Run" />
         </Canvas>

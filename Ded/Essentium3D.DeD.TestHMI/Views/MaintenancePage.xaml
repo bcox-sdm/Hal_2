@@ -39,11 +39,126 @@
 
         <TabControl Grid.Row="1" Margin="5" >
             <TabItem Header="Movement">
-                <controls:Movement />
+                <StackPanel>
+                    <GroupBox Header="Movement" >
+                        <controls:Movement />
+                    </GroupBox>
+                    <GroupBox Header="Defaults" >
+                        <Grid Width="400" HorizontalAlignment="Left">
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                            <Label Content="Speeds (mm/sec)" Grid.Row="0" Grid.Column="0" FontSize="16" Margin="0,0,0,5" FontWeight="SemiBold"></Label>
+                            <Label Content="X, Y" Grid.Row="1" Grid.Column="0" HorizontalAlignment="Center"></Label>
+                            <Label Content="Z" Grid.Row="2" Grid.Column="0" HorizontalAlignment="Center"></Label>
+                            <Label Content="Extruder" Grid.Row="3" Grid.Column="0" HorizontalAlignment="Center"></Label>
+                            <Label Content="Slow" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Center"></Label>
+                            <Label Content="Fast" Grid.Row="0" Grid.Column="2" HorizontalAlignment="Center"></Label>
+                            <TextBox Text="{Binding XYDefaultSlowSpeed}" Grid.Row="1" Grid.Column="1" Width="70" HorizontalAlignment="Center"/>
+                            <TextBox Text="{Binding ZDefaultSlowSpeed}" Grid.Row="2" Grid.Column="1" Width="70" HorizontalAlignment="Center" />
+                            <TextBox Text="{Binding ExtruderDefaultSlowSpeed}" Grid.Row="3" Grid.Column="1" Width="70" HorizontalAlignment="Center" />
+                            <TextBox Text="{Binding XYDefaultFastSpeed}" Grid.Row="1" Grid.Column="2" Width="70" HorizontalAlignment="Center" />
+                            <TextBox Text="{Binding ZDefaultFastSpeed}" Grid.Row="2" Grid.Column="2" Width="70" HorizontalAlignment="Center" />
+                            <TextBox Text="{Binding ExtruderDefaultFastSpeed}" Grid.Row="3" Grid.Column="2" Width="70" HorizontalAlignment="Center" />
+                        </Grid>
+                    </GroupBox>
+                </StackPanel>
             </TabItem>
             <TabItem Header="Independent Z">
-                <StackPanel Orientation="Vertical">
-                </StackPanel>
+                <Canvas Height="600" Width="700">
+                    <Polygon Points="10,400 350,10 700,400"
+                        Fill="#81d4fa"
+                        Stroke="Black" StrokeThickness="1"
+                        Canvas.Top="0" Height="486" Width="719" Canvas.Left="0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                    <!--All-->
+                    <Rectangle Width="200" Height="52" Fill="White" Canvas.Left="252" Canvas.Top="221" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                    <Grid Canvas.Left="254" Canvas.Top="230" >
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Width="55" Height="35" Margin="5,0" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeAll}">
+                            <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
+                        </Button>
+                        <Button Grid.Column="1" Width="55" Height="35" Margin="5,0" Command="{Binding JogZLess }">
+                            <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowUpThick" />
+                        </Button>
+                        <Button Grid.Column="2" Width="55" Height="35" Margin="5,0" Command="{Binding JogZPlus}">
+                            <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowDownThick" />
+                        </Button>
+                    </Grid>
+                    <!--Z1-->
+                    <Grid Canvas.Left="4" Canvas.Top="413">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Width="55" Height="35" Margin="5,0" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeAll}">
+                            <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
+                        </Button>
+                        <Button Grid.Column="1" Width="55" Height="35" Margin="5,0" Command="{Binding JogZLess }">
+                            <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowUpThick" />
+                        </Button>
+                        <Button Grid.Column="2" Width="55" Height="35" Margin="5,0" Command="{Binding JogZPlus}">
+                            <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowDownThick" />
+                        </Button>
+                    </Grid>
+                    <!--Z2-->
+                    <Grid Canvas.Left="510" Canvas.Top="414">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Width="55" Height="35" Margin="5,0" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeAll}">
+                            <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
+                        </Button>
+                        <Button Grid.Column="1" Width="55" Height="35" Margin="5,0" Command="{Binding JogZLess }">
+                            <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowUpThick" />
+                        </Button>
+                        <Button Grid.Column="2" Width="55" Height="35" Margin="5,0" Command="{Binding JogZPlus}">
+                            <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowDownThick" />
+                        </Button>
+                    </Grid>
+                    <!--Z3-->
+                    <Grid Canvas.Left="250" Canvas.Top="-33">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Width="55" Height="35" Margin="5,0" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeAll}">
+                            <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
+                        </Button>
+                        <Button Grid.Column="1" Width="55" Height="35" Margin="5,0" Command="{Binding JogZLess }">
+                            <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowUpThick" />
+                        </Button>
+                        <Button Grid.Column="2" Width="55" Height="35" Margin="5,0" Command="{Binding JogZPlus}">
+                            <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowDownThick" />
+                        </Button>
+                    </Grid>
+                    <Rectangle Width="61" Height="182" Fill="#81d4fa" 
+                               Canvas.Top="-6" Canvas.Left="-7" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+                    <ListBox SelectedIndex="{Binding JogDistanceIndex}" Style="{StaticResource MaterialDesignToolVerticalToggleListBox}" 
+                          Canvas.Left="0" Canvas.Top="0">
+                        <ListBoxItem Content="0.1" />
+                        <ListBoxItem Content="1" />
+                        <ListBoxItem Content="10" />
+                        <ListBoxItem Content="25" />
+                        <ListBoxItem Content="50" />
+                        <ListBoxItem Content="100" />
+                    </ListBox>
+                </Canvas>
             </TabItem>
             <TabItem Header="Alignment">
                 <StackPanel Orientation="Vertical">
@@ -62,7 +177,7 @@
                             <TextBox materialDesign:HintAssist.Hint="Z" Style="{StaticResource MaterialDesignOutlinedTextBox}" Margin="10" Width="75"/>
                         </StackPanel>
                     </GroupBox>
-                </StackPanel>                
+                </StackPanel>
             </TabItem>
         </TabControl>
     </Grid>

@@ -11,7 +11,6 @@
       xmlns:controls="clr-namespace:Essentium3D.DeD.TestHMI.UserControls"
       mc:Ignorable="d" 
       FontFamily="{StaticResource Roboto}"
-      d:DesignHeight="900" d:DesignWidth="850"
       Title="MachineSetupPage">
 
     <StackPanel>
@@ -27,15 +26,15 @@
         <GroupBox Header="File Selection">
             <StackPanel Orientation="Horizontal" Grid.Row="1" Margin="0,0,0,4">
                 <Button Content="Select File" Click="btnSelectFile_Click" Margin="20,0,0,0" Height="40" Width="125" FontSize="20"/>
-                <Label Content="{Binding SelectedFile, FallbackValue=Not Selected}" Margin="20,0,0,0" Height="67" FontSize="18" VerticalContentAlignment="Center" />
+                <Label Content="{Binding SelectedFile, FallbackValue=Not Selected}" Margin="20,0,0,0" Height="30" FontSize="18" VerticalContentAlignment="Center" />
             </StackPanel>
         </GroupBox>
         <StackPanel >
             <GroupBox Header="Print Origin" Background="White" Margin="0">
-                <Canvas Height="250">
+                <Canvas Height="270">
                     <StackPanel Orientation="Horizontal" >
                         <Label VerticalAlignment="Center">Select Coupon Type:</Label>
-                        <ComboBox SelectionChanged="ComboBox_SelectionChanged" SelectedItem="{Binding SelectedCoupon}" 
+                        <ComboBox SelectionChanged="ComboBox_SelectionChanged" SelectedIndex="{Binding SelectedCoupon}" 
                                   Width="180" BorderThickness="0" HorizontalAlignment="Left" VerticalAlignment="Center">
                             <ComboBoxItem >
                                 <StackPanel Orientation="Horizontal" >
@@ -70,16 +69,6 @@
             <GroupBox Header="Movement">
                 <controls:Movement />
             </GroupBox>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                <TextBox Width="70" Margin="10,10" materialDesign:HintAssist.Hint="X" Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
-                <TextBox Width="70" Margin="15,10" materialDesign:HintAssist.Hint="Y" Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
-                <Button Margin="15,0" Content="Set Origin" />
-                <TextBox Width="70" Margin="15,10" materialDesign:HintAssist.Hint="Z" Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
-                <Button Margin="15,0" Content="Measure" />
-                <TextBox Width="130" Margin="15,10" materialDesign:HintAssist.Hint="Working Distance" Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
-                <Label FontWeight="Bold" VerticalContentAlignment="Center" Content="Head Height:" />
-                <Label Content="{Binding Z, FallbackValue=0}" VerticalAlignment="Center"/>
-            </StackPanel>
         </StackPanel>
     </StackPanel>
 </Page>

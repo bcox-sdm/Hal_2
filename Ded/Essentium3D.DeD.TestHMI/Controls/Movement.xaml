@@ -10,19 +10,33 @@
       xmlns:src="clr-namespace:Essentium3D.DeD.TestHMI.Converters" 
       xmlns:cd="http://schemas.microsoft.com/netfx/2009/xaml/presentation"
              mc:Ignorable="d" 
-             d:DesignHeight="480" d:DesignWidth="800">
-    <Grid Margin="0,0,0,-25" >
+             d:DesignHeight="500" d:DesignWidth="800">
+    <Grid Margin="0,0,0,-25" Background="White">
         <Grid.RowDefinitions >
-            <RowDefinition Height="220"></RowDefinition>
-            <RowDefinition Height="70"></RowDefinition>
-            <RowDefinition Height="130"></RowDefinition>
+            <RowDefinition Height="10"></RowDefinition>
+            <RowDefinition Height="210"></RowDefinition>
+            <RowDefinition Height="60"></RowDefinition>
+            <RowDefinition Height="120"></RowDefinition>
         </Grid.RowDefinitions>
 
+        <!-- Labels -->
+        <Canvas Grid.Row="0" Margin="0,-10,0,0">
+            <Rectangle Width="130" Height="2" Fill="Black" Canvas.Left="4" HorizontalAlignment="Left" 
+                       Canvas.Top="10" VerticalAlignment="Center"></Rectangle>
+            <Label Canvas.Left="137" Canvas.Top="0">Relative Motion</Label>
+            <Rectangle Width="130" Height="2" Fill="Black" Canvas.Left="235" HorizontalAlignment="Left" 
+                       Canvas.Top="10" VerticalAlignment="Center"></Rectangle>
+            <Rectangle Width="40" Height="2" Fill="Black" Canvas.Left="453" HorizontalAlignment="Left" 
+                       Canvas.Top="10" VerticalAlignment="Center"></Rectangle>
+            <Label Canvas.Left="500" Canvas.Top="0">Absolute Motion</Label>
+            <Rectangle Width="40" Height="2" Fill="Black" HorizontalAlignment="Left" 
+                       Canvas.Top="10" Canvas.Left="601" VerticalAlignment="Center" ></Rectangle>
+        </Canvas>
+
         <!-- Movement -->
-        <StackPanel Grid.Row="0" Orientation="Horizontal">
-            
+        <StackPanel Grid.Row="1" Orientation="Horizontal">
             <!-- Jog XY -->
-            <Grid Grid.Row="0" Grid.Column="0" Margin="20">
+            <Grid Grid.Row="1" Grid.Column="0" Margin="20">
                 <Grid.RowDefinitions>
                     <RowDefinition />
                     <RowDefinition />
@@ -47,7 +61,7 @@
                 </Button>
             </Grid>
 
-            <ListBox Grid.Row="0" Grid.Column="1" Margin="20,0" VerticalAlignment="Center"
+            <ListBox Grid.Row="1" Grid.Column="1" Margin="20,0" VerticalAlignment="Center"
                           SelectedIndex="{Binding JogDistanceIndex}"
                           Style="{StaticResource MaterialDesignToolVerticalToggleListBox}" HorizontalAlignment="Center">
                 <ListBoxItem Content="0.1" />
@@ -59,7 +73,7 @@
             </ListBox>
 
             <!--Jog Z -->
-            <Grid Grid.Row="0" Grid.Column="2" Margin="20,0">
+            <Grid Grid.Row="1" Grid.Column="2" Margin="20,0">
                 <Grid.RowDefinitions>
                     <RowDefinition />
                     <RowDefinition />
@@ -74,7 +88,7 @@
             </Grid>
 
             <!--Move Position-->
-            <Grid Grid.Column="4" Margin="60,0">
+            <Grid Grid.Row="1" Grid.Column="4" Margin="60,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition />
                     <ColumnDefinition />
@@ -90,10 +104,23 @@
                     </StackPanel>
                 </Button>
             </Grid>
+
+            <!--Speed-->
+            <StackPanel Grid.Row="1">
+                <Label FontSize="16" >Motion Speed</Label>
+                <StackPanel Orientation="Horizontal" >
+                    <Label FontSize="14" Width="70">Normal</Label>
+                    <ToggleButton></ToggleButton>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" >
+                    <Label FontSize="14" Width="70">Slow</Label>
+                    <ToggleButton></ToggleButton>
+                </StackPanel>
+            </StackPanel>
         </StackPanel>
 
         <!-- Home -->
-        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center">
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
             <Button Width="105" Height="35" Margin="40,0" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeAll}">
                 <StackPanel Orientation="Horizontal">
                     <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
@@ -121,11 +148,18 @@
         </StackPanel>
 
         <!-- Extruder -->
-        <StackPanel Grid.Row="2" HorizontalAlignment="Center">
+        <StackPanel Grid.Row="3" HorizontalAlignment="Center">
             <StackPanel Orientation="Horizontal" >
-                <TextBox materialDesign:HintAssist.Hint="Extruder Length" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50" Margin="0,10,20,10" Text="{Binding ExtruderDistance}"/>
-                <TextBox materialDesign:HintAssist.Hint="Extruder Speed" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50" Margin="0,10,20,10" Text="{Binding ExtruderVelocity}"/>
-                <StackPanel Grid.Row="2" Orientation="Vertical">
+                <ListBox Grid.Row="0" Grid.Column="1" Margin="20,0" VerticalAlignment="Center"
+                          SelectedIndex="{Binding JogDistanceIndex}"
+                          Style="{StaticResource MaterialDesignToolVerticalToggleListBox}" HorizontalAlignment="Center">
+                    <ListBoxItem Content="0.1" />
+                    <ListBoxItem Content="1" />
+                    <ListBoxItem Content="5" />
+                </ListBox>
+                <TextBox materialDesign:HintAssist.Hint="Extruder Length" Style="{StaticResource MaterialDesignOutlinedTextBox}" 
+                         Text="{Binding ExtruderDistance}" Width="150" Height="50" Margin="10,10,20,10" />
+                <StackPanel Grid.Row="2" Orientation="Horizontal">
                     <Button  Width="125" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Margin="10" 
                              Command="{Binding Retract}"   >
                         <StackPanel Orientation="Horizontal">
@@ -141,13 +175,19 @@
                         </StackPanel>
                     </Button>
                 </StackPanel>
-                <Button  Width="100" Height="60" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Margin="80,0,0,0" 
-                            Command="{Binding Retract}" Background="red" >
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Stop" VerticalAlignment="Center"/>
-                        <materialDesign:PackIcon Margin="10,0,0,0" Width="25" Height="25" Kind="StopRemove" />
+
+                <!--Speed-->
+                <StackPanel Margin="10,0,0,0">
+                    <Label FontSize="16" >Extruder Speed</Label>
+                    <StackPanel Orientation="Horizontal" >
+                        <Label FontSize="14" Width="70">Normal</Label>
+                        <ToggleButton></ToggleButton>
                     </StackPanel>
-                </Button>
+                    <StackPanel Orientation="Horizontal" >
+                        <Label FontSize="14" Width="70">Slow</Label>
+                        <ToggleButton></ToggleButton>
+                    </StackPanel>
+                </StackPanel>
             </StackPanel>
         </StackPanel>
     </Grid>

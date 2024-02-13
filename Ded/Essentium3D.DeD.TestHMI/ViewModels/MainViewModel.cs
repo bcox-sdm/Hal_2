@@ -131,7 +131,16 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             set => SetProperty(ref _HseEventCritical, value);
         }
 
-
+        private int _SelectedCoupon = 0;
+        public int SelectedCoupon 
+        { 
+            get { return _SelectedCoupon; }
+            set
+            {
+                _SelectedCoupon = value;
+                NotifyPropertyChanged();
+            }
+        }
 
         private void HseEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
