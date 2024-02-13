@@ -35,8 +35,9 @@
                 <Canvas Height="250">
                     <StackPanel Orientation="Horizontal" >
                         <Label VerticalAlignment="Center">Select Coupon Type:</Label>
-                        <ComboBox ItemsSource="{Binding Coupons}" Width="180" BorderThickness="0" HorizontalAlignment="Left" VerticalAlignment="Center">
-                            <ComboBoxItem>
+                        <ComboBox SelectionChanged="ComboBox_SelectionChanged" SelectedItem="{Binding SelectedCoupon}" 
+                                  Width="180" BorderThickness="0" HorizontalAlignment="Left" VerticalAlignment="Center">
+                            <ComboBoxItem >
                                 <StackPanel Orientation="Horizontal" >
                                     <StackPanel HorizontalAlignment="Center">
                                         <Canvas DockPanel.Dock="Left" Height="30">

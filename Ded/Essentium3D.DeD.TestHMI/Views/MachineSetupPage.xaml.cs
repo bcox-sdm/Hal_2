@@ -1,4 +1,5 @@
-﻿using Common.Events;
+﻿using Common;
+using Common.Events;
 using Common.GatedEvents;
 using CommonApp.Events;
 using Essentium3D.DeD.TestHMI.ViewModels;
@@ -41,5 +42,32 @@ namespace Essentium3D.DeD.TestHMI.Views
             return $"{Preface}SetupPage";
         }
 
+        private void ComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            ComboBox ThisBox = sender as ComboBox;
+            if (ThisBox != null)
+            {
+                switch (ThisBox.SelectedIndex)
+                {
+                    case 0:
+                        RoundCoupon.Visibility = System.Windows.Visibility.Visible;
+                        VerticalPlateCoupon.Visibility = System.Windows.Visibility.Hidden;
+                        PlateCoupon.Visibility = System.Windows.Visibility.Hidden;
+                        break;
+                    case 1:
+                        RoundCoupon.Visibility = System.Windows.Visibility.Hidden;
+                        VerticalPlateCoupon.Visibility = System.Windows.Visibility.Visible;
+                        PlateCoupon.Visibility = System.Windows.Visibility.Hidden;
+                        break;
+                    case 2:
+                        RoundCoupon.Visibility = System.Windows.Visibility.Hidden;
+                        VerticalPlateCoupon.Visibility = System.Windows.Visibility.Hidden;
+                        PlateCoupon.Visibility = System.Windows.Visibility.Visible;
+                        break;
+                    default:
+                            throw new Exception("Nonexistant coupon selected");
+                }
+            }
+        }
     }
 }
