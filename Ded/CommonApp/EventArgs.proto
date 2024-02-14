@@ -64,7 +64,7 @@ enum EventIDs {
 	SafetyStatus = 97;
 	PrinterState = 98;
 
-    Abort = 99;
+    //99
 	TerminateMachine = 100;
     SelectFile = 101;
     Print = 102;

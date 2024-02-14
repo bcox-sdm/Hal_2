@@ -142,6 +142,17 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             }
         }
 
+        private int _LaserDuration = 0;
+        public int LaserDuration 
+        { 
+            get { return _LaserDuration; }
+            set
+            {
+                _LaserDuration = value;
+                NotifyPropertyChanged();
+            }
+        }
+
         private void HseEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
             Guid id = Guid.NewGuid();
