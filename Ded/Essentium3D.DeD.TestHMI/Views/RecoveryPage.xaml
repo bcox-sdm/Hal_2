@@ -18,7 +18,7 @@
             <RowDefinition Height="73*"/>
             <RowDefinition Height="377*"/>
         </Grid.RowDefinitions>
-        <Label Content="{Binding PrinterStateStr}" FontSize="48" Grid.Row="0"/>
+        <Label Content="{Binding PrinterStateStr}" FontSize="40" Grid.Row="0"/>
         <iconPacks:PackIconFontAwesome Width="48"
                                        Height="48"
                                        Margin="10"

@@ -8,8 +8,10 @@
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="850">
     <StackPanel >
-        <TextBox Text="{Binding YMin, FallbackValue=000.000}" Margin="0,8,0,0" 
+        <StackPanel Orientation="Horizontal" Margin="350,0,0,0">
+            <TextBox Text="{Binding YMin, FallbackValue=000.000}" Margin="0,8,0,0" 
                  Width="120" materialDesign:HintAssist.Hint="Wall Thickness (mm)" Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+        </StackPanel>
         <Canvas Height="220" Width="850" >
             <Button Content="1" Canvas.Top="65" Canvas.Left="12" />
             <Button Content="2" Canvas.Left="203" Canvas.Top="65"/>

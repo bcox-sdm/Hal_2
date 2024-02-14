@@ -16,7 +16,7 @@ namespace Essentium3D.DeD.TestHMI.Views
         public RecoveryPage()
         {
             InitializeComponent();
-            // bdc this.DataContext = ViewModelStorage.MainViewModel;
+            this.DataContext = ViewModelStorage.MainViewModel;
         }
     }
 }

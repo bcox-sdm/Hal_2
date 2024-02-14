@@ -27,16 +27,10 @@
             <RowDefinition Height="68"></RowDefinition>
             <RowDefinition Height="*"></RowDefinition>
         </Grid.RowDefinitions>
-        <Label Content="{Binding PrinterStateStr}" Grid.Row="0" FontSize="48" />
-        <iconPacks:PackIconFontAwesome Width="48"
-                                       Height="48"
-                                       Margin="10"
-                                       Grid.Row="0"
-                                       HorizontalAlignment="Right"
-                                       VerticalAlignment="Top"
+        <Label Content="{Binding PrinterStateStr}" Grid.Row="0" FontSize="40" />
+        <iconPacks:PackIconFontAwesome Width="48" Height="40" Margin="10" Grid.Row="0" HorizontalAlignment="Right" VerticalAlignment="Top"
                                        Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
                                        Kind="CogsSolid" />
-
         <TabControl Grid.Row="1" Margin="5" >
             <TabItem Header="Movement">
                 <StackPanel>
@@ -60,14 +54,14 @@
                             <Label Content="X, Y" Grid.Row="1" Grid.Column="0" HorizontalAlignment="Center"></Label>
                             <Label Content="Z" Grid.Row="2" Grid.Column="0" HorizontalAlignment="Center"></Label>
                             <Label Content="Extruder" Grid.Row="3" Grid.Column="0" HorizontalAlignment="Center"></Label>
-                            <Label Content="Slow" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Center"></Label>
-                            <Label Content="Fast" Grid.Row="0" Grid.Column="2" HorizontalAlignment="Center"></Label>
+                            <Label Content="Slow" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Bottom"></Label>
+                            <Label Content="Normal" Grid.Row="0" Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Bottom"></Label>
                             <TextBox Text="{Binding XYDefaultSlowSpeed}" Grid.Row="1" Grid.Column="1" Width="70" HorizontalAlignment="Center"/>
                             <TextBox Text="{Binding ZDefaultSlowSpeed}" Grid.Row="2" Grid.Column="1" Width="70" HorizontalAlignment="Center" />
                             <TextBox Text="{Binding ExtruderDefaultSlowSpeed}" Grid.Row="3" Grid.Column="1" Width="70" HorizontalAlignment="Center" />
-                            <TextBox Text="{Binding XYDefaultFastSpeed}" Grid.Row="1" Grid.Column="2" Width="70" HorizontalAlignment="Center" />
-                            <TextBox Text="{Binding ZDefaultFastSpeed}" Grid.Row="2" Grid.Column="2" Width="70" HorizontalAlignment="Center" />
-                            <TextBox Text="{Binding ExtruderDefaultFastSpeed}" Grid.Row="3" Grid.Column="2" Width="70" HorizontalAlignment="Center" />
+                            <TextBox Text="{Binding XYDefaultNormalSpeed}" Grid.Row="1" Grid.Column="2" Width="70" HorizontalAlignment="Center" />
+                            <TextBox Text="{Binding ZDefaultNormalSpeed}" Grid.Row="2" Grid.Column="2" Width="70" HorizontalAlignment="Center" />
+                            <TextBox Text="{Binding ExtruderDefaultNormalSpeed}" Grid.Row="3" Grid.Column="2" Width="70" HorizontalAlignment="Center" />
                         </Grid>
                     </GroupBox>
                 </StackPanel>
@@ -200,7 +194,7 @@
                             <Button Content="Test Fire" Width="90" Grid.Row="1" Grid.Column="0" HorizontalAlignment="Left"/>
                             <StackPanel Orientation="Horizontal" Grid.Row="1" Grid.Column="1" VerticalAlignment="Center">
                                 <TextBox  Margin="3,5,5,3" Grid.Row="0" Grid.Column="1" Text="{Binding LaserDuration,Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Delay=1000}" Width="80"></TextBox>
-                                <Label FontSize="14" Width="70">msec</Label>
+                                <Label Content="msec" FontSize="14" Width="70" VerticalAlignment="Center"/>
                             </StackPanel>
                             <Slider Grid.Row="3" Grid.ColumnSpan="2" Margin="3,15,5,3" Grid.Column="0" Minimum="0" Maximum="1000" 
                                 TickFrequency="1"  Style="{StaticResource MaterialDesignDiscreteSlider}"  

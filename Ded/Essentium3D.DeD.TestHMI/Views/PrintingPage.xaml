@@ -15,7 +15,7 @@
             <RowDefinition/>
         </Grid.RowDefinitions>
         <DockPanel Grid.Row="0">
-            <Label Content="{Binding PrinterStateStr}" FontSize="48" />
+            <Label Content="{Binding PrinterStateStr}" FontSize="40" />
             <materialDesign:PackIcon Width="48" Height="48" Margin="0,10,10,0" HorizontalAlignment="Right"  Kind="Printer3dNozzle" />
         </DockPanel>
         <StackPanel Orientation="Horizontal" Grid.Row="1" Margin="0,0,0,0">
