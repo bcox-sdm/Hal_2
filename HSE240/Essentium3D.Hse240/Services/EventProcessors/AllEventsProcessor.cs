@@ -17,6 +17,8 @@ using System.Linq;
 using Essentium3D.Internal.Domain.Error;
 using System.Threading.Tasks;
 using Essentium3D.Internal.Domain.Interfaces.Service;
+using CommonNet6.Models.Monitoring;
+using Essentium3D.Hse.Enumerations;
 
 namespace Essentium3D.Hse240.Services.EventProcessors
 {
@@ -60,30 +62,180 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
             int prevState = (int)_stateMachine.State;
 
-            // Create snapshot an measure execution time
-            var snapshot = _controller.GetSnapshot();
 
-            snapshot.AddRange(new List<CommonNet6.Models.Monitoring.ReportItem>(){
-                new CommonNet6.Models.Monitoring.ReportItem()
+            var snapshotMsg = new HseEventArgs()
+            {
+                ErrorCode = (int)HseEvents.SOFTWARE_ERROR,
+                Model = ModelNames.SafetyMonitor,
+                Severity = ErrorSeverity.Information
+            };
+            var snapshot = new List<ReportItem>();
+            try
+            {
+                // Create snapshot an measure execution time
+                snapshot = _controller.GetSnapshot();
+            }
+            catch (Exception ex)
+            {
+                snapshotMsg.Message = $"Error Getting Snapshot from Controller, \n{ex.Message}";
+                CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, snapshotMsg));
+            }
+
+            _controller.AbortAll();
+            _controller.DisableAll();
+            _controller.TopoEnable = TopoState.Disabled;
+            _controller.StopDataLogging();
+            _cancellationTokenSource.GetValidToken().Cancel();
+
+            // Add peripherals ReportItems
+            #region Peripherals Snapshot
+            var snapshotItems = new List<ReportItem>();
+            // TODO: MISSING TO IMPLEMENT GetCNCStopReason
+            //allErrorItems.Add(new ReportItem()
+            //{
+            //    Name = "CNCA_StopReason",
+            //    Value = (int)GetCNCStopReason(CNCModule.CNCA)
+            //});
+
+            #region IOBoard
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "SafetyBoard",
+                Value = (int)_controller.SafetyStatus,
+            });
+
+            var tempsStatus = _controller.IOBoardHeaterStatus;
+
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "BedTemp",
+                Value = (int)tempsStatus.BedInTemperature
+            });
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "Chamber1",
+                Value = (int)tempsStatus.BedOutTemperature
+            });
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "Chamber2",
+                Value = (int)tempsStatus.IR1Temperature
+            });
+            snapshotItems.Add(new ReportItem()
+            {
+                Name = "Chamber3",
+                Value = (int)tempsStatus.IR2Temperature
+            });
+            #endregion
+
+            if (_controller is Hse240.Models.Hse240)
+            {
+                var hse240 = _controller as Hse240.Models.Hse240;
+                var SmartFeeder = hse240.SmartFeeder;
+
+                snapshotItems.Add(new ReportItem()
+                {
+                    Name = "Canister_T0_A_State",
+                    Value = (int)SmartFeeder.GetState(0)
+                });
+
+
+                snapshotItems.Add(new ReportItem()
+                {
+                    Name = "Canister_T0_B_State",
+                    Value = (int)SmartFeeder.GetState(1)
+                });
+
+
+                snapshotItems.Add(new ReportItem()
+                {
+                    Name = "Canister_T1_A_State",
+                    Value = (int)SmartFeeder.GetState(2)
+                });
+
+
+                snapshotItems.Add(new ReportItem()
+                {
+                    Name = "Canister_T1_B_State",
+                    Value = (int)SmartFeeder.GetState(3)
+                });
+
+
+                snapshotItems.Add(new ReportItem()
+                {
+                    Name = "Headswitch_T0",
+                    Value = SmartFeeder.GetHeadSwitch(0) ? 1 : 0
+                });
+
+
+                snapshotItems.Add(new ReportItem()
+                {
+                    Name = "Headswitch_T1",
+                    Value = SmartFeeder.GetHeadSwitch(2) ? 1 : 0
+                });
+
+                snapshotItems.Add(new ReportItem()
+                {
+                    Name = "Canister_PreloadSwitch_T0_A",
+                    Value = SmartFeeder.GetPreloadSensor(0) ? 1 : 0
+                });
+
+
+                snapshotItems.Add(new ReportItem()
+                {
+                    Name = "Canister_PreloadSwitch_T0_B",
+                    Value = SmartFeeder.GetPreloadSensor(1) ? 1 : 0
+                });
+
+
+                snapshotItems.Add(new ReportItem()
+                {
+                    Name = "Canister_PreloadSwitch_T1_A",
+                    Value = SmartFeeder.GetPreloadSensor(2) ? 1 : 0
+                });
+
+
+                snapshotItems.Add(new ReportItem()
+                {
+                    Name = "Canister_PreloadSwitch_T1_B",
+                    Value = SmartFeeder.GetPreloadSensor(3) ? 1 : 0
+                });
+
+                snapshotItems.Add(new ReportItem()
+                {
+                    Name = "VacuumBed_Enable",
+                    Value = hse240.VacuumBedDevice.Enable ? 1 : 0
+                });
+
+                snapshotItems.Add(new ReportItem()
+                {
+                    Name = "Vacuum_DutyCycle",
+                    Value = (int)Math.Round(hse240.VacuumBedDevice.DutyCycle, 0)
+                });
+            }
+
+            snapshot.AddRange(snapshotItems);
+
+            // Add peripherals ReportItems
+            snapshot.AddRange(new List<ReportItem>(){
+                new ReportItem()
                     {
                         Name = "CriticalEventCode",
                         Value = (int)args.ErrorCode
                     },
-                new CommonNet6.Models.Monitoring.ReportItem()
+                new ReportItem()
                     {
                         Name = "CriticalEventModel",
                         Value = (int)args.Model
                     },
-                new CommonNet6.Models.Monitoring.ReportItem()
+                new ReportItem()
                     {
                         Name = "LastState",
                         Value = prevState
                     },
             });
 
-            _controller.AbortAll();
-            _controller.DisableAll();
-            _cancellationTokenSource.GetValidToken().Cancel();
+            #endregion
 
             int CanisterIndex = 0;
             for (CanisterIndex = 0; CanisterIndex < 4; CanisterIndex++)
@@ -124,7 +276,26 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, args));
 
             //TODO: Report snapshot to DataBase for showing information
-            _controller.LogSnapshot(snapshot);
+            try
+            {
+                if (snapshot.Count > 0)
+                {
+                    _controller.LogSnapshot(snapshot);
+                    snapshotMsg.Message = $"Snapshot Created succesfully";
+                    snapshotMsg.ErrorCode = (int)HseEvents.NO_EVENT;
+                    CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, snapshotMsg));
+                }
+                else
+                {
+                    snapshotMsg.Message = $"No Items on Snapshot";
+                    CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, snapshotMsg));
+                }
+            }
+            catch (Exception ex)
+            {
+                snapshotMsg.Message = $"Error Logging Snapshot\n {ex.Message}";
+                CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, snapshotMsg));
+            }
         }
 
         public void ClearLatchedErrors(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)

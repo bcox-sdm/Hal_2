@@ -8,6 +8,7 @@ using Essentium3D.Hardware.Interfaces;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Hse.Interfaces.Peripherals;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Monitors;
 using Essentium3D.Hse.Settings.Peripherals;
 using Essentium3D.Hse240.Data;
 using Essentium3D.Hse240.Interfaces;
@@ -30,6 +31,7 @@ using System.Net.NetworkInformation;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Timers;
+using static NetMQ.NetMQSelector;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -194,9 +196,6 @@ namespace Essentium3D.Hse240.Models
         /// <returns></returns>
         public override List<ReportItem> GetSnapshot()
         {
-            // Create snapshot an measure execution time
-            Stopwatch stopwatch = new Stopwatch();
-            stopwatch.Start();
             // Initialize
             var snapshotItems = new List<ReportItem>();
 
@@ -204,151 +203,25 @@ namespace Essentium3D.Hse240.Models
             var agitoSnapshotItems = base.GetSnapshot();
             snapshotItems.AddRange(agitoSnapshotItems);
 
-            // TODO: Get Abort Event on Service layer instead of this layer
-            //allErrorItems.Add(new ReportItem()
-            //{
-            //    Name = "HAL_Event",
-            //    Value = (int)HAL_EventHandler.Events,
-            //});
 
-            // TODO: MISSING TO IMPLEMENT GetCNCStopReason
-            //allErrorItems.Add(new ReportItem()
-            //{
-            //    Name = "CNCA_StopReason",
-            //    Value = (int)GetCNCStopReason(CNCModule.CNCA)
-            //});
-
-            #region IOBoard
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "SafetyBoard",
-                Value = (int)SafetyStatus,
-            });
-
-            var tempsStatus = IOBoardHeaterStatus;
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "BedTemp",
-                Value = (int)tempsStatus.BedInTemperature
-            });
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Chamber1",
-                Value = (int)tempsStatus.BedOutTemperature
-            });
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Chamber2",
-                Value = (int)tempsStatus.IR1Temperature
-            });
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Chamber3",
-                Value = (int)tempsStatus.IR2Temperature
-            });
-            #endregion
-
-            #region Canister States
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Canister_T0_A_State",
-                Value = (int)SmartFeeder.GetState(0)
-            });
-
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Canister_T0_B_State",
-                Value = (int)SmartFeeder.GetState(1)
-            });
-
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Canister_T1_A_State",
-                Value = (int)SmartFeeder.GetState(2)
-            });
-
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Canister_T1_B_State",
-                Value = (int)SmartFeeder.GetState(3)
-            });
-
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Headswitch_T0",
-                Value = SmartFeeder.GetHeadSwitch(0) ? 1 : 0
-            }) ;
-
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Headswitch_T1",
-                Value = SmartFeeder.GetHeadSwitch(2) ? 1 : 0
-            });
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Canister_PreloadSwitch_T0_A",
-                Value = SmartFeeder.GetPreloadSensor(0) ? 1 : 0
-            });
-
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Canister_PreloadSwitch_T0_B",
-                Value = SmartFeeder.GetPreloadSensor(1) ? 1 : 0
-            });
-
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Canister_PreloadSwitch_T1_A",
-                Value = SmartFeeder.GetPreloadSensor(2) ? 1 : 0
-            });
-
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Canister_PreloadSwitch_T1_B",
-                Value = SmartFeeder.GetPreloadSensor(3) ? 1 : 0
-            });
-
-
-
-            #endregion
-
-            #region VacuumBed
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "VacuumBed_Enable",
-                Value = _vacuumBed.Enable ? 1 : 0
-            });
-
-            snapshotItems.Add(new ReportItem()
-            {
-                Name = "Vacuum_DutyCycle",
-                Value = (int)Math.Round(_vacuumBed.DutyCycle,0)
-            });
-
-            #endregion
-
-
-            stopwatch.Stop();
-            TimeSpan ts = stopwatch.Elapsed;
-            var elapsedTimeInMilliseconds = (int)ts.TotalMilliseconds;
-
-            snapshotItems.Add(new ReportItem()
-                {
-                    Name = "ReportExecutionTime",
-                    Value = elapsedTimeInMilliseconds
+            snapshotItems.AddRange(new List<ReportItem>(){
+                new ReportItem() {Name = "IsHVEnabled"         ,Value = IsHVEnabled         ? 1:0},
+                new ReportItem() {Name = "IsCommutated"        ,Value = IsCommutated        ? 1:0},
+                new ReportItem() {Name = "IsHomed"             ,Value = IsHomed             ? 1:0},
+                new ReportItem() {Name = "IsPrintDisconnected" ,Value = IsPrintDisconnected ? 1:0},
+                new ReportItem() {Name = "IsControlConfigured" ,Value = IsControlConfigured ? 1:0},
+                new ReportItem() {Name = "IsCalibrated"        ,Value = IsCalibrated        ? 1:0},
+                new ReportItem() {Name = "IsPreHeated"         ,Value = IsPreHeated         ? 1:0},
+                new ReportItem() {Name = "IsPrintAborted"      ,Value = IsPrintAborted      ? 1:0},
+                new ReportItem() {Name = "IsPrintDone"         ,Value = IsPrintDone         ? 1:0},
+                //new ReportItem() {Name = "IsPowerFail"         ,Value = IsPowerFail         ? 1:0},
+                new ReportItem() {Name = "IsNozzlesOk"         ,Value = IsNozzlesOk         ? 1:0},
+                new ReportItem() {Name = "IsMaterialOk"        ,Value = IsMaterialOk        ? 1:0},
+                new ReportItem() {Name = "IsBedOk"             ,Value = IsBedOk             ? 1:0}
                 }
             );
+
+
             // Return all errors
             return snapshotItems;
         }
@@ -1267,7 +1140,7 @@ namespace Essentium3D.Hse240.Models
                 throw new Exception("Vacuum Bed Parameters loading error", ex);
             }
 
-            _vacuumBed.Frequency = config.Frequency;
+            VacuumBedDevice.Frequency = config.Frequency;
 
             // Configure parameters for vacuum pressure reading 
             PressureSensor.Gain = VacuumBedPWMSettings.Gain;
@@ -1276,24 +1149,24 @@ namespace Essentium3D.Hse240.Models
 
         public VacuumBedPWMSettings VacuumBedPWMSettings { get; internal set; }
 
-        PwmFan5 _vacuumBed => HardwareDevices.Single<PwmFan5>();
+        public PwmFan5 VacuumBedDevice => HardwareDevices.Single<PwmFan5>();
         public void VacuumBedSetDutyCycle(double dutyCycle)
         {
             if (!InterfaceBoard.IsConnected())
                 return;
 
-            _vacuumBed.DutyCycle = dutyCycle;
+            VacuumBedDevice.DutyCycle = dutyCycle;
         }
-        public double VacuumBedGetDutyCycle() => _vacuumBed.DutyCycle;
+        public double VacuumBedGetDutyCycle() => VacuumBedDevice.DutyCycle;
         public void VacuumBedSetEnable(bool enable)
         {
 
             if (!InterfaceBoard.IsConnected())
                 return;
 
-            _vacuumBed.Enable = enable;
+            VacuumBedDevice.Enable = enable;
         }
-        public bool VacuumBedGetEnable() => _vacuumBed.Enable;
+        public bool VacuumBedGetEnable() => VacuumBedDevice.Enable;
 
         #endregion VacuumBed
 

@@ -424,7 +424,7 @@ namespace Essentium3D.Hse.Models
             var messengerList = new List<IStatusItem<int>>();
             foreach (var msg in _messengers)
             {
-                messengerList.Add(new AgitoStatusItem<int>(msg, "AProgStatAll", x => x));
+                messengerList.Add(new AgitoStatusItem<int>(msg, "AProgStatAll", x => x) { Name = "IsUserProgramsOk"}) ;
             }
 
             _agitoSnapshotItems.AddRange(messengerList);
@@ -440,18 +440,29 @@ namespace Essentium3D.Hse.Models
             AgitoDigitalInput hozzleSafety_T0 = ToolHeads[0].HozzleSafetyStatus as AgitoDigitalInput;
             var singleHeadList = new List<IStatusItem<int>>()
             {
-               new AgitoStatusItem<int>(ToolHeads[0].X as Axis, "ConFlt", x => x),
-               new AgitoStatusItem<int>(ToolHeads[0].Y as Axis, "ConFlt", x => x),
-               new AgitoStatusItem<int>(ToolHeads[0].Z as Axis, "ConFlt", x => x),
-               new AgitoStatusItem<int>(ToolHeads[0].Extruder as Axis, "ConFlt", x => x),
-               new AgitoStatusItem<int>(ToolHeads[0].Heater as Axis, "ConFlt", x => x),
+               new AgitoStatusItem<int>(ToolHeads[0].X as Axis, "ConFlt", x => x)           {Name = "X_ConFlt" },
+               new AgitoStatusItem<int>(ToolHeads[0].Y as Axis, "ConFlt", x => x)           {Name = "Y_ConFlt" },
+               new AgitoStatusItem<int>(ToolHeads[0].Z as Axis, "ConFlt", x => x)           {Name = "Z_ConFlt" },
+               new AgitoStatusItem<int>(ToolHeads[0].Extruder as Axis, "ConFlt", x => x)    {Name = "E_ConFlt" },
+               new AgitoStatusItem<int>(ToolHeads[0].Heater as Axis, "ConFlt", x => x)      {Name = "H0_ConFlt" },
 
 
-                new AgitoStatusItem<int>(ToolHeads[0].X as Axis, "HWProtectBits", x => x),
-                new AgitoStatusItem<int>(ToolHeads[0].Y as Axis, "HWProtectBits", x => x),
-                new AgitoStatusItem<int>(ToolHeads[0].Z as Axis, "HWProtectBits", x => x),
-                new AgitoStatusItem<int>(ToolHeads[0].Extruder as Axis, "HWProtectBits", x => x),
-                new AgitoStatusItem<int>(ToolHeads[0].Heater as Axis, "HWProtectBits", x => x),
+               new AgitoStatusItem<int>(ToolHeads[0].X as Axis, "PosRef", x => x)           {Name = "X_PosRef" },
+               new AgitoStatusItem<int>(ToolHeads[0].Y as Axis, "PosRef", x => x)           {Name = "Y_PosRef" },
+               new AgitoStatusItem<int>(ToolHeads[0].Z as Axis, "PosRef", x => x)           {Name = "Z_PosRef" },
+               new AgitoStatusItem<int>(ToolHeads[0].Extruder as Axis, "PosRef", x => x)    {Name = "E_PosRef" },
+
+               new AgitoStatusItem<int>(ToolHeads[0].X as Axis, "Pos", x => x)           {Name = "X_Pos" },
+               new AgitoStatusItem<int>(ToolHeads[0].Y as Axis, "Pos", x => x)           {Name = "Y_Pos" },
+               new AgitoStatusItem<int>(ToolHeads[0].Z as Axis, "Pos", x => x)           {Name = "Z_Pos" },
+               new AgitoStatusItem<int>(ToolHeads[0].Extruder as Axis, "Pos", x => x)    {Name = "E_Pos" },
+
+
+                new AgitoStatusItem<int>(ToolHeads[0].X as Axis, "HWProtectBits", x => x)           {Name = "X_HWProtectBits" },
+                new AgitoStatusItem<int>(ToolHeads[0].Y as Axis, "HWProtectBits", x => x)           {Name = "Y_HWProtectBits" },
+                new AgitoStatusItem<int>(ToolHeads[0].Z as Axis, "HWProtectBits", x => x)           {Name = "Z_HWProtectBits" },
+                new AgitoStatusItem<int>(ToolHeads[0].Extruder as Axis, "HWProtectBits", x => x)    {Name = "E_HWProtectBits" },
+                new AgitoStatusItem<int>(ToolHeads[0].Heater as Axis, "HWProtectBits", x => x)      {Name = "H0_HWProtectBits" },
 
 
                 new AgitoStatusItem<int>(hozzleSafety_T0.IOSource, "DInPort", x => (x & (1 << hozzleSafety_T0.InputNum - 1)) != 0 ? 1 : 0)
@@ -459,22 +470,22 @@ namespace Essentium3D.Hse.Models
                     Name = "H0_SafetyRelay"
                 },
 
-                new AgitoStatusItem<int>(ToolHeads[0].X as Axis, "StatReg", x => x),
-                new AgitoStatusItem<int>(ToolHeads[0].Y as Axis, "StatReg", x => x),
-                new AgitoStatusItem<int>(ToolHeads[0].Z as Axis, "StatReg", x => x),
-                new AgitoStatusItem<int>(ToolHeads[0].Extruder as Axis, "StatReg", x => x),
-                new AgitoStatusItem<int>(ToolHeads[0].Heater as Axis, "StatReg", x => x),
+                new AgitoStatusItem<int>(ToolHeads[0].X as Axis, "StatReg", x => x)         {Name = "X_StatReg" },
+                new AgitoStatusItem<int>(ToolHeads[0].Y as Axis, "StatReg", x => x)         {Name = "Y_StatReg" },
+                new AgitoStatusItem<int>(ToolHeads[0].Z as Axis, "StatReg", x => x)         {Name = "Z_StatReg" },
+                new AgitoStatusItem<int>(ToolHeads[0].Extruder as Axis, "StatReg", x => x)  {Name = "E_StatReg" },
+                new AgitoStatusItem<int>(ToolHeads[0].Heater as Axis, "StatReg", x => x)    {Name = "H0_StatReg" },
 
-                new AgitoStatusItem<int>(ToolHeads[0].X as Axis, "CIStatus[1]", x => x),
-                new AgitoStatusItem<int>(ToolHeads[0].Y as Axis, "CIStatus[1]", x => x),
-                new AgitoStatusItem<int>(ToolHeads[0].Z as Axis, "CIStatus[1]", x => x),
-                new AgitoStatusItem<int>(ToolHeads[0].Extruder as Axis, "CIStatus[1]", x => x),
-                new AgitoStatusItem<int>(ToolHeads[0].Heater as Axis, "CIStatus[1]", x => x),
+                new AgitoStatusItem<int>(ToolHeads[0].X as Axis, "CIStatus[1]", x => x)         {Name = "X_CIStatus[1]" },
+                new AgitoStatusItem<int>(ToolHeads[0].Y as Axis, "CIStatus[1]", x => x)         {Name = "Y_CIStatus[1]" },
+                new AgitoStatusItem<int>(ToolHeads[0].Z as Axis, "CIStatus[1]", x => x)         {Name = "Z_CIStatus[1]" },
+                new AgitoStatusItem<int>(ToolHeads[0].Extruder as Axis, "CIStatus[1]", x => x)  {Name = "E_CIStatus[1]" },
+                new AgitoStatusItem<int>(ToolHeads[0].Heater as Axis, "CIStatus[1]", x => x)    {Name = "H0_CIStatus[1]" },
 
-                new AgitoStatusItem<int>(ToolHeads[0].X as Axis, "MotionReason", x => x),
-                new AgitoStatusItem<int>(ToolHeads[0].Y as Axis, "MotionReason", x => x),
-                new AgitoStatusItem<int>(ToolHeads[0].Z as Axis, "MotionReason", x => x),
-                new AgitoStatusItem<int>(ToolHeads[0].Extruder as Axis, "MotionReason", x => x),
+                new AgitoStatusItem<int>(ToolHeads[0].X as Axis, "MotionReason", x => x)        {Name = "X_MotionReason" },
+                new AgitoStatusItem<int>(ToolHeads[0].Y as Axis, "MotionReason", x => x)        {Name = "Y_MotionReason" },
+                new AgitoStatusItem<int>(ToolHeads[0].Z as Axis, "MotionReason", x => x)        {Name = "Z_MotionReason" },
+                new AgitoStatusItem<int>(ToolHeads[0].Extruder as Axis, "MotionReason", x => x) {Name = "E_MotionReason" },
 
                 new AgitoStatusItem<int>(Messenger101, (T0.Heater as AgitoHeater).Reg_Temperature.ToString(), x => x ){ Name = "H0_Temperature"},
                 new AgitoStatusItem<int>(Messenger101, (T0.Heater as AgitoHeater).Reg_TemperatureReference.ToString(), x => x ){ Name = "H0_Setpoint"},
