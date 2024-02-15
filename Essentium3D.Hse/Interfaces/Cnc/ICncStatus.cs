@@ -1,4 +1,5 @@
-﻿using Essentium3D.Hse.Interfaces.Monitors;
+﻿using CommonNet6.Interfaces;
+using Essentium3D.Hse.Interfaces.Monitors;
 
 namespace Essentium3D.Hse.Interfaces.Cnc
 {

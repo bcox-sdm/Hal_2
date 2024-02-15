@@ -12,6 +12,6 @@
         public bool isRoot { get; set; }
         public bool isFolder { get; set; }
 
-
+        public int SpecialType { get; set; }
     }
 }

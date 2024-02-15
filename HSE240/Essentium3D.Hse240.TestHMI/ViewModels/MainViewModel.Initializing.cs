@@ -313,6 +313,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private async Task ProcessRpcExceptionsGlobal(RpcException ex)
         {
+            if (ex.Message.Contains("System.Threading.Tasks.TaskCanceledException") || ex.Message.Contains("System.Threading.CancellationToken")) {
+                return;
+            }
             var essentiumCode = ex.Trailers.Where(d => d.Key == "EssentiumCode").Select(D => int.Parse(D.Value)).FirstOrDefault();
             switch (essentiumCode)
             {

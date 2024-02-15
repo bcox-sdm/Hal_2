@@ -3,10 +3,11 @@ using Common.GatedEvents;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Models;
 using System.Collections.Generic;
-using Essentium3D.Hse.Interfaces.Monitors;
 using Essentium3D.Hse.Models.Monitors;
 using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse.Interfaces.ToolHeads;
+using CommonNet6.Interfaces;
+using Essentium3D.Hse.Interfaces.Monitors;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -35,7 +36,7 @@ namespace Essentium3D.Hse240.Models
 
         public List<IStatusItem> CreateStatusList()
         {
-            List<IStatusItem> statusItems = base.CreateStatusList();
+            _statusItems = base.CreateStatusList();
 
             ActiveToolhead = new AgitoStatusItem<int>((_toolHead1.Extruder as AgitoExtruder).Messenger, _registers240.Controller101.ACTIVE_TOOL_HEAD, x => x, x=> new TaskEvent<IntArgs>(_toolHead1, CommonEvents.ActiveToolhead, new IntArgs() { I = x}));
             PositionE = new AgitoStatusItem<double>(_toolHead.Extruder as AgitoExtruder, "Pos", x => _toolHead.Extruder.ConvertToUserUnits(x), x => new TaskEvent<IntDoubleArgs>(_toolHead, CommonEvents.ExtruderPosition, new IntDoubleArgs() { I = ActiveToolhead.Value, D = x }));
@@ -47,17 +48,17 @@ namespace Essentium3D.Hse240.Models
             H1Current = new AgitoStatusItem<double>(_toolHead1.Heater as AgitoHeater, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER, 
                                                     x => new TaskEvent<IntDoubleArgs>(_toolHead1, CommonEvents.Current, new IntDoubleArgs() { I = (int)AxisID.H1, D = x }));
             
-            statusItems.Add(H1Temperature);
-            statusItems.Add(H1TargetTemperature);
-            statusItems.Add(H1Enable);
-            statusItems.Add(H1Current);
-            statusItems.Add(TouchSensor1);
-            statusItems.Add(ActiveToolhead);
-            if(statusItems.Contains(PositionE))
-                statusItems.Remove(PositionE);
-            statusItems.Add(PositionE);
+            _statusItems.Add(H1Temperature);
+            _statusItems.Add(H1TargetTemperature);
+            _statusItems.Add(H1Enable);
+            _statusItems.Add(H1Current);
+            _statusItems.Add(TouchSensor1);
+            _statusItems.Add(ActiveToolhead);
+            if(_statusItems.Contains(PositionE))
+                _statusItems.Remove(PositionE);
+            _statusItems.Add(PositionE);
 
-            return statusItems;
+            return _statusItems;
         }
     }
 }

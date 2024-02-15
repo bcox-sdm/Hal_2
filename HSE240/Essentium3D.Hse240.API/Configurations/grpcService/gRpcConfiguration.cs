@@ -27,6 +27,8 @@ namespace Essentium3D.Hse240.API.Configurations.grpcService
             app.MapGrpcService<RecoveryService>().RequireCors(OP => OP.AllAccessEnableLocalHost());
             app.MapGrpcService<FileManagerService>().RequireCors(OP => OP.AllAccessEnableLocalHost());
             app.MapGrpcService<AdvanceService>().RequireCors(OP => OP.AllAccessEnableLocalHost());
+            app.MapGrpcService<SnapShotService>().RequireCors(OP => OP.AllAccessEnableLocalHost());
+            app.MapGrpcService<FileMetaDataService>().RequireCors(OP => OP.AllAccessEnableLocalHost());
             app.MapGet("/", () => "Service Ok");
         }
     }

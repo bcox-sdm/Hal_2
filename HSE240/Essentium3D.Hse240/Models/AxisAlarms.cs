@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.Diagnostics.Eventing.Reader;
 using Essentium3D.Hse.Interfaces.Monitors;
 using CommonNet6.Settings;
+using CommonNet6.Interfaces;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -31,7 +32,7 @@ namespace Essentium3D.Hse240.Models
                                                        AxisErrorCodes.PHASE_OVER_CURRENT | AxisErrorCodes.VELOCITY_ERROR;
         protected AxisErrorCodes _noncriticalAxisErrors => ~AxisErrorCodes.NO_ERROR & ~_criticalAxisErrors;
 
-        protected AxisErrorCodes Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(FaultStatus.Value) | 
+        public AxisErrorCodes Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(FaultStatus.Value) | 
                                            AgitoErrorMapper.StatRegToHSEAxisErrors(StatReg.Value) | 
                                            AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1.Value);
 

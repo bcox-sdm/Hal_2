@@ -6,5 +6,6 @@ namespace Essentium3D.Hse.Interfaces.Monitors
     {
         Messenger Messenger { get; }
         string Message { get; }
+        int RawValue { get; }
     }
 }

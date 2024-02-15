@@ -1,5 +1,6 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
+using CommonNet6.Models.Monitoring;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
@@ -7,6 +8,7 @@ using Essentium3D.Hardware.Interfaces;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Hse.Interfaces.Peripherals;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Monitors;
 using Essentium3D.Hse.Settings.Peripherals;
 using Essentium3D.Hse240.Data;
 using Essentium3D.Hse240.Interfaces;
@@ -23,11 +25,13 @@ using Essentium3D.Support.Models;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Linq;
 using System.Net.NetworkInformation;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Timers;
+using static NetMQ.NetMQSelector;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -121,7 +125,7 @@ namespace Essentium3D.Hse240.Models
 
             // Configure vacuum bed pressure sensor
             VacuumBedPWMSettings = VacuumBedPWMSettings.Load($"{_featuresPath}{FileNames.VACUUM_BED_PARAMS}").Save();
-            PressureSensor = new AnalogInput(X0, 1);
+            PressureSensor = new AgitoAnalogInput(X0, 1); //TODO change to config files (PortId = A, Channel = 1) 
 
             // This peripheal is using MonitorClientBase architecture
             // This is useful to create monitors for different devices with different monitoring rates
@@ -184,6 +188,42 @@ namespace Essentium3D.Hse240.Models
                     _statusMonitor.agitoStatusItems.Add(requestSetParams.SetpointMonitor);
                 }
             }
+        }
+
+        /// <summary>
+        /// Returns control system error status items and peripherals status items
+        /// </summary>
+        /// <returns></returns>
+        public override List<ReportItem> GetSnapshot()
+        {
+            // Initialize
+            var snapshotItems = new List<ReportItem>();
+
+            // Get control system error items
+            var agitoSnapshotItems = base.GetSnapshot();
+            snapshotItems.AddRange(agitoSnapshotItems);
+
+
+            snapshotItems.AddRange(new List<ReportItem>(){
+                new ReportItem() {Name = "IsHVEnabled"         ,Value = IsHVEnabled         ? 1:0},
+                new ReportItem() {Name = "IsCommutated"        ,Value = IsCommutated        ? 1:0},
+                new ReportItem() {Name = "IsHomed"             ,Value = IsHomed             ? 1:0},
+                new ReportItem() {Name = "IsPrintDisconnected" ,Value = IsPrintDisconnected ? 1:0},
+                new ReportItem() {Name = "IsControlConfigured" ,Value = IsControlConfigured ? 1:0},
+                new ReportItem() {Name = "IsCalibrated"        ,Value = IsCalibrated        ? 1:0},
+                new ReportItem() {Name = "IsPreHeated"         ,Value = IsPreHeated         ? 1:0},
+                new ReportItem() {Name = "IsPrintAborted"      ,Value = IsPrintAborted      ? 1:0},
+                new ReportItem() {Name = "IsPrintDone"         ,Value = IsPrintDone         ? 1:0},
+                //new ReportItem() {Name = "IsPowerFail"         ,Value = IsPowerFail         ? 1:0},
+                new ReportItem() {Name = "IsNozzlesOk"         ,Value = IsNozzlesOk         ? 1:0},
+                new ReportItem() {Name = "IsMaterialOk"        ,Value = IsMaterialOk        ? 1:0},
+                new ReportItem() {Name = "IsBedOk"             ,Value = IsBedOk             ? 1:0}
+                }
+            );
+
+
+            // Return all errors
+            return snapshotItems;
         }
 
         #region Interface Boards / PWM Board
@@ -509,7 +549,7 @@ namespace Essentium3D.Hse240.Models
                                            $"Filament Runout on Canister {canister}"));
         }
 
-        public override bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length)
+        public override bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length, CancellationToken canToken)
         {
             int i = 0;
             Logger.WriteInfo($"Unload T{toolheadId}, {tempRef}, {speed}, {length}");
@@ -517,7 +557,7 @@ namespace Essentium3D.Hse240.Models
             int threashold = 5;
             var tokenSource2 = new CancellationTokenSource();
             CancellationToken ct = tokenSource2.Token;
-
+            using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(canToken, ct);
             this.EnableHeaterAndWaitTemperature(toolheadId, tempRef);
 
             Logger.WriteInfo("Starting Extruder Unload");
@@ -528,13 +568,16 @@ namespace Essentium3D.Hse240.Models
             {
                 while (ToolHeads[toolheadId].Extruder.IsInMotion)
                 {
-                    if (ct.IsCancellationRequested)
+                    if (linkedCts.IsCancellationRequested)
+                    {
+                        this.StopAll();
                         break;
+                    }
                     Task.Delay(500).Wait();
 
                 };
                 Logger.WriteError($"Extruder {toolheadId} motion ended: {(ToolHeads[toolheadId].Extruder as Axis).MotionReason}");
-            }, ct);
+            }, linkedCts.Token);
 
 
             if (!task.Wait(TimeSpan.FromMilliseconds(1500 * Math.Abs(length) / Math.Abs(speed))))
@@ -1097,7 +1140,7 @@ namespace Essentium3D.Hse240.Models
                 throw new Exception("Vacuum Bed Parameters loading error", ex);
             }
 
-            _vacuumBed.Frequency = config.Frequency;
+            VacuumBedDevice.Frequency = config.Frequency;
 
             // Configure parameters for vacuum pressure reading 
             PressureSensor.Gain = VacuumBedPWMSettings.Gain;
@@ -1106,24 +1149,24 @@ namespace Essentium3D.Hse240.Models
 
         public VacuumBedPWMSettings VacuumBedPWMSettings { get; internal set; }
 
-        PwmFan5 _vacuumBed => HardwareDevices.Single<PwmFan5>();
+        public PwmFan5 VacuumBedDevice => HardwareDevices.Single<PwmFan5>();
         public void VacuumBedSetDutyCycle(double dutyCycle)
         {
             if (!InterfaceBoard.IsConnected())
                 return;
 
-            _vacuumBed.DutyCycle = dutyCycle;
+            VacuumBedDevice.DutyCycle = dutyCycle;
         }
-        public double VacuumBedGetDutyCycle() => _vacuumBed.DutyCycle;
+        public double VacuumBedGetDutyCycle() => VacuumBedDevice.DutyCycle;
         public void VacuumBedSetEnable(bool enable)
         {
 
             if (!InterfaceBoard.IsConnected())
                 return;
 
-            _vacuumBed.Enable = enable;
+            VacuumBedDevice.Enable = enable;
         }
-        public bool VacuumBedGetEnable() => _vacuumBed.Enable;
+        public bool VacuumBedGetEnable() => VacuumBedDevice.Enable;
 
         #endregion VacuumBed
 

@@ -1,8 +1,11 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
+using CommonNet6.Interfaces;
+using CommonNet6.Models.Monitoring;
 using CommonNet6.Settings;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Interfaces.Monitors;
@@ -11,10 +14,13 @@ using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse.Models.Features;
 using Essentium3D.Internal.Domain.Enums;
+using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Models;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -35,6 +41,11 @@ namespace Essentium3D.Hse.Models
         private HseEventArgs _latchCriticalError;    //TODO: Check if still used
 
         protected List<Messenger> _messengers;
+
+        //Error Snapshot Variables
+        protected List<IStatusItem<int>> _agitoSnapshotItems = new List<IStatusItem<int>>();
+        internal List<List<IStatusItem<int>>> _messengersSnapshotList = new List<List<IStatusItem<int>>>();
+        internal List<string> _snapshotBulkMessage = new List<string>();
         #endregion
 
         #region Public
@@ -391,6 +402,70 @@ namespace Essentium3D.Hse.Models
         /// <param name="inCnc"></param>
         public abstract void SetZLimits(bool inCnc = false);
 
+
+        /// <summary>
+        /// Returns control system error items
+        /// </summary>
+        /// <returns></returns>
+        public virtual List<ReportItem> GetSnapshot()
+        {
+            // Send Bulk Message
+            string[] statuses = new string[_snapshotBulkMessage.Count];
+            Parallel.For(0, _messengers.Count, i =>
+            {
+                string response = _messengers[i].SendBulkMessage(_snapshotBulkMessage[i]);
+                string[] results = response.Split('>');
+                List<IStatusItem<int>> items = _messengersSnapshotList[i];
+                for (int j = 0; j < results.Length; j++)
+                {
+                    items[j].Update(int.Parse(results[j]));
+                }
+            }
+            );
+
+            var allErrorItems = new List<ReportItem>();
+            // Get Peripherals Errors
+            foreach (var item in _agitoSnapshotItems)
+            {
+                allErrorItems.Add(new ReportItem()
+                {
+                    Name = item.Name is null ? (item as AgitoStatusItem<int>).Messenger.IpAddress.Split('.')[3] + "_" + (item as AgitoStatusItem<int>).Message : item.Name,
+                    Value = item.Value
+                });
+            }
+
+
+            return allErrorItems;
+        }
+
+
+        public void LogSnapshot(List<ReportItem> errorSnapshot)
+        {
+            try
+            {
+                var fileName = $"{DateTime.Now.ToString("yyyy-MM-dd--HH-mm-ss")}_ErrorSignature";
+                string errorLog = $"{Common.FilePathCommon.ESSENTIUM_FOLDER}{Common.FilePathCommon.LOG_DATA_FOLDER}{fileName}.json";
+                File.WriteAllText(errorLog, JsonConvert.SerializeObject(errorSnapshot, Formatting.Indented));
+                List<string> headers = new List<string>();
+                List<int> values = new List<int>();
+                foreach (var error in errorSnapshot)
+                {
+                    headers.Add($"{error.Name}");
+                    values.Add(error.Value);
+                }
+                StringBuilder sb = new StringBuilder();
+                sb.AppendLine(String.Join(",", headers.ToArray()));
+                sb.AppendLine(String.Join(",", values.ToArray()));
+                string errorLogCsv = $"{Common.FilePathCommon.ESSENTIUM_FOLDER}{Common.FilePathCommon.LOG_DATA_FOLDER}{fileName}.csv";
+                File.WriteAllText(errorLogCsv, sb.ToString());
+
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteError($"Error On Error Signature Serialization:\n{ex}");
+            }
+        }
+
         #endregion
 
         #region AgitoProduct
@@ -454,6 +529,7 @@ namespace Essentium3D.Hse.Models
         }
         public abstract bool CommutateMainAxes();
         public abstract bool CommutateMainAxes(ComtMode comtMode);
+
         #endregion
 
         #region AgitoProduct.DataLogger 

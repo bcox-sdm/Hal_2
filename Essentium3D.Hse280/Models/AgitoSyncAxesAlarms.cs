@@ -5,7 +5,7 @@ using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse280.Interfaces;
 using System.Collections.Generic;
 using System.Linq;
-using Essentium3D.Hse.Interfaces.Monitors;
+using CommonNet6.Interfaces;
 
 namespace Essentium3D.Hse280.Models
 {

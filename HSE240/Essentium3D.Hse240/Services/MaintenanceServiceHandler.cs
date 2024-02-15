@@ -690,7 +690,7 @@ namespace Essentium3D.Hse240.Services
             {
                 hse.Park();
                 await LoadRoutine(Canister, canToken, true, false);
-                var UnloadStatus = await UnloadToolHeadByCanister(Canister);
+                var UnloadStatus = await UnloadToolHeadByCanister(Canister, canToken);
 
                 canisterID = UnloadStatus.Item1;
                 completeUnload = UnloadStatus.Item2;
@@ -714,7 +714,7 @@ namespace Essentium3D.Hse240.Services
 
         }
 
-        private async Task<Tuple<int, bool>> UnloadToolHeadByCanister(string Canister)
+        private async Task<Tuple<int, bool>> UnloadToolHeadByCanister(string Canister, CancellationToken canToken)
         {
 
             var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
@@ -729,6 +729,7 @@ namespace Essentium3D.Hse240.Services
 
 
             hse240.SwapToolhead(toolHeadID, SwapToolheadMode.PRINT_MODE);
+            canToken.ThrowIfCancellationRequested();
             var status = autoFilamentSwap.GetCanisterState(canisterID);
             var complete = true;
 
@@ -761,7 +762,7 @@ namespace Essentium3D.Hse240.Services
                 (_hseBase.ToolHeads[toolHeadID].Extruder as Acore.Axis).PeakCurrent = (int)(1000 * extruderPeakCurrent);
 
 
-                complete = hse.UnloadToolhead(toolHeadID, unloadTemp, unloadVelocity, UnloadLength);
+                complete = hse.UnloadToolhead(toolHeadID, unloadTemp, unloadVelocity, UnloadLength, canToken);
                 if (!complete)
                 {
                     throw new EssentiumHSE240Exception(70020);
@@ -1018,7 +1019,7 @@ namespace Essentium3D.Hse240.Services
             foreach (StorageU.Canister cn in toolHead.Canisters)
             {
                 canToken.ThrowIfCancellationRequested();
-                var result = await UnloadToolHeadByCanister(cn.NameIdentification);
+                var result = await UnloadToolHeadByCanister(cn.NameIdentification, canToken);
 
             }
 
@@ -1097,20 +1098,13 @@ namespace Essentium3D.Hse240.Services
             return "MaintenanceServiceHandler";
         }
 
-        public void StopCanisters(string Canister)
+        public void StopCanisters( )
         {
-            var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
-            var toolHead = printer.ToolHeads.Where(th => th.Canisters.Any(D => D.NameIdentification == Canister)).FirstOrDefault();
-            var canister = toolHead.Canisters.Where(cn => cn.NameIdentification == Canister).FirstOrDefault();
-
-            if (canister is null)
-            {
-                return; //canister not found
-            }
-
-            int canisterID = GetCanisterID(canister.Id);
             IFilamentFeeder autoFilamentSwap = (_hseBase as IFilamentFeeder);
-            autoFilamentSwap.CanisterStop(canisterID);
+            for (int i = 0; i < 4; i++)
+            {
+                autoFilamentSwap.CanisterStop(i);
+            }
             _cancellationTokenSource.GetValidToken().Cancel();
         }
 
