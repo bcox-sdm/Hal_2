@@ -100,7 +100,7 @@ namespace Essentium3D.XirisCameraLaserControl
                           $"{Registers.Controller101.MELT_POOL_DIAMETER90}={Args.FeritDiameter90:F0};" +
                           $"{Registers.Controller101.MELT_POOL_CENTROID_X}={Args.CentroidX:F0};" +
                           $"{Registers.Controller101.MELT_POOL_CENTROID_Y}={Args.CentroidY:F0};";
-                Logger.WriteDebug(msg);
+                // bdc Logger.WriteDebug($"BlobFound: {msg}");
                 Messenger101.SendBulkMessage(msg);
             }
         }
