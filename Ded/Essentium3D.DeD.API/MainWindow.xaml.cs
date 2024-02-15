@@ -14,6 +14,7 @@ using System.IO;
 using System.Threading;
 using DeD.Model_Toolhead;
 using DeD.Model_BuildControl;
+using DeD.Model_Laser_Nuburo;
 using Device_Controller_Agito.Events;
 
 namespace Essentium3D.DeD.API
@@ -33,6 +34,7 @@ namespace Essentium3D.DeD.API
         private ControllerAgito Controller;
         private Toolhead Toolhead;
         private BuildControl BuildControl;
+        private AgitoNuburoLaser Laser;
 
         public MainWindow()
         {
@@ -69,6 +71,7 @@ namespace Essentium3D.DeD.API
                 Controller = new ControllerAgito("Controller101", $"{_configFilePath}Controller101.json");
                 Toolhead = new Toolhead("Toolhead", $"{_configFilePath}Toolhead.json");
                 BuildControl = new BuildControl("BuildControl", $"{_configFilePath}BuildControl.json");
+                Laser = new AgitoNuburoLaser("Laser", $"{_configFilePath}AgitoNuburoLaser.json");
 
                 MachineMaker.DoSoftInit();
 
