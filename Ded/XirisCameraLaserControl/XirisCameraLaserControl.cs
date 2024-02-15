@@ -65,6 +65,9 @@ namespace Essentium3D.XirisCameraLaserControl
             Messenger101 = new Messenger(configuration);
             Messenger101.MessageMode = Agito.Domain.SyncMode.SYNC;
             Messenger101.Connect();
+
+            Messenger101.SetRegister<bool>(Registers.Controller101.VIDEO_RECORDING_ON, false);
+                                                                    // Reset to recording off at startup in case on
         }
 
         private double DesiredArea;
