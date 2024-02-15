@@ -51,7 +51,7 @@ namespace Essentium3D.Hse.Models.Gcode
             _gnodeFactory = new GnodeFactory(); //Similar to a GnodeFactory 
             _gnodeFactory.InitializeMachineState();
             //TODO: Need to find a way to initialize specific parameters of the machine state
-            foreach (HseToolheadBase th in toolheads)
+            foreach (var th in toolheads)
             {
                 _gnodeFactory.CreateGnode($"T{th.ID}");
                 _gnodeFactory.CreateGnode($"M205 X{(th.X as AgitoMainAxis).JumpVelocity} Y{(th.Y as AgitoMainAxis).JumpVelocity} Z{(th.Z as AgitoMainAxis).JumpVelocity}");

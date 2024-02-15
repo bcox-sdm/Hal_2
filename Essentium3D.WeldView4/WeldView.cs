@@ -14,6 +14,10 @@ using XirisWeldSDK.MV;
 
 namespace Essentium3D.WeldView
 {
+    /// <summary>
+    /// Coordinate one or two Xiris camera objects which each observe the welding process and output melt pool information
+    /// 
+    /// </summary>
     public class WeldView4 : ModelBase, IDescribe
     {
         // MAC addresses of the networked cameras so we can distinguish between them
@@ -62,6 +66,7 @@ namespace Essentium3D.WeldView
             GatedEventBase.Subscribe(AppEvents.CorrectionFactor, CorrectionFactorHandler);
 
             GatedEventBase.Subscribe(AppEvents.SaveCameraSettings, SaveCameraSettingsHandler);
+            GatedEventBase.Subscribe(AppEvents.RecordVideo, RecordVideoHandler);
 
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
         }
@@ -192,6 +197,15 @@ namespace Essentium3D.WeldView
             Settings.Save();
         }
 
+        private void RecordVideoHandler(IDescribe Sender, GatedEventBase ThisEvent, RecordVideoArgs Args)
+        {
+            if (LeftCamera != null)
+                LeftCamera.VideoRecording(Args);
+
+            if (RightCamera != null)
+                RightCamera.VideoRecording(Args);
+        }
+
         private void DisconnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
             Disconnect();
@@ -290,8 +304,9 @@ namespace Essentium3D.WeldView
                                           new TaskEvent<DoubleArgs>(this, AppEvents.LowerThreshold, new DoubleArgs() { D = Settings.LowerThreshold },
                                           new TaskEvent<DoubleArgs>(this, AppEvents.HigherThreshold, new DoubleArgs() { D = Settings.HigherThreshold },
                                           new TaskEvent<DoubleArgs>(this, AppEvents.DesiredDiameter, new DoubleArgs() { D = Settings.DesiredDiameter },
-                                          new TaskEvent<DoubleArgs>(this, AppEvents.CorrectionFactor, new DoubleArgs() { D = Settings.CorrectionFactor }
-                                          ))))))))))))));
+                                          new TaskEvent<DoubleArgs>(this, AppEvents.CorrectionFactor, new DoubleArgs() { D = Settings.CorrectionFactor },
+                                          new TaskEvent<RecordVideoArgs>(this, AppEvents.RecordVideo, new RecordVideoArgs(true, false)
+                                          )))))))))))))));
         }
 
         private bool Processing = true;

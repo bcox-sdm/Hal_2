@@ -7,7 +7,7 @@
         xmlns:local="clr-namespace:Essentium3D.WeldView.Test" 
         d:DataContext="{d:DesignInstance Type=local:MainViewModel}"
         mc:Ignorable="d"
-        Title="WeldView Test" Height="650" Width="800">
+        Title="WeldView Test" Height="700" Width="800">
     <Window.Resources>
         <local:NotConverter x:Key="NotConverter" />
     </Window.Resources>
@@ -81,6 +81,14 @@
                                 <Button Margin="5" Name="Start" Click="TriggerStart_Click">Start</Button>
                                 <Button Margin="5" Name="Stop" Click="TriggerStop_Click">Stop</Button>
                                 <Button Margin="5" Name="Single" Click="TriggerSingle_Click">Single</Button>
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox Header="Video" Margin="5" BorderThickness="1" BorderBrush="LightGray">
+                            <StackPanel  Orientation="Horizontal">
+                                <CheckBox Margin="5" Name="VideoAutomatic" IsChecked="{Binding VideoAutomatic}">Automatic</CheckBox>
+                                <RadioButton Margin="5" Name="VideoOn" GroupName="VideoMode" IsChecked="{Binding VideoRecordingOn}" IsEnabled="{Binding ManualVideoControlsEnabled}">On</RadioButton>
+                                <RadioButton Margin="5" Name="VideoOff" GroupName="VideoMode" IsChecked="{Binding VideoRecordingOn, Converter={StaticResource NotConverter}}"
+                                    IsEnabled="{Binding ManualVideoControlsEnabled}">Off</RadioButton>
                             </StackPanel>
                         </GroupBox>
                     </StackPanel>

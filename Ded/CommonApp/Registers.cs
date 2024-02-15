@@ -43,6 +43,7 @@
 
             // GenData
             public string PRINT_PAUSED { get; }                           = "AGenData[600]";	//From file: controller101.main.pup2
+            public string VIDEO_RECORDING_ON { get; }                     = "AGenData[601]";	//Used to turn on/off video recording in video app
             public string GOOD_STATE_FLAG { get; }                        = "AGenData[650]";	//From file: controller101.main.pup2
             public string MAJOR { get; }                                  = "AGenData[850]";	//From file: controller101.main.pup2
             public string MINOR { get; }                                  = "AGenData[851]";	//From file: controller101.main.pup2

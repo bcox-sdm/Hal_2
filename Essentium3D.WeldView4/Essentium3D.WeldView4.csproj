@@ -71,6 +71,9 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>.\XirisWeldSDK.DeviceCaps.dll</HintPath>
     </Reference>
+    <Reference Include="XVideoRecorder.NET">
+      <HintPath>.\XVideoRecorder.NET.dll</HintPath>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ArduinoController.cs" />
