@@ -57,7 +57,7 @@ namespace DeD.Model_BuildControl
             {
                 AppEvents.SelectFile.CancelEvent(this);
                 var msg = "The printer must be idle before you can print";
-                RaiseErrorEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.MustBeIdleToPrint, ModelNames.BuildControl, msg));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.MustBeIdleToPrint, ModelNames.BuildControl, msg));
             }
             else
                 AppEvents.SelectFile.ReleaseEvent(this);
@@ -211,7 +211,7 @@ namespace DeD.Model_BuildControl
             {
                 AppEvents.SelectFile.CancelEvent(this);
                 var msg = "The printer must be idle before you can select a file to print";
-                RaiseErrorEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.MustBeIdleToSelectFile, ModelNames.BuildControl, msg));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.MustBeIdleToSelectFile, ModelNames.BuildControl, msg));
             }
             else
                 AppEvents.SelectFile.ReleaseEvent(this);

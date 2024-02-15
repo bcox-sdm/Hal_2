@@ -66,7 +66,7 @@ namespace Model_gRPC_Event_Bridge
             if (Settings.UseCommsNetMQ)
             {
                 Comms = new CommsNetMQ(this, Process, EventQueue);
-                Comms.ErrorEvent += RaiseErrorEvent;
+                Comms.ErrorEvent += RaiseHseEvent;
 
                 if (Settings.IsServer)
                 {

@@ -106,12 +106,12 @@ namespace DeD.Model_Laser_Nuburo
 
         private void LaserErrorHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
-            RaiseErrorEvent(new HseEventArgs(Args.B ? ErrorSeverity.Critical : ErrorSeverity.ResolveError, (uint)ErrorCodes.LaserError, ModelNames.LaserNuburo, "LaserError"));
+            RaiseHseEvent(new HseEventArgs(Args.B ? ErrorSeverity.Critical : ErrorSeverity.ResolveError, (uint)ErrorCodes.LaserError, ModelNames.LaserNuburo, "LaserError"));
         }
 
         private void LaserWarningHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
-            RaiseErrorEvent(new HseEventArgs(Args.B ? ErrorSeverity.NonCritical : ErrorSeverity.ResolveError, (uint)ErrorCodes.LaserWarning, ModelNames.LaserNuburo, "LaserWarning"));
+            RaiseHseEvent(new HseEventArgs(Args.B ? ErrorSeverity.NonCritical : ErrorSeverity.ResolveError, (uint)ErrorCodes.LaserWarning, ModelNames.LaserNuburo, "LaserWarning"));
         }
 
         public void SetPower(int power) => Messenger101.SetRegister<int>(Registers.Controller101.LASER_POWER, PowerToMilliVolts(power));
@@ -127,7 +127,7 @@ namespace DeD.Model_Laser_Nuburo
             if (!Args.Completed && Args.State == eDigitalState.True && !IsEnabled)
             {
                 AppEvents.LaserPulse.CancelEvent(this);
-                RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Information, (uint)ErrorCodes.LaserMustBeEnabledForPulse, 
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)ErrorCodes.LaserMustBeEnabledForPulse, 
                                                  ModelNames.LaserNuburo, "Laser must be enabled before it can be pulsed"));
             }
             else

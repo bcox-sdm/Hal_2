@@ -1,4 +1,4 @@
-﻿using Essentium3D.Hse.Interfaces.Monitors;
+﻿using CommonNet6.Interfaces;
 
 namespace Essentium3D.Hse.Models
 {

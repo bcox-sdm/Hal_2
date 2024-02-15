@@ -161,9 +161,9 @@ enum ModelNames
 	Common = 26;
 	BaumerOM20 = 27;
 	EventBridge = 28;
-	WeldView = 29;
 	BuildControl = 29;
 	LaserNuburo = 30;
+	WeldView = 31;
 }
 
 message HseEventArgs

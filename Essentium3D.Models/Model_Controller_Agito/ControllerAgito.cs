@@ -71,7 +71,7 @@ namespace Model_Controller_Agito
                     {
                         successful = false;
                         var msg = $"Not possible to connect {CurrentControllerName}, Check connection and configuration";
-                        RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION,
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION,
                                                          ModelNames.Controller0, msg));
                     }
                     else if (controller.Settings.EnableVersionCheck)
@@ -84,7 +84,7 @@ namespace Model_Controller_Agito
                 {
                     successful = false;
                     var msg = $"Not possible to connect {CurrentControllerName}, Check connection and configuration";
-                    RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION,
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION,
                                                         ModelNames.Controller0, msg));
                 }
             }
@@ -115,7 +115,7 @@ namespace Model_Controller_Agito
             }
             else
             {
-                RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.USER_PROGRAM_ERROR, ModelNames.Controller0, "Reset Programs Timeout"));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.USER_PROGRAM_ERROR, ModelNames.Controller0, "Reset Programs Timeout"));
                 return false;
             }
         }
