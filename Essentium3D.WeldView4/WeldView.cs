@@ -42,6 +42,7 @@ namespace Essentium3D.WeldView
         public WeldView4(CameraSettings settings) : base("WeldView")
         {
             Settings = settings;
+
             GatedEventBase.Subscribe(AppEvents.LaserPowerControlMethod, LaserPowerControlMethodHandler);
             GatedEventBase.Subscribe(AppEvents.TriggerFPS, TriggerFPSHandler);
             GatedEventBase.Subscribe(AppEvents.TriggerStart, TriggerStartHandler);
