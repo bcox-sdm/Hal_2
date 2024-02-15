@@ -33,7 +33,7 @@ namespace Essentium3D.Hse240.API.Services.FileManager
                 Path = "",
                 ClassHandler = "Essentium3D.Hse240.API.Services.FileManager.LastPrinHandler"
             };
-            result.Add(new FileManagersDetails() { Name = "Last Print", Id = _encoder.EncodeToString(lastPrintInner), isFolder = true, Size = 0 });
+            result.Add(new FileManagersDetails() { Name = "Last Print", Id = _encoder.EncodeToString(lastPrintInner), isFolder = true, Size = 0,specialType=2 });
 
 
             FileInnerDetails LocalPrintInner = new FileInnerDetails()
@@ -43,8 +43,11 @@ namespace Essentium3D.Hse240.API.Services.FileManager
                 Path = "C:\\GcodeFiles\\",
                 ClassHandler = "Essentium3D.Hse240.API.Services.FileManager.LocalFilesHandler"
             };
-            result.Add(new FileManagersDetails() { Name = "Local Folders", Id = _encoder.EncodeToString(LocalPrintInner), isFolder = true, Size = 0 });
+              
+            result.Add(new FileManagersDetails() { Name = "Local Folders", Id = _encoder.EncodeToString(LocalPrintInner), isFolder = true, Size = 0, specialType = 1 });
+            
 
+            /* For Now We wont use USB only import
             List<string> usbDrives = GetUSBDrivesInfo("", "", "");
 
             foreach (string usbDrive in usbDrives)
@@ -74,11 +77,12 @@ namespace Essentium3D.Hse240.API.Services.FileManager
                 };
                 result.Add(new FileManagersDetails() { Name = "Usb Drive", Id = _encoder.EncodeToString(usbPrintInner), isFolder = true, Size = 0 });
             }
+            */
             
             return result;
         }
 
-        public async Task<List<FileManagersDetails>> GetChilds(string ID)
+        public async Task<List<FileManagersDetails>> GetChilds(string ID,string Filter)
         {
 
             List<FileManagersDetails> result = new List<FileManagersDetails>();
@@ -96,9 +100,9 @@ namespace Essentium3D.Hse240.API.Services.FileManager
             {
                 IGcodeHandler gcodeHandler = (IGcodeHandler)GetProcessor(parent.ClassHandler, scope);
 
-                (await gcodeHandler.GetChilds(parent)).ForEach(itm =>
+                (await gcodeHandler.GetChilds(parent,Filter)).ForEach(itm =>
                 {
-                    result.Add(new FileManagersDetails() { Name = itm.Name, Id = _encoder.EncodeToString(itm), isFolder = itm.isFolder, Size = itm.Size });
+                    result.Add(new FileManagersDetails() { Name = itm.Name, Id = _encoder.EncodeToString(itm), isFolder = itm.isFolder, Size = itm.Size, LastUpdate = itm.LastUpdate, path= itm.Path  });
                 });
 
             }
@@ -138,10 +142,7 @@ namespace Essentium3D.Hse240.API.Services.FileManager
                 throw new Exception("This Object cant be deleted");
             }
 
-            if (objectToUpdate.isFolder)
-            {
-                throw new Exception("This Object cant be deleted");
-            }
+            
 
             using (IServiceScope scope = _serviceProvider.CreateScope())
             {
@@ -259,7 +260,10 @@ namespace Essentium3D.Hse240.API.Services.FileManager
 
         }
 
-
+        public Task DeleteMultiple(string[] IDs)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
 

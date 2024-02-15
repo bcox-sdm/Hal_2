@@ -67,6 +67,9 @@
     <Protobuf Include="..\Protos\FileManager.proto" GrpcServices="Server">
       <Link>Protos\FileManager.proto</Link>
     </Protobuf>
+    <Protobuf Include="..\Protos\FileMetadata.proto" GrpcServices="Server">
+      <Link>Protos\FileMetadata.proto</Link>
+    </Protobuf>
     <Protobuf Include="..\Protos\General.proto" GrpcServices="Server">
       <Link>Protos\General.proto</Link>
     </Protobuf>
@@ -81,6 +84,9 @@
     </Protobuf>
     <Protobuf Include="..\Protos\Recovery.proto" GrpcServices="Server">
       <Link>Protos\Recovery.proto</Link>
+    </Protobuf>
+    <Protobuf Include="..\Protos\Snapshot.proto" GrpcServices="Server">
+      <Link>Protos\Snapshot.proto</Link>
     </Protobuf>
     <Protobuf Include="..\Protos\StartupPrinter.proto" AdditionalImportDirs="..\..\Common\Events\" GrpcServices="Server">
       <Link>Protos\StartupPrinter.proto</Link>

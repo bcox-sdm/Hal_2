@@ -36,6 +36,7 @@ using CommonNet6.Settings;
 using Essentium3D.Hse240.Models.GCode;
 using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Interfaces.Settings;
+using CommonNet6.Interfaces;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -198,17 +199,17 @@ namespace Essentium3D.Hse240.Models
             set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPrintDone, value);
         }
 
-        private const long PowerFailUniqueValue = 0x11223344332211;
+        private const int PowerFailUniqueValue = 0x1122334;
         private bool _IsPowerFail = false;                          // Assume no power failure
         public bool IsPowerFail
         {
             get
             {
-                long CurrentValue = Messenger101.GetRegister<long>(Registers240.Controller101.IsPowerFail);
+                int CurrentValue = Messenger101.GetRegister<int>(Registers240.Controller101.IsPowerFail);
                 if (CurrentValue != PowerFailUniqueValue)
                 {
                     _IsPowerFail = true;
-                    Messenger101.SetRegister<long>(Registers240.Controller101.IsPowerFail, PowerFailUniqueValue);
+                    Messenger101.SetRegister<int>(Registers240.Controller101.IsPowerFail, PowerFailUniqueValue);
                 }
                 return _IsPowerFail;
             }
@@ -260,7 +261,6 @@ namespace Essentium3D.Hse240.Models
         }
 
         #endregion Constructor
-
 
         #region Build Methods
 
@@ -559,6 +559,8 @@ namespace Essentium3D.Hse240.Models
 
             _statusMonitor.UpdateBulkMessage();
             _alarmsMonitor.UpdateBulkMessage();
+
+            BuildErrorSnapshot();
         }
         #endregion Build Methods
 
@@ -949,7 +951,6 @@ namespace Essentium3D.Hse240.Models
         #region Event Bridge
         public new string Describe(string Preface = "") { return Preface + typeof(Hse240).Name; }
         #endregion Event Bridge
-
 
         #region Machine Methods
 
@@ -3172,6 +3173,55 @@ namespace Essentium3D.Hse240.Models
             Disconnect(false);
 
             base.StopStatusMonitor();
+        }
+
+        public override void BuildErrorSnapshot()
+        {
+
+            AgitoDigitalInput hozzleSafety_T1 = ToolHeads[1].HozzleSafetyStatus as AgitoDigitalInput;
+            // Add Dexhead Items
+            var dexHeadList = new List<IStatusItem<int>>()
+            {
+                new AgitoStatusItem<int>(ToolHeads[1].Heater as Axis, "ConFlt", x => x)       {Name = "H1_ConFlt"}  ,
+                new AgitoStatusItem<int>(ToolHeads[1].Heater as Axis, "HWProtectBits", x => x){Name = "H1_HWProtectBits"}  ,
+                new AgitoStatusItem<int>(ToolHeads[1].Heater as Axis, "StatReg", x => x)      {Name = "H1_StatReg"}  ,
+                new AgitoStatusItem<int>(ToolHeads[1].Heater as Axis, "CIStatus[1]", x => x)  {Name = "H1_CIStatus[1]" }  ,
+
+                new AgitoStatusItem<int>(hozzleSafety_T1.IOSource, "DInPort", x => (x & (1 << hozzleSafety_T1.InputNum - 1)) != 0 ? 1 : 0)
+                { 
+                    Name = "H1_SafetyRelay"
+                },
+
+                new AgitoStatusItem<int>(Messenger101, (T1.Heater as AgitoHeater).Reg_Temperature.ToString(), x => x ){ Name = "H1_Temperature"},
+                new AgitoStatusItem<int>(Messenger101, (T1.Heater as AgitoHeater).Reg_TemperatureReference.ToString(), x => x ){ Name = "H1_Setpoint"},
+                new AgitoStatusItem<int>(T1.Heater as AgitoHeater, "MotorOn", x => x){ Name = "H1_Enabled"},
+
+                new AgitoStatusItem<int>(SwapAxis as Axis, "ConFlt", x => x)            {Name = "Swap_ConFlt"}  ,
+                new AgitoStatusItem<int>(SwapAxis as Axis, "HWProtectBits", x => x)     {Name = "Swap_HWProtectBits"}  ,
+                new AgitoStatusItem<int>(SwapAxis as Axis, "StatReg", x => x)           {Name = "Swap_StatReg"}  ,
+                new AgitoStatusItem<int>(SwapAxis as Axis, "CIStatus[1]", x => x)       {Name = "Swap_CIStatus[1]" }  ,
+                new AgitoStatusItem<int>(SwapAxis as Axis, "MotionReason", x => x)      {Name = "Swap_MotionReason" }  ,
+
+                new AgitoStatusItem<int>(SwapAxis as Axis, (SwapAxis as SwapAxis).ActiveHead_Reg.Mnemonic, x=> x){ Name = "ActiveTool"}
+            };
+
+            _agitoSnapshotItems.AddRange(dexHeadList);
+
+            // Add Peripherals Items
+            var vacuumBedPressure = PressureSensor as AgitoAnalogInput;
+            var touchT0 = T0.TouchSensor as AgitoDigitalInput;
+            var touchT1 = T1.TouchSensor as AgitoDigitalInput;
+
+            var Peripherals = new List<IStatusItem<int>>()
+            {
+                new AgitoStatusItem<int>(vacuumBedPressure.Axis, $"AInPort[{vacuumBedPressure.Channel}]", x => x){ Name = "VacuumPressure"},
+                new AgitoStatusItem<int>(touchT0.IOSource, "DInPort", x => (x & (1 << touchT0.InputNum - 1)) != 0 ? 1 : 0){Name = "TouchT0" },
+                new AgitoStatusItem<int>(touchT1.IOSource, "DInPort", x => (x & (1 << touchT1.InputNum - 1)) != 0 ? 1 : 0){Name = "TouchT1" },
+            };
+
+            _agitoSnapshotItems.AddRange(Peripherals);
+
+            base.BuildErrorSnapshot();
         }
 
         #endregion Monitoring

@@ -1,6 +1,7 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
 using CommonApp.Events;
+using CommonNet6.Interfaces;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Interfaces.Monitors;
 using Essentium3D.Hse.Models;

@@ -24,6 +24,7 @@ using System.IO;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Internal.Domain.Enums;
+using CommonNet6.Interfaces;
 
 namespace Essentium3D.DeD.Models
 {

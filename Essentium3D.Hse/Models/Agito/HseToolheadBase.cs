@@ -42,7 +42,7 @@ namespace Essentium3D.Hse.Models.Agito
         {
             
             _heater = heater;
-            RTD_101 = new AnalogInput(_extruder, 1);
+            RTD_101 = new AgitoAnalogInput(_extruder, 1);
             TouchSensor = new AgitoDigitalInput(axes.First(axis => axis.PortIdChar == settings.TouchSensorPort), settings.TouchSensorInputNum);
             HozzleSafetyRelayClose = new AgitoDigitalOutput(_heater, settings.HozzleSafetyCloseOutputNum);
             HozzleSafetyRelayOpen = new AgitoDigitalOutput(_heater, settings.HozzleSafetyOpenOutputNum);

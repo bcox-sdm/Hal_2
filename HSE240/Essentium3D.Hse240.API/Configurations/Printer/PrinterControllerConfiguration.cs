@@ -20,6 +20,8 @@ using Essentium3D.Internal.Domain.Error;
 using Essentium3D.Hse240.API.Services.FileManager;
 using Essentium3D.Hse240.API.Services.BedMappingGraph;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
+using Essentium3D.Hse240.API.Services.SnapShot;
+using Essentium3D.Gnode;
 
 namespace Essentium3D.Hse240.API.Configurations.Printer
 {
@@ -98,6 +100,12 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
 
             //Light TurnOff Event Processor
             services.AddSingleton<LightService>();
+
+            //Snapshot
+            services.AddScoped<ISnapshotHandler, SnapshotHandler>();
+
+            //Metadata 
+            services.AddScoped<GnodeFactory>();
 
         }
     }

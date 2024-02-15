@@ -3,6 +3,7 @@ using Essentium3D.Hse240.API.gRPC;
 using Essentium3D.Hse240.API.Services.FileManager;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
+using NLog.Config;
 using static Essentium3D.Hse240.API.gRPC.FileManagerService;
 
 namespace Essentium3D.Hse240.API.Services
@@ -28,11 +29,12 @@ namespace Essentium3D.Hse240.API.Services
             return result;
         }
 
-        public async override Task<ListGcodes> GetChilds(ItemGcodeID request, ServerCallContext context)
+        public async override Task<ListGcodes> GetChilds(GetChildsMessage request, ServerCallContext context)
         {
             ListGcodes result = new ListGcodes();
-            var sources =await _fileManagerHandler.GetChilds(request.Id);
+            var sources =await _fileManagerHandler.GetChilds(request.ParentId,request.Filter);
             result.Gcodes.AddRange(_mapper.Map<List<ItemGcode>>(sources));
+            var test = new ItemGcode();
             return result;
 
         }

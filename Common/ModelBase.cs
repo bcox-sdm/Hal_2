@@ -23,7 +23,7 @@ namespace Common
             return Name;
         }
 
-        protected virtual void RaiseErrorEvent(HseEventArgs e)
+        protected virtual void RaiseHseEvent(HseEventArgs e)
         {
             CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, e));
             lock (this)

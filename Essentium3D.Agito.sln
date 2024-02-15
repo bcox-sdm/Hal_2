@@ -48,6 +48,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Protos", "Protos", "{F9E890
 		HSE240\Protos\Calibrate.proto = HSE240\Protos\Calibrate.proto
 		HSE240\Protos\EventArgs.proto = HSE240\Protos\EventArgs.proto
 		HSE240\Protos\FileManager.proto = HSE240\Protos\FileManager.proto
+		HSE240\Protos\FileMetadata.proto = HSE240\Protos\FileMetadata.proto
 		HSE240\Protos\General.proto = HSE240\Protos\General.proto
 		HSE240\Protos\Jogging.proto = HSE240\Protos\Jogging.proto
 		HSE240\Protos\Maintenance.proto = HSE240\Protos\Maintenance.proto
@@ -55,6 +56,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Protos", "Protos", "{F9E890
 		HSE240\Protos\Print.proto = HSE240\Protos\Print.proto
 		HSE240\Protos\Readme.txt = HSE240\Protos\Readme.txt
 		HSE240\Protos\Recovery.proto = HSE240\Protos\Recovery.proto
+		HSE240\Protos\Snapshot.proto = HSE240\Protos\Snapshot.proto
 		HSE240\Protos\StartupPrinter.proto = HSE240\Protos\StartupPrinter.proto
 	EndProjectSection
 EndProject

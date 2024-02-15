@@ -14,13 +14,18 @@ using XirisWeldSDK.MV;
 
 namespace Essentium3D.WeldView
 {
+    public enum ErrorCodes
+    {
+        Placeholder = 5000,
+        UnrecognizedCamera = 5001,
+    }
+
+    /// <summary>
+    /// Coordinate one or two Xiris camera objects which each observe the welding process and output melt pool information
+    /// 
+    /// </summary>
     public class WeldView4 : ModelBase, IDescribe
     {
-        // MAC addresses of the networked cameras so we can distinguish between them
-        private const string expectedMAC_Left = "00:11:1C:05:23:67";
-        private const string expectedMAC_Right = "00:11:1C:05:23:75";
-        private const string expectedMAC_Side = "00:11:1C:04:E8:53";
-
         // Trigger mode constants
         private const int DEFAULT_FREQUENCY = 30; // Replace with your default frequency in Hz
 
@@ -37,6 +42,7 @@ namespace Essentium3D.WeldView
         public WeldView4(CameraSettings settings) : base("WeldView")
         {
             Settings = settings;
+
             GatedEventBase.Subscribe(AppEvents.LaserPowerControlMethod, LaserPowerControlMethodHandler);
             GatedEventBase.Subscribe(AppEvents.TriggerFPS, TriggerFPSHandler);
             GatedEventBase.Subscribe(AppEvents.TriggerStart, TriggerStartHandler);
@@ -62,6 +68,7 @@ namespace Essentium3D.WeldView
             GatedEventBase.Subscribe(AppEvents.CorrectionFactor, CorrectionFactorHandler);
 
             GatedEventBase.Subscribe(AppEvents.SaveCameraSettings, SaveCameraSettingsHandler);
+            GatedEventBase.Subscribe(AppEvents.RecordVideo, RecordVideoHandler);
 
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
         }
@@ -192,6 +199,15 @@ namespace Essentium3D.WeldView
             Settings.Save();
         }
 
+        private void RecordVideoHandler(IDescribe Sender, GatedEventBase ThisEvent, RecordVideoArgs Args)
+        {
+            if (LeftCamera != null)
+                LeftCamera.VideoRecording(Args);
+
+            if (RightCamera != null)
+                RightCamera.VideoRecording(Args);
+        }
+
         private void DisconnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
             Disconnect();
@@ -236,7 +252,7 @@ namespace Essentium3D.WeldView
             if (e.CanConnect)
             {
                 var AddressFound = e.CameraMACAddress.ToUpper();
-                if (AddressFound == expectedMAC_Left.ToUpper() || AddressFound == expectedMAC_Side.ToUpper())
+                if (AddressFound == Settings.LeftCameraMacID.ToUpper())
                 {
                     LeftCamera = new XirisCamera(ProcessLeftBlob, e, Settings);
                     var AOI = Settings.LeftAOI;
@@ -244,7 +260,7 @@ namespace Essentium3D.WeldView
                     Settings.LeftAOI = new AOIArgs(AOI.Top, AOI.Right, AOI.Bottom, AOI.Left);
                     SendSettings();
                 }
-                else if (AddressFound == expectedMAC_Right.ToUpper())
+                else if (AddressFound == Settings.RightCameraMacID.ToUpper())
                 {
                     RightCamera = new XirisCamera(ProcessRightBlob, e, Settings);
                     var AOI = Settings.RightAOI;
@@ -254,8 +270,9 @@ namespace Essentium3D.WeldView
                 }
                 else
                 {
-                    Trace.WriteLine("Unexpected camera: " + e.CameraMACAddress);
-                    Console.WriteLine("Unexpected camera: {0}", e.CameraMACAddress);
+                    var msg = "Unrecognized camera: " + e.CameraMACAddress;
+                    Logger.WriteError(msg);
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.UnrecognizedCamera, ModelNames.WeldView, msg));
                 }
             }
         }
@@ -290,8 +307,9 @@ namespace Essentium3D.WeldView
                                           new TaskEvent<DoubleArgs>(this, AppEvents.LowerThreshold, new DoubleArgs() { D = Settings.LowerThreshold },
                                           new TaskEvent<DoubleArgs>(this, AppEvents.HigherThreshold, new DoubleArgs() { D = Settings.HigherThreshold },
                                           new TaskEvent<DoubleArgs>(this, AppEvents.DesiredDiameter, new DoubleArgs() { D = Settings.DesiredDiameter },
-                                          new TaskEvent<DoubleArgs>(this, AppEvents.CorrectionFactor, new DoubleArgs() { D = Settings.CorrectionFactor }
-                                          ))))))))))))));
+                                          new TaskEvent<DoubleArgs>(this, AppEvents.CorrectionFactor, new DoubleArgs() { D = Settings.CorrectionFactor },
+                                          new TaskEvent<RecordVideoArgs>(this, AppEvents.RecordVideo, new RecordVideoArgs(true, false)
+                                          )))))))))))))));
         }
 
         private bool Processing = true;

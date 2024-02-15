@@ -15,12 +15,8 @@ namespace Essentium3D.Hse240.Interfaces
         // Move to IOBoard Interface
         SafetyStatus SafetyStatus { get; } //Safety Board currently connected to IOBoard
         IOBoardStatus IOBoardHeaterStatus { get; } //IOBoard Property needs to move to IOBoard Interface
-
-
         SerialFanDevice InterfaceBoard { get; }
 
-        // TODO: JM: Move to Base after refactoring StatusHandler
-        // IStatusItem<LoggerState> LoggerState { get; }
 
     }
 }
