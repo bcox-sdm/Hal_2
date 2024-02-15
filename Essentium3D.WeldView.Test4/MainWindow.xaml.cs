@@ -29,6 +29,8 @@ namespace Essentium3D.WeldView.Test
         {
             try
             {
+                Logger.ConfigureNlogRecommended(NLog.LogLevel.Trace);
+
                 InitializeComponent();
 
                 var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };

@@ -8,7 +8,9 @@ namespace Essentium3D.WeldView
     public class CameraSettings : HseSerializableSettings<CameraSettings>
     {
         public bool LeftCameraEnable { get; set; } = false;         // true if left camera exists
+        public string LeftCameraMacID { get; set; } = "00:11:1C:04:E8:53";
         public bool RightCameraEnable { get; set; } = false;        // true if right camera exists
+        public string RightCameraMacID { get; set; } = "00:11:1C:05:23:75";
         public Camera.ShutterModes ShutterMode { get; set; } = Camera.ShutterModes.Rolling;
         public float ExposureTimeGlobal { get; set; } = 5000;
         public bool GSFrameRateLimitEnabled { get; set; } = false;

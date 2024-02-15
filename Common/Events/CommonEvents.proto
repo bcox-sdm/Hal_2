@@ -159,6 +159,7 @@ enum ModelNames
 	Common = 26;
 	BaumerOM20 = 27;
 	EventBridge = 28;
+	WeldView = 29;
 }
 
 message HseEventArgs
