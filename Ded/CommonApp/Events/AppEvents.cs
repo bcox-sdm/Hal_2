@@ -9,6 +9,14 @@ namespace CommonApp.Events
         
         public static GatedEventWithArgs<AdjustZOffsetArgs> AdjustZOffset;          // Measure part height and adjust z offset accordingly
         public static GatedEventWithArgs<DoubleArgs>        ZOffset;                // Sent. Current ZOffset
+        public static GatedEventWithArgs<DoubleArgs>        NormalXYSpeed;          // Sent. Current default normal xy speed, mm/sec
+        public static GatedEventWithArgs<DoubleArgs>        SlowXYSpeed;            // Sent. Current default slow xy speed, mm/sec
+        public static GatedEventWithArgs<DoubleArgs>        NormalZSpeed;           // Sent. Current default normal z speed, mm/sec
+        public static GatedEventWithArgs<DoubleArgs>        SlowZSpeed;             // Sent. Current default slow z speed, mm/sec
+        public static GatedEvent                            HomeAll;
+        public static GatedEvent                            HomeX;
+        public static GatedEvent                            HomeY;
+        public static GatedEvent                            HomeZ;
 
         // BuildControl Events
 

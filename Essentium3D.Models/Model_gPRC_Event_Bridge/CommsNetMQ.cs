@@ -103,7 +103,6 @@ namespace Device_Comms_NetMQ
 
         private const byte RawTag = 8;
         private byte[] HelloMessage = new byte[] { 1, 2, 3, 3, 2, 1 };
-        private bool ReceivedValidData = false;
         private void CommsReceive(NetMQSocket Receiver)
         {
             byte[] data;
@@ -143,7 +142,7 @@ namespace Device_Comms_NetMQ
                                 if (LogCommsNetMQTraffic)
                                     CommonEvents.DebugLog(Model, "NetMQ Rcv Msg" + Msg.ToString());
                                 Process(Msg);
-                                ReceivedValidData = true;
+                                ReadyToTransmit = true;
                             }
                         }
                     }
@@ -160,7 +159,7 @@ namespace Device_Comms_NetMQ
         {
             try
             {
-                while (!ReadyToTransmit && !ReceivedValidData && Operating)
+                while (!ReadyToTransmit && Operating)
                 {
                     Logger.WriteDebug($"NetMQ, Sending transmit frame");
                     Transmitter.SendFrame(HelloMessage);

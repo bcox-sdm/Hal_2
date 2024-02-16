@@ -1,17 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
+﻿using Common.Events;
+using Common.GatedEvents;
+using CommonApp.Events;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace Essentium3D.DeD.TestHMI.UserControls
 {
@@ -23,6 +14,15 @@ namespace Essentium3D.DeD.TestHMI.UserControls
         public Movement()
         {
             InitializeComponent();
+        }
+
+        private void ExtruderDistance_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            var list = sender as ListBox;
+            if (list != null)
+            {
+                string s = list.SelectedValue.ToString();
+            }
         }
     }
 }

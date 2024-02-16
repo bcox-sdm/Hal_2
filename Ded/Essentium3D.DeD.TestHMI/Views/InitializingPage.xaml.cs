@@ -1,4 +1,7 @@
-﻿using Essentium3D.DeD.TestHMI.ViewModels;
+﻿using Common.Events;
+using Common.GatedEvents;
+using CommonApp.Events;
+using Essentium3D.DeD.TestHMI.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,17 +22,24 @@ namespace Essentium3D.DeD.TestHMI.Views
     /// <summary>
     /// Interaction logic for InitializingPage.xaml
     /// </summary>
-    public partial class InitializingPage : Page
+    public partial class InitializingPage : Page, IDescribe
     {
         public InitializingPage()
         {
             InitializeComponent();
+
             this.DataContext = ViewModelStorage.MainViewModel;
         }
 
-        private void Button_Click(object sender, RoutedEventArgs e)
+        private void ReInitialize_Click(object sender, RoutedEventArgs e)
         {
+            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, CommonEvents.SoftInit, null,
+                                           new TaskEvent<BaseArgs>(this, CommonEvents.Connect)));
+        }
 
+        public string Describe(string Preface = "")					// Describes this model for use in a log file
+        {
+            return "InitializingPage";
         }
     }
 }

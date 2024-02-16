@@ -46,7 +46,14 @@ enum EventIDs {
 	LaserWarning = 41;
 	LaserError = 42;
 	LaserStatus = 43;
-
+	NormalXYSpeed = 44;
+	SlowXYSpeed = 45;
+    NormalZSpeed = 46;
+    SlowZSpeed = 47;
+	HomeAll = 48;
+	HomeX = 49;
+	HomeY = 50;
+	HomeZ = 51;
 	ToolHeadRelayOn = 88;
 	//89 unused
 

@@ -1,22 +1,27 @@
 ﻿using Common;
+using Common.Events;
 using Common.GatedEvents;
 using Essentium3D.Agito.Domain;
 using Essentium3D.DeD.TestHMI.Views;
+using Essentium3D.DesktopApps.Domain;
 using Essentium3D.Internal.Domain.Enums;
-using Common.Events;
+using Essentium3D.DeD.TestHMI.UserControls.Notifications;
 using MahApps.Metro.IconPacks;
 using MaterialDesignThemes.Wpf;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
-using Essentium3D.DeD.TestHMI.UserControls.Notifications;
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
+using System.Windows.Input;
+using CommonApp.Events;
+
+using Logger = Common.Logger;
 
 namespace Essentium3D.DeD.TestHMI.ViewModels
 {
-    public partial class MainViewModel : ViewModelBase, IDescribe, IDisposable, INotifyPropertyChanged
+    public partial class MainViewModel : Common.ViewModelBase, IDescribe, IDisposable, INotifyPropertyChanged
     {
         #region SubViewModels
 
@@ -25,7 +30,128 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         #endregion SubViewModels
 
-        #region Notify Properties
+        private readonly ResourceDictionary _resourceDictionary;
+        private readonly SynchronizationContext _syncContext = SynchronizationContext.Current;
+
+        public MainViewModel(bool RunTask = true)
+        {
+            System.Diagnostics.Debug.WriteLine($"mainViewModel");
+
+            string[] AxisNames = Enum.GetNames(typeof(AxisID));
+            Axes = new AxisViewModel[AxisNames.Length];
+            for (int i = 0; i < AxisNames.Length; i++)
+                Axes[i] = new AxisViewModel(AxisNames[i]);
+
+            PrintingPageVM = new PrintingPageViewModel(RunTask);
+
+
+            if (RunTask)                                     // Will be null if instantiated for unit tests
+            {
+                GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
+                GatedEventBase.Subscribe(CommonEvents.SafetyStatus, SafetyStatusHandler);
+                GatedEventBase.Subscribe(CommonEvents.Position, PositionHandler);
+                GatedEventBase.Subscribe(CommonEvents.Velocity, VelocityHandler);
+                GatedEventBase.Subscribe(CommonEvents.Current, CurrentHandler);
+                GatedEventBase.Subscribe(CommonEvents.PositionError, PositionErrorHandler);
+                GatedEventBase.Subscribe(CommonEvents.MotorOn, MotorOnHandler);
+                GatedEventBase.Subscribe(CommonEvents.ControllerFault, ControllerFaultHandler);
+                GatedEventBase.Subscribe(CommonEvents.StatusRegister, StatusRegisterHandler);
+                GatedEventBase.Subscribe(CommonEvents.MotionReason, MotionReasonHandler);
+                GatedEventBase.Subscribe(CommonEvents.MotionStatus, MotionStatusHandler);
+                GatedEventBase.Subscribe(CommonEvents.DisplayStatusWindow, DisplayStatusWindowHandler);
+                GatedEventBase.Subscribe(CommonEvents.HseEvent, HseEventHandler);
+                GatedEventBase.Subscribe(CommonEvents.SelectTab, SelectTabHandler);
+                GatedEventBase.Subscribe(CommonEvents.HomingStatX, HomingStatXHandler);
+                GatedEventBase.Subscribe(CommonEvents.HomingStatY, HomingStatYHandler);
+                GatedEventBase.Subscribe(CommonEvents.HomingStatZ, HomingStatZHandler);
+                GatedEventBase.Subscribe(AppEvents.NormalXYSpeed, NormalXYSpeedHandler);
+                GatedEventBase.Subscribe(AppEvents.SlowXYSpeed, SlowXYSpeedHandler);
+                GatedEventBase.Subscribe(AppEvents.NormalZSpeed, NormalZSpeedHandler);
+                GatedEventBase.Subscribe(AppEvents.SlowZSpeed, SlowZSpeedHandler);
+            }
+
+            //CreateMenuItems();
+            CreateMenuItems();
+
+            ConfigItems = new TreeView().Items;
+            ConfigItems.Clear();
+
+            VersionHMI = Assembly.GetExecutingAssembly().GetName().Version.ToString();
+
+            //Set Default Path
+
+            //Get FilePath and Versions
+            // bdc UpdateVersions();
+
+            MessageQueue = new SnackbarMessageQueue(TimeSpan.FromMinutes(1));
+            MessageQueue.DiscardDuplicates = true;
+
+            Notifications = new List<Notification>();
+
+            InitMovementControl();
+        }
+
+        private int _SelectedIndex = (int)Tabs.InitializingPage;
+        public int SelectedIndex
+        {
+            get => _SelectedIndex;
+            set => SetProperty(ref _SelectedIndex, value);
+        }
+
+
+        #region Menu 
+        
+        public Frame navigationServiceEx { get; set; }
+
+        public ObservableCollection<MenuItem> Menu { get; } = new();
+
+        public ObservableCollection<MenuItem> OptionsMenu { get; } = new();
+
+        private void CreateMenuItems()
+        {
+            PrinterStateStr = "Initializing...";
+            // Build the menus
+            Menu.Add(new MenuItem()
+            {
+                Icon = new PackIconOcticons() { Kind = PackIconOcticonsKind.Dashboard },
+                Label = "Initialize",
+                NavigationType = typeof(InitializingPage),
+                NavigationDestination = new Uri("Views/InitializingPage.xaml", UriKind.RelativeOrAbsolute)
+            });
+            Menu.Add(new MenuItem()
+            {
+                Icon = new PackIconOcticons() { Kind = PackIconOcticonsKind.File },
+                Label = "Setup",
+                NavigationType = typeof(MachineSetupPage),
+                NavigationDestination = new Uri("Views/MachineSetupPage.xaml", UriKind.RelativeOrAbsolute)
+            });
+            Menu.Add(new MenuItem()
+            {
+                Icon = new PackIconFontAwesome() { Kind = PackIconFontAwesomeKind.BriefcaseMedicalSolid },
+                Label = "Recovery",
+                NavigationType = typeof(RecoveryPage),
+                NavigationDestination = new Uri("Views/RecoveryPage.xaml", UriKind.RelativeOrAbsolute)
+            });
+
+            OptionsMenu.Add(new MenuItem()
+            {
+                Icon = new PackIconFontAwesome() { Kind = PackIconFontAwesomeKind.CogsSolid },
+                Label = "Settings",
+                NavigationType = typeof(SettingsPage),
+                NavigationDestination = new Uri("Views/SettingsPage.xaml", UriKind.RelativeOrAbsolute)
+            });
+            OptionsMenu.Add(new MenuItem()
+            {
+                Icon = new PackIconFontAwesome() { Kind = PackIconFontAwesomeKind.InfoCircleSolid },
+                Label = "About",
+                //NavigationType = typeof(AboutPage),
+                NavigationDestination = new Uri("Views/AboutPage.xaml", UriKind.RelativeOrAbsolute)
+            });
+        }
+
+        #endregion Menu
+
+        #region Main Form Properties
 
         private String _VersionHMI;
         public String VersionHMI
@@ -55,42 +181,11 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             PrinterStateStr = Args.PrinterState.ToString().Replace('_', ' ');
         }
 
-        private string _SafetyStatus;
-        public string SafetyStatus
-        {
-            get => _SafetyStatus;
-            set => SetProperty(ref _SafetyStatus, value);
-        }
-
-        private void SafetyStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, SafetyStatusArgs Args)
-        {
-            SafetyStatus = Args.SafetyStatus.ToString();
-        }
-
-        private SnackbarMessageQueue _MessageQueue;
-        public SnackbarMessageQueue MessageQueue
-        {
-            get => _MessageQueue;
-            set => SetProperty(ref _MessageQueue, value);
-        }
-
-        private string _HseEventWarning;
-        public string HseEventWarning
-        {
-            get => _HseEventWarning;
-            set => SetProperty(ref _HseEventWarning, value);
-        }
-
         private List<Notification> _Notifications;
         public List<Notification> Notifications
         {
             get => _Notifications;
             set => SetProperty(ref _Notifications, value);
-        }
-
-        private string ConvertStatus(bool state)
-        {
-            return !state ? "Closed" : "Open";
         }
 
         private void SelectTabHandler(IDescribe Sender, GatedEventBase ThisEvent, SelectTabArgs Args)
@@ -117,40 +212,30 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                     statusWindow.Hide();
             }
         }
-         
+
         private StatusWindow statusWindow;
         private void DisplayStatusWindowHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             ShowStatusWindow = Args.B;
         }
 
-        private string _HseEventCritical;
-        public string HseEventCritical
+        private string _SafetyStatus;
+        public string SafetyStatus
         {
-            get => _HseEventCritical;
-            set => SetProperty(ref _HseEventCritical, value);
+            get => _SafetyStatus;
+            set => SetProperty(ref _SafetyStatus, value);
         }
 
-        private int _SelectedCoupon = 0;
-        public int SelectedCoupon 
-        { 
-            get { return _SelectedCoupon; }
-            set
-            {
-                _SelectedCoupon = value;
-                NotifyPropertyChanged();
-            }
+        private void SafetyStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, SafetyStatusArgs Args)
+        {
+            SafetyStatus = Args.SafetyStatus.ToString();
         }
 
-        private int _LaserDuration = 0;
-        public int LaserDuration 
-        { 
-            get { return _LaserDuration; }
-            set
-            {
-                _LaserDuration = value;
-                NotifyPropertyChanged();
-            }
+        private SnackbarMessageQueue _MessageQueue;
+        public SnackbarMessageQueue MessageQueue
+        {
+            get => _MessageQueue;
+            set => SetProperty(ref _MessageQueue, value);
         }
 
         private void HseEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs args)
@@ -252,6 +337,325 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             Notifications = aux; // force update
         }
 
+        #endregion Main Form Properties
+
+        #region Recovery Tab
+
+        private string _HseEventWarning;
+        public string HseEventWarning
+        {
+            get => _HseEventWarning;
+            set => SetProperty(ref _HseEventWarning, value);
+        }
+
+        private string _HseEventCritical;
+        public string HseEventCritical
+        {
+            get => _HseEventCritical;
+            set => SetProperty(ref _HseEventCritical, value);
+        }
+
+        #endregion Recovery Tab
+
+        #region Setup Tab
+
+        #endregion Setup Tab
+
+        #region Movement Control
+
+        private bool _EnableMovement = true;
+        public bool EnableMovement
+        {
+            get => _EnableMovement;
+            set => SetProperty(ref _EnableMovement, value);
+        }
+
+        ICommand JogXPlus { get; set; }
+        ICommand JogXMinus { get; set; }
+        ICommand JogYPlus { get; set; }
+        ICommand JogYMinus { get; set; }
+        ICommand JogZPlus { get; set; }
+        ICommand JogZMinus { get; set; }
+        ICommand HomeAll { get; set; }
+        ICommand HomeX { get; set; }
+        ICommand HomeY { get; set; }
+        ICommand HomeZ { get; set; }
+        ICommand Extend { get; set; }
+        ICommand Retract { get; set; }
+
+        private void InitMovementControl()
+        {
+            JogXPlus = new DelegateCommand(JogXPlusHandler, (object o) => EnableMovement);
+            JogXMinus = new DelegateCommand(JogXMinusHandler, (object o) => EnableMovement);
+            JogYPlus = new DelegateCommand(JogYPlusHandler, (object o) => EnableMovement);
+            JogYMinus = new DelegateCommand(JogYMinusHandler, (object o) => EnableMovement);
+            JogZPlus = new DelegateCommand(JogYPlusHandler, (object o) => EnableMovement);
+            JogZMinus = new DelegateCommand(JogYMinusHandler, (object o) => EnableMovement);
+            HomeAll = new DelegateCommand(HomeAllHandler, (object o) => EnableMovement);
+            HomeX = new DelegateCommand(HomeXHandler, (object o) => EnableMovement);
+            HomeY = new DelegateCommand(HomeYHandler, (object o) => EnableMovement);
+            HomeZ = new DelegateCommand(HomeZHandler, (object o) => EnableMovement);
+            Extend = new DelegateCommand(ExtendHandler, (object o) => EnableMovement);
+            Retract = new DelegateCommand(RetractHandler, (object o) => EnableMovement);
+        }
+
+        #region Jogging
+
+        private double _JogDistance;
+        public double JogDistance
+        {
+            get => _JogDistance;
+            set => SetProperty(ref _JogDistance, value);
+        }
+
+        private void JogXPlusHandler(object obj)
+        {
+            EnableMovement = false;
+            var Args = new MovementArgs(AxisID.X, JogDistance, DefaultXYSpeed);
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
+                                           new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args)));
+            EnableMovement = true;
+        }
+
+        private void JogXMinusHandler(object obj)
+        {
+            EnableMovement = false;
+            var Args = new MovementArgs(AxisID.X, -JogDistance, DefaultXYSpeed);
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
+                                           new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args)));
+            EnableMovement = true;
+        }
+
+        private void JogYPlusHandler(object obj)
+        {
+            EnableMovement = false;
+            var Args = new MovementArgs(AxisID.Y, JogDistance, DefaultXYSpeed);
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
+                                           new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args)));
+            EnableMovement = true;
+        }
+
+        private void JogYMinusHandler(object obj)
+        {
+            EnableMovement = false;
+            var Args = new MovementArgs(AxisID.Y, -JogDistance, DefaultXYSpeed);
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
+                                           new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args)));
+            EnableMovement = true;
+        }
+
+        double DefaultXYSpeed => UseNormalSpeed ? NormalXYSpeed : SlowXYSpeed;
+
+        private bool _UseNormalSpeed = true;
+        public bool UseNormalSpeed
+        {
+            get => _UseNormalSpeed;
+            set => SetProperty(ref _UseNormalSpeed, value);
+        }
+
+        private double _NormalXYSpeed;
+        public double NormalXYSpeed
+        {
+            get => _NormalXYSpeed;
+            set => SetProperty(ref _NormalXYSpeed, value);
+        }
+
+        private void NormalXYSpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            _NormalXYSpeed = Args.D;
+            NotifyPropertyChanged(nameof(NormalXYSpeed));
+        }
+
+        private double _SlowXYSpeed;
+        public double SlowXYSpeed
+        {
+            get => _SlowXYSpeed;
+            set => SetProperty(ref _SlowXYSpeed, value);
+        }
+
+        private void SlowXYSpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            _SlowXYSpeed = Args.D;
+            NotifyPropertyChanged(nameof(SlowXYSpeed));
+        }
+
+        private void JogZPlusHandler(object obj)
+        {
+            EnableMovement = false;
+            var Args = new MovementArgs(AxisID.Z, JogDistance, DefaultZSpeed);
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
+                                           new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args)));
+            EnableMovement = true;
+        }
+
+        private void JogZMinusHandler(object obj)
+        {
+            EnableMovement = false;
+            var Args = new MovementArgs(AxisID.Z, -JogDistance, DefaultZSpeed);
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
+                                           new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args)));
+            EnableMovement = true;
+        }
+
+        double DefaultZSpeed => UseNormalSpeed ? NormalZSpeed : SlowZSpeed;
+
+        private double _NormalZSpeed;
+        public double NormalZSpeed
+        {
+            get => _NormalZSpeed;
+            set => SetProperty(ref _NormalZSpeed, value);
+        }
+
+        private void NormalZSpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            _NormalZSpeed = Args.D;
+            NotifyPropertyChanged(nameof(NormalZSpeed));
+        }
+
+        private double _SlowZSpeed;
+        public double SlowZSpeed
+        {
+            get => _SlowZSpeed;
+            set => SetProperty(ref _SlowZSpeed, value);
+        }
+
+        private void SlowZSpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            _SlowZSpeed = Args.D;
+            NotifyPropertyChanged(nameof(SlowZSpeed));
+        }
+
+        #endregion Jogging
+
+        #region Homing
+
+        private void HomeAllHandler(object obj)
+        {
+            EnableMovement = false;
+            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.HomeAll));
+            EnableMovement = true;
+        }
+
+        private void HomeXHandler(object obj)
+        {
+            EnableMovement = false;
+            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.HomeX));
+            EnableMovement = true;
+        }
+
+        private void HomeYHandler(object obj)
+        {
+            EnableMovement = false;
+            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.HomeY));
+            EnableMovement = true;
+        }
+
+        private void HomeZHandler(object obj)
+        {
+            EnableMovement = false;
+            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.HomeZ));
+            EnableMovement = true;
+        }
+
+        #endregion Homing
+
+        #region Extruder Jogging
+
+        private string _JogEDistanceStr;
+        public string JogEDistanceStr
+        {
+            get => _JogEDistanceStr;
+            set
+            {
+                SetProperty(ref _JogEDistanceStr, value.ToString());
+                if (Double.TryParse(_JogEDistanceStr, out double tmp))
+                {
+                    JogEDistance = tmp;
+                }
+            }
+        }
+
+        private double _JogEDistance;
+        public double JogEDistance
+        {
+            get => _JogEDistance;
+            set => SetProperty(ref _JogEDistance, value);
+        }
+
+        private void ExtendHandler(object obj)
+        {
+            EnableMovement = false;
+            var Args = new MovementArgs(AxisID.E, JogEDistance, DefaultESpeed);
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
+                                           new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args)));
+            EnableMovement = true;
+        }
+
+        private void RetractHandler(object obj)
+        {
+            EnableMovement = false;
+            var Args = new MovementArgs(AxisID.E, -JogEDistance, DefaultESpeed);
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
+                                           new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args)));
+            EnableMovement = true;
+        }
+
+        private bool _UseNormalESpeed = true;
+        public bool UseNormalESpeed
+        {
+            get => _UseNormalESpeed;
+            set => SetProperty(ref _UseNormalESpeed, value);
+        }
+
+        double DefaultESpeed => UseNormalESpeed ? NormalESpeed : SlowESpeed;
+
+        private double _NormalESpeed;
+        public double NormalESpeed
+        {
+            get => _NormalESpeed;
+            set => SetProperty(ref _NormalESpeed, value);
+        }
+
+        private void NormalESpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            _NormalESpeed = Args.D;
+            NotifyPropertyChanged(nameof(NormalESpeed));
+        }
+
+        private double _SlowESpeed;
+        public double SlowESpeed
+        {
+            get => _SlowESpeed;
+            set => SetProperty(ref _SlowESpeed, value);
+        }
+
+        private void SlowESpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            _SlowESpeed = Args.D;
+            NotifyPropertyChanged(nameof(SlowESpeed));
+        }
+
+        #endregion Extruder Jogging
+
+        #endregion Movement Control
+
+        #region Maintenance Tab
+
+        private int _LaserDuration = 0;
+        public int LaserDuration 
+        { 
+            get { return _LaserDuration; }
+            set
+            {
+                _LaserDuration = value;
+                NotifyPropertyChanged();
+            }
+        }
+
+        #endregion Maintenance Tab
+
+        #region Status Popup
+
         private void HomingStatXHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
         {
             Axes[0].HomingStat = (HomingStatType)args.I;
@@ -348,6 +752,10 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             }
         }
 
+        #endregion Status Popup
+
+        #region About Tab
+
         private string _Versions;
         public string Versions
         {
@@ -361,127 +769,11 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             get => _ConfigItems;
             set => SetProperty(ref _ConfigItems, value);
         }
-
-        #endregion
+        #endregion About Tab
 
         #region Commands
 
         #endregion
-
-        private readonly ResourceDictionary _resourceDictionary;
-        private readonly SynchronizationContext _syncContext = SynchronizationContext.Current;
-
-        private bool _IsPrinterMaterialSetupConfigurationConfigured = false;
-
-        public MainViewModel(bool RunTask = true)
-        {
-            System.Diagnostics.Debug.WriteLine($"mainViewModel");
-
-            string[] AxisNames = Enum.GetNames(typeof(AxisID));
-            Axes = new AxisViewModel[AxisNames.Length];
-            for (int i = 0; i < AxisNames.Length; i++)
-                Axes[i] = new AxisViewModel(AxisNames[i]);
-
-            PrintingPageVM = new PrintingPageViewModel(RunTask);
-
-
-            if (RunTask)                                     // Will be null if instantiated for unit tests
-            {
-                GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
-                GatedEventBase.Subscribe(CommonEvents.SafetyStatus, SafetyStatusHandler);
-                GatedEventBase.Subscribe(CommonEvents.Position, PositionHandler);
-                GatedEventBase.Subscribe(CommonEvents.Velocity, VelocityHandler);
-                GatedEventBase.Subscribe(CommonEvents.Current, CurrentHandler);
-                GatedEventBase.Subscribe(CommonEvents.PositionError, PositionErrorHandler);
-                GatedEventBase.Subscribe(CommonEvents.MotorOn, MotorOnHandler);
-                GatedEventBase.Subscribe(CommonEvents.ControllerFault, ControllerFaultHandler);
-                GatedEventBase.Subscribe(CommonEvents.StatusRegister, StatusRegisterHandler);
-                GatedEventBase.Subscribe(CommonEvents.MotionReason, MotionReasonHandler);
-                GatedEventBase.Subscribe(CommonEvents.MotionStatus, MotionStatusHandler);
-                GatedEventBase.Subscribe(CommonEvents.DisplayStatusWindow, DisplayStatusWindowHandler);
-                GatedEventBase.Subscribe(CommonEvents.HseEvent, HseEventHandler);
-                GatedEventBase.Subscribe(CommonEvents.SelectTab, SelectTabHandler);
-                GatedEventBase.Subscribe(CommonEvents.HomingStatX, HomingStatXHandler);
-                GatedEventBase.Subscribe(CommonEvents.HomingStatY, HomingStatYHandler);
-                GatedEventBase.Subscribe(CommonEvents.HomingStatZ, HomingStatZHandler);
-            }
-
-            //CreateMenuItems();
-            CreateMenuItems();
-
-            ConfigItems = new TreeView().Items;
-            ConfigItems.Clear();
-
-            VersionHMI = Assembly.GetExecutingAssembly().GetName().Version.ToString();
-
-            //Set Default Path
-
-            //Get FilePath and Versions
-            // bdc UpdateVersions();
-
-            MessageQueue = new SnackbarMessageQueue(TimeSpan.FromMinutes(1));
-            MessageQueue.DiscardDuplicates = true;
-
-            Notifications = new List<Notification>();
-        }
-
-        private int _SelectedIndex = (int)Tabs.InitializingPage;
-        public int SelectedIndex
-        {
-            get => _SelectedIndex;
-            set => SetProperty(ref _SelectedIndex, value);
-        }
-
-
-        #region Menu    
-        public ObservableCollection<MenuItem> Menu { get; } = new();
-
-        public ObservableCollection<MenuItem> OptionsMenu { get; } = new();
-        private void CreateMenuItems()
-        {
-            PrinterStateStr = "Initializing...";
-            // Build the menus
-            Menu.Add(new MenuItem()
-            {
-                Icon = new PackIconOcticons() { Kind = PackIconOcticonsKind.Dashboard },
-                Label = "Initialize",
-                NavigationType = typeof(InitializingPage),
-                NavigationDestination = new Uri("Views/InitializingPage.xaml", UriKind.RelativeOrAbsolute)
-            });
-            Menu.Add(new MenuItem()
-            {
-                Icon = new PackIconOcticons() { Kind = PackIconOcticonsKind.File },
-                Label = "Setup",
-                NavigationType = typeof(MachineSetupPage),
-                NavigationDestination = new Uri("Views/MachineSetupPage.xaml", UriKind.RelativeOrAbsolute)
-            });
-            Menu.Add(new MenuItem()
-            {
-                Icon = new PackIconFontAwesome() { Kind = PackIconFontAwesomeKind.BriefcaseMedicalSolid },
-                Label = "Recovery",
-                NavigationType = typeof(RecoveryPage),
-                NavigationDestination = new Uri("Views/RecoveryPage.xaml", UriKind.RelativeOrAbsolute)
-            });
-
-            OptionsMenu.Add(new MenuItem()
-            {
-                Icon = new PackIconFontAwesome() { Kind = PackIconFontAwesomeKind.CogsSolid },
-                Label = "Settings",
-                NavigationType = typeof(SettingsPage),
-                NavigationDestination = new Uri("Views/SettingsPage.xaml", UriKind.RelativeOrAbsolute)
-            });
-            OptionsMenu.Add(new MenuItem()
-            {
-                Icon = new PackIconFontAwesome() { Kind = PackIconFontAwesomeKind.InfoCircleSolid },
-                Label = "About",
-                //NavigationType = typeof(AboutPage),
-                NavigationDestination = new Uri("Views/AboutPage.xaml", UriKind.RelativeOrAbsolute)
-            });
-        }
-
-        public Frame navigationServiceEx { get; set; }
-
-        #endregion Menu
 
         #region IDescribe
 
