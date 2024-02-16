@@ -1,4 +1,5 @@
 ﻿using Common;
+using Common.ErrorCodes;
 using Common.Events;
 using CommonNet6;
 using CommonNet6.Interfaces;
@@ -158,7 +159,7 @@ namespace Essentium3D.Hse240.Models
                     AbortAll();
                     string location = $"{axisName} Axis";
                     string message = "Max limit routine has timed out";
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_CALIBRATION_ERROR, ModelNameConversions.CNC(axis.CNCName), message));
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)CalibrationErrorCodes.MAX_LIMIT_ROUTINE_TIMEOUT, ModelNames.Calibrations, message));
                     return;
                 }
 
@@ -299,9 +300,9 @@ namespace Essentium3D.Hse240.Models
             if (!task.Wait(TimeSpan.FromMilliseconds(timeout)))
             {
                 tool.Heater.Enable = false;
-                Logger.WriteError($"Thermal - runaway detected on EnableHeaterAndWaitTemperature: TempRef={tempRef}, Temp={tool.Heater.Temperature}, Timeout={(double)timeout / 1000}");
+                Logger.WriteError($"Thermal - runaway detected on EnableHeaterAndWaitTemperature: Heater{toolheadId} TempRef={tempRef}, Temp={tool.Heater.Temperature}, Timeout={(double)timeout / 1000}");
                 string message = $"Thermal - runaway detected on EnableHeaterAndWaitTemperature";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.THERMAL_RUNAWAY, (toolheadId == 0 ? ModelNames.Heater0 : ModelNames.Heater1), message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.THERMAL_RUNAWAY, ModelNames.HeatersErrors, message));
                 tokenSource2.Cancel();
                 return false;
             }

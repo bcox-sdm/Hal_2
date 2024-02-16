@@ -711,7 +711,7 @@ namespace Essentium3D.AgitoHMI
                 default:
                     _product.AbortAll();
                     var message = $"Touch Routine T{_product.ActiveToolHeadId} {result.ToString()}";
-                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
+                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)result, ModelNames.TouchSensor, message));
                     break;
             }
 
@@ -999,7 +999,7 @@ namespace Essentium3D.AgitoHMI
                 default:
                     _product.AbortCalibrationRoutine();
                     var message = $"Start Calibration Touch, Touch Routine T{_product.ActiveToolHeadId} {result.ToString()}";
-                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
+                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)result, ModelNames.TouchSensor, message));
                     break;
             }
 

@@ -1,10 +1,12 @@
-﻿using Common.Events;
+﻿using Common.ErrorCodes;
+using Common.Events;
 using Common.GatedEvents;
 using CommonNet6;
 using CommonNet6.Settings;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Interfaces.Cnc;
@@ -181,10 +183,31 @@ namespace Essentium3D.Hse.Models
                         Thread.Sleep(5);
                     }
                 }
+                catch (AgitoCNCBulkException ex)
+                {
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ex.ErrorCode,
+                                              ModelNames.AgitoCncbulkException,
+                                              $"CNC Bulk download error: \n{ex.ErrorDescription}"));
+                    Logger.WriteError($"Error downloading segments: \n{ex.Message}");
+                }
+                catch (AgitoSegmentException ex)
+                {
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ex.ErrorCode,
+                                              ModelNames.AgitoException,
+                                              $"Agito segment id {ex.SegmentID} download error: \n{ex.Message}"));
+                    Logger.WriteError($"Error downloading segment id {ex.SegmentID}: \n{ex.Message}");
+                }
+                catch (AgitoException ex)
+                {
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ex.ErrorCode,
+                                              ModelNames.AgitoException,
+                                              $"Agito controller error: \n{ex.Message}"));
+                    Logger.WriteError($"Error downloading segments: \n{ex.Message}");
+                }
                 catch (Exception ex)
                 {
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SOFTWARE_ERROR,
-                                              Common.Events.ModelNameConversions.Controller(0),
+                                              ModelNames.Controller0,
                                               "Error procesing the file please review it"));
                     Logger.WriteError($"Error downloading segments: \n{ex.Message}");
                 }

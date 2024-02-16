@@ -153,7 +153,7 @@ namespace Essentium3D.Hse280.Models
             {
                 if (SyncAxesAlarms.Z2_Errors != AxisErrorCodes.NO_ERROR)
                 {
-                    DoOneEvent(HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ2, SyncAxesAlarms.ReportVendorError(), ref Task);
+                    DoOneEvent(HseEvents.SYNC_AXES_ERROR, ModelNames.BedLevel, SyncAxesAlarms.ReportVendorError(), ref Task);
                 }
                 else if ((ReportedEvents & HseEvents.SYNC_AXES_ERROR) != 0)
                 {
@@ -164,7 +164,7 @@ namespace Essentium3D.Hse280.Models
 
                 if (SyncAxesAlarms.Z3_Errors != AxisErrorCodes.NO_ERROR)
                 {
-                    DoOneEvent(HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ3, SyncAxesAlarms.ReportVendorError(), ref Task);
+                    DoOneEvent(HseEvents.SYNC_AXES_ERROR, ModelNames.BedLevel, SyncAxesAlarms.ReportVendorError(), ref Task);
                 }
                 else if ((ReportedEvents & HseEvents.SYNC_AXES_ERROR) != 0)
                 {
@@ -176,12 +176,12 @@ namespace Essentium3D.Hse280.Models
 
             if (!SyncAxesAlarms.IsSynchronized.Value)
                 {
-                DoOneEvent(HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, "Synchronization is Disabled", ref Task);
+                DoOneEvent(HseEvents.SYNC_AXES_ERROR, ModelNames.BedLevel, "Synchronization is Disabled", ref Task);
             }
             else if ((ReportedEvents & HseEvents.SYNC_AXES_ERROR) != 0)
             {
                 ReportedEvents &= ~HseEvents.SYNC_AXES_ERROR;
-                Task = HseEventArgs.Task(this, ErrorSeverity.ResolveError, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, "", Task);
+                Task = HseEventArgs.Task(this, ErrorSeverity.ResolveError, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.BedLevel, "", Task);
             }
 
             foreach (IControllerAlarm controller in ControllerAlarmList)
