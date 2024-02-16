@@ -122,7 +122,7 @@ namespace Essentium3D.Hse280.Models
                 return;
             else
             {
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, "SyncAxes Reset Timeout"));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, ModelNames.BedLevel, "SyncAxes Reset Timeout"));
                 return;
             }
         }
@@ -167,7 +167,7 @@ namespace Essentium3D.Hse280.Models
                 return false;
             else
             {
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, "SyncAxes Reset Timeout"));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, ModelNames.BedLevel, "SyncAxes Reset Timeout"));
                 return true;
             }
         }
@@ -185,7 +185,7 @@ namespace Essentium3D.Hse280.Models
             if (!IsSynchronized)
             {
                 string message = $"Homing, Z axis not syncronized.";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, ModelNames.BedLevel, message));
                 return false;
             }
 
@@ -723,7 +723,7 @@ namespace Essentium3D.Hse280.Models
             }
             else
             {
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint) HseEvents.AXES_NON_CRITICAL_ERROR, ModelNames.AxisX, "Main Axis Commutation, Timeout"));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint) AxisErrorCodes.COMMUTATION_ERROR, ModelNames.AxisX, "Main Axis Commutation, Timeout"));
                 // todo really needs to be on individual axis
                 HseBase.DisableEvents &= ~HseEvents.AXES_CRITICAL_ERRORS;
                 return false;

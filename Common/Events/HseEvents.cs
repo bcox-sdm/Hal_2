@@ -35,5 +35,6 @@ namespace Common.Events
         FILAMENT_LOAD_ERROR = (1 << 27),
         FILAMENT_UNLOAD_ERROR = (1 << 28),
         ROUTINE_ERROR = (1 << 29),
+        VERSION_ERROR = (1 << 30),
     }
 }

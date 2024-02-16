@@ -277,7 +277,7 @@ namespace Essentium3D.Hse240.Models
                     int mayor = InterfaceBoard?.GetFirmwareRevisionInfo() ?? 0;
                     var version = new Version($"{mayor}.0.0");
                     if (Versions.InterfaceBoard > version)
-                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR, ModelNames.InterfaceBoard,
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.VERSION_ERROR, ModelNames.InterfaceBoard,
                                                        $"Expected Version: {Versions.InterfaceBoard}\n Interface Board Version: {version}"));
                 }
 
@@ -339,7 +339,7 @@ namespace Essentium3D.Hse240.Models
             {
                 var version = new Version(DataManager.Instance.IoBoard.GetVersion());
                 if (Versions.IOBoard > version)
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR, ModelNames.Ioboard,
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.VERSION_ERROR, ModelNames.Ioboard,
                                                    $"Expected Version: {Versions.IOBoard}\n IOboard Version: {version}"));
 
                 CanisterClosedHandler();
@@ -515,7 +515,7 @@ namespace Essentium3D.Hse240.Models
                 {
                     var version = SmartFeeder.GetVersion();
                     if (Versions.SmartFeeder > version)
-                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR, ModelNames.SmartFeeder,
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)SmartFeederErrorCodes.VERSION_ERROR, ModelNames.SmartFeeder,
                                                        $"Expected Version: {Versions.SmartFeeder}\n Smart Feeder Version: {version}"));
                 }
                 return true;
@@ -545,7 +545,7 @@ namespace Essentium3D.Hse240.Models
         }
         private void SmartFeeder_FilamentRunout(object sender, int canister)
         {
-            RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_RUNOUT, ModelNameConversions.Canister(canister),
+            RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)SmartFeederErrorCodes.FILAMENT_RUNOUT, ModelNameConversions.Canister(canister),
                                            $"Filament Runout on Canister {canister}"));
         }
 
@@ -739,7 +739,7 @@ namespace Essentium3D.Hse240.Models
                         if (ct.IsCancellationRequested)
                         {
                             var error = $"Canister {CanisterIdToTag(canisterNum)} Load Cancelled";
-                            RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.FILAMENT_LOAD_ERROR, ModelNameConversions.Canister(canisterNum), error));
+                            RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)SmartFeederErrorCodes.FILAMENT_LOAD_CANCELLED, ModelNameConversions.Canister(canisterNum), error));
                             SmartFeeder.Stop(canisterNum);
                             Logger.WriteDebug(error);
                             break;
@@ -754,7 +754,7 @@ namespace Essentium3D.Hse240.Models
                 {
                     CanisterStop(canisterNum);
                     var error = CanisterGenericError(canisterNum, "Load Timeout");
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_LOAD_TIMEOUT, ModelNameConversions.Canister(canisterNum), error));
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)SmartFeederErrorCodes.FILAMENT_LOAD_TIMEOUT, ModelNameConversions.Canister(canisterNum), error));
                     return false;
                 }
 
@@ -780,7 +780,7 @@ namespace Essentium3D.Hse240.Models
             if (SmartFeeder.RecoveryCount[canisterNum] >= SmartFeeder.RecoveryMax)
             {
                 var error = CanisterGenericError(canisterNum, $"Canister {canisterNum} Has Exceeded Torque Error Recovery Max Try");
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SMARTFEEDER_TORQUE_ERROR, ModelNameConversions.Canister(canisterNum), error));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)SmartFeederErrorCodes.TORQUE_ERROR, ModelNameConversions.Canister(canisterNum), error));
                 return false;
             }
 
@@ -834,7 +834,7 @@ namespace Essentium3D.Hse240.Models
                     {
 
                         var error = $"Canister {CanisterIdToTag(canisterNum)} Unload Cancelled";
-                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.FILAMENT_UNLOAD_ERROR, ModelNameConversions.Canister(canisterNum), error));
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)SmartFeederErrorCodes.FILAMENT_UNLOAD_CANCELLED, ModelNameConversions.Canister(canisterNum), error));
                         Logger.WriteDebug(error);
                         SmartFeeder.Stop(canisterNum);
                         return;
@@ -848,7 +848,7 @@ namespace Essentium3D.Hse240.Models
             {
                 CanisterStop(canisterNum);
                 var error = CanisterGenericError(canisterNum, "Unload Timeout");
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_LOAD_TIMEOUT, ModelNameConversions.Canister(canisterNum), error));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)SmartFeederErrorCodes.FILAMENT_UNLOAD_TIMEOUT, ModelNameConversions.Canister(canisterNum), error));
 
                 ctSourceCanister[canisterNum]?.Dispose();
                 ctSourceCanister[canisterNum] = null;
@@ -1061,7 +1061,7 @@ namespace Essentium3D.Hse240.Models
 
         private void OnCanisterOpenTimerElapsed(object sender, ElapsedEventArgs e, int canisterId)
         {
-            RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.CANISTER_OPEN, ModelNames.SmartFeeder, $"Canister {CanisterIdToTag(canisterId)} Open"));
+            RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)SmartFeederErrorCodes.CANISTER_OPEN, ModelNames.SmartFeeder, $"Canister {CanisterIdToTag(canisterId)} Open"));
         }
 
         #endregion Canisters
