@@ -54,6 +54,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                                                                                (uint) HseEvents.USER_ABORT
                                                                              };
 
+        // TODO: Combine with GoToRecovery from CriticalProcessor
         private void GoToRecoveryState(HseEventArgs args)
         {
             if (!_stateMachine.CanFire(MainTrigger.GO_TO_RECOVERY))
@@ -303,13 +304,14 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             _latchCriticalError = null;
         }
 
+        private List<ModelNames> AxesModels = new List<ModelNames>() { ModelNames.AxisX, ModelNames.AxisY, ModelNames.AxisZ, ModelNames.Extruder, ModelNames.Heater0, ModelNames.Heater1 };
 
         public void Process(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
             #region Check direct to critical
-            if (args.Severity == ErrorSeverity.Critical && DirectToRecovery.Contains(args.ErrorCode))
+            if ((args.Severity == ErrorSeverity.Critical) && (args.Model == ModelNames.Controller0) && (args.ErrorCode == (uint)HseEvents.USER_ABORT))
             {
-                GoToRecoveryState(args);
+                GoToRecoveryState(args); 
                 var aux = args.Clone();
                 aux.Severity = ErrorSeverity.Information;
                 aux.Message = "Critical event received, going to recovery state";
@@ -327,7 +329,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 if(args.Severity == ErrorSeverity.Information)
                 {
                     // RULE: Ignore Axis critical errors converted to informational during initialization
-                    if (args.ErrorCode == (uint)HseEvents.AXES_CRITICAL_ERRORS && _stateMachine.State <= MainState.ENABLING)
+                    if (AxesModels.Contains(args.Model) && AxisErrorCodes.CRITICAL_ERROR.HasFlag((AxisErrorCodes)args.ErrorCode) && _stateMachine.State <= MainState.ENABLING)
                         return;
                 }
 
@@ -345,9 +347,18 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                     return;
                 }
 
-                // CRITICAL RULES: 
+                // RULE: convert critical errors to informational during initialization: Connection -> Enabling -> Commutating -> Homing
                 if (args.Severity == ErrorSeverity.Critical)
                 {
+                    if (_stateMachine.State < MainState.HOMING)
+                    {
+                        //TODO: CreateSnapshot
+                        args.Severity = ErrorSeverity.Information;
+                        CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, args,
+                                                       new TaskEvent<BaseArgs>(this, CommonEvents.ResetEventLatch)));
+                        return;
+                    }
+
                     // RULE: Latch critical errors to  avoid multiple change of screen, modify args and post or ignore event
                     if (_latchCriticalError != null)
                     {
