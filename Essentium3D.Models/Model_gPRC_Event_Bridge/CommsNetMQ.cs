@@ -102,7 +102,8 @@ namespace Device_Comms_NetMQ
         }
 
         private const byte RawTag = 8;
-
+        private byte[] HelloMessage = new byte[] { 1, 2, 3, 3, 2, 1 };
+        private bool ReceivedValidData = false;
         private void CommsReceive(NetMQSocket Receiver)
         {
             byte[] data;
@@ -115,17 +116,34 @@ namespace Device_Comms_NetMQ
                     try
                     {
                         if (data[0] != RawTag)
-                            Logger.WriteError("NetMQ, Message missing RawTag: " + HexByteString(data));
+                        {
+                            bool IsHelloMessage = false;
+                            if (data.Length == HelloMessage.Length)
+                            {
+                                for (int i = HelloMessage.Length - 1; i >= 0; i--)
+                                {
+                                    if (data[i] != HelloMessage[i])
+                                        break;
+                                    else if (i == 0)
+                                    {
+                                        ReadyToTransmit = true;
+                                        IsHelloMessage = true;
+                                    }
+                                }
+                            }
+                            Logger.WriteDebug(IsHelloMessage ? "NetMQ, Received Hello Message" : $"NetMQ, Message missing RawTag, len:{data.Length}, Msg: {HexByteString(data)}");
+                        }
                         else
                         {
                             EventsMsg Msg = EventsMsg.Parser.ParseFrom(data);
                             if (Msg == null)
-                                Logger.WriteError("NetMQ, Unrecognized message: " + HexByteString(data));
+                                Logger.WriteError("NetMQ, Unrecognized Rcv message: " + HexByteString(data));
                             else
                             {
                                 if (LogCommsNetMQTraffic)
-                                    CommonEvents.DebugLog(Model, "NetMQ Message:" + Msg.ToString());
+                                    CommonEvents.DebugLog(Model, "NetMQ Rcv Msg" + Msg.ToString());
                                 Process(Msg);
+                                ReceivedValidData = true;
                             }
                         }
                     }
@@ -137,11 +155,19 @@ namespace Device_Comms_NetMQ
             }
         }
 
+        private bool ReadyToTransmit = false;
         private void CommsTransmit(NetMQSocket Transmitter)
         {
             try
             {
-                while (true)
+                while (!ReadyToTransmit && !ReceivedValidData && Operating)
+                {
+                    Logger.WriteDebug($"NetMQ, Sending transmit frame");
+                    Transmitter.SendFrame(HelloMessage);
+                    Thread.Sleep(500);
+                }
+
+                while (Operating)
                 {
                     EventsMsg Message = MessageQueue.Take();
 
@@ -151,12 +177,12 @@ namespace Device_Comms_NetMQ
                         {
                             byte[] test = ((IMessage)Message).ToByteArray();
                             if (LogCommsNetMQTraffic)
-                                Logger.WriteDebug("Sending msg: " + Message.ToString());
+                                Logger.WriteDebug("NetMQ, xmit msg: " + Message.ToString());
                             Transmitter.SendFrame(((IMessage)Message).ToByteArray());
                         }
                         catch (Exception e)
                         {
-                            Logger.WriteError("Error Sending msg: " + e.Message);
+                            Logger.WriteError("NetMQ, Error Sending msg: " + e.Message);
                             Console.WriteLine(e);
                             throw;
                         }
