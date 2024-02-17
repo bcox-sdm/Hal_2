@@ -57,7 +57,7 @@ namespace Essentium3D.Hse240.Settings
         /// <summary>
         /// Starting point per toolhead defined in X,Y,Z coordiantes
         /// </summary>
-        public override double[] CalibrationStartPoints { get; set; } = { 93.0, 366.5, 8.8 };//{ 99.75, 372.2, 4.7 }; Commented out only for Alpha machine, I think these are right for betas.
+        public override double[] CalibrationStartPoints { get; set; } = { 35.0, 365.5, 8.8 };//{ 99.75, 372.2, 4.7 }; Commented out only for Alpha machine, I think these are right for betas.
 
         private static Dictionary<WipeOptions, List<double[]>> GetWipeMovements()
         {
@@ -88,9 +88,9 @@ namespace Essentium3D.Hse240.Settings
         {
             return new Dictionary<WipeOptions, double[]>()
             {
-                [WipeOptions.Blade] = new double[] { 250, 368 },
-                [WipeOptions.Brush] = new double[] { 307, 380 },
-                [WipeOptions.Both] = new double[] { 250, 368 },
+                [WipeOptions.Blade] = new double[] { 192, 367 },
+                [WipeOptions.Brush] = new double[] { 249, 379 },
+                [WipeOptions.Both] = new double[] { 192, 367 },
             };
         }
 
@@ -98,10 +98,10 @@ namespace Essentium3D.Hse240.Settings
         {
             return new Dictionary<ParkOptions, double[]>()
             {
-                [ParkOptions.G27_M125] = new double[] { 282, 380, 0, 5, 500, 30, 30 },
-                [ParkOptions.Purge] = new double[] { 282, 380, 0, 5, 500, 50, 30 },
-                [ParkOptions.Door] = new double[] { 250, 250, 250, 5, 500, 50, 30 },
-                [ParkOptions.Bellows] = new double[] { 250, 250, 250, 0, 500, 30, 30 }
+                [ParkOptions.G27_M125] = new double[] { 224, 379, 0, 5, 500, 30, 30 },
+                [ParkOptions.Purge] = new double[] { 224, 379, 0, 5, 500, 50, 30 },
+                [ParkOptions.Door] = new double[] { 192, 249, 250, 5, 500, 50, 30 },
+                [ParkOptions.Bellows] = new double[] { 192, 249, 250, 0, 500, 30, 30 }
             };
         }
     }
