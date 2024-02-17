@@ -1456,7 +1456,7 @@ namespace Essentium3D.Hse240.Models
 
 
             // Set X grid start parameter based on head
-            var startX = ToolHeads[toolHead].MappingXStart;
+            var startX = (BedMapSettings as BedMapSettings).MappingGridStartX;
             var startY = BedMapSettings.MappingGridStartY;
             var startZ = BedMapSettings.MappingGridStartZ;
             var minZ = BedMapSettings.MinZ;
@@ -1637,9 +1637,6 @@ namespace Essentium3D.Hse240.Models
                     yVal += yInc;
                 }
 
-                ToolHeads[1].MappingXStart = ToolHeads[0].MappingXStart + ToolHeads[toolHead1].Offsets[0];
-
-
                 BedMapResults.BedMapResultsT0 = bmResultsT0;
                 BedMapResults.BedMapResultsT1 = bmResultsT1;
 
@@ -1671,9 +1668,11 @@ namespace Essentium3D.Hse240.Models
             // Deserialize Json to read any updated map values.
             var currentBedMapValues = BedMapResultSettings.Load((BedMapResults as BedMapResultSettings).File);
 
+            var mapXStart = (BedMapSettings as BedMapSettings).MappingGridStartX + ToolHeads[toolHead].Offsets[0];
+
             ErrMapInptsXAxis.PortID = (ToolHeads[toolHead].X as AgitoMainAxis).PortId;
             ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsXAxis.StartPos = ToolHeads[toolHead].X.ConvertToCounts(ToolHeads[toolHead].MappingXStart);
+            ErrMapInptsXAxis.StartPos = ToolHeads[toolHead].X.ConvertToCounts(mapXStart);
             ErrMapInptsXAxis.NumberOfRows = BedMapSettings.GridNxM[0];
             ErrMapInptsXAxis.Increment = ToolHeads[toolHead].X.ConvertToCounts(BedMapSettings.IncrementX);
 

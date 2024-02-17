@@ -42,7 +42,7 @@ namespace Essentium3D.Hse280.Settings
 
         public override Dictionary<WipeOptions, List<double[]>> WipeMovements { get; set; } = GetWipeMovements();
 
-        public override double MappingXStart { get; set; } = 100;
+        public double MappingXStart { get; set; } = 100;
 
         public override double MaxExtruderErrorMMDefault { get; set; } = 130;
 

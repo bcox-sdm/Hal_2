@@ -6,6 +6,6 @@ namespace Essentium3D.Hse280.Interfaces
 {
     public interface IToolHeadSettings280 : IHseToolheadSettings
     {
-
+        double MappingXStart { get; set; }
     }
 }

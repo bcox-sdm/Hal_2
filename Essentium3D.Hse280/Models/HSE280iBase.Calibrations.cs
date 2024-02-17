@@ -24,6 +24,7 @@ using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse.Interfaces.Features;
 using Essentium3D.Hse.Interfaces.Settings;
 using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse280.Interfaces;
 using Common.ErrorCodes;
 
 namespace Essentium3D.Hse280.Models
@@ -844,11 +845,9 @@ namespace Essentium3D.Hse280.Models
             }
 
             // Set X grid start parameter based on head
-            double startX = ToolHeads[toolHead].MappingXStart;
+            double startX = (ToolHeads[toolHead] as IToolHeadSettings280).MappingXStart;
             double startY = BedMapSettings.MappingGridStartY;
-            double startZ;
-
-            startZ = BedMapSettings.MappingGridStartZ;
+            double startZ = BedMapSettings.MappingGridStartZ;
 
             double minZ = BedMapSettings.MinZ;
 
@@ -1153,8 +1152,7 @@ namespace Essentium3D.Hse280.Models
             }
 
             // Set X grid start parameter based on head
-            double startX = ToolHeads[toolHead].MappingXStart;
-
+            double startX = (ToolHeads[toolHead] as IToolHeadSettings280).MappingXStart;
             double startY = BedMapSettings.MappingGridStartY;
             double startZ = BedMapSettings.MappingGridStartZ;
 
@@ -1273,7 +1271,7 @@ namespace Essentium3D.Hse280.Models
 
             ErrMapInptsXAxis.PortID = (ToolHeads[toolHead].X as AgitoMainAxis).PortId;
             ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsXAxis.StartPos = ToolHeads[toolHead].X.ConvertToCounts(ToolHeads[toolHead].MappingXStart);
+            ErrMapInptsXAxis.StartPos = ToolHeads[toolHead].X.ConvertToCounts((ToolHeads[toolHead] as IToolHeadSettings280).MappingXStart);
             ErrMapInptsXAxis.NumberOfRows = BedMapSettings.GridNxM[0];
             ErrMapInptsXAxis.Increment = ToolHeads[toolHead].X.ConvertToCounts(BedMapSettings.IncrementX);
 

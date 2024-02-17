@@ -11,11 +11,13 @@ namespace Essentium3D.Hse280.Models
     {
         public new IToolHeadSettings280 Settings { get; protected set; }
         internal IAnalogInput RTD_103 { get; private set; }
+        public double MappingXStart { get; set; }
 
         public AgitoHse280Toolhead(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, IToolHeadSettings280 toolHeadConfig) : base(axes, extruder, heater, toolHeadConfig)
         {
-            Settings = base.Settings as IToolHeadSettings280;
+            Settings = toolHeadConfig;
             RTD_103 = new AgitoAnalogInput(_heater, 1);
+            MappingXStart = Settings.MappingXStart;
         }
 
         public override void ConfigureRTD()
