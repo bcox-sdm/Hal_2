@@ -2261,6 +2261,7 @@ namespace Essentium3D.Hse240.Models
             else
             {
                 // Setup information variables to handle to WPF HMI
+                /*
                 BedMappingPoints.Edited = true;
                 BedMappingPoints.Values.Clear();
                 BedMappingResults.Values.Clear();
@@ -2287,6 +2288,7 @@ namespace Essentium3D.Hse240.Models
                         });
                     }
                 }
+                */
 
             }
 
@@ -2425,7 +2427,7 @@ namespace Essentium3D.Hse240.Models
                             Z = rawSamples.Last().Item3
                         });
 
-                        BedMappingPoints.Values.First(p => p.X == xc && p.Y == yc).Sample = true;
+                        //BedMappingPoints.Values.First(p => p.X == xc && p.Y == yc).Sample = true;
                     }
 
                     avgSamples.Add((currentToolhead.X.Position, currentToolhead.Y.Position, cumsum / nSamples, source));
