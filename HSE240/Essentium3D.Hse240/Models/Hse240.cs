@@ -1669,6 +1669,8 @@ namespace Essentium3D.Hse240.Models
             var currentBedMapValues = BedMapResultSettings.Load((BedMapResults as BedMapResultSettings).File);
 
             var mapXStart = (BedMapSettings as BedMapSettings).MappingGridStartX + ToolHeads[toolHead].Offsets[0];
+            var mapYStart = BedMapSettings.MappingGridStartY + ToolHeads[toolHead].Offsets[1];
+            var mapZStart = ToolHeads[toolHead].Offsets[2];
 
             ErrMapInptsXAxis.PortID = (ToolHeads[toolHead].X as AgitoMainAxis).PortId;
             ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
@@ -1678,13 +1680,13 @@ namespace Essentium3D.Hse240.Models
 
             ErrMapInptsYAxis.PortID = (ToolHeads[toolHead].Y as AgitoMainAxis).PortId;
             ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsYAxis.StartPos = ToolHeads[toolHead].Y.ConvertToCounts(BedMapSettings.MappingGridStartY + ToolHeads[toolHead].Offsets[1]);
+            ErrMapInptsYAxis.StartPos = ToolHeads[toolHead].Y.ConvertToCounts(mapYStart);
             ErrMapInptsYAxis.NumberOfRows = BedMapSettings.GridNxM[1];
             ErrMapInptsYAxis.Increment = ToolHeads[toolHead].Y.ConvertToCounts(BedMapSettings.IncrementY);
 
             ErrMapInptsZAxis.PortID = (ToolHeads[toolHead].Z as AgitoMainAxis).PortId;
             ErrMapInptsZAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsZAxis.StartPos = ToolHeads[toolHead].Z.ConvertToCounts(ToolHeads[toolHead].Offsets[2]); // Compensate starting from bed in touch with nozzle
+            ErrMapInptsZAxis.StartPos = ToolHeads[toolHead].Z.ConvertToCounts(mapZStart); // Compensate starting from bed in touch with nozzle
             ErrMapInptsZAxis.NumberOfRows = 2;
             ErrMapInptsZAxis.Increment = ToolHeads[toolHead].Z.ConvertToCounts(BedMapSettings.ZTopoDisipationPosition);
 
