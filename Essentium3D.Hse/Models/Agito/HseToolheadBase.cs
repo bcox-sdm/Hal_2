@@ -36,7 +36,6 @@ namespace Essentium3D.Hse.Models.Agito
         public Dictionary<WipeOptions, double[]> WipePosition { get; set; }
         public Dictionary<WipeOptions, double> WipeFeedrate { get; set; }
         public Dictionary<WipeOptions, List<double[]>> WipeMoves { get; set; }
-        public double MappingXStart { get; set; }
 
         public HseToolheadBase(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, IHseToolheadSettings settings) : base(axes, extruder, settings)
         {
@@ -50,7 +49,6 @@ namespace Essentium3D.Hse.Models.Agito
             WipePosition = settings.WipePositions;
             WipeFeedrate = settings.WipeFeedrates;
             WipeMoves = settings.WipeMovements;
-            MappingXStart = settings.MappingXStart;
             HozzleCTE_Num = settings.Hozzle_CTE_Num;
             HozzleCTE_Den = settings.Hozzle_CTE_Den;
             TriggerDistance = settings.TriggerDistance;

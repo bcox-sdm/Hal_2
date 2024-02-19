@@ -18,6 +18,7 @@ using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Hse.Models;
 using Essentium3D.Storage.Model.MaterialManagment;
 using Microsoft.EntityFrameworkCore;
+using Essentium3D.SmartFeeder.Enums;
 
 namespace Essentium3D.Hse240.Services.EventProcessors
 {
@@ -66,10 +67,14 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                                                             (uint) HseEvents.FILAMENT_RUNOUT
         };
 
+        private List<ModelNames> CanisterModels = new List<ModelNames>() { ModelNames.Canister0, ModelNames.Canister1, ModelNames.Canister2, ModelNames.Canister3 };
+
         public async Task ProcessEvent(HseEventArgs args)
         {
+            // Rule: Pase on all non critical errors except Runout
             // Here we wont use PrinterStates.TakeLikePrinting because on prepare printer to print we cant pause the process CNC because is not loaded yet
-            if (_stateMachine.State == MainState.PRINTING && !ExcludeGoToPauseOnPrinting.Contains(args.ErrorCode))
+            var isRunOut = CanisterModels.Contains(args.Model) && (args.ErrorCode == (uint)SmartFeederErrorCodes.FILAMENT_RUNOUT);
+            if (_stateMachine.State == MainState.PRINTING && !isRunOut)
             {
                 await _PrinteService.Pause();
                 args.Severity = ErrorSeverity.Information;
@@ -77,8 +82,8 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 return;
             }
 
-            //RunOutToutine
-            if (args.ErrorCode == (uint)HseEvents.FILAMENT_RUNOUT)
+            //Rule: On filament runout execute RunOutRoutine
+            if (isRunOut)
             {
 
                 args.Severity = ErrorSeverity.Information;
@@ -212,14 +217,11 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
                 }
 
-               
-
-                
-
-
             }
             catch (Exception ex)
-            { }
+            {
+                Logger.WriteError($"Exception on Runout Routine: \n{ex.Message}");
+            }
 
 
         }

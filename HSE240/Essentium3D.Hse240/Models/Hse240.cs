@@ -37,6 +37,8 @@ using Essentium3D.Hse240.Models.GCode;
 using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Interfaces.Settings;
 using CommonNet6.Interfaces;
+using Essentium3D.SmartFeeder.Enums;
+using Common.ErrorCodes;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -1008,7 +1010,7 @@ namespace Essentium3D.Hse240.Models
             base.Connect();
 
             if (!InitializeSmartFeeder())
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, ModelNames.SmartFeeder, "Smart Feeder connection error"));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)SmartFeederErrorCodes.CONNECTION_FAILED, ModelNames.SmartFeeder, "Smart Feeder connection error"));
             if (!InitializeIOBoard())
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, ModelNames.Ioboard, "IO Board connection error"));
             if (!InitializePwmBoard())
@@ -1379,7 +1381,7 @@ namespace Essentium3D.Hse240.Models
             {
                 string location = "Bed Home Rough Touch";
                 string message = $"Rough Touch Error: Offset exceeds limit: Z1:{printSurfaceOffset:F2}";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_NON_CRITICAL_ERROR, ModelNames.BlTouch, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)CalibrationErrorCodes.OFFSET_EXCEED_LIMITS, ModelNames.Calibrations, message));
 
                 // Restore position limits on Z axis before terminating execution
                 CurrentToolHead.Z.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit, CurrentToolHead.Z.MaxPositionLimit);
@@ -1396,7 +1398,7 @@ namespace Essentium3D.Hse240.Models
             {
                 CurrentToolHead.Z.HomePosition += printSurfaceOffset; // Restore previous home position before erroring out
                 string message = $"Warning: Home position out of range: Z1, error from nominal= {Math.Abs(BedSettings.HomePositionNominal - CurrentToolHead.Z.HomePosition):F2}";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_NON_CRITICAL_ERROR, ModelNames.Calibrations, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)CalibrationErrorCodes.HOME_POSITION_OUT_OF_RANGE, ModelNames.Calibrations, message));
             }
 
             // Save new home position
@@ -1459,7 +1461,7 @@ namespace Essentium3D.Hse240.Models
 
 
             // Set X grid start parameter based on head
-            var startX = ToolHeads[toolHead].MappingXStart;
+            var startX = (BedMapSettings as BedMapSettings).MappingGridStartX;
             var startY = BedMapSettings.MappingGridStartY;
             var startZ = BedMapSettings.MappingGridStartZ;
             var minZ = BedMapSettings.MinZ;
@@ -1474,7 +1476,7 @@ namespace Essentium3D.Hse240.Models
             {
                 AbortAll();
                 string message = $"Bed Mapping: Number of points in map exceeds 500. Must be less than 500.";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.ROUTINE_ERROR, ModelNames.Calibrations, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)CalibrationErrorCodes.NUM_POINTS_EXCEED_MAXIMUM, ModelNames.Calibrations, message));
                 if (StandByTemp is not null)
                 {
                     ToolHeads[toolHead0].Heater.Setpoint = StandByTemp.Value;
@@ -1640,9 +1642,6 @@ namespace Essentium3D.Hse240.Models
                     yVal += yInc;
                 }
 
-                ToolHeads[1].MappingXStart = ToolHeads[0].MappingXStart + ToolHeads[toolHead1].Offsets[0];
-
-
                 BedMapResults.BedMapResultsT0 = bmResultsT0;
                 BedMapResults.BedMapResultsT1 = bmResultsT1;
 
@@ -1674,21 +1673,25 @@ namespace Essentium3D.Hse240.Models
             // Deserialize Json to read any updated map values.
             var currentBedMapValues = BedMapResultSettings.Load((BedMapResults as BedMapResultSettings).File);
 
+            var mapXStart = (BedMapSettings as BedMapSettings).MappingGridStartX + ToolHeads[toolHead].Offsets[0];
+            var mapYStart = BedMapSettings.MappingGridStartY + ToolHeads[toolHead].Offsets[1];
+            var mapZStart = ToolHeads[toolHead].Offsets[2];
+
             ErrMapInptsXAxis.PortID = (ToolHeads[toolHead].X as AgitoMainAxis).PortId;
             ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsXAxis.StartPos = ToolHeads[toolHead].X.ConvertToCounts(ToolHeads[toolHead].MappingXStart);
+            ErrMapInptsXAxis.StartPos = ToolHeads[toolHead].X.ConvertToCounts(mapXStart);
             ErrMapInptsXAxis.NumberOfRows = BedMapSettings.GridNxM[0];
             ErrMapInptsXAxis.Increment = ToolHeads[toolHead].X.ConvertToCounts(BedMapSettings.IncrementX);
 
             ErrMapInptsYAxis.PortID = (ToolHeads[toolHead].Y as AgitoMainAxis).PortId;
             ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsYAxis.StartPos = ToolHeads[toolHead].Y.ConvertToCounts(BedMapSettings.MappingGridStartY + ToolHeads[toolHead].Offsets[1]);
+            ErrMapInptsYAxis.StartPos = ToolHeads[toolHead].Y.ConvertToCounts(mapYStart);
             ErrMapInptsYAxis.NumberOfRows = BedMapSettings.GridNxM[1];
             ErrMapInptsYAxis.Increment = ToolHeads[toolHead].Y.ConvertToCounts(BedMapSettings.IncrementY);
 
             ErrMapInptsZAxis.PortID = (ToolHeads[toolHead].Z as AgitoMainAxis).PortId;
             ErrMapInptsZAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsZAxis.StartPos = ToolHeads[toolHead].Z.ConvertToCounts(ToolHeads[toolHead].Offsets[2]); // Compensate starting from bed in touch with nozzle
+            ErrMapInptsZAxis.StartPos = ToolHeads[toolHead].Z.ConvertToCounts(mapZStart); // Compensate starting from bed in touch with nozzle
             ErrMapInptsZAxis.NumberOfRows = 2;
             ErrMapInptsZAxis.Increment = ToolHeads[toolHead].Z.ConvertToCounts(BedMapSettings.ZTopoDisipationPosition);
 
@@ -1701,7 +1704,7 @@ namespace Essentium3D.Hse240.Models
             {
                 AbortAll();
                 string message = $"Topo Data Write: Number of points in map exceeds 500. Must be less than 500.";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_CRITICAL_ERRORS, ModelNames.BlTouch, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)CalibrationErrorCodes.NUM_POINTS_EXCEED_MAXIMUM, ModelNames.Calibrations, message));
                 return;
             }
             int Map0ZerosStartIndex = BedMapSettings.ErrMapStartIndexes[0] + mapCount;
@@ -2260,38 +2263,6 @@ namespace Essentium3D.Hse240.Models
                     }
                 }
             }
-            else
-            {
-                // Setup information variables to handle to WPF HMI
-                BedMappingPoints.Edited = true;
-                BedMappingPoints.Values.Clear();
-                BedMappingResults.Values.Clear();
-
-                //
-                for (int x = 0; x < numX; x++)
-                {
-                    for (var y = 0; y < numY; y++)
-                    {
-                        var xc = startX + incX * x;
-                        var yc = startY + incY * y;
-
-                        if (x % 2 != 0 && y < numY)
-                        {
-                            yc = startY + incY * (numY - y - 1);
-                        }
-
-                        BedMappingPoints.Values.Add(new GoToPoint()
-                        {
-                            X = (int)xc,
-                            Y = (int)yc,
-                            Z_Safe = (int)safeDistance,
-                            Sample = false
-                        });
-                    }
-                }
-
-            }
-
 
             Logger.WriteDebug($"Starting At: {startX} {startY}");
 
@@ -2427,7 +2398,6 @@ namespace Essentium3D.Hse240.Models
                             Z = rawSamples.Last().Item3
                         });
 
-                        BedMappingPoints.Values.First(p => p.X == xc && p.Y == yc).Sample = true;
                     }
 
                     avgSamples.Add((currentToolhead.X.Position, currentToolhead.Y.Position, cumsum / nSamples, source));
@@ -2604,7 +2574,7 @@ namespace Essentium3D.Hse240.Models
                 Park();
                 AbortAll();
                 string message = $"Offset Sampling Routine, Incorrect Start Position: Source: {touchSource}";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_NON_CRITICAL_ERROR, ModelNames.BlTouch, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)CalibrationErrorCodes.CAL_SENSOR_START_POSITION, ModelNames.Calibrations, message));
                 Z0.MinPositionLimit = Z0.InitialConfiguration.MinPositionLimit;
                 return (-1, -1, -1);
             }
@@ -2859,7 +2829,7 @@ namespace Essentium3D.Hse240.Models
                 SwapAxis.SwapToolHeadList[toolHead].StartFlagLift = false;
                 SwapAxis.SwapToolHeadList[toolHead].FlagLifted = false; // Reset flag state
                 string message = $"Trigger Distance Calibration, Touch sensor T{currentToolhead.ID} is stuck";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)CalibrationErrorCodes.TOUCH_SENSOR_STUCK, ModelNames.Calibrations, message));
                 return false;
             }
 
@@ -2905,7 +2875,7 @@ namespace Essentium3D.Hse240.Models
             if (SwapAxis.SwapToolHeadList[toolHead].TouchSensor.GetState().ToLogicalState())
             {
                 string message = $"Trigger Distance Calibration, Touch sensor T{currentToolhead.ID} is stuck";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)CalibrationErrorCodes.TOUCH_SENSOR_STUCK, ModelNames.Calibrations, message));
                 return false;
             }
 

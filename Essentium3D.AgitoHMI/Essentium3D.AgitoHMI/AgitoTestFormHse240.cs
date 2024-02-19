@@ -15,6 +15,7 @@ using Essentium3D.Hse240.Data;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models;
 using Essentium3D.Hse240.Settings;
+using Essentium3D.SmartFeeder.Enums;
 using Essentium3D.SmartFeeder.Models;
 using Essentium3D.Support.Extensions;
 using Essentium3D.Support.Forms.Controls;
@@ -143,6 +144,8 @@ namespace Essentium3D.AgitoHMI
             Console.WriteLine($"Using config folder: {_product.ConfigFilePath}");
         }
 
+        private List<ModelNames> CanisterModels = new List<ModelNames>() {ModelNames.Canister0, ModelNames.Canister1, ModelNames.Canister2, ModelNames.Canister3 };
+
         private void HseEventHandler(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
             switch (args.Severity)
@@ -153,7 +156,9 @@ namespace Essentium3D.AgitoHMI
                         $"LOCATION: {args.Model}\n" +
                         $"DESCRIPTION: \n {args.Message}";
                     string title = $"Non Critical Event: {args.Model}-{args.ErrorCode}";
-                    if (_product.IsCnCRunning && args.ErrorCode == (uint)HseEvents.FILAMENT_RUNOUT)
+
+
+                    if (_product.IsCnCRunning && CanisterModels.Contains(args.Model) && args.ErrorCode == (uint)SmartFeederErrorCodes.FILAMENT_RUNOUT)
                     {
                         switch (args.Model)
                         {
@@ -711,7 +716,7 @@ namespace Essentium3D.AgitoHMI
                 default:
                     _product.AbortAll();
                     var message = $"Touch Routine T{_product.ActiveToolHeadId} {result.ToString()}";
-                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
+                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)result, ModelNames.TouchSensor, message));
                     break;
             }
 
@@ -999,7 +1004,7 @@ namespace Essentium3D.AgitoHMI
                 default:
                     _product.AbortCalibrationRoutine();
                     var message = $"Start Calibration Touch, Touch Routine T{_product.ActiveToolHeadId} {result.ToString()}";
-                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
+                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)result, ModelNames.TouchSensor, message));
                     break;
             }
 

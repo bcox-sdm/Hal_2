@@ -114,7 +114,7 @@ namespace Essentium3D.Hse.Models
                 Logger.WriteInfo($"Checking Controller with IP: {ControllerAlarmList[i].ID} ");
                 if (ControllerAlarmList[i].CheckFirmwareVersion() < 0)
                 {
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR,
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.VERSION_ERROR,
                                                 ControllerAlarmList[i].ModelName,
                                                 $"Firmware needs to be upgraded to {MinFirmwareVersion}"));
                     Logger.WriteError("Firmware Version: Older than expected or error parsing version");
@@ -132,7 +132,7 @@ namespace Essentium3D.Hse.Models
                 }
                 if (ControllerAlarmList[i].CheckUserProgramVersion() < 0)
                 {
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR,
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.VERSION_ERROR,
                                                 ControllerAlarmList[i].ModelName,
                                                 $"UP version needs to be upgraded to {MinUserProgramVersion}"));
                     Logger.WriteError("User Program Version: Older than expected or error parsing version");
@@ -274,7 +274,7 @@ namespace Essentium3D.Hse.Models
                 }
                 if (!axis.IsCommutated)
                 {
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CRITICAL_ERRORS, ModelNameConversions.CNC(axis.CNCName), "Missing Commutation"));
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)AxisErrorCodes.COMMUTATION_ERROR, ModelNameConversions.CNC(axis.CNCName), "Missing Commutation"));
                 }
             }
 
@@ -285,7 +285,9 @@ namespace Essentium3D.Hse.Models
             {
                 if (!axis.NoFault)
                 {
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CRITICAL_ERRORS, ModelNameConversions.CNC(axis.CNCName), $"{AgitoErrorMapper.ConFltToHSEAxisErrors(axis.ConFlt)}"));
+                    var errorCode = AgitoErrorMapper.ConFltToHSEAxisErrors(axis.ConFlt);
+                    var modelName = ModelNameConversions.CNC(axis.CNCName);
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)errorCode, ModelNameConversions.CNC(axis.CNCName), $"Axis Error{errorCode}"));
                 }
             }
             IsChecking = false;

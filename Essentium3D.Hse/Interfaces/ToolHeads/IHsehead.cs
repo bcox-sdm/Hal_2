@@ -14,7 +14,6 @@ namespace Essentium3D.Hse.Interfaces.ToolHeads
         IDigitalInput HozzleSafetyStatus { get; }
         IDigitalOutput HozzleSafetyRelayClose { get; set; }
         IDigitalOutput HozzleSafetyRelayOpen { get; set; }
-        double MappingXStart { get; set; }
         double MaxExtruderErrorMMDefault { get; set; }
         double MaxExtruderErrorMMPrinting { get; set; }
     }

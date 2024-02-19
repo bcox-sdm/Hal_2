@@ -164,9 +164,13 @@ enum ModelNames
 	Common = 26;
 	BaumerOM20 = 27;
 	EventBridge = 28;
-	BuildControl = 29;
-	LaserNuburo = 30;
-	WeldView = 31;
+	WeldView = 29;
+	TouchSensor = 30;
+	AgitoException = 31;
+	AgitoCNCBulkException = 32;
+	HeatersErrors = 33;
+	BuildControl = 34;
+	LaserNuburo = 35;
 }
 
 message HseEventArgs

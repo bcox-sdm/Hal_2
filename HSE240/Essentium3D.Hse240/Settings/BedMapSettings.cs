@@ -5,9 +5,13 @@ namespace Essentium3D.Hse240.Settings
     public class BedMapSettings : BedMapSettingsBase<BedMapSettings>
     {
         /// <summary>
+        /// X Position Reference for Bed Map Grid
+        /// </summary>
+        public double MappingGridStartX { get; set; } = -0.5;
+        /// <summary>
         /// Y Position reference for Bed Map Grid
         /// </summary>
-        public override double MappingGridStartY { get; set; } = 10;
+        public override double MappingGridStartY { get; set; } = -0.5;
 
         /// <summary>
         /// Z Position for starting each touch routine on each point of the grid

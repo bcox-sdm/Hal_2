@@ -50,8 +50,6 @@ namespace Essentium3D.DeD.Settings
 
         public override Dictionary<WipeOptions, List<double[]>> WipeMovements { get; set; } = GetWipeMovements();
 
-        public override double MappingXStart { get; set; } = 96;
-
         public override double MaxExtruderErrorMMDefault { get; set; } = 130;
 
         public override double MaxExtruderErrorMMPrinting { get; set; } = 130;

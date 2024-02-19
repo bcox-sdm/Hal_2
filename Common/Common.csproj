@@ -101,6 +101,7 @@
     <Compile Include="Config\SerializableSettings.cs" />
     <Compile Include="Config\SerializableSettingsBase.cs" />
     <Compile Include="DeviceBase.cs" />
+    <Compile Include="ErrorCodes\CalibrationErrorCodes.cs" />
     <Compile Include="DigitalInputSetting.cs" />
     <Compile Include="DigitalOutputSetting.cs" />
     <Compile Include="Events\CNCStartArgs.cs" />
