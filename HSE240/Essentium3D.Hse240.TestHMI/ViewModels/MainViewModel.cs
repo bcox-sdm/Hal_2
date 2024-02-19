@@ -199,7 +199,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
 
         private void HandleCanisterInitialization(HseEventArgs args) {
-            if ((args.ErrorCode == (1 << 28) || args.ErrorCode == (1 << 27)) && args.Model == ModelNames.SmartFeeder) {
+            if ((args.ErrorCode == (8) || args.ErrorCode == (7)) && args.Model == ModelNames.SmartFeeder) {
                 _syncContext.Post(delegate
                 {
                     ShowStorePrinterMaterialSetupConfiguration();
