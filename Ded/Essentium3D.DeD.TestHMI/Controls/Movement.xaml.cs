@@ -15,14 +15,5 @@ namespace Essentium3D.DeD.TestHMI.UserControls
         {
             InitializeComponent();
         }
-
-        private void ExtruderDistance_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            var list = sender as ListBox;
-            if (list != null)
-            {
-                string s = list.SelectedValue.ToString();
-            }
-        }
     }
 }

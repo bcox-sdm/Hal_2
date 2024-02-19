@@ -21,7 +21,7 @@ namespace Model_gRPC_Event_Bridge
         public const bool LogBridgeTraffic = true;
 
         public GatedEventBase[] EventsList;                         // List of events used to subscribe to events that will come from the controller
-                                                                    //  Also used to dispatch incoming messages from the GUI, ie. convert to events to send to the controller
+                                                                    // Also used to dispatch incoming messages from the GUI, ie. convert to events to send to the controller
         private CommsNetMQ Comms = null;
 
         private EventBridgeSettings Settings;

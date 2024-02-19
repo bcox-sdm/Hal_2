@@ -17,6 +17,9 @@ namespace CommonApp.Events
         public static GatedEvent                            HomeX;
         public static GatedEvent                            HomeY;
         public static GatedEvent                            HomeZ;
+        public static GatedEvent                            HomeZ1;
+        public static GatedEvent                            HomeZ2;
+        public static GatedEvent                            HomeZ3;
 
         // BuildControl Events
 

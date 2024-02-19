@@ -54,6 +54,14 @@ enum EventIDs {
 	HomeX = 49;
 	HomeY = 50;
 	HomeZ = 51;
+	HomeZ1 = 52;
+	HomeZ2 = 53;
+	HomeZ3 = 54;
+	StartMove = 55;
+	StartMoveRelative = 56;
+    StartIndMove = 57;
+    StartIndMoveRelative = 58;
+    WaitForMove = 59;
 	ToolHeadRelayOn = 88;
 	//89 unused
 

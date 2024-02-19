@@ -63,14 +63,9 @@
             </Grid>
 
             <ListBox Grid.Row="1" Grid.Column="1" Margin="20,0" VerticalAlignment="Center"
-                          SelectedValue="{Binding JogDistance}" SelectedIndex="{Binding JogDistanceIndex}"
-                          Style="{StaticResource MaterialDesignToolVerticalToggleListBox}" HorizontalAlignment="Center">
-                <ListBoxItem Content="0.1" />
-                <ListBoxItem Content="1" />
-                <ListBoxItem Content="10" />
-                <ListBoxItem Content="25" />
-                <ListBoxItem Content="50" />
-                <ListBoxItem Content="100" />
+                     SelectedValue="{Binding JogDistance}" SelectedIndex="{Binding JogDistanceIndex}"
+                     Style="{StaticResource MaterialDesignToolVerticalToggleListBox}" HorizontalAlignment="Center"
+                     ItemsSource="{Binding JogDistanceSource}">
             </ListBox>
 
             <!--Jog Z -->
@@ -154,12 +149,9 @@
         <StackPanel Grid.Row="3" HorizontalAlignment="Center">
             <StackPanel Orientation="Horizontal" >
                 <ListBox Grid.Row="0" Grid.Column="1" Margin="20,0" VerticalAlignment="Center"
-                         SelectedValue="{Binding JogEDistanceStr}"  
-                         SelectionChanged="ExtruderDistance_SelectionChanged"
-                          Style="{StaticResource MaterialDesignToolVerticalToggleListBox}" HorizontalAlignment="Center">
-                    <ListBoxItem Content="0.1" />
-                    <ListBoxItem Content="1" />
-                    <ListBoxItem Content="5" />
+                         SelectedValue="{Binding JogEDistance}"  
+                         Style="{StaticResource MaterialDesignToolVerticalToggleListBox}" HorizontalAlignment="Center"
+                         ItemsSource="{Binding JogEDistanceSource}">
                 </ListBox>
                 <TextBox materialDesign:HintAssist.Hint="Extruder Length" Style="{StaticResource MaterialDesignOutlinedTextBox}" 
                          Text="{Binding JogEDistance}" Width="150" Height="50" Margin="10,10,20,10" />
