@@ -12,7 +12,7 @@ namespace Essentium3D.Hse240.Settings
         /// <summary>
         /// X, Y, Z Position for Rough touch Initial Search
         /// </summary>
-        public override double[] RoughTouchPosition { get; set; } = new double[] { 265, 190, 15 };
+        public override double[] RoughTouchPosition { get; set; } = new double[] { 207, 189, 15 };
 
         /// <summary>
         /// Bed Safe distance before starting bed routines (Not include Bed Mapping and ABL)
@@ -22,17 +22,17 @@ namespace Essentium3D.Hse240.Settings
         /// <summary>
         /// X, Y, Position of front left support post on 240 Bed.
         /// </summary>
-        public virtual double[] BedSupportLeft { get; set; } = new double[] { 122, 56 };
+        public virtual double[] BedSupportLeft { get; set; } = new double[] { 64, 55 };
 
         /// <summary>
         /// X, Y, Position of front back center post on 240 Bed.
         /// </summary>
-        public virtual double[] BedSupportCenter { get; set; } = new double[] { 280, 300 };
+        public virtual double[] BedSupportCenter { get; set; } = new double[] { 222, 299 };
 
         /// <summary>
         /// X, Y, Position of front right support post on 240 Bed.
         /// </summary>
-        public virtual double[] BedSupportRight { get; set; } = new double[] { 435, 56 };
+        public virtual double[] BedSupportRight { get; set; } = new double[] { 377, 55 };
 
         /// <summary>
         /// Pitch of the screw used in the 240 bed supports for adjustment. Units [mm].

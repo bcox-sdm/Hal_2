@@ -25,7 +25,6 @@ namespace Essentium3D.Hse.Settings
         public abstract Dictionary<WipeOptions, double[]> WipePositions { get; set; }
         public abstract Dictionary<WipeOptions, double> WipeFeedrates { get; set; }
         public abstract Dictionary<WipeOptions, List<double[]>> WipeMovements { get; set; }
-        public abstract double MappingXStart { get; set; }
         public abstract double MaxExtruderErrorMMDefault { get; set; }
         public abstract double MaxExtruderErrorMMPrinting { get; set; }
         public abstract int Hozzle_CTE_Num { get; set; }

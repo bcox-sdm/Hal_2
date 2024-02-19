@@ -97,11 +97,6 @@ namespace Essentium3D.Hse240.Models
         public SwapToolheadMode ActiveToolHeadMode { get; set; }
 
         /// <summary>
-        /// Variables used to live monitor the bed sampling
-        /// </summary>
-        public FileWatcherList<GoToPoint> BedMappingPoints = new FileWatcherList<GoToPoint>();
-
-        /// <summary>
         /// Variable used to live monitor the bed mapping results
         /// </summary>
         public FileWatcherList<Point3D> BedMappingResults = new FileWatcherList<Point3D>();

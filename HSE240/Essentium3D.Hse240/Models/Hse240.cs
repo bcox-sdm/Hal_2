@@ -1456,7 +1456,7 @@ namespace Essentium3D.Hse240.Models
 
 
             // Set X grid start parameter based on head
-            var startX = ToolHeads[toolHead].MappingXStart;
+            var startX = (BedMapSettings as BedMapSettings).MappingGridStartX;
             var startY = BedMapSettings.MappingGridStartY;
             var startZ = BedMapSettings.MappingGridStartZ;
             var minZ = BedMapSettings.MinZ;
@@ -1637,9 +1637,6 @@ namespace Essentium3D.Hse240.Models
                     yVal += yInc;
                 }
 
-                ToolHeads[1].MappingXStart = ToolHeads[0].MappingXStart + ToolHeads[toolHead1].Offsets[0];
-
-
                 BedMapResults.BedMapResultsT0 = bmResultsT0;
                 BedMapResults.BedMapResultsT1 = bmResultsT1;
 
@@ -1671,21 +1668,25 @@ namespace Essentium3D.Hse240.Models
             // Deserialize Json to read any updated map values.
             var currentBedMapValues = BedMapResultSettings.Load((BedMapResults as BedMapResultSettings).File);
 
+            var mapXStart = (BedMapSettings as BedMapSettings).MappingGridStartX + ToolHeads[toolHead].Offsets[0];
+            var mapYStart = BedMapSettings.MappingGridStartY + ToolHeads[toolHead].Offsets[1];
+            var mapZStart = ToolHeads[toolHead].Offsets[2];
+
             ErrMapInptsXAxis.PortID = (ToolHeads[toolHead].X as AgitoMainAxis).PortId;
             ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsXAxis.StartPos = ToolHeads[toolHead].X.ConvertToCounts(ToolHeads[toolHead].MappingXStart);
+            ErrMapInptsXAxis.StartPos = ToolHeads[toolHead].X.ConvertToCounts(mapXStart);
             ErrMapInptsXAxis.NumberOfRows = BedMapSettings.GridNxM[0];
             ErrMapInptsXAxis.Increment = ToolHeads[toolHead].X.ConvertToCounts(BedMapSettings.IncrementX);
 
             ErrMapInptsYAxis.PortID = (ToolHeads[toolHead].Y as AgitoMainAxis).PortId;
             ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsYAxis.StartPos = ToolHeads[toolHead].Y.ConvertToCounts(BedMapSettings.MappingGridStartY + ToolHeads[toolHead].Offsets[1]);
+            ErrMapInptsYAxis.StartPos = ToolHeads[toolHead].Y.ConvertToCounts(mapYStart);
             ErrMapInptsYAxis.NumberOfRows = BedMapSettings.GridNxM[1];
             ErrMapInptsYAxis.Increment = ToolHeads[toolHead].Y.ConvertToCounts(BedMapSettings.IncrementY);
 
             ErrMapInptsZAxis.PortID = (ToolHeads[toolHead].Z as AgitoMainAxis).PortId;
             ErrMapInptsZAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsZAxis.StartPos = ToolHeads[toolHead].Z.ConvertToCounts(ToolHeads[toolHead].Offsets[2]); // Compensate starting from bed in touch with nozzle
+            ErrMapInptsZAxis.StartPos = ToolHeads[toolHead].Z.ConvertToCounts(mapZStart); // Compensate starting from bed in touch with nozzle
             ErrMapInptsZAxis.NumberOfRows = 2;
             ErrMapInptsZAxis.Increment = ToolHeads[toolHead].Z.ConvertToCounts(BedMapSettings.ZTopoDisipationPosition);
 
@@ -2257,38 +2258,6 @@ namespace Essentium3D.Hse240.Models
                     }
                 }
             }
-            else
-            {
-                // Setup information variables to handle to WPF HMI
-                BedMappingPoints.Edited = true;
-                BedMappingPoints.Values.Clear();
-                BedMappingResults.Values.Clear();
-
-                //
-                for (int x = 0; x < numX; x++)
-                {
-                    for (var y = 0; y < numY; y++)
-                    {
-                        var xc = startX + incX * x;
-                        var yc = startY + incY * y;
-
-                        if (x % 2 != 0 && y < numY)
-                        {
-                            yc = startY + incY * (numY - y - 1);
-                        }
-
-                        BedMappingPoints.Values.Add(new GoToPoint()
-                        {
-                            X = (int)xc,
-                            Y = (int)yc,
-                            Z_Safe = (int)safeDistance,
-                            Sample = false
-                        });
-                    }
-                }
-
-            }
-
 
             Logger.WriteDebug($"Starting At: {startX} {startY}");
 
@@ -2424,7 +2393,6 @@ namespace Essentium3D.Hse240.Models
                             Z = rawSamples.Last().Item3
                         });
 
-                        BedMappingPoints.Values.First(p => p.X == xc && p.Y == yc).Sample = true;
                     }
 
                     avgSamples.Add((currentToolhead.X.Position, currentToolhead.Y.Position, cumsum / nSamples, source));
