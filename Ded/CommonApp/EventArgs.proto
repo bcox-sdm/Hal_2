@@ -62,6 +62,8 @@ enum EventIDs {
     StartIndMove = 57;
     StartIndMoveRelative = 58;
     WaitForMove = 59;
+    NormalESpeed = 60;
+    SlowESpeed = 61;
 	ToolHeadRelayOn = 88;
 	//89 unused
 

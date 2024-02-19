@@ -13,7 +13,11 @@ namespace Essentium3D.DeD.Model_Toolhead.Settings
         public double ToolOffset { get; set; }
         public Dictionary<ParkOptions, double[]> ParkParameters { get; set; }
         public double G27_P0_1_Z { get; set; }
-        public double RoutineXYSpeed { get; set; }
-        public double RoutineZSpeed { get; set; }
+        public double NormalXYSpeed { get; set; } = 700;
+        public double SlowXYSpeed { get; set; } = 25;
+        public double NormalZSpeed { get; set; } = 30;
+        public double SlowZSpeed { get; set; } = 5;
+        public double NormalESpeed { get; set; } = 8;
+        public double SlowESpeed { get; set; } = 2;
     }
 }

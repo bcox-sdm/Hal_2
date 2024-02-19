@@ -13,6 +13,8 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<DoubleArgs>        SlowXYSpeed;            // Sent. Current default slow xy speed, mm/sec
         public static GatedEventWithArgs<DoubleArgs>        NormalZSpeed;           // Sent. Current default normal z speed, mm/sec
         public static GatedEventWithArgs<DoubleArgs>        SlowZSpeed;             // Sent. Current default slow z speed, mm/sec
+        public static GatedEventWithArgs<DoubleArgs>        NormalESpeed;           // Sent. Current default normal z speed, mm/sec
+        public static GatedEventWithArgs<DoubleArgs>        SlowESpeed;             // Sent. Current default slow z speed, mm/sec
         public static GatedEvent                            HomeAll;
         public static GatedEvent                            HomeX;
         public static GatedEvent                            HomeY;

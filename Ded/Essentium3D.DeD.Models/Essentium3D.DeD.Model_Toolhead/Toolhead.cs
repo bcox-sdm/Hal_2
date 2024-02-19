@@ -97,6 +97,12 @@ namespace DeD.Model_Toolhead
             GatedEventBase.Subscribe(AppEvents.PartHeightSensorXOffset, PartHeightSensorXOffsetHandler);
             GatedEventBase.Subscribe(AppEvents.PartHeightSensorYOffset, PartHeightSensorYOffsetHandler);
             GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
+            GatedEventBase.Subscribe(AppEvents.NormalXYSpeed, NormalXYSpeedHandler);
+            GatedEventBase.Subscribe(AppEvents.SlowXYSpeed, SlowXYSpeedHandler);
+            GatedEventBase.Subscribe(AppEvents.NormalZSpeed, NormalZSpeedHandler);
+            GatedEventBase.Subscribe(AppEvents.SlowZSpeed, SlowZSpeedHandler);
+            GatedEventBase.Subscribe(AppEvents.NormalESpeed, NormalESpeedHandler);
+            GatedEventBase.Subscribe(AppEvents.SlowESpeed, SlowESpeedHandler);
 
             CommonEvents.HardwareComplete.RegisterEventGate(this, HardwareCompleteHandler);
             CommonEvents.StartMove.RegisterEventGate(this, StartMoveGateHandler);
@@ -126,6 +132,13 @@ namespace DeD.Model_Toolhead
 
             GcodeSegmentStreamerBase.Toolheads = new List<IToolhead>() { T0 };
                                                                     // Accomodate linked architecture of gcode processor
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.NormalXYSpeed, new DoubleArgs() { D = ToolheadSettings.NormalXYSpeed },
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.SlowXYSpeed, new DoubleArgs() { D = ToolheadSettings.SlowXYSpeed },
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.NormalZSpeed, new DoubleArgs() { D = ToolheadSettings.NormalZSpeed },
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.SlowZSpeed, new DoubleArgs() { D = ToolheadSettings.SlowZSpeed },
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.NormalESpeed, new DoubleArgs() { D = ToolheadSettings.NormalESpeed },
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.SlowESpeed, new DoubleArgs() { D = ToolheadSettings.SlowESpeed }
+                                           )))))));                 // Report current values to whomever wants to know
         }
 
         public void CreateAxes()
@@ -170,12 +183,12 @@ namespace DeD.Model_Toolhead
                 case AxisID.X:
                     ThisAxis = X0;
                     if (speed == 0)
-                        speed = ToolheadSettings.RoutineXYSpeed;
+                        speed = ToolheadSettings.NormalXYSpeed;
                     break;
                 case AxisID.Y:
                     ThisAxis = Y0;
                     if (speed == 0)
-                        speed = ToolheadSettings.RoutineXYSpeed;
+                        speed = ToolheadSettings.NormalXYSpeed;
                     break;
                 case AxisID.Z:
                     if (!IsSynchronized)
@@ -187,7 +200,7 @@ namespace DeD.Model_Toolhead
                     }
                     ThisAxis = Z0;
                     if (speed == 0)
-                        speed = ToolheadSettings.RoutineZSpeed;
+                        speed = ToolheadSettings.NormalZSpeed;
                     break;
                 default:
                     Logger.WriteDebug($"StartMoveHandler, unrecognized axis: {Args.AxisID}");
@@ -218,7 +231,7 @@ namespace DeD.Model_Toolhead
             var ThisArgs = Args.args[(int)AxisID.X];
             if (ThisArgs != null)
             {
-                speed = ThisArgs.Speed == 0 ? ToolheadSettings.RoutineXYSpeed : ThisArgs.Speed;
+                speed = ThisArgs.Speed == 0 ? ToolheadSettings.NormalXYSpeed : ThisArgs.Speed;
                 if (Args.events[(int)AxisID.X] == CommonEvents.StartMoveRelative)
                     X0.MoveRelative(ThisArgs.Position > 0 ? Directions.POSITIVE : Directions.NEGATIVE, ThisArgs.Position, speed);
                 else
@@ -227,7 +240,7 @@ namespace DeD.Model_Toolhead
             ThisArgs = Args.args[(int)AxisID.Y];
             if (ThisArgs != null)
             {
-                speed = ThisArgs.Speed == 0 ? ToolheadSettings.RoutineXYSpeed : ThisArgs.Speed;
+                speed = ThisArgs.Speed == 0 ? ToolheadSettings.NormalXYSpeed : ThisArgs.Speed;
                 if (Args.events[(int)AxisID.X] == CommonEvents.StartMoveRelative)
                     Y0.MoveRelative(ThisArgs.Position > 0 ? Directions.POSITIVE : Directions.NEGATIVE, ThisArgs.Position, speed);
                 else
@@ -236,7 +249,7 @@ namespace DeD.Model_Toolhead
             ThisArgs = Args.args[(int)AxisID.Z];
             if (ThisArgs != null)
             {
-                speed = ThisArgs.Speed == 0 ? ToolheadSettings.RoutineZSpeed : ThisArgs.Speed;
+                speed = ThisArgs.Speed == 0 ? ToolheadSettings.NormalZSpeed : ThisArgs.Speed;
                 if (Args.events[(int)AxisID.X] == CommonEvents.StartMoveRelative)
                     Z0.MoveRelative(ThisArgs.Position > 0 ? Directions.POSITIVE : Directions.NEGATIVE, ThisArgs.Position, speed);
                 else
@@ -349,8 +362,8 @@ namespace DeD.Model_Toolhead
                     return;
 
                 Logger.WriteDebug($"Moving x,y {SaveX:F3}, {SaveY:F3}");
-                Toolhead0.X.MoveAbsolute(SaveX, ToolheadSettings.RoutineXYSpeed);
-                Toolhead0.Y.MoveAbsolute(SaveY, ToolheadSettings.RoutineXYSpeed);
+                Toolhead0.X.MoveAbsolute(SaveX, ToolheadSettings.NormalXYSpeed);
+                Toolhead0.Y.MoveAbsolute(SaveY, ToolheadSettings.NormalXYSpeed);
 
                 if (MotionResult(eMotionAxis.X | eMotionAxis.Y))
                     throw new Exception("Error moving back to original position");
@@ -375,7 +388,7 @@ namespace DeD.Model_Toolhead
                 if (IsAborted)
                     return;
 
-                Toolhead0.Z.MoveAbsolute(Toolhead0.Offsets[2], ToolheadSettings.RoutineZSpeed);
+                Toolhead0.Z.MoveAbsolute(Toolhead0.Offsets[2], ToolheadSettings.NormalZSpeed);
                 if (MotionResult(eMotionAxis.Z))
                     throw new Exception("Error moving Z back to start");
             }
@@ -402,8 +415,8 @@ namespace DeD.Model_Toolhead
             if (IsAborted)
                 return false;
 
-            Toolhead0.X.MoveAbsolute(SamplePoint[0] + Toolhead0.Offsets[0] - PartHeightSensorXOffset, ToolheadSettings.RoutineXYSpeed);
-            Toolhead0.Y.MoveAbsolute(SamplePoint[1] + Toolhead0.Offsets[1] - PartHeightSensorYOffset, ToolheadSettings.RoutineXYSpeed);
+            Toolhead0.X.MoveAbsolute(SamplePoint[0] + Toolhead0.Offsets[0] - PartHeightSensorXOffset, ToolheadSettings.NormalXYSpeed);
+            Toolhead0.Y.MoveAbsolute(SamplePoint[1] + Toolhead0.Offsets[1] - PartHeightSensorYOffset, ToolheadSettings.NormalXYSpeed);
             if (MotionResult(eMotionAxis.X | eMotionAxis.Y))
                 throw new Exception("Error moving to touch Sensor");
 
@@ -492,6 +505,42 @@ namespace DeD.Model_Toolhead
             {
                 Array.ForEach(Axes, a => a.Abort());
             }
+        }
+
+        private void NormalXYSpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            if (ToolheadSettings.NormalXYSpeed != Args.D)
+                ToolheadSettings.NormalXYSpeed = Args.D;
+        }
+
+        private void SlowXYSpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            if (ToolheadSettings.SlowXYSpeed != Args.D)
+                ToolheadSettings.SlowXYSpeed = Args.D;
+        }
+
+        private void NormalZSpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            if (ToolheadSettings.NormalZSpeed != Args.D)
+                ToolheadSettings.NormalZSpeed = Args.D;
+        }
+
+        private void SlowZSpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            if (ToolheadSettings.SlowZSpeed != Args.D)
+                ToolheadSettings.SlowZSpeed = Args.D;
+        }
+
+        private void NormalESpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            if (ToolheadSettings.NormalESpeed != Args.D)
+                ToolheadSettings.NormalESpeed = Args.D;
+        }
+
+        private void SlowESpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            if (ToolheadSettings.SlowESpeed != Args.D)
+                ToolheadSettings.SlowESpeed = Args.D;
         }
 
         private bool HardwareCompleteGateRequested = false;

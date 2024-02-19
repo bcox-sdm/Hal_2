@@ -56,12 +56,12 @@
                             <Label Content="Extruder" Grid.Row="3" Grid.Column="0" HorizontalAlignment="Center"></Label>
                             <Label Content="Slow" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Bottom"></Label>
                             <Label Content="Normal" Grid.Row="0" Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Bottom"></Label>
-                            <TextBox Text="{Binding XYDefaultSlowSpeed}" Grid.Row="1" Grid.Column="1" Width="70" HorizontalAlignment="Center"/>
-                            <TextBox Text="{Binding ZDefaultSlowSpeed}" Grid.Row="2" Grid.Column="1" Width="70" HorizontalAlignment="Center" />
-                            <TextBox Text="{Binding ExtruderDefaultSlowSpeed}" Grid.Row="3" Grid.Column="1" Width="70" HorizontalAlignment="Center" />
-                            <TextBox Text="{Binding XYDefaultNormalSpeed}" Grid.Row="1" Grid.Column="2" Width="70" HorizontalAlignment="Center" />
-                            <TextBox Text="{Binding ZDefaultNormalSpeed}" Grid.Row="2" Grid.Column="2" Width="70" HorizontalAlignment="Center" />
-                            <TextBox Text="{Binding ExtruderDefaultNormalSpeed}" Grid.Row="3" Grid.Column="2" Width="70" HorizontalAlignment="Center" />
+                            <TextBox Text="{Binding SlowXYSpeed}" Grid.Row="1" Grid.Column="1" Width="70" HorizontalAlignment="Center"/>
+                            <TextBox Text="{Binding SlowZSpeed}" Grid.Row="2" Grid.Column="1" Width="70" HorizontalAlignment="Center" />
+                            <TextBox Text="{Binding SlowESpeed}" Grid.Row="3" Grid.Column="1" Width="70" HorizontalAlignment="Center" />
+                            <TextBox Text="{Binding NormalXYSpeed}" Grid.Row="1" Grid.Column="2" Width="70" HorizontalAlignment="Center" />
+                            <TextBox Text="{Binding NormalZSpeed}" Grid.Row="2" Grid.Column="2" Width="70" HorizontalAlignment="Center" />
+                            <TextBox Text="{Binding NormalESpeed}" Grid.Row="3" Grid.Column="2" Width="70" HorizontalAlignment="Center" />
                         </Grid>
                     </GroupBox>
                 </StackPanel>

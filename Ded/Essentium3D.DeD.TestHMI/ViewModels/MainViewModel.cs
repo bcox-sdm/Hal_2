@@ -68,6 +68,8 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(AppEvents.SlowXYSpeed, SlowXYSpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.NormalZSpeed, NormalZSpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.SlowZSpeed, SlowZSpeedHandler);
+                GatedEventBase.Subscribe(AppEvents.NormalESpeed, NormalESpeedHandler);
+                GatedEventBase.Subscribe(AppEvents.SlowESpeed, SlowESpeedHandler);
             }
 
             //CreateMenuItems();
@@ -478,7 +480,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         public double NormalXYSpeed
         {
             get => _NormalXYSpeed;
-            set => SetProperty(ref _NormalXYSpeed, value);
+            set => CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.NormalXYSpeed, new DoubleArgs() { D = value }));
         }
 
         private void NormalXYSpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
@@ -491,7 +493,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         public double SlowXYSpeed
         {
             get => _SlowXYSpeed;
-            set => SetProperty(ref _SlowXYSpeed, value);
+            set => CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.SlowXYSpeed, new DoubleArgs() { D = value }));
         }
 
         private void SlowXYSpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
@@ -580,7 +582,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         public double NormalZSpeed
         {
             get => _NormalZSpeed;
-            set => SetProperty(ref _NormalZSpeed, value);
+            set => CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.NormalZSpeed, new DoubleArgs() { D = value }));
         }
 
         private void NormalZSpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
@@ -593,7 +595,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         public double SlowZSpeed
         {
             get => _SlowZSpeed;
-            set => SetProperty(ref _SlowZSpeed, value);
+            set => CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.SlowZSpeed, new DoubleArgs() { D = value }));
         }
 
         private void SlowZSpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
@@ -713,7 +715,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         public double NormalESpeed
         {
             get => _NormalESpeed;
-            set => SetProperty(ref _NormalESpeed, value);
+            set => CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.NormalESpeed, new DoubleArgs() { D = value }));
         }
 
         private void NormalESpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
@@ -726,7 +728,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         public double SlowESpeed
         {
             get => _SlowESpeed;
-            set => SetProperty(ref _SlowESpeed, value);
+            set => CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.SlowESpeed, new DoubleArgs() { D = value }));
         }
 
         private void SlowESpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
