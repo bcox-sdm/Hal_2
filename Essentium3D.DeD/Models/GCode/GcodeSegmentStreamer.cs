@@ -21,7 +21,7 @@ namespace Essentium3D.DeD.Models.GCode
 
         public GcodeSegmentStreamer(string gcodeFileName, List<IToolhead> toolheads, CncSettingsCommon cncParameters
                                     , Dictionary<string, ICode> codes, bool attachToPrint = false)
-                                        : base(gcodeFileName, toolheads, cncParameters, attachToPrint)
+                                        : base(gcodeFileName, cncParameters, attachToPrint, toolheads)
         {
             _converter = new DeDAgitoConverter(toolheads, cncParameters, codes);
 
