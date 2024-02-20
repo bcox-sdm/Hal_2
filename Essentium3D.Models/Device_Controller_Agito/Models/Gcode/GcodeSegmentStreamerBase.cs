@@ -28,16 +28,13 @@ namespace Essentium3D.Hse.Models.Gcode
         protected readonly List<int> _segmentToGcodeLine = new List<int>();
         private bool _closed;
 
-        public GcodeSegmentStreamerBase(string gcodeFileName, List<IToolhead> toolheads, CncSettingsCommon cncParameters, bool attachToPrint = false) 
-                                 : this(gcodeFileName, cncParameters, attachToPrint)
-        {
-            Toolheads = toolheads;
-        }
-
-        public GcodeSegmentStreamerBase(string gcodeFileName, CncSettingsCommon cncParameters, bool attachToPrint = false)
+        public GcodeSegmentStreamerBase(string gcodeFileName, CncSettingsCommon cncParameters, bool attachToPrint = false, List<IToolhead> toolheads = null)
         {
             FileName = gcodeFileName;
             _cncParameters = cncParameters;
+
+            if (toolheads != null)
+                Toolheads = toolheads;
             if (Toolheads == null)
             {
                 throw new Exception("GcodeSegmentStreamerBase: Toolheads must not be null");

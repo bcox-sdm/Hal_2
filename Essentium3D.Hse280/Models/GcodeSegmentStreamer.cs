@@ -15,7 +15,7 @@ namespace Essentium3D.Hse280.Models
     public class GcodeSegmentStreamer : GcodeSegmentStreamerBase
     {
         public GcodeSegmentStreamer(string gcodeFileName, List<IToolhead> toolheads, CncSettingsCommon cncParameters, Dictionary<string, ICode> codes, bool attachToPrint = false) 
-                             : base(gcodeFileName, toolheads, cncParameters, attachToPrint)
+                             : base(gcodeFileName, cncParameters, attachToPrint, toolheads)
         {
             _converter = new Hse280AgitoConverter(toolheads, cncParameters, codes);
             
