@@ -1997,7 +1997,6 @@ namespace Essentium3D.DeD.Models
         }
         public override void SetHomePositions()
         {
-
             //Set Limits
             ToolHeads[0].Z.SetPositionLimits(BedSettings.MinPositionOnNonPrint, Math.Ceiling(ToolHeads[0].Z.HomePosition + BedSettings.MaxLimOffset)); // Set Z max limit to ZHome + 5mm.
             
@@ -2089,8 +2088,6 @@ namespace Essentium3D.DeD.Models
             MainAxes.ForEach(a => a.Reset());
             MainAxes.ForEach(a => a.MotionMode = MotionModeType.PTP);
             SyncAxes_Reset();
-            //Heaters.ForEach(h => h.Reset());
-            //Heaters.ForEach(h => h.Disable());
             IsAborted = false;
             DisableEvents &= ~HseEvents.SYNC_AXES_ERROR;
             IsChecking = false;

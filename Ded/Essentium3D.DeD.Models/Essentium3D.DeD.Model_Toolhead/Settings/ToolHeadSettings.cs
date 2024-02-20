@@ -19,5 +19,17 @@ namespace Essentium3D.DeD.Model_Toolhead.Settings
         public double SlowZSpeed { get; set; } = 5;
         public double NormalESpeed { get; set; } = 8;
         public double SlowESpeed { get; set; } = 2;
+
+        /// <summary>
+        /// Timeout for user program response to reset sync axes
+        /// </summary>
+        public int TimeOut_ResetAxis { get; set; } = 10000;
+
+        /// <summary>
+        /// Timeout for user program response to reset desync axes
+        /// </summary>
+        public int TimeOut_Desync { get; set; } = 10000;
+
+
     }
 }

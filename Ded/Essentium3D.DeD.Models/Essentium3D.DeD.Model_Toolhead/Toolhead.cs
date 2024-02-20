@@ -9,6 +9,7 @@ using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.DeD.Model_Toolhead;
 using Essentium3D.DeD.Model_Toolhead.Settings;
+using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Models.Agito;
@@ -57,7 +58,7 @@ namespace DeD.Model_Toolhead
 
         //public SyncBedSettings SyncBedParameters { get; set; }
         public bool IsSynchronized => Messenger101.GetRegister<bool>(Registers.Controller101.AXES_SYNCHRONIZE_Z);
-        
+
         /// <summary>
         /// Bed Axes
         /// </summary>
@@ -78,10 +79,10 @@ namespace DeD.Model_Toolhead
         private Axis[] Axes;
 
         public virtual bool GetAxesFault() { return Axes.Any(a => !a.NoFault); }
-        public double CalibrationMinZ 
-        { 
-            get => Z1.ConvertToUserUnits(Messenger101.GetRegister<int>(Registers.Controller101.MIN_Z_CAL)); 
-            set => Messenger101.SetRegister(Registers.Controller101.MIN_Z_CAL, Z1.ConvertToCounts(value)); 
+        public double CalibrationMinZ
+        {
+            get => Z1.ConvertToUserUnits(Messenger101.GetRegister<int>(Registers.Controller101.MIN_Z_CAL));
+            set => Messenger101.SetRegister(Registers.Controller101.MIN_Z_CAL, Z1.ConvertToCounts(value));
         }
 
         public Toolhead(string Name, string ConfigFile) : base(Name)
@@ -133,7 +134,7 @@ namespace DeD.Model_Toolhead
             var T0 = new ToolheadBase(new List<Axis> { X0, Y0, Z1, E0 }, E0, ToolheadSettings);
 
             GcodeSegmentStreamerBase.Toolheads = new List<IToolhead>() { T0 };
-                                                                    // Accomodate linked architecture of gcode processor
+            // Accomodate linked architecture of gcode processor
             CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.NormalXYSpeed, new DoubleArgs() { D = ToolheadSettings.NormalXYSpeed },
                                            new TaskEvent<DoubleArgs>(this, AppEvents.SlowXYSpeed, new DoubleArgs() { D = ToolheadSettings.SlowXYSpeed },
                                            new TaskEvent<DoubleArgs>(this, AppEvents.NormalZSpeed, new DoubleArgs() { D = ToolheadSettings.NormalZSpeed },
@@ -142,6 +143,8 @@ namespace DeD.Model_Toolhead
                                            new TaskEvent<DoubleArgs>(this, AppEvents.SlowESpeed, new DoubleArgs() { D = ToolheadSettings.SlowESpeed }
                                            )))))));                 // Report current values to whomever wants to know
         }
+
+        private List<AgitoMainAxis> MainAxes;
 
         public void CreateAxes()
         {
@@ -156,6 +159,8 @@ namespace DeD.Model_Toolhead
 
             Axes = new Axis[] { X0, Y0, Z1, E0, null, null, Z1, Z2, Z3 };
                                                                     // Axes list must correspond to AxisID assignments
+            MainAxes = new List<AgitoMainAxis>() { X0, Y0, Z1 };
+            SynchronizedAxes = new List<Axis> { Z2, Z3 };
         }
 
         public void CreateCncAxes()
@@ -562,7 +567,7 @@ namespace DeD.Model_Toolhead
                 Homing |= Args.I;
             }
         }
-        
+
         private void HomingCompleteHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
         {
             lock (this)
@@ -662,6 +667,120 @@ namespace DeD.Model_Toolhead
                 ThisEvent.ReleaseEvent(this);
             }
         }
+
+        #region Synchronize Axes Methods
+
+        public void SyncAxes_Enable()
+        {
+            Messenger101.SetRegister<ON_OFF>($"{Registers.Controller101.AXES_SYNCHRONIZE_Z}", ON_OFF.ON);
+        }
+
+        public void SyncAxes_Disable()
+        {
+            Messenger101.SetRegister<ON_OFF>($"{Registers.Controller101.AXES_SYNCHRONIZE_Z}", ON_OFF.OFF);
+            Logger.WriteDebug($"Disabling Sync Axes...");
+            SyncAxes_WaitDeSync();
+        }
+
+        /// <summary>
+        ///
+        /// </summary>
+        public void SyncAxes_Home()
+        {
+            Messenger101.SetRegister<ON_OFF>($"{Registers.Controller101.AXES_HOME_Z}", ON_OFF.ON);
+        }
+
+        private bool RecoveryInProgress = false;
+        public void Recover()
+        {
+            RecoveryInProgress = true;
+            MainAxes.ForEach(a => a.Reset());
+            MainAxes.ForEach(a => a.MotionMode = MotionModeType.PTP);
+            SyncAxes_Reset();
+            IsAborted = false;
+            RecoveryInProgress = false;
+        }
+
+        /// <summary>
+        /// Commands a reset to the Synchronized axes, after reset axis will be in sync mode.
+        /// </summary>
+        public void SyncAxes_Reset()
+        {
+            Logger.WriteDebug($"SyncAxes_Reset, Positions: {Z1.Position}, {Z2.Position}, {Z3.Position}, Aborted: {IsAborted}");
+            if (IsAborted)
+                return;
+
+            Messenger101.SetRegister<ON_OFF>($"{Registers.Controller101.AXES_RESET_Z}", ON_OFF.ON);
+            //TODO: Remove while loop
+            Logger.WriteDebug($"Resetting Sync Axes...");
+            Task task = Task.Run(() =>
+            {
+                while (SynchronizedAxes.Any(a => !a.IsInMotion | a.MotionMode != MotionModeType.ECAM_Dir) | Messenger101.GetRegister<bool>($"{Registers.Controller101.AXES_RESET_Z}"))
+                {
+                    if (IsAborted)
+                    {
+                        return;
+                    }
+                    Thread.Sleep(100);
+                }
+            });
+            if (task.Wait(TimeSpan.FromMilliseconds((ToolheadSettings.TimeOut_ResetAxis))))
+                return;
+            else
+            {
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, "Timeout: SyncAxes Reset"));
+                return;
+            }
+        }
+
+        /// <summary>
+        /// Commands the offsets to the Synchronized Z Axis
+        /// </summary>
+        /// <param name="z2Offset"> In User Units (mm) </param>
+        /// <param name="z3Offset"> In User Units (mm) </param>
+        public void SyncAxes_SetOffsets(double z2Offset, double z3Offset)
+        {
+            //TODO: Replace for configuration files
+            Messenger101.SetRegister<int>(Registers.Controller101.OFFSET_REFERENCE_Z2, Z2.ConvertToCounts(z2Offset));
+            Messenger101.SetRegister<int>(Registers.Controller101.OFFSET_REFERENCE_Z3, Z3.ConvertToCounts(z3Offset));
+            Logger.WriteDebug($"Applying Sync Axes Offsets...");
+            while (SynchronizedAxes.Any(a => !a.IsInMotion | a.MotionMode != MotionModeType.ECAM_Dir))
+            {
+                Thread.Sleep(500);
+            }
+
+            Logger.WriteDebug($"Done Applying Sync Axes");
+        }
+
+        public void SyncAxes_Abort()
+        {
+            if (Messenger101.GetRegister<bool>(Registers.Controller101.AXES_HOME_Z))
+                SynchronizedAxes.ForEach(a => a.Abort());
+            Messenger101.SetRegister<ON_OFF>($"{Registers.Controller101.AXES_ABORT_Z}", ON_OFF.ON);
+        }
+
+        /// <summary>
+        /// Returns true if Timeout error
+        /// </summary>
+        internal bool SyncAxes_WaitDeSync()
+        {
+            Task task = Task.Run(() =>
+            {
+                while (IsSynchronized)
+                {
+                    Thread.Sleep(100);
+                }
+            });
+            if (task.Wait(TimeSpan.FromMilliseconds((ToolheadSettings.TimeOut_Desync))))
+                return false;
+            else
+            {
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, "Timeout: SyncAxes Wait_Desync"));
+                return true;
+            }
+        }
+
+        #endregion Synchronize Axes Methods
 
         protected override void Dispose(bool Disposing)
         {
