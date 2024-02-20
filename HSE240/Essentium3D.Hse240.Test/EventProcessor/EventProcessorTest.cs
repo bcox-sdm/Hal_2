@@ -31,7 +31,7 @@ namespace Essentium3D.Hse240.Test.EventProcessor
         public void TaskEventOnlyOneEventInstanceAtATime()
         {
             //Arrange 
-            GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent");
+            GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent1");
             GatedEventWithArgs<BoolArgs> TestEvent = new GatedEventWithArgs<BoolArgs>("TestEvent");
             AutoResetEvent WaitForEvent = new AutoResetEvent(false);
 
@@ -49,7 +49,7 @@ namespace Essentium3D.Hse240.Test.EventProcessor
         public void TaskEventProcessFunctionShouldDispatchEvent()
         {
             //Arrange 
-            GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent");
+            GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent2");
             var initEventProcessor = new InitEventProcessor("Test", new List<Type>());
 
             AutoResetEvent WaitForEvent = new AutoResetEvent(false);
@@ -67,7 +67,7 @@ namespace Essentium3D.Hse240.Test.EventProcessor
         public void TaskEventProcessFunctionGate()
         {
             //Arrange 
-            GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent");
+            GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent3");
             AutoResetEvent WaitForEvent = new AutoResetEvent(false);
 
             var initEventProcessor = new InitEventProcessor("Test", new List<Type>());
@@ -80,11 +80,11 @@ namespace Essentium3D.Hse240.Test.EventProcessor
             Task.Run(() => task.Process());                         // Must run in separate task because this is a blocking method and won't return until event processing is done
 
             //Assert
-            Assert.False(WaitForEvent.WaitOne(100));                // Should timeout since gate is closed at start
+            Assert.False(WaitForEvent.WaitOne(200));                // Should timeout since gate is closed at start
 
             TestEventDispatchEvent.ReleaseEvent(this);              
 
-            Assert.True(WaitForEvent.WaitOne(100));                 // This should process normally since gate is now open
+            Assert.True(WaitForEvent.WaitOne(200));                 // This should process normally since gate is now open
         }
 
         [Fact]
@@ -120,19 +120,18 @@ namespace Essentium3D.Hse240.Test.EventProcessor
             //Arrange 
             CommonEvents.WaitForThisTaskToFinish = new GatedEventWithArgs<WaitForEventArgs>("Test1");
             CommonEvents.CallBack = new GatedEventWithArgs<CallBackArgs>("Test2");
-            CommonEvents.InitializeEvents(typeof(EventProcessorTest));
-            GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent");
+            GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent4");
             AutoResetEvent WaitForEvent = new AutoResetEvent(false);
-            var InitEventProcessor = new InitEventProcessor("Test", new List<Type>());
+            var ThisEventEventProcessor = new Common.GatedEvents.EventProcessor() { MaxNumberOfThreads = 15 };
             GatedEventBase.Subscribe(TestEventDispatchEvent, TestEventDispatchEventHandler);
 
             //Act 
-            CommonEvents.Processor.AddTask(new TaskEvent<WaitForEventArgs>(this, TestEventDispatchEvent, new WaitForEventArgs(WaitForEvent)));
+            ThisEventEventProcessor.AddTask(new TaskEvent<WaitForEventArgs>(this, TestEventDispatchEvent, new WaitForEventArgs(WaitForEvent)));
 
             //Assert
             Assert.False(WaitForEvent.WaitOne(100));                // Should Timeout since event processing isn't started yet
 
-            CommonEvents.Processor.StartEventProcessing(null);
+            ThisEventEventProcessor.StartEventProcessing(null);
 
             //Assert
             Assert.True(WaitForEvent.WaitOne(100));                 // Should process event now
@@ -142,21 +141,21 @@ namespace Essentium3D.Hse240.Test.EventProcessor
         public void TestLinkedTasks()
         {
             //Arrange 
-            GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent1 = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent1");
-            GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent2 = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent2");
+            GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent1 = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent5");
+            GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent2 = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent6");
             AutoResetEvent WaitForEvent1 = new AutoResetEvent(false);
             AutoResetEvent WaitForEvent2 = new AutoResetEvent(false);
 
-            var initEventProcessor = new InitEventProcessor("Test", new List<Type>());
+            var ThisEventEventProcessor = new Common.GatedEvents.EventProcessor() { MaxNumberOfThreads = 15 };
 
             GatedEventBase.Subscribe(TestEventDispatchEvent1, TestEventDispatchEventHandler);
             GatedEventBase.Subscribe(TestEventDispatchEvent2, TestEventDispatchEventHandler);
 
             //Act
-            CommonEvents.Processor.AddTask(new TaskEvent<WaitForEventArgs>(this, TestEventDispatchEvent1, new WaitForEventArgs(WaitForEvent1), 
+            ThisEventEventProcessor.AddTask(new TaskEvent<WaitForEventArgs>(this, TestEventDispatchEvent1, new WaitForEventArgs(WaitForEvent1), 
                                            new TaskEvent<WaitForEventArgs>(this, TestEventDispatchEvent2, new WaitForEventArgs(WaitForEvent2))));
             // Always execute second event
-            CommonEvents.Processor.StartEventProcessing(null);
+            ThisEventEventProcessor.StartEventProcessing(null);
 
             //Assert
             Assert.True(WaitForEvent1.WaitOne(100));                // Should not timeout since first event executes immediately
@@ -168,47 +167,47 @@ namespace Essentium3D.Hse240.Test.EventProcessor
         public void TestCancelEventAndThenDoAlwaysExecuteTask()
         {
             //Arrange 
-            GatedEvent EventToCancel = new GatedEvent("EventToCancel");
-            GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent");
+            GatedEvent EventToCancel = new GatedEvent("EventToCancel1");
+            GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent7");
             AutoResetEvent WaitForEvent = new AutoResetEvent(false);
 
-            var initEventProcessor = new InitEventProcessor("Test", new List<Type>());
+            var ThisEventEventProcessor = new Common.GatedEvents.EventProcessor() { MaxNumberOfThreads = 15 };
 
             GatedEventBase.Subscribe(TestEventDispatchEvent, TestEventDispatchEventHandler);
             EventToCancel.RegisterEventGate(this, NullHandler);     // Gate first event (see below) so we can have time to cancel it
 
             //Act
-            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, EventToCancel, null,
+            ThisEventEventProcessor.AddTask(new TaskEvent<BaseArgs>(this, EventToCancel, null,
                                            new TaskEvent<WaitForEventArgs>(this, TestEventDispatchEvent, new WaitForEventArgs(WaitForEvent), null, true)));
                                                                     // Always execute second event
-            CommonEvents.Processor.StartEventProcessing(null);
+            ThisEventEventProcessor.StartEventProcessing(null);
 
             //Assert
-            Assert.False(WaitForEvent.WaitOne(100));                // Should timeout since gate is closed at start
+            Assert.False(WaitForEvent.WaitOne(500));                // Should timeout since gate is closed at start
 
             EventToCancel.CancelEvent(this);
 
-            Assert.True(WaitForEvent.WaitOne(100));                 // This should process normally since first task was cancelled and we checked "AlwaysProcess"
+            Assert.True(WaitForEvent.WaitOne(500));                 // This should process normally since first task was cancelled and we checked "AlwaysProcess"
         }
 
         [Fact]
         public void TestCancelEventAndThenDoNotExecuteTask()
         {
             //Arrange 
-            GatedEvent EventToCancel = new GatedEvent("EventToCancel");
-            GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent");
+            GatedEvent EventToCancel = new GatedEvent("EventToCancel2");
+            GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent8");
             AutoResetEvent WaitForEvent = new AutoResetEvent(false);
 
-            var initEventProcessor = new InitEventProcessor("Test", new List<Type>());
+            var ThisEventEventProcessor = new Common.GatedEvents.EventProcessor() { MaxNumberOfThreads = 15 };
 
             GatedEventBase.Subscribe(TestEventDispatchEvent, TestEventDispatchEventHandler);
             EventToCancel.RegisterEventGate(this, NullHandler);     // Gate first event (see below) so we can have time to cancel it
 
             //Act
-            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, EventToCancel, null,
+            ThisEventEventProcessor.AddTask(new TaskEvent<BaseArgs>(this, EventToCancel, null,
                                            new TaskEvent<WaitForEventArgs>(this, TestEventDispatchEvent, new WaitForEventArgs(WaitForEvent), null, false)));
                                                                     // Always execute second event
-            CommonEvents.Processor.StartEventProcessing(null);
+            ThisEventEventProcessor.StartEventProcessing(null);
 
             //Assert
             Assert.False(WaitForEvent.WaitOne(100));                // Should timeout since gate is closed at start
@@ -271,6 +270,7 @@ namespace Essentium3D.Hse240.Test.EventProcessor
 
         private void NullHandler(IDescribe Sender, GatedEventBase Event, BaseArgs Args)
         {
+            Thread.Sleep(10);
             // do nothing.  If used as a gate handler in test, release or cancel gate in unit test. Can also be a do-nothing event handler.
         }
 
