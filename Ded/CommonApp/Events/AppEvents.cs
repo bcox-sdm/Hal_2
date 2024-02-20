@@ -15,13 +15,8 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<DoubleArgs>        SlowZSpeed;             // Sent. Current default slow z speed, mm/sec
         public static GatedEventWithArgs<DoubleArgs>        NormalESpeed;           // Sent. Current default normal z speed, mm/sec
         public static GatedEventWithArgs<DoubleArgs>        SlowESpeed;             // Sent. Current default slow z speed, mm/sec
-        public static GatedEvent                            HomeAll;
-        public static GatedEvent                            HomeX;
-        public static GatedEvent                            HomeY;
-        public static GatedEvent                            HomeZ;
-        public static GatedEvent                            HomeZ1;
-        public static GatedEvent                            HomeZ2;
-        public static GatedEvent                            HomeZ3;
+        public static GatedEventWithArgs<IntArgs>           Home;                   // Received. I = mask (1 << AxisID) for axis or -1 for all
+        public static GatedEventWithArgs<IntArgs>           HomingComplete;         // Received. I = mask (1 << AxisID) for axis or -1 for all
 
         // BuildControl Events
 

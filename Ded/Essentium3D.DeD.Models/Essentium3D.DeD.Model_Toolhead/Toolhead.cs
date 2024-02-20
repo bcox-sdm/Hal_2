@@ -23,7 +23,10 @@ namespace DeD.Model_Toolhead
         IncompatibleController = 1001,
         UnrecognizedAxis = 1002,
         ZAxisNotSynchronized = 1003,
-        AxisError = 1004,
+        ZAxisSynchronized = 1004,
+        AxisError = 1005,
+        CurrentHoming = 1006,
+        AxisInMotionWhenHomeRequested = 1007,
     }
 
     public class Toolhead : ModelBase
@@ -43,7 +46,7 @@ namespace DeD.Model_Toolhead
         /// <summary>
         /// Main T0 Gantry Axes
         /// </summary>
-        protected AgitoMainAxis Z0 { get; set; }
+        protected AgitoMainAxis Z1 { get; set; }
 
         /// <summary>
         /// T0 Extruder
@@ -77,8 +80,8 @@ namespace DeD.Model_Toolhead
         public virtual bool GetAxesFault() { return Axes.Any(a => !a.NoFault); }
         public double CalibrationMinZ 
         { 
-            get => Z0.ConvertToUserUnits(Messenger101.GetRegister<int>(Registers.Controller101.MIN_Z_CAL)); 
-            set => Messenger101.SetRegister(Registers.Controller101.MIN_Z_CAL, Z0.ConvertToCounts(value)); 
+            get => Z1.ConvertToUserUnits(Messenger101.GetRegister<int>(Registers.Controller101.MIN_Z_CAL)); 
+            set => Messenger101.SetRegister(Registers.Controller101.MIN_Z_CAL, Z1.ConvertToCounts(value)); 
         }
 
         public Toolhead(string Name, string ConfigFile) : base(Name)
@@ -104,7 +107,6 @@ namespace DeD.Model_Toolhead
             GatedEventBase.Subscribe(AppEvents.NormalESpeed, NormalESpeedHandler);
             GatedEventBase.Subscribe(AppEvents.SlowESpeed, SlowESpeedHandler);
 
-            CommonEvents.HardwareComplete.RegisterEventGate(this, HardwareCompleteHandler);
             CommonEvents.StartMove.RegisterEventGate(this, StartMoveGateHandler);
             CommonEvents.StartMoveRelative.RegisterEventGate(this, StartMoveGateHandler);
             CommonEvents.GantryMove.RegisterEventGate(this, GantryMoveGateHandler);
@@ -128,7 +130,7 @@ namespace DeD.Model_Toolhead
             CreateAxes();
             CreateCncAxes();
 
-            var T0 = new ToolheadBase(new List<Axis> { X0, Y0, Z0, E0 }, E0, ToolheadSettings);
+            var T0 = new ToolheadBase(new List<Axis> { X0, Y0, Z1, E0 }, E0, ToolheadSettings);
 
             GcodeSegmentStreamerBase.Toolheads = new List<IToolhead>() { T0 };
                                                                     // Accomodate linked architecture of gcode processor
@@ -145,14 +147,15 @@ namespace DeD.Model_Toolhead
         {
             string _axisFilePath = $"{FilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FilePathCommon.AGITO_FOLDER}";
 
-            X0 = new ReportingAxis(Settings.X0.Load($"{_axisFilePath}{FileNames.X}").Backup().Save().Cast(), ControllerName, Messenger101);
-            Y0 = new ReportingAxis(Settings.Y0.Load($"{_axisFilePath}{FileNames.Y}").Backup().Save().Cast(), ControllerName, Messenger101);
-            Z0 = new ReportingAxis(Settings.Z1.Load($"{_axisFilePath}{FileNames.Z}").Backup().Save().Cast(), ControllerName, Messenger101);
+            X0 = new ReportingAxis(ModelNames.AxisX, Settings.X0.Load($"{_axisFilePath}{FileNames.X}").Backup().Save().Cast(), ControllerName, Messenger101);
+            Y0 = new ReportingAxis(ModelNames.AxisY, Settings.Y0.Load($"{_axisFilePath}{FileNames.Y}").Backup().Save().Cast(), ControllerName, Messenger101);
+            Z1 = new ReportingAxis(ModelNames.AxisZ, Settings.Z1.Load($"{_axisFilePath}{FileNames.Z}").Backup().Save().Cast(), ControllerName, Messenger101);
             Z2 = AxisFactory.Instance.Create($"{_axisFilePath}{FileNames.Z2}", Messenger101); //Z2 xml configuration file
             Z3 = AxisFactory.Instance.Create($"{_axisFilePath}{FileNames.Z3}", Messenger101); //Z3 xml configuration file
             E0 = new ReportingExtruder(Settings.E0.Load($"{_axisFilePath}{FileNames.E}").Backup().Save().Cast(), ControllerName, Messenger101);
 
-            Axes = new Axis[] { X0, Y0, Z0, E0, Z2, Z3 };
+            Axes = new Axis[] { X0, Y0, Z1, E0, null, null, Z1, Z2, Z3 };
+                                                                    // Axes list must correspond to AxisID assignments
         }
 
         public void CreateCncAxes()
@@ -171,7 +174,7 @@ namespace DeD.Model_Toolhead
             //bdc CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z0 };
 
             ConversionUtilities.ConfigurePathUnitsConversion(X0.InitialConfiguration.UserUnitsDenominator / X0.InitialConfiguration.UserUnitsNumerator);
-            ConversionUtilities.ConfigureVerticalUnitsConversion(Z0.InitialConfiguration.UserUnitsDenominator / Z0.InitialConfiguration.UserUnitsNumerator);
+            ConversionUtilities.ConfigureVerticalUnitsConversion(Z1.InitialConfiguration.UserUnitsDenominator / Z1.InitialConfiguration.UserUnitsNumerator);
         }
 
         private void StartMoveHandler(IDescribe Sender, GatedEventBase ThisEvent, MovementArgs Args)
@@ -198,7 +201,7 @@ namespace DeD.Model_Toolhead
                         RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, message));
                         return;
                     }
-                    ThisAxis = Z0;
+                    ThisAxis = Z1;
                     if (speed == 0)
                         speed = ToolheadSettings.NormalZSpeed;
                     break;
@@ -251,9 +254,9 @@ namespace DeD.Model_Toolhead
             {
                 speed = ThisArgs.Speed == 0 ? ToolheadSettings.NormalZSpeed : ThisArgs.Speed;
                 if (Args.events[(int)AxisID.X] == CommonEvents.StartMoveRelative)
-                    Z0.MoveRelative(ThisArgs.Position > 0 ? Directions.POSITIVE : Directions.NEGATIVE, ThisArgs.Position, speed);
+                    Z1.MoveRelative(ThisArgs.Position > 0 ? Directions.POSITIVE : Directions.NEGATIVE, ThisArgs.Position, speed);
                 else
-                    Z0.MoveAbsolute(ThisArgs.IsPartCoordinates ? ThisArgs.Position + Toolhead0.Offsets[(int)AxisID.Z] : ThisArgs.Position, speed);
+                    Z1.MoveAbsolute(ThisArgs.IsPartCoordinates ? ThisArgs.Position + Toolhead0.Offsets[(int)AxisID.Z] : ThisArgs.Position, speed);
             }
         }
 
@@ -288,7 +291,7 @@ namespace DeD.Model_Toolhead
 
         private void SendDataLoggingHeaderText()
         {
-            var Desc = $"Conversions: X=[{X0.ConvertToCounts(1)} counts/mm], Y=[{Y0.ConvertToCounts(1)} counts/mm], Z=[{Z0.ConvertToCounts(1)} counts/mm], E=[{E0.ConvertToCounts(1)} counts/mm]\n" +
+            var Desc = $"Conversions: X=[{X0.ConvertToCounts(1)} counts/mm], Y=[{Y0.ConvertToCounts(1)} counts/mm], Z=[{Z1.ConvertToCounts(1)} counts/mm], E=[{E0.ConvertToCounts(1)} counts/mm]\n" +
                        $"Working Distance: {Toolhead0.Settings.ToolOffset:F3}";
             CommonEvents.Processor.DoTask(new TaskEvent<IntStringArgs>(this, CommonEvents.DataLoggingHeaderText, new IntStringArgs(0, Desc)));
         }
@@ -550,7 +553,24 @@ namespace DeD.Model_Toolhead
             if (HardwareInitializationComplete)
                 CommonEvents.HardwareComplete.ReleaseEvent(this);
         }
+
+        private int Homing = 0;
+        private void HomeHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
+        {
+            lock (this)
+            {
+                Homing |= Args.I;
+            }
+        }
         
+        private void HomingCompleteHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
+        {
+            lock (this)
+            {
+                Homing &= ~Args.I;
+            }
+        }
+
         private void StartMoveGateHandler(IDescribe Sender, GatedEventBase ThisEvent, MovementArgs Args)
         {
             var AxesIdx = (int)Args.AxisID;
@@ -561,12 +581,23 @@ namespace DeD.Model_Toolhead
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.UnrecognizedAxis, ModelNames.ToolHead0, message));
                 ThisEvent.CancelEvent(this);
             }
-            else if (Args.AxisID == AxisID.Z && !IsSynchronized)
+            else if (!IsSynchronized && Args.AxisID == AxisID.Z)
             {
-                string message = "StartMove: Z axis not syncronized.";
+                string message = "StartMove: Z axis not syncronized";
                 ThisEvent.CancelEvent(this);
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ZAxisNotSynchronized, ModelNames.AxisZ, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.ZAxisNotSynchronized, ModelNames.AxisZ, message));
+            }
+            else if (IsSynchronized && (Args.AxisID == AxisID.Z1 || Args.AxisID == AxisID.Z2 || Args.AxisID == AxisID.Z3))
+            {
+                string message = "StartMove: Z axis syncronized on independent move";
                 ThisEvent.CancelEvent(this);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.ZAxisSynchronized, ModelNames.AxisZ, message));
+            }
+            else if (Homing != 0)
+            {
+                string message = "StartMove: Can't start a move while homing in progress";
+                ThisEvent.CancelEvent(this);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.ZAxisSynchronized, ModelNames.ToolHead0, message));
             }
             else
             {
@@ -578,7 +609,7 @@ namespace DeD.Model_Toolhead
         {
             do
             {
-                if (axis.IsInMotion)
+                if (axis.IsInMotion || Homing != 0)
                 {
                     Thread.Sleep(10);
                 }

@@ -50,13 +50,8 @@ enum EventIDs {
 	SlowXYSpeed = 45;
     NormalZSpeed = 46;
     SlowZSpeed = 47;
-	HomeAll = 48;
-	HomeX = 49;
-	HomeY = 50;
-	HomeZ = 51;
-	HomeZ1 = 52;
-	HomeZ2 = 53;
-	HomeZ3 = 54;
+	Home = 48;
+
 	StartMove = 55;
 	StartMoveRelative = 56;
     StartIndMove = 57;
@@ -64,7 +59,9 @@ enum EventIDs {
     WaitForMove = 59;
     NormalESpeed = 60;
     SlowESpeed = 61;
+	HomingComplete = 62;
 	ToolHeadRelayOn = 88;
+
 	//89 unused
 
 	IOBoardConnected = 90;

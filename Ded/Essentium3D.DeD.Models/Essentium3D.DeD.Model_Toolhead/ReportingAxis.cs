@@ -7,6 +7,7 @@ using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Models.Agito;
 using DeD.Model_Toolhead;
+using CommonApp.Events;
 
 namespace Essentium3D.DeD.Model_Toolhead
 {
@@ -14,6 +15,8 @@ namespace Essentium3D.DeD.Model_Toolhead
     {
         private const string StatusMon = "Status";
         public readonly string PortIDStr;
+        private ModelNames ModelName;
+        int GuiID;
 
         private MonitorItem<double> PositionX;
         private MonitorItem<double> VelX;
@@ -29,21 +32,23 @@ namespace Essentium3D.DeD.Model_Toolhead
 
         public AxisErrorCodes Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFlt.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatReg.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1.Value);
 
-        public ReportingAxis(AxisConfiguration configuration, string ControllerName, Messenger axisMessenger) : base(configuration, axisMessenger)
+        public ReportingAxis(ModelNames modelName, AxisConfiguration configuration, string ControllerName, Messenger axisMessenger) : base(configuration, axisMessenger)
         {
             PortIDStr = PortId.ToString();
+            ModelName = modelName;
+            GuiID = (int)AxisIdToAxisID(ID);
 
-            PositionX = new MonitorItem<double>(ControllerName, StatusMon, PortIDStr, "Pos", x => this.ConvertToUserUnits(x), x => new TaskEvent<IntDoubleArgs>(this, CommonEvents.Position, new IntDoubleArgs() { I = (int)ID, D = x }));
-            VelX = new MonitorItem<double>(ControllerName, StatusMon, PortIDStr, "Vel[3]", x => this.ConvertToUserUnits(x), x => new TaskEvent<IntDoubleArgs>(this, CommonEvents.Velocity, new IntDoubleArgs() { I = (int)ID, D = x }));
-            MotorOnX = new MonitorItem<ON_OFF>(ControllerName, StatusMon, PortIDStr, "MotorOn", x => (ON_OFF)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.MotorOn, new Int2String2Args(x) { I = (int)ID, I2 = (int)x }));
-            XCurrent = new MonitorItem<double>(ControllerName, StatusMon, PortIDStr, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER, x => new TaskEvent<IntDoubleArgs>(this, CommonEvents.Current, new IntDoubleArgs() { I = (int)ID, D = x }));
+            PositionX = new MonitorItem<double>(ControllerName, StatusMon, PortIDStr, "Pos", x => this.ConvertToUserUnits(x), x => new TaskEvent<IntDoubleArgs>(this, CommonEvents.Position, new IntDoubleArgs() { I = GuiID, D = x }));
+            VelX = new MonitorItem<double>(ControllerName, StatusMon, PortIDStr, "Vel[3]", x => this.ConvertToUserUnits(x), x => new TaskEvent<IntDoubleArgs>(this, CommonEvents.Velocity, new IntDoubleArgs() { I = GuiID, D = x }));
+            MotorOnX = new MonitorItem<ON_OFF>(ControllerName, StatusMon, PortIDStr, "MotorOn", x => (ON_OFF)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.MotorOn, new Int2String2Args(x) { I = GuiID, I2 = (int)x }));
+            XCurrent = new MonitorItem<double>(ControllerName, StatusMon, PortIDStr, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER, x => new TaskEvent<IntDoubleArgs>(this, CommonEvents.Current, new IntDoubleArgs() { I = GuiID, D = x }));
             HomingStatX = new MonitorItem<HomingStatType>(ControllerName, StatusMon, PortIDStr, "HomingStat", x => (HomingStatType)x, x => new TaskEvent<IntArgs>(this, CommonEvents.HomingStatX, new IntArgs() { I = (int)x }));
-            MotionStatusX = new MonitorItem<MotionStatType>(ControllerName, StatusMon, PortIDStr, "MotionStat", x => (MotionStatType)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.MotionStatus, new Int2String2Args(x) { I = (int)ID, I2 = (int)x }));
-            MotionReasonX = new MonitorItem<MotionReasonType>(ControllerName, StatusMon, PortIDStr, "MotionReason", x => (MotionReasonType)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.MotionReason, new Int2String2Args(x) { I = (int)ID, I2 = (int)x }));
-            ConFlt = new MonitorItem<ConFlt>(ControllerName, StatusMon, PortIDStr, "ConFlt", x => (ConFlt)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.ControllerFault, new Int2String2Args(x) { I = (int)ID, I2 = (int)x }));
-            HWProtectBits = new MonitorItem<HWProtectBits>(ControllerName, StatusMon, PortIDStr, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.HWProtectBits, new IntIntArgs() { I = (int)ID, I2 = (int)x }));
-            StatReg = new MonitorItem<StatReg>(ControllerName, StatusMon, PortIDStr, "StatReg", x => (StatReg)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.StatusRegister, new IntIntArgs() { I = (int)ID, I2 = (int)x }));
-            CiStatus_1 = new MonitorItem<CiStatus_1>(ControllerName, StatusMon, PortIDStr, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.CiStatus1, new IntIntArgs() { I = (int)ID, I2 = (int)x }));
+            MotionStatusX = new MonitorItem<MotionStatType>(ControllerName, StatusMon, PortIDStr, "MotionStat", x => (MotionStatType)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.MotionStatus, new Int2String2Args(x) { I = GuiID, I2 = (int)x }));
+            MotionReasonX = new MonitorItem<MotionReasonType>(ControllerName, StatusMon, PortIDStr, "MotionReason", x => (MotionReasonType)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.MotionReason, new Int2String2Args(x) { I = GuiID, I2 = (int)x }));
+            ConFlt = new MonitorItem<ConFlt>(ControllerName, StatusMon, PortIDStr, "ConFlt", x => (ConFlt)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.ControllerFault, new Int2String2Args(x) { I = GuiID, I2 = (int)x }));
+            HWProtectBits = new MonitorItem<HWProtectBits>(ControllerName, StatusMon, PortIDStr, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.HWProtectBits, new IntIntArgs() { I = GuiID, I2 = (int)x }));
+            StatReg = new MonitorItem<StatReg>(ControllerName, StatusMon, PortIDStr, "StatReg", x => (StatReg)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.StatusRegister, new IntIntArgs() { I = GuiID, I2 = (int)x }));
+            CiStatus_1 = new MonitorItem<CiStatus_1>(ControllerName, StatusMon, PortIDStr, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.CiStatus1, new IntIntArgs() { I = GuiID, I2 = (int)x }));
 
             List<MonitorBase> list = new List<MonitorBase>()
             {
@@ -69,6 +74,10 @@ namespace Essentium3D.DeD.Model_Toolhead
             }
 
             CommonEvents.Processor.DoTask(Task);
+
+            GatedEventBase.Subscribe(AppEvents.Home, HomeHandler);
+
+            AppEvents.Home.RegisterEventGate(this, HomeGateHandler);
         }
 
         private void ErrorCheck()
@@ -86,26 +95,55 @@ namespace Essentium3D.DeD.Model_Toolhead
                 if (errorReport != null)
                 {
                     errorReport = $"Axis {ID} Error Report:\n{errorReport}";
-                    ModelNames ThisModelName;
-                    switch (ID)
-                    {
-                        case AxisId.X0:
-                            ThisModelName = ModelNames.AxisX;
-                            break;
-                        case AxisId.Y0:
-                            ThisModelName = ModelNames.AxisY;
-                            break;
-                        case AxisId.Z1:
-                            ThisModelName = ModelNames.AxisZ;
-                            break;
-                        default:
-                            Logger.WriteError($"Unrecognized model ID: {ID}");
-                            return;
-                    }
                     var args = new HseEventArgs((error & AxisErrorCodes.CRITICAL_ERROR) != 0 ? ErrorSeverity.Critical : ErrorSeverity.NonCritical,
-                                                (uint)ErrorCodes.AxisError, ThisModelName, errorReport);
+                                                (uint)ErrorCodes.AxisError, ModelName, errorReport);
                     CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, args));
                 }
+            }
+        }
+
+        private void HomeHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
+        {
+            if ((Args.I & (1 << GuiID)) != 0)
+            {
+                // bdc do homing process here.  Must process Z axis differently.
+                // Home();
+            }
+        }
+
+        private void HomeGateHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
+        {
+            if ((Args.I & (1 << GuiID)) != 0)
+            {
+                if (IsInMotion)
+                {
+                    ThisEvent.CancelEvent(this);
+                    var msg = $"Please wait for axis {ModelName.ToString()} to finish motion before homing";
+                    CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.AxisInMotionWhenHomeRequested, ModelName, msg)));
+                    return;
+                }
+            }
+            ThisEvent.ReleaseEvent(this);
+        }
+
+        private AxisID AxisIdToAxisID(AxisId id)
+        {
+            switch(id)
+            {
+                case AxisId.X1:
+                    return AxisID.X;
+                case AxisId.Y1:
+                    return AxisID.Y;
+                case AxisId.Z1:
+                    return AxisID.Z;
+                case AxisId.E0:
+                    return AxisID.E;
+                case AxisId.Z2:
+                    return AxisID.Z2;
+                case AxisId.Z3:
+                    return AxisID.Z3;
+                default:
+                    throw new Exception($"Reporting Axis: unrecognized axis {id}");
             }
         }
 

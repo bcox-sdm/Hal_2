@@ -420,7 +420,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             HomeZ3 = new DelegateCommand(HomeZ3Handler, (object o) => EnableMovement);
         }
 
-        #region Jogging
+        #region Jogging XY
 
         public double[] JogDistanceSource { get; set; } = { 0.1, 1, 5, 10, 25, 50, 100 };
 
@@ -501,6 +501,10 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             _SlowXYSpeed = Args.D;
             NotifyPropertyChanged(nameof(SlowXYSpeed));
         }
+
+        #endregion Jogging XY
+
+        #region Jogging Z
 
         public double[] JogZDistanceSource { get; set; } = { 0.1, 1, 5, 10, 25, 50 };
 
@@ -604,56 +608,56 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             NotifyPropertyChanged(nameof(SlowZSpeed));
         }
 
-        #endregion Jogging
+        #endregion Jogging Z
 
         #region Homing
 
         private void HomeAllHandler(object obj)
         {
             EnableMovement = false;
-            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.HomeAll));
+            CommonEvents.Processor.DoTask(new TaskEvent<IntArgs>(this, AppEvents.Home, new IntArgs() { I = -1 }));
             EnableMovement = true;
         }
 
         private void HomeXHandler(object obj)
         {
             EnableMovement = false;
-            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.HomeX));
+            CommonEvents.Processor.DoTask(new TaskEvent<IntArgs>(this, AppEvents.Home, new IntArgs() { I = (1 << (int)AxisID.X) }));
             EnableMovement = true;
         }
 
         private void HomeYHandler(object obj)
         {
             EnableMovement = false;
-            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.HomeY));
+            CommonEvents.Processor.DoTask(new TaskEvent<IntArgs>(this, AppEvents.Home, new IntArgs() { I = (1 << (int)AxisID.Y) }));
             EnableMovement = true;
         }
 
         private void HomeZHandler(object obj)
         {
             EnableMovement = false;
-            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.HomeZ));
+            CommonEvents.Processor.DoTask(new TaskEvent<IntArgs>(this, AppEvents.Home, new IntArgs() { I = (1 << (int)AxisID.Z) }));
             EnableMovement = true;
         }
 
         private void HomeZ1Handler(object obj)
         {
             EnableMovement = false;
-            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.HomeZ1));
+            CommonEvents.Processor.DoTask(new TaskEvent<IntArgs>(this, AppEvents.Home, new IntArgs() { I = (1 << (int)AxisID.Z1) }));
             EnableMovement = true;
         }
 
         private void HomeZ2Handler(object obj)
         {
             EnableMovement = false;
-            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.HomeZ2));
+            CommonEvents.Processor.DoTask(new TaskEvent<IntArgs>(this, AppEvents.Home, new IntArgs() { I = (1 << (int)AxisID.Z2) }));
             EnableMovement = true;
         }
 
         private void HomeZ3Handler(object obj)
         {
             EnableMovement = false;
-            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.HomeZ3));
+            CommonEvents.Processor.DoTask(new TaskEvent<IntArgs>(this, AppEvents.Home, new IntArgs() { I = (1 << (int)AxisID.Z3) }));
             EnableMovement = true;
         }
 
