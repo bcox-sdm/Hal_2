@@ -66,13 +66,14 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Data\DEDAuxiliaryConstants.cs" />
+    <Compile Include="Events\AdjustZOffsetArgs.cs" />
     <Compile Include="Events\AOIArgs.cs" />
     <Compile Include="Events\AppEvents.cs" />
     <Compile Include="Events\PixelDepthArgs.cs" />
     <Compile Include="Events\BlobArgs.cs" />
     <Compile Include="Events\DoubleMethodArgs.cs" />
     <Compile Include="Events\EStopArgs.cs" />
-    <Compile Include="Events\HseEventArgs.cs" />
     <Compile Include="Events\BlobImageTypeArgs.cs" />
     <Compile Include="Events\LaserCurrentPowerArgs.cs" />
     <Compile Include="Events\LaserInfoArgs.cs" />
@@ -86,6 +87,7 @@
     <Compile Include="Events\RecordVideoArgs.cs" />
     <Compile Include="FileNames.cs" />
     <Compile Include="FilePaths.cs" />
+    <Compile Include="Names.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Registers.cs" />
     <Compile Include="Settings\LayerVideoSettings.cs" />

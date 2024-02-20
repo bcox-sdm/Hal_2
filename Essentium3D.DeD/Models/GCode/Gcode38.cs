@@ -1,9 +1,9 @@
-﻿using Essentium3D.Agito.Core;
+﻿using CommonApp;
+using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Interfaces.Cnc;
-using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse.Models.Gcode;
 using System;
@@ -25,6 +25,17 @@ namespace Essentium3D.DeD.Models
     /// </summary>
     public class Gcode38 : GcodeBase
     {
+        public Register Reg_MoveToTouch { get; set; }
+        public Register Reg_MaxMoveToTouch { get; set; }
+        public Register Reg_TouchSpeed { get; set; }
+
+        public Gcode38()
+        {
+            Reg_MoveToTouch = new Register(Registers.Controller101.MOVE_TO_TOUCH);
+            Reg_MaxMoveToTouch = new Register(Registers.Controller101.MAX_MOVE_TO_TOUCH);
+            Reg_TouchSpeed = new Register(Registers.Controller101.TOUCH_SPEED);
+        }
+
         protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
             var toolHeads = conversionState.ToolHeads;
@@ -119,29 +130,25 @@ namespace Essentium3D.DeD.Models
                 result.Add(newSegment.GetSegment());
             }
 
-            var dedToolHead = toolHeads[0] as AgitoDedToolhead;
-            if (dedToolHead != null)                                // Add signal to user program to move down to contact wire to substrate and wait until done
-            {
-                double MaxMovement = (node.Arguments.ContainsKey('M') ? node.Arguments['M'].Value : 5);
-                result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(dedToolHead.Reg_MaxMoveToTouch.ArrayType,
-                                                                   dedToolHead.Reg_MaxMoveToTouch.Index,
-                                                                   eAxis.ConvertToCounts(MaxMovement)));
-                                                                    // Hard code max wire extrusion for now
-                double speed = (node.Arguments.ContainsKey('S') ? node.Arguments['S'].Value : 10);
-                result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(dedToolHead.Reg_TouchSpeed.ArrayType,
-                                                                   dedToolHead.Reg_TouchSpeed.Index,
-                                                                   eAxis.ConvertToCounts(speed)));
-                                                                    // Hard code speed for now
-                                                                    // ToDo put in configuration or add to gcode decoding
-                result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(dedToolHead.Reg_MoveToTouch.ArrayType,
-                                                                   dedToolHead.Reg_MoveToTouch.Index,
-                                                                   1));
-                result.Add(CNCSegmentTypes.Get_T12_WaitUsingArray(dedToolHead.Reg_MoveToTouch.ArrayType,
-                                                                  dedToolHead.Reg_MoveToTouch.Index,
-                                                                  TriggerType.EqualTo,
-                                                                  0));
-            }
-
+            // Add signal to user program to move down to contact wire to substrate and wait until done
+            double MaxMovement = (node.Arguments.ContainsKey('M') ? node.Arguments['M'].Value : 5);
+            result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(Reg_MaxMoveToTouch.ArrayType,
+                                                                Reg_MaxMoveToTouch.Index,
+                                                                eAxis.ConvertToCounts(MaxMovement)));
+                                                                // Hard code max wire extrusion for now
+            double speed = (node.Arguments.ContainsKey('S') ? node.Arguments['S'].Value : 10);
+            result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(Reg_TouchSpeed.ArrayType,
+                                                                Reg_TouchSpeed.Index,
+                                                                eAxis.ConvertToCounts(speed)));
+                                                                // Hard code speed for now
+                                                                // ToDo put in configuration or add to gcode decoding
+            result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(Reg_MoveToTouch.ArrayType,
+                                                                Reg_MoveToTouch.Index,
+                                                                1));
+            result.Add(CNCSegmentTypes.Get_T12_WaitUsingArray(Reg_MoveToTouch.ArrayType,
+                                                                Reg_MoveToTouch.Index,
+                                                                TriggerType.EqualTo,
+                                                                0));
             return result;
         }
     }

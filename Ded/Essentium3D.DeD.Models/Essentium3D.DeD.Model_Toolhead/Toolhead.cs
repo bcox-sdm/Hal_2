@@ -1,0 +1,639 @@
+﻿using Common;
+using Common.Events;
+using Common.GatedEvents;
+using CommonApp;
+using CommonApp.Events;
+using CommonNet6;
+using Device_Controller_Agito.Events;
+using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
+using Essentium3D.DeD.Model_Toolhead;
+using Essentium3D.DeD.Model_Toolhead.Settings;
+using Essentium3D.Hse.Interfaces.ToolHeads;
+using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Agito;
+using Essentium3D.Hse.Models.Gcode;
+using Essentium3D.Internal.Domain.Enums;
+
+namespace DeD.Model_Toolhead
+{
+    public enum ErrorCodes
+    {
+        PlaceHolder = 1000,
+        IncompatibleController = 1001,
+        UnrecognizedAxis = 1002,
+        ZAxisNotSynchronized = 1003,
+        AxisError = 1004,
+    }
+
+    public class Toolhead : ModelBase
+    {
+        private ToolheadSettings ToolheadSettings;
+
+        private bool GantrySetupDone = false;
+
+        private ToolheadBase Toolhead0;
+        protected AgitoMainAxis X0 { get; set; }
+
+        /// <summary>
+        /// Main T0 Gantry Axes
+        /// </summary>
+        protected AgitoMainAxis Y0 { get; set; }
+
+        /// <summary>
+        /// Main T0 Gantry Axes
+        /// </summary>
+        protected AgitoMainAxis Z0 { get; set; }
+
+        /// <summary>
+        /// T0 Extruder
+        /// </summary>
+        protected AgitoExtruder E0 { get; set; }
+
+        #region FOR PRODUCTS WITH SYNC BED 
+
+        //public SyncBedSettings SyncBedParameters { get; set; }
+        public bool IsSynchronized => Messenger101.GetRegister<bool>(Registers.Controller101.AXES_SYNCHRONIZE_Z);
+        
+        /// <summary>
+        /// Bed Axes
+        /// </summary>
+        protected Axis Z2 { get; set; }
+
+        /// <summary>
+        /// Bed Axes
+        /// </summary>
+        protected Axis Z3 { get; set; }
+
+        /// <summary>
+        /// Synchronized Z axes: Z2, Z3
+        /// </summary>
+        internal List<Axis> SynchronizedAxes { get; set; }
+
+        #endregion FOR PRODUCTS WITH SYNC BED 
+
+        private Axis[] Axes;
+
+        public virtual bool GetAxesFault() { return Axes.Any(a => !a.NoFault); }
+        public double CalibrationMinZ 
+        { 
+            get => Z0.ConvertToUserUnits(Messenger101.GetRegister<int>(Registers.Controller101.MIN_Z_CAL)); 
+            set => Messenger101.SetRegister(Registers.Controller101.MIN_Z_CAL, Z0.ConvertToCounts(value)); 
+        }
+
+        public Toolhead(string Name, string ConfigFile) : base(Name)
+        {
+            ToolheadSettings = ToolheadSettings.Load(ConfigFile) as ToolheadSettings;
+
+            GatedEventBase.Subscribe(AgitoEvents.MessengerInfo, MessengerInfoHandler);
+            GatedEventBase.Subscribe(CommonEvents.StartMove, StartMoveHandler);
+            GatedEventBase.Subscribe(CommonEvents.StartMoveRelative, StartMoveHandler);
+            GatedEventBase.Subscribe(CommonEvents.WaitForMove, WaitForMoveHandler);
+            GatedEventBase.Subscribe(CommonEvents.GantryMove, GantryMoveHandler);
+            GatedEventBase.Subscribe(CommonEvents.WaitForGantryMove, WaitForGantryMoveHandler);
+            GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
+            GatedEventBase.Subscribe(AppEvents.AdjustZOffset, AdjustZOffsetHandler);
+            GatedEventBase.Subscribe(AppEvents.PartHeight, PartHeightHandler);
+            GatedEventBase.Subscribe(AppEvents.PartHeightSensorXOffset, PartHeightSensorXOffsetHandler);
+            GatedEventBase.Subscribe(AppEvents.PartHeightSensorYOffset, PartHeightSensorYOffsetHandler);
+            GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
+            GatedEventBase.Subscribe(AppEvents.NormalXYSpeed, NormalXYSpeedHandler);
+            GatedEventBase.Subscribe(AppEvents.SlowXYSpeed, SlowXYSpeedHandler);
+            GatedEventBase.Subscribe(AppEvents.NormalZSpeed, NormalZSpeedHandler);
+            GatedEventBase.Subscribe(AppEvents.SlowZSpeed, SlowZSpeedHandler);
+            GatedEventBase.Subscribe(AppEvents.NormalESpeed, NormalESpeedHandler);
+            GatedEventBase.Subscribe(AppEvents.SlowESpeed, SlowESpeedHandler);
+
+            CommonEvents.HardwareComplete.RegisterEventGate(this, HardwareCompleteHandler);
+            CommonEvents.StartMove.RegisterEventGate(this, StartMoveGateHandler);
+            CommonEvents.StartMoveRelative.RegisterEventGate(this, StartMoveGateHandler);
+            CommonEvents.GantryMove.RegisterEventGate(this, GantryMoveGateHandler);
+        }
+
+        private string ControllerName;
+        private Messenger Messenger101;
+        private bool HardwareInitializationComplete = false;
+        private void MessengerInfoHandler(IDescribe Sender, GatedEventBase ThisEvent, MessengerInfoArgs Args)
+        {
+            ControllerName = Args.Name;
+            Messenger101 = Args.Messengers[0];
+            Build();
+            HardwareInitializationComplete = true;
+            if (HardwareCompleteGateRequested)
+                CommonEvents.HardwareComplete.ReleaseEvent(this);
+        }
+
+        private void Build()
+        {
+            CreateAxes();
+            CreateCncAxes();
+
+            var T0 = new ToolheadBase(new List<Axis> { X0, Y0, Z0, E0 }, E0, ToolheadSettings);
+
+            GcodeSegmentStreamerBase.Toolheads = new List<IToolhead>() { T0 };
+                                                                    // Accomodate linked architecture of gcode processor
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.NormalXYSpeed, new DoubleArgs() { D = ToolheadSettings.NormalXYSpeed },
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.SlowXYSpeed, new DoubleArgs() { D = ToolheadSettings.SlowXYSpeed },
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.NormalZSpeed, new DoubleArgs() { D = ToolheadSettings.NormalZSpeed },
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.SlowZSpeed, new DoubleArgs() { D = ToolheadSettings.SlowZSpeed },
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.NormalESpeed, new DoubleArgs() { D = ToolheadSettings.NormalESpeed },
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.SlowESpeed, new DoubleArgs() { D = ToolheadSettings.SlowESpeed }
+                                           )))))));                 // Report current values to whomever wants to know
+        }
+
+        public void CreateAxes()
+        {
+            string _axisFilePath = $"{FilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FilePathCommon.AGITO_FOLDER}";
+
+            X0 = new ReportingAxis(Settings.X0.Load($"{_axisFilePath}{FileNames.X}").Backup().Save().Cast(), ControllerName, Messenger101);
+            Y0 = new ReportingAxis(Settings.Y0.Load($"{_axisFilePath}{FileNames.Y}").Backup().Save().Cast(), ControllerName, Messenger101);
+            Z0 = new ReportingAxis(Settings.Z1.Load($"{_axisFilePath}{FileNames.Z}").Backup().Save().Cast(), ControllerName, Messenger101);
+            Z2 = AxisFactory.Instance.Create($"{_axisFilePath}{FileNames.Z2}", Messenger101); //Z2 xml configuration file
+            Z3 = AxisFactory.Instance.Create($"{_axisFilePath}{FileNames.Z3}", Messenger101); //Z3 xml configuration file
+            E0 = new ReportingExtruder(Settings.E0.Load($"{_axisFilePath}{FileNames.E}").Backup().Save().Cast(), ControllerName, Messenger101);
+
+            Axes = new Axis[] { X0, Y0, Z0, E0, Z2, Z3 };
+        }
+
+        public void CreateCncAxes()
+        {
+            E0.CncTarget = new Register(Registers.Controller101.EXTRUDER_TARGET_E0);
+            E0.CncKValue = new Register(Registers.Controller101.EXTRUDER_K_VALUE_E0);
+            E0.CncMotionMode = new Register(Registers.Controller101.EXTRUDER_MOTION_MODE_E0);
+            E0.CncRatio = new Register(Registers.Controller101.EXTRUDER_RATIO_E0);
+            E0.CncSpeed = new Register(Registers.Controller101.EXTRUDER_SPEED_E0);
+            E0.CncSynchronizationEnabled = new Register(Registers.Controller101.EXTRUDER_SYNCHRONIZATION_ENABLED_E0);
+            E0.JamDetectionCounter = new Register(Registers.Controller101.JAM_DETECTION_COUNTER_E0);
+            E0.SetRegisters();
+
+
+            //Initialize CNC Axes
+            //bdc CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z0 };
+
+            ConversionUtilities.ConfigurePathUnitsConversion(X0.InitialConfiguration.UserUnitsDenominator / X0.InitialConfiguration.UserUnitsNumerator);
+            ConversionUtilities.ConfigureVerticalUnitsConversion(Z0.InitialConfiguration.UserUnitsDenominator / Z0.InitialConfiguration.UserUnitsNumerator);
+        }
+
+        private void StartMoveHandler(IDescribe Sender, GatedEventBase ThisEvent, MovementArgs Args)
+        {
+            double speed = Args.Speed;
+            Axis ThisAxis;
+            switch (Args.AxisID)
+            {
+                case AxisID.X:
+                    ThisAxis = X0;
+                    if (speed == 0)
+                        speed = ToolheadSettings.NormalXYSpeed;
+                    break;
+                case AxisID.Y:
+                    ThisAxis = Y0;
+                    if (speed == 0)
+                        speed = ToolheadSettings.NormalXYSpeed;
+                    break;
+                case AxisID.Z:
+                    if (!IsSynchronized)
+                    {
+                        string message = $"StartMove: Z axis not syncronized.";
+                        ThisEvent.CancelEvent(this);
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, message));
+                        return;
+                    }
+                    ThisAxis = Z0;
+                    if (speed == 0)
+                        speed = ToolheadSettings.NormalZSpeed;
+                    break;
+                default:
+                    Logger.WriteDebug($"StartMoveHandler, unrecognized axis: {Args.AxisID}");
+                    return;
+            }
+            if (ThisEvent == CommonEvents.StartMoveRelative)
+                ThisAxis.MoveRelative(Args.Position > 0 ? Directions.POSITIVE : Directions.NEGATIVE, Args.Position, speed);
+            else
+                ThisAxis.MoveAbsolute(Args.IsPartCoordinates ? Args.Position + Toolhead0.Offsets[(int)Args.AxisID] : Args.Position, speed);
+        }
+
+        private void WaitForMoveHandler(IDescribe Sender, GatedEventBase ThisEvent, MovementArgs Args)
+        {
+            Axis axis = Axes[(int)Args.AxisID];
+            while (axis.IsInMotion)
+            {
+                Thread.Sleep(10);
+                if (IsAborted)
+                {
+                    ThisEvent.CancelEvent(this);
+                }
+            }
+        }
+
+        private void GantryMoveHandler(IDescribe Sender, GatedEventBase ThisEvent, GantryMoveArgs Args)
+        {
+            double speed;
+            var ThisArgs = Args.args[(int)AxisID.X];
+            if (ThisArgs != null)
+            {
+                speed = ThisArgs.Speed == 0 ? ToolheadSettings.NormalXYSpeed : ThisArgs.Speed;
+                if (Args.events[(int)AxisID.X] == CommonEvents.StartMoveRelative)
+                    X0.MoveRelative(ThisArgs.Position > 0 ? Directions.POSITIVE : Directions.NEGATIVE, ThisArgs.Position, speed);
+                else
+                    X0.MoveAbsolute(ThisArgs.IsPartCoordinates ? ThisArgs.Position + Toolhead0.Offsets[(int)AxisID.X] : ThisArgs.Position, speed);
+            }
+            ThisArgs = Args.args[(int)AxisID.Y];
+            if (ThisArgs != null)
+            {
+                speed = ThisArgs.Speed == 0 ? ToolheadSettings.NormalXYSpeed : ThisArgs.Speed;
+                if (Args.events[(int)AxisID.X] == CommonEvents.StartMoveRelative)
+                    Y0.MoveRelative(ThisArgs.Position > 0 ? Directions.POSITIVE : Directions.NEGATIVE, ThisArgs.Position, speed);
+                else
+                    Y0.MoveAbsolute(ThisArgs.IsPartCoordinates ? ThisArgs.Position + Toolhead0.Offsets[(int)AxisID.Y] : ThisArgs.Position, speed);
+            }
+            ThisArgs = Args.args[(int)AxisID.Z];
+            if (ThisArgs != null)
+            {
+                speed = ThisArgs.Speed == 0 ? ToolheadSettings.NormalZSpeed : ThisArgs.Speed;
+                if (Args.events[(int)AxisID.X] == CommonEvents.StartMoveRelative)
+                    Z0.MoveRelative(ThisArgs.Position > 0 ? Directions.POSITIVE : Directions.NEGATIVE, ThisArgs.Position, speed);
+                else
+                    Z0.MoveAbsolute(ThisArgs.IsPartCoordinates ? ThisArgs.Position + Toolhead0.Offsets[(int)AxisID.Z] : ThisArgs.Position, speed);
+            }
+        }
+
+        private void WaitForGantryMoveHandler(IDescribe Sender, GatedEventBase ThisEvent, GantryMoveArgs Args)
+        {
+            for (int i = 0; i < Args.args.Length; i++)
+            {
+                var args = Args.args[i];
+                if (args != null)
+                {
+                    Axis axis = Axes[(int)args.AxisID];
+                    while (axis.IsInMotion)
+                    {
+                        Thread.Sleep(10);
+                        if (IsAborted)
+                        {
+                            ThisEvent.CancelEvent(this);
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+
+        public void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
+        {
+            if (Args.PrinterState == MainState.PRINTING)
+            {
+                SendDataLoggingHeaderText();
+            }
+        }
+
+        private void SendDataLoggingHeaderText()
+        {
+            var Desc = $"Conversions: X=[{X0.ConvertToCounts(1)} counts/mm], Y=[{Y0.ConvertToCounts(1)} counts/mm], Z=[{Z0.ConvertToCounts(1)} counts/mm], E=[{E0.ConvertToCounts(1)} counts/mm]\n" +
+                       $"Working Distance: {Toolhead0.Settings.ToolOffset:F3}";
+            CommonEvents.Processor.DoTask(new TaskEvent<IntStringArgs>(this, CommonEvents.DataLoggingHeaderText, new IntStringArgs(0, Desc)));
+        }
+
+        private double LastPartHeight = 0;
+        private AutoResetEvent WaitForMeasurement = new AutoResetEvent(false);
+        /// <summary>
+        /// AdjustZOffset - Measure part height and set offset from ideal height specified
+        /// </summary>
+        public void AdjustZOffsetHandler(IDescribe Sender, GatedEventBase ThisEvent, AdjustZOffsetArgs Args)
+        {
+            if (!IsSynchronized)
+            {
+                var message = $"AdjustZOffset: Z axis not synchronized.";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.BlTouch, message));
+                return;
+            }
+            if (Args.ToolOffset == double.MaxValue)
+                Args.ToolOffset = Toolhead0.Settings.ToolOffset;
+
+            if (Toolhead0.IsInMotion)
+                throw new Exception("Still in motion at beginning");
+
+
+            var SaveX = Toolhead0.X.Position;
+            var SaveY = Toolhead0.Y.Position;
+            var SaveZ = Toolhead0.Z.Position;
+
+            try
+            {
+                if (Args.MeasureAtCurrentLocation)
+                {
+                    double[] SamplePoint;
+                    SamplePoint = new double[3];
+                    SamplePoint[0] = SaveX - Toolhead0.Offsets[0];// Make sample point current position relative to origin
+                    SamplePoint[1] = SaveY - Toolhead0.Offsets[1];
+
+                    CalibrationMinZ = SaveZ - 20;                       // Permit larger movement when requested by hand
+                    MeasureOneHeight(SamplePoint);
+                }
+                else
+                {
+                    CalibrationMinZ = SaveZ - 2;                        // Only permit small movement past where it was last printing to avoid collisions.
+                    if (Args.SamplePoints.Count == 0)                   // No printing on that layer, so no need to adjust offset
+                        return;
+
+                    var SampleHeights = new List<double>();
+                    foreach (var samplePoint in Args.SamplePoints)
+                    {
+                        MeasureOneHeight(samplePoint);
+                        SampleHeights.Add(PartHeight);
+                    }
+                    double SelectedValue = SampleHeights[0];
+                    double TargetHeight = SaveZ + 0.6;                  // 0.6mm is the intended layer thickness
+                                                                        // Should not be hardcoded, but this is only a temporary workaround until we figure out the sensor issue
+                    if (SampleHeights.Count > 2)
+                    {
+                        string s = "";
+                        foreach (double value in SampleHeights)
+                        {
+                            s += $"{value:F4}, ";
+                            if (Math.Abs(value - TargetHeight) < Math.Abs(SelectedValue - TargetHeight))
+                                SelectedValue = value;
+                        }
+                        Logger.WriteDebug($"Final PartHeight: {SelectedValue}, Sequence: {s.Substring(0, s.Length - 2)}");
+                    }
+                    PartHeight = SelectedValue;
+                }
+
+                if (IsAborted)
+                    return;
+
+                Logger.WriteDebug($"Moving x,y {SaveX:F3}, {SaveY:F3}");
+                Toolhead0.X.MoveAbsolute(SaveX, ToolheadSettings.NormalXYSpeed);
+                Toolhead0.Y.MoveAbsolute(SaveY, ToolheadSettings.NormalXYSpeed);
+
+                if (MotionResult(eMotionAxis.X | eMotionAxis.Y))
+                    throw new Exception("Error moving back to original position");
+
+                if (GetAxesFault() || PartHeight > 500 || PartHeight <= 0 || Double.IsNaN(PartHeight) || IsAborted)
+                    throw new Exception("Error measuring part surface");
+
+                if (!Args.MeasureAtCurrentLocation && (Math.Abs(LastPartHeight - PartHeight) > 2))
+                {                                                   // If measurement fails, we might hit the head.  Don't proceed if we get something too off from last time
+                    throw new Exception($"Current height, {PartHeight}, is too different from last height, {LastPartHeight}");
+                }
+
+                LastPartHeight = PartHeight;
+
+                // Set new z offset for each toolhead
+                Toolhead0.Settings.ToolOffset = Args.ToolOffset;
+                Toolhead0.Offsets[2] = PartHeight + Toolhead0.Settings.ToolOffset;
+                Logger.WriteInfo($"Setting initial offset: {Toolhead0.Offsets[2]:F3}, ToolOffset:{Toolhead0.Settings.ToolOffset}, PartHeight: {PartHeight}");
+                CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.ZOffset, new DoubleArgs() { D = Toolhead0.Offsets[2] }));
+                SendDataLoggingHeaderText();                        // Send with new offset in case modified
+
+                if (IsAborted)
+                    return;
+
+                Toolhead0.Z.MoveAbsolute(Toolhead0.Offsets[2], ToolheadSettings.NormalZSpeed);
+                if (MotionResult(eMotionAxis.Z))
+                    throw new Exception("Error moving Z back to start");
+            }
+            catch (Exception ex)
+            {
+                string s = $"Error measuring Z Offset: {ex.Message}";
+                Logger.WriteError(s);
+                var message = $"Touch Routine T{Toolhead0.ID} {s}";
+                IsAborted = true;
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
+            }
+            finally
+            {
+                CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartDone));
+            }
+        }
+        private bool MeasureOneHeight(double[] SamplePoint)
+        {
+            if (IsAborted)
+                return false;
+
+            Logger.WriteDebug($"Moving x,y {SamplePoint[0] + Toolhead0.Offsets[0] - PartHeightSensorXOffset:F3}, {SamplePoint[1] + Toolhead0.Offsets[1] - PartHeightSensorYOffset:F3}");
+
+            if (IsAborted)
+                return false;
+
+            Toolhead0.X.MoveAbsolute(SamplePoint[0] + Toolhead0.Offsets[0] - PartHeightSensorXOffset, ToolheadSettings.NormalXYSpeed);
+            Toolhead0.Y.MoveAbsolute(SamplePoint[1] + Toolhead0.Offsets[1] - PartHeightSensorYOffset, ToolheadSettings.NormalXYSpeed);
+            if (MotionResult(eMotionAxis.X | eMotionAxis.Y))
+                throw new Exception("Error moving to touch Sensor");
+
+            if (IsAborted)
+                return false;
+
+            WaitForMeasurement.Reset();
+            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartPrepare, new BaseArgs(),
+                                          new TaskEvent<DoubleArgs>(this, AppEvents.MeasurePartHeight, new DoubleArgs() { D = Toolhead0.Z.Position })));
+            if (!WaitForMeasurement.WaitOne(10000))             // Use Timeout, critical error will toggle IsAborted, which will trigger this AutoResetEvent 
+            {
+                var Args = new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, "Measure part height did not complete on time");
+                CommonEvents.Processor.AddTask(HseEventArgs.Task(this, Args));
+                return false;
+            }
+
+            Logger.WriteDebug("Done");
+
+            if (GetAxesFault() || IsAborted)
+                throw new Exception("Error measuring part surface");
+
+            Logger.WriteInfo($"Sample @ ({SamplePoint[0]:F3}, {SamplePoint[1]:F3}): {PartHeight:F3}");
+
+            return true;
+        }
+
+        [Flags]
+        private enum eMotionAxis
+        {
+            X = 1,
+            Y = 2,
+            Z = 4
+        }
+
+        /// <summary>
+        /// Wait for motion to end, return result
+        /// </summary>
+        /// <returns>True if error on Move, false if move successful</returns>
+        private bool MotionResult(eMotionAxis axes)
+        {
+            InTargetStatType StatusX = Toolhead0.X.InTargetStat;
+            InTargetStatType StatusY = Toolhead0.Y.InTargetStat;
+            InTargetStatType StatusZ = Toolhead0.Z.InTargetStat;
+
+            while (StatusX == InTargetStatType.WAITING_INTARGETTIME_ELAPSED || StatusX == InTargetStatType.IN_MOTION ||
+                   StatusY == InTargetStatType.WAITING_INTARGETTIME_ELAPSED || StatusY == InTargetStatType.IN_MOTION ||
+                   StatusZ == InTargetStatType.WAITING_INTARGETTIME_ELAPSED || StatusZ == InTargetStatType.IN_MOTION)
+            {
+                Thread.Sleep(100);
+
+                StatusX = Toolhead0.X.InTargetStat;
+                StatusY = Toolhead0.Y.InTargetStat;
+                StatusZ = Toolhead0.Z.InTargetStat;
+            }
+
+            return (StatusX != InTargetStatType.TARGET_REACHED && (axes & eMotionAxis.X) != 0) ||
+                   (StatusY != InTargetStatType.TARGET_REACHED && (axes & eMotionAxis.Y) != 0) ||
+                   (StatusZ != InTargetStatType.TARGET_REACHED && (axes & eMotionAxis.Z) != 0) ||
+                   GetAxesFault();
+        }
+
+        private double PartHeight;
+        private void PartHeightHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            PartHeight = Args.D;
+            WaitForMeasurement.Set();
+        }
+
+        private double PartHeightSensorXOffset;
+        private void PartHeightSensorXOffsetHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            PartHeightSensorXOffset = Args.D;
+        }
+
+        private double PartHeightSensorYOffset;
+        private void PartHeightSensorYOffsetHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            PartHeightSensorYOffset = Args.D;
+        }
+
+        private bool IsAborted = false;
+        private void IsAbortedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            IsAborted = Args.B;
+            if (IsAborted)
+            {
+                Array.ForEach(Axes, a => a.Abort());
+            }
+        }
+
+        private void NormalXYSpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            if (ToolheadSettings.NormalXYSpeed != Args.D)
+                ToolheadSettings.NormalXYSpeed = Args.D;
+        }
+
+        private void SlowXYSpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            if (ToolheadSettings.SlowXYSpeed != Args.D)
+                ToolheadSettings.SlowXYSpeed = Args.D;
+        }
+
+        private void NormalZSpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            if (ToolheadSettings.NormalZSpeed != Args.D)
+                ToolheadSettings.NormalZSpeed = Args.D;
+        }
+
+        private void SlowZSpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            if (ToolheadSettings.SlowZSpeed != Args.D)
+                ToolheadSettings.SlowZSpeed = Args.D;
+        }
+
+        private void NormalESpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            if (ToolheadSettings.NormalESpeed != Args.D)
+                ToolheadSettings.NormalESpeed = Args.D;
+        }
+
+        private void SlowESpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            if (ToolheadSettings.SlowESpeed != Args.D)
+                ToolheadSettings.SlowESpeed = Args.D;
+        }
+
+        private bool HardwareCompleteGateRequested = false;
+        private void HardwareCompleteHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            HardwareCompleteGateRequested = true;
+            if (HardwareInitializationComplete)
+                CommonEvents.HardwareComplete.ReleaseEvent(this);
+        }
+        
+        private void StartMoveGateHandler(IDescribe Sender, GatedEventBase ThisEvent, MovementArgs Args)
+        {
+            var AxesIdx = (int)Args.AxisID;
+            if (AxesIdx < 0 || AxesIdx >= Axes.Length)
+            {
+                var message = $"StartMove, unrecognized axis: {Args.AxisID}";
+                Logger.WriteDebug(message);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.UnrecognizedAxis, ModelNames.ToolHead0, message));
+                ThisEvent.CancelEvent(this);
+            }
+            else if (Args.AxisID == AxisID.Z && !IsSynchronized)
+            {
+                string message = "StartMove: Z axis not syncronized.";
+                ThisEvent.CancelEvent(this);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ZAxisNotSynchronized, ModelNames.AxisZ, message));
+                ThisEvent.CancelEvent(this);
+            }
+            else
+            {
+                WaitForMotionGate(ThisEvent, Axes[AxesIdx]);
+            }
+        }
+
+        private void WaitForMotionGate(GatedEventBase ThisEvent, Axis axis)
+        {
+            do
+            {
+                if (axis.IsInMotion)
+                {
+                    Thread.Sleep(10);
+                }
+                else
+                {
+                    ThisEvent.ReleaseEvent(this);
+                    return;
+                }
+            } while (!IsAborted);
+            ThisEvent.CancelEvent(this);
+        }
+
+        private void GantryMoveGateHandler(IDescribe Sender, GatedEventBase ThisEvent, GantryMoveArgs Args)
+        {
+            if (Args.args[(int)AxisID.Z] != null && !IsSynchronized)
+            {
+                string message = "StartMove: Z axis not syncronized.";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ZAxisNotSynchronized, ModelNames.AxisZ, message));
+                ThisEvent.CancelEvent(this);
+            }
+            else
+            {
+                for (int i = 0; i < Args.args.Length; i++)
+                {
+                    var args = Args.args[i];
+                    if (args != null)
+                    {
+                        var AxesIdx = (int)args.AxisID;
+                        if (AxesIdx < 0 || AxesIdx >= Axes.Length)
+                        {
+                            var message = $"StartMove, unrecognized axis: {args.AxisID}";
+                            Logger.WriteDebug(message);
+                            RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.UnrecognizedAxis, ModelNames.ToolHead0, message));
+                            ThisEvent.CancelEvent(this);
+                            return;
+                        }
+                        Axis axis = Axes[AxesIdx];
+                        while (axis.IsInMotion)
+                        {
+                            Thread.Sleep(10);
+                            if (IsAborted)
+                            {
+                                ThisEvent.CancelEvent(this);
+                                return;
+                            }
+                        }
+                    }
+                }
+
+                ThisEvent.ReleaseEvent(this);
+            }
+        }
+
+        protected override void Dispose(bool Disposing)
+        {
+        }
+    }
+}

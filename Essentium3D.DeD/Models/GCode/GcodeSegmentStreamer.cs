@@ -12,8 +12,6 @@ namespace Essentium3D.DeD.Models.GCode
 {
     public class GcodeSegmentStreamer : GcodeSegmentStreamerBase
     {
-        public delegate bool RecipeComparison(Gnode.Gnode candidate, Gnode.Gnode d);
-
         // Longest line
         //    if (gnode.Length > TopLines[i].Length)
         // Least Y (6:00 position)
@@ -22,10 +20,10 @@ namespace Essentium3D.DeD.Models.GCode
         private SamplingRecipe[] Recipes = new SamplingRecipe[4];
 
         public GcodeSegmentStreamer(string gcodeFileName, List<IToolhead> toolheads, CncSettingsCommon cncParameters
-                                    , LaserSettings laserSettings, Dictionary<string, ICode> codes, bool attachToPrint = false)
-                                        : base(gcodeFileName, toolheads, cncParameters, codes, attachToPrint)
+                                    , Dictionary<string, ICode> codes, bool attachToPrint = false)
+                                        : base(gcodeFileName, cncParameters, attachToPrint, toolheads)
         {
-            _converter = new DeDAgitoConverter(toolheads, cncParameters, laserSettings, codes);
+            _converter = new DeDAgitoConverter(toolheads, cncParameters, codes);
 
             Recipes[0] = new SamplingRecipe((Gnode.Gnode Candidate, Gnode.Gnode Existing) => { return Candidate.X > Existing.X; });    // 3:00 position
             Recipes[1] = new SamplingRecipe((Gnode.Gnode Candidate, Gnode.Gnode Existing) => { return Candidate.Y > Existing.Y; });    // 12:00

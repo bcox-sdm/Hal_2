@@ -14,7 +14,7 @@ namespace Essentium3D.Hse280.Models
 {
     public class Hse280AgitoConverter : AgitoConverterBase
     {
-        public Hse280AgitoConverter(List<IToolhead> toolHeads, CncSettingsCommon cncParameters, Dictionary<string, ICode> codes) : base(toolHeads, cncParameters, codes)
+        public Hse280AgitoConverter(List<IToolhead> toolHeads, CncSettingsCommon cncParameters, Dictionary<string, ICode> codes) : base(toolHeads, codes)
         {
             _conversionState = new Hse280ConversionState(cncParameters, toolHeads);
         }

@@ -1,0 +1,375 @@
+﻿using Common;
+using Common.Events;
+using Common.GatedEvents;
+using CommonApp;
+using CommonApp.Events;
+using CommonNet6.Settings;
+using Device_Controller_Agito.Events;
+using Essentium3D.DeD.Models.GCode;
+using Essentium3D.Internal.Domain.Enums;
+
+namespace DeD.Model_BuildControl
+{
+    public enum ErrorCodes 
+    {
+        PlaceHolder = 2000,
+        IncompatibleToolhead = 2001,
+        MustBeIdleToPrint = 2002,
+        MustBeIdleToSelectFile = 2003,
+    }
+
+    public class BuildControl : ModelBase
+    {
+        private BuildControlSettings Settings;
+
+        #region ControllerProperties
+
+
+        #endregion ControllerProperties
+
+        public BuildControl(string Name, string ConfigFile) : base(Name)
+        {
+            Settings = BuildControlSettings.Load(ConfigFile);
+
+            GatedEventBase.Subscribe(AgitoEvents.MessengerInfo, MessengerInfoHandler);
+            AppEvents.SelectFile.RegisterEventGate(this, SelectFileGateHandler);
+            GatedEventBase.Subscribe(AppEvents.SelectFile, SelectFileHandler);
+            AppEvents.Print.RegisterEventGate(this, PrintGateHandler);
+            GatedEventBase.Subscribe(AppEvents.Print, PrintHandler);
+            GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
+            GatedEventBase.Subscribe(CommonEvents.InMotion, InMotionHandler);
+            GatedEventBase.Subscribe(CommonEvents.Position, PositionHandler);
+            GatedEventBase.Subscribe(AppEvents.ArgonValveOpen, ArgonValveOpenHandler);
+            GatedEventBase.Subscribe(CommonEvents.IsPaused, IsPausedHandler);
+            GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
+            GatedEventBase.Subscribe(AppEvents.EStopPressed, EStopPressedHandler);
+        }
+
+        private CncSettingsCommon CncSettings;
+        private void MessengerInfoHandler(IDescribe Sender, GatedEventBase ThisEvent, MessengerInfoArgs Args)
+        {
+            CncSettings = Args.Settings;
+        }
+
+        public void PrintGateHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            if (PrinterState != MainState.STANDBY)
+            {
+                AppEvents.SelectFile.CancelEvent(this);
+                var msg = "The printer must be idle before you can print";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.MustBeIdleToPrint, ModelNames.BuildControl, msg));
+            }
+            else
+                AppEvents.SelectFile.ReleaseEvent(this);
+        }
+
+        private int CurrentLayer;
+        private void PrintHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            var ArgonValveAlreadyOpen = ArgonValveOpen;
+            CommonEvents.Processor.DoTask(new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.PRINTING),
+                                          new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs() { State = eDigitalState.True })));
+            if (PrinterState != MainState.PRINTING)                 // Check that the state transition was allowed
+            {
+                return;
+            }
+
+            if (!ArgonValveAlreadyOpen)
+                Thread.Sleep(Settings.GasValveOpenDelay);           // Allow flow to start before starting a print
+
+            CurrentLayer = 1;
+
+            Task.Run(() =>
+            {
+                while (CurrentLayer <= LayerCount)
+                {
+                    string FileToProcess = Path.Combine(FileDirectory, LayerFileName(CurrentLayer));
+
+                    if (IsAborted)
+                        break;
+
+                    TaskEventBase Task = new TaskEvent<StringArgs>(this, CommonEvents.FileBeingPrinted, new StringArgs() { S = Path.GetFileNameWithoutExtension(FileToProcess) },
+                                         new TaskEvent<BoolArgs>(this, AgitoEvents.AgitoStepMode, new BoolArgs() { B = false },
+                                         new TaskEvent<BoolArgs>(this, CommonEvents.EnableDataLogging, new BoolArgs() { B = true },
+                                         new TaskEvent<IntArgs>(this, CommonEvents.ActiveToolhead, new IntArgs() { I = 0 }))));
+
+                    AutoResetEvent StillPrinting = new AutoResetEvent(false);
+                    GcodeSegmentStreamer PrintInfo = null;
+                    if (IsPaused)
+                    {
+                        Task.AddAsLastTask(new TaskEvent<BaseArgs>(this, AgitoEvents.RestartCNC, null,
+                                           new TaskEvent<WaitForEventArgs>(this, AgitoEvents.WaitForCNC, new WaitForEventArgs(StillPrinting), null, true)));
+                    }
+                    else
+                    { 
+                        PrintInfo = new GcodeSegmentStreamer(FileToProcess, CncSettings);
+                        Task.AddAsLastTask(new TaskEvent<CNCStartArgs>(this, AgitoEvents.StartCNC, new CNCStartArgs(PrintInfo),
+                                           new TaskEvent<WaitForEventArgs>(this, AgitoEvents.WaitForCNC, new WaitForEventArgs(StillPrinting), null, true)));
+                    }
+
+                    CommonEvents.Processor.AddTask(Task);
+
+                    StillPrinting.WaitOne();                        // Wait for layer to print
+
+                    if (CurrentLayer != LayerCount && !IsAborted)
+                    {
+                        if (PrintInfo != null)
+                        {
+                            var SamplePoints = PrintInfo.SamplingPoint();
+                            if (SamplePoints.Count != 0)                        // No printing on this layer, so no need to adjust offset
+                            {
+                                CommonEvents.Processor.AddTask(new TaskEvent<AdjustZOffsetArgs>(this, AppEvents.AdjustZOffset, new AdjustZOffsetArgs(SamplePoints),
+                                                               new TaskEvent<WaitForEventArgs>(this, CommonEvents.WaitForThisTaskToFinish, new WaitForEventArgs(StillPrinting), null, true)));
+                                StillPrinting.WaitOne();                        // Wait for adustment process
+                            }
+                        }
+                    }
+
+                    CurrentLayer++;
+
+                    // Put things in here that need to happen on exiting a print.
+                    CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.EnableDataLogging, new BoolArgs() { B = false }));
+                }
+
+                if (ArgonValveOpen)
+                {
+                    Thread.Sleep(2000);                             // Arbitrary wait time for cooling before turning off argon flow
+
+                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs() { State = eDigitalState.False }));
+                }
+
+            });
+        }
+
+        public string LayerFileName(int layer) { return $"{FileSourceNoExtension}, Layer {layer}.gcode"; }
+
+        private bool BeforeCommandsDone = false;
+        private bool AfterCommandsDone = false;
+        private List<string> FirstTrace;
+        private List<string> BeforeTrace;
+        private List<string> AfterTrace;
+
+        private void ReadSpecialCommands(int layer)
+        {
+            if (layer == 1)
+            {
+                string filename = Path.Combine(FilePaths.CONFIG_BASE_PATH, $"Commands before first trace.gcode");
+                FirstTrace = new List<string>();
+                if (File.Exists(filename))
+                {
+                    StreamReader In = new StreamReader(filename);
+                    while (!In.EndOfStream)
+                    {
+                        FirstTrace.Add(In.ReadLine());
+                    }
+                    In.Close();
+                }
+            }
+
+            if (!BeforeCommandsDone)
+            {
+                string filename = Path.Combine(FilePaths.CONFIG_BASE_PATH, $"Layer {layer} commands before each trace.gcode");
+                if (File.Exists(filename))
+                {
+                    BeforeTrace = new List<string>();
+                    StreamReader In = new StreamReader(filename);
+                    while (!In.EndOfStream)
+                    {
+                        BeforeTrace.Add(In.ReadLine());
+                    }
+                    In.Close();
+                }
+                else
+                {
+                    BeforeCommandsDone = true;
+                }
+            }
+
+            if (!AfterCommandsDone)
+            {
+                string filename = Path.Combine(FilePaths.CONFIG_BASE_PATH, $"Layer {layer} commands after each trace.gcode");
+                if (File.Exists(filename))
+                {
+                    AfterTrace = new List<string>();
+                    StreamReader In = new StreamReader(filename);
+                    while (!In.EndOfStream)
+                    {
+                        AfterTrace.Add(In.ReadLine());
+                    }
+                    In.Close();
+                }
+                else
+                {
+                    AfterCommandsDone = true;
+                }
+            }
+        }
+
+        public void SelectFileGateHandler(IDescribe Sender, GatedEventBase ThisEvent, StringArgs Args)
+        {
+            if (PrinterState != MainState.STANDBY)
+            {
+                AppEvents.SelectFile.CancelEvent(this);
+                var msg = "The printer must be idle before you can select a file to print";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.MustBeIdleToSelectFile, ModelNames.BuildControl, msg));
+            }
+            else
+                AppEvents.SelectFile.ReleaseEvent(this);
+        }
+
+        private int LayerCount;
+        private string FileSourceNoExtension;
+        private string FileDirectory;
+        public void SelectFileHandler(IDescribe Sender, GatedEventBase ThisEvent, StringArgs Args)
+        {
+            var filePath = Args.S;
+            var delimiters = new char[] { ' ', ',' };
+            var file = Path.GetFileName(filePath);
+            FileSourceNoExtension = Path.GetFileNameWithoutExtension(filePath);
+            StreamReader In = new StreamReader(filePath);
+
+            // Create destination folder for layer files
+            FileDirectory = Path.Combine(Path.GetDirectoryName(filePath), $"{FileSourceNoExtension}_{DateTime.Now.ToString("yyyy-MM-dd_HH-mm")}");
+            if (Directory.Exists(FileDirectory))
+                Directory.Delete(FileDirectory, true); // Delete old files to avoid confusion
+            Thread.Sleep(200);
+            Directory.CreateDirectory(FileDirectory);
+
+            // Create separate layer files
+            bool FoundFirstLayer = false;
+            bool ReadyToStartTrace = false;                     // Not ready for first trace until move to origin
+            bool DidFirstTrace = false;
+            BeforeCommandsDone = false;
+            AfterCommandsDone = false;
+            LayerCount = 1;
+            ReadSpecialCommands(LayerCount);
+            var OutfileName = Path.Combine(FileDirectory, LayerFileName(LayerCount));
+            StreamWriter Out = new StreamWriter(OutfileName, false);
+            while (!In.EndOfStream)
+            {
+                string s = In.ReadLine();
+                string sLower = s.ToLower();
+                string[] tokens = sLower.Split(' ');
+                if (sLower.StartsWith("g1 e"))                  // Delete extuder-only motion
+                {
+                    continue;
+                }
+                else if (tokens[0] == "g1" && tokens.Length >= 4)
+                {                                               // Movement command
+                    if (tokens[3].Length > 0)
+                    {
+                        if (tokens[3].StartsWith('e') && ReadyToStartTrace)
+                        {
+                            if (!DidFirstTrace)
+                            {
+                                DidFirstTrace = true;
+                                foreach (var item in FirstTrace)
+                                {
+                                    Out.WriteLine(item);            // First line in trace (s) will be added below
+                                }
+                            }
+                            else
+                            {
+                                foreach (var item in BeforeTrace)
+                                {
+                                    Out.WriteLine(item);            // First line in trace (s) will be added below
+                                }
+                            }
+                            ReadyToStartTrace = false;
+                        }
+                        else if (tokens[3].StartsWith('f'))         // Either a move or the last segment of a weld
+                        {
+                            string FeedrateStr = tokens[3].Substring(1, tokens[3].Length - 1);
+                            if (int.TryParse(FeedrateStr, out int Feedrate))
+                            {
+                                if (Feedrate < 2000)                // Finishing a weld
+                                {
+                                    int i = s.IndexOf('F');
+                                    Out.WriteLine($"{s.Substring(0, i)}E-{Settings.TraceEndWireRetraction:F2} {s.Substring(i, s.Length - i)}");
+                                    foreach (var item in AfterTrace)
+                                    {
+                                        Out.WriteLine(item);
+                                    }
+                                    continue;                       // Already added line read
+                                }
+                                else                                // Starting a move
+                                {
+                                    ReadyToStartTrace = true;
+                                }
+                            }
+                        }
+                    }
+                }
+                else if (tokens.Length == 6)                        // Target line looks like this:   ; Layer 1, Z = 0.300
+                {
+                    if (tokens[0] == ";" && tokens[1] == "layer" && tokens[3] == "z")
+                    {
+                        if (FoundFirstLayer)                        // Ignore first layer label to put header in first layer file
+                        {
+                            Out.Close();
+                            Out = new StreamWriter(Path.Combine(FileDirectory, LayerFileName(++LayerCount)), false);
+                            ReadSpecialCommands(LayerCount);
+                        }
+                        else
+                            FoundFirstLayer = true;
+                    }
+                }
+                Out.WriteLine(s);
+            }
+            In.Close();
+            Out.Close();
+            CommonEvents.Processor.AddTask(new TaskEvent<Int2String2Args>(this, AppEvents.SelectFileResponse, new Int2String2Args() { I = LayerCount, S = filePath }));
+        }
+
+        private MainState PrinterState;
+
+        private void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
+        {
+            PrinterState = Args.PrinterState;
+        }
+
+        private bool InMotion = false;
+        private void InMotionHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            InMotion = Args.B;
+        }
+
+        private double[] Position = new double[4];
+        private void PositionHandler(IDescribe Sender, GatedEventBase ThisEvent, IntDoubleArgs Args)
+        {
+            Position[Args.I] = Args.D;
+        }
+
+        private bool ArgonValveOpen = false;
+        private void ArgonValveOpenHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            if (Args.Completed)
+                ArgonValveOpen = Args.State == eDigitalState.True;
+        }
+
+        private bool IsPaused = false;
+        private void IsPausedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            IsPaused = Args.B;
+        }
+
+        private bool IsAborted = false;
+        private void IsAbortedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            IsAborted = Args.B;
+        }
+
+        private bool EStopPressed = false;
+        private void EStopPressedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            EStopPressed = Args.B;
+            if (EStopPressed)
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.IsAborted, new BoolArgs() { B = true }));
+            }
+        }
+
+        protected override void Dispose(bool IsDisposing)
+        { }
+    }
+}

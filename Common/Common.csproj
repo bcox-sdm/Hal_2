@@ -102,7 +102,15 @@
     <Compile Include="Config\SerializableSettingsBase.cs" />
     <Compile Include="DeviceBase.cs" />
     <Compile Include="ErrorCodes\CalibrationErrorCodes.cs" />
+    <Compile Include="DigitalInputSetting.cs" />
+    <Compile Include="DigitalOutputSetting.cs" />
+    <Compile Include="Events\CNCStartArgs.cs" />
+    <Compile Include="Events\GantryMoveArgs.cs" />
+    <Compile Include="MonitorBase.cs" />
+    <Compile Include="MonitorItem.cs" />
+    <Compile Include="MonitorItemBase.cs" />
     <Compile Include="Events\BaseArgs.cs" />
+    <Compile Include="Events\BridgeInfoArgs.cs" />
     <Compile Include="Events\CallBackArgs.cs" />
     <Compile Include="Events\CommonEvents.cs" />
     <Compile Include="Events\ErrorEvent.cs" />
@@ -110,6 +118,7 @@
     <Compile Include="Events\EventArgsHelpers.cs" />
     <Compile Include="Events\EventUpdateArgs.cs" />
     <Compile Include="Events\MonitorActionArgs.cs" />
+    <Compile Include="Events\MonitorArgs.cs" />
     <Compile Include="Events\MovementArgs.cs" />
     <Compile Include="Events\PrinterStateArgs.cs" />
     <Compile Include="Events\IntStringArgs.cs" />
@@ -135,9 +144,12 @@
     <Compile Include="FilePathCommon.cs" />
     <Compile Include="Logger.cs" />
     <Compile Include="ModelBase.cs" />
+    <Compile Include="MonitorItemDIO.cs" />
+    <Compile Include="MonitorMethod.cs" />
     <Compile Include="PlugInManager.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Resource.Designer.cs" />
+    <Compile Include="ViewModelBase.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Resource.resx" />

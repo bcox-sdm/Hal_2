@@ -2,7 +2,7 @@
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Models;
-using Essentium3D.Hse.Models.Agito;
+using Essentium3D.Hse.Models.Gcode;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse280.Models

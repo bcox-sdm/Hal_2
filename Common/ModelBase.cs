@@ -20,9 +20,7 @@ namespace Common
 
         public string Describe(string Preface="")					// Describes this model for use in a log file
         {
-               //string s = '.' + GetType().ToString();
-               // s = s.Substring(s.LastIndexOf('.') + 1) + " " + Name;
-               return Name;
+            return Name;
         }
 
         protected virtual void RaiseHseEvent(HseEventArgs e)

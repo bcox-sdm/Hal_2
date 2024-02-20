@@ -5,16 +5,50 @@ namespace CommonApp.Events
 {
     public static class AppEvents
     {
-        // Ded Specific events
+        // TooHead events
+        
+        public static GatedEventWithArgs<AdjustZOffsetArgs> AdjustZOffset;          // Measure part height and adjust z offset accordingly
+        public static GatedEventWithArgs<DoubleArgs>        ZOffset;                // Sent. Current ZOffset
+        public static GatedEventWithArgs<DoubleArgs>        NormalXYSpeed;          // Sent. Current default normal xy speed, mm/sec
+        public static GatedEventWithArgs<DoubleArgs>        SlowXYSpeed;            // Sent. Current default slow xy speed, mm/sec
+        public static GatedEventWithArgs<DoubleArgs>        NormalZSpeed;           // Sent. Current default normal z speed, mm/sec
+        public static GatedEventWithArgs<DoubleArgs>        SlowZSpeed;             // Sent. Current default slow z speed, mm/sec
+        public static GatedEventWithArgs<DoubleArgs>        NormalESpeed;           // Sent. Current default normal z speed, mm/sec
+        public static GatedEventWithArgs<DoubleArgs>        SlowESpeed;             // Sent. Current default slow z speed, mm/sec
+        public static GatedEvent                            HomeAll;
+        public static GatedEvent                            HomeX;
+        public static GatedEvent                            HomeY;
+        public static GatedEvent                            HomeZ;
+        public static GatedEvent                            HomeZ1;
+        public static GatedEvent                            HomeZ2;
+        public static GatedEvent                            HomeZ3;
 
-        public static GatedEventWithArgs<BoolArgs>          EStopPressed;           // True if estop pressed
+        // BuildControl Events
+
+        public static GatedEvent                            Print;
+        public static GatedEvent                            PausePrint;
+        public static GatedEvent                            CancelPrint;
+        public static GatedEvent                            ResumePrint;
+        public static GatedEventWithArgs<StringArgs>        SelectFile;             // S = complete path of build file selected
+        public static GatedEventWithArgs<Int2String2Args>   SelectFileResponse;     // S = complete path of build file selected or "" if error with file,
+                                                                                    // I = number of layers in the file, S2, I2 not used
 
         // Laser Events
-        public static GatedEventWithArgs<BoolArgs>          LaserEnable;            // True if laser enabled
-        public static GatedEventWithArgs<BoolArgs>          LaserAiming;            // True if aiming laser enabled
+        public static GatedEventWithArgs<DigitalStateArgs>  LaserEnable;            // True if laser enabled (must be present to lase)
+        public static GatedEventWithArgs<DigitalStateArgs>  LaserPulse;             // True if laser pulse enabled (must be present to use analog power input to lase at high power)
+        public static GatedEventWithArgs<DigitalStateArgs>  LaserAiming;            // True if aiming laser enabled
 
         // Inputs
-        public static GatedEventWithArgs<BoolArgs>          BLTouchDepressed;        // True if depressed, false if extended
+        public static GatedEventWithArgs<BoolArgs>          BLTouchDepressed;       // True if depressed, false if extended
+        public static GatedEventWithArgs<BoolArgs>          EStopPressed;           // True if estop pressed
+        public static GatedEventWithArgs<BoolArgs>          WireInContact;          // True if estop pressed
+        public static GatedEventWithArgs<BoolArgs>          LaserWarning;           // True if estop pressed
+        public static GatedEventWithArgs<BoolArgs>          LaserError;             // True if estop pressed
+        public static GatedEventWithArgs<BoolArgs>          LaserStatus;            // True if estop pressed
+
+
+        // Outputs
+        public static GatedEventWithArgs<DigitalStateArgs>  ArgonValveOpen;         // True if valve open
 
         // MeasurePart events
         

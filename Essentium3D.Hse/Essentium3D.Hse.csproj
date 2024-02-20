@@ -13,6 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="..\CommonNet6\CommonNet6.csproj" />
     <ProjectReference Include="..\Essentium3D.Hardware\Essentium3D.Hardware.csproj" />
+    <ProjectReference Include="..\Essentium3D.Models\Device_Controller_Agito\Device_Controller_Agito.csproj" />
     <ProjectReference Include="..\Essentium3D.Support\Essentium3D.Support.csproj" />
   </ItemGroup>
   <ItemGroup>

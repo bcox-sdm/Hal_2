@@ -4,7 +4,7 @@ namespace Common.Events
 {
     public enum MachineStates { Normal, Warning, Fault, Shutdown }
 
-    public delegate void ErrorEventHandler(ErrorEventArgs e);
+    public delegate void ErrorEventHandler(HseEventArgs e);
 
     public class ErrorEventArgs : BaseArgs
     {

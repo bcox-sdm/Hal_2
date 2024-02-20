@@ -32,7 +32,7 @@ namespace Essentium3D.DeD.Models
             var cs = conversionState as DedConversionState;
             List<CNCSegment> result = new List<CNCSegment>();
 
-            foreach (HseToolheadBase toolHead in toolHeads)
+            foreach (var toolHead in toolHeads)
             {
                 AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
                 Register registerExtRatio = eAxis.CncRatio;

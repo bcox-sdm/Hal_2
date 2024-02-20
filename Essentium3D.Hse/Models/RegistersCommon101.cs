@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.Hse.Models
 {
-    public class RegistersCommon101 : RegistersCommon
+    public class RegistersCommon101 : RegistersHseCommon
     {
         #region Properties
 

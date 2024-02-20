@@ -1,0 +1,190 @@
+﻿<UserControl x:Class="Essentium3D.DeD.TestHMI.UserControls.Movement"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+      xmlns:viewModels="clr-namespace:Essentium3D.DeD.TestHMI.ViewModels"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes" 
+      xmlns:local="clr-namespace:Essentium3D.DeD.TestHMI.UserControls" 
+      xmlns:src="clr-namespace:Essentium3D.DeD.TestHMI.Converters" 
+      xmlns:cd="http://schemas.microsoft.com/netfx/2009/xaml/presentation"
+             mc:Ignorable="d" 
+             d:DesignHeight="500" d:DesignWidth="800">
+    <Grid Margin="0,0,0,-25" IsEnabled="{Binding EnableMovement}">
+        <Grid.RowDefinitions >
+            <RowDefinition Height="10"></RowDefinition>
+            <RowDefinition Height="210"></RowDefinition>
+            <RowDefinition Height="60"></RowDefinition>
+            <RowDefinition Height="110"></RowDefinition>
+        </Grid.RowDefinitions>
+
+        <!-- Labels -->
+        <Canvas Grid.Row="0" Margin="0,-10,0,0" >
+            <Rectangle Width="130" Height="2" Fill="Black" Canvas.Left="4" HorizontalAlignment="Left" 
+                       Canvas.Top="10" VerticalAlignment="Center"></Rectangle>
+            <Label Canvas.Left="137" Canvas.Top="0">Relative Motion</Label>
+            <Rectangle Width="130" Height="2" Fill="Black" Canvas.Left="235" HorizontalAlignment="Left" 
+                       Canvas.Top="10" VerticalAlignment="Center"></Rectangle>
+            <Rectangle Width="40" Height="2" Fill="Black" Canvas.Left="453" HorizontalAlignment="Left" 
+                       Canvas.Top="10" VerticalAlignment="Center"></Rectangle>
+            <Label Canvas.Left="500" Canvas.Top="0">Absolute Motion</Label>
+            <Rectangle Width="40" Height="2" Fill="Black" HorizontalAlignment="Left" 
+                       Canvas.Top="10" Canvas.Left="601" VerticalAlignment="Center" ></Rectangle>
+        </Canvas>
+
+        <!-- Movement -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal">
+            <!-- Jog XY -->
+            <Grid Grid.Row="1" Grid.Column="0" Margin="20" >
+                <Grid.RowDefinitions>
+                    <RowDefinition />
+                    <RowDefinition />
+                    <RowDefinition />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <Button Grid.Row="0" Grid.Column="1" Width="55" Height="35" Command="{Binding JogYPlus}">
+                    <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowUpThick" />
+                </Button>
+                <Button Grid.Row="1" Grid.Column="0" Width="55" Height="35" Command="{Binding JogXMinus}">
+                    <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowLeftThick" />
+                </Button>
+                <Button Grid.Row="1" Grid.Column="2" Width="55" Height="35" Command="{Binding JogXPlus}" >
+                    <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowRightThick" />
+                </Button>
+                <Button Grid.Row="2" Grid.Column="1" Width="55" Height="35" Command="{Binding JogYMinus}">
+                    <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowDownThick" />
+                </Button>
+                <Label Content="X, Y" Grid.Row="1" Grid.Column="1" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalContentAlignment="Center" />
+            </Grid>
+
+            <ListBox Grid.Row="1" Grid.Column="1" Margin="20,0" VerticalAlignment="Center"
+                     SelectedValue="{Binding JogDistance}" SelectedIndex="{Binding JogDistanceIndex}"
+                     Style="{StaticResource MaterialDesignToolVerticalToggleListBox}" HorizontalAlignment="Center"
+                     ItemsSource="{Binding JogDistanceSource}">
+            </ListBox>
+
+            <!--Jog Z -->
+            <Grid Grid.Row="1" Grid.Column="2" Margin="20,0" >
+                <Grid.RowDefinitions>
+                    <RowDefinition />
+                    <RowDefinition />
+                    <RowDefinition />
+                </Grid.RowDefinitions>
+                <Button Grid.Row="0" Width="55" Height="35" Command="{Binding JogZMinus }" VerticalAlignment="Bottom">
+                    <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowUpThick" />
+                </Button>
+                <Label Content="Z" Grid.Row="1" Grid.Column="1" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalContentAlignment="Center"/>
+
+                <Button Grid.Row="2" Width="55" Height="35" Command="{Binding JogZPlus}" VerticalAlignment="Top">
+                    <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowDownThick" />
+                </Button>
+            </Grid>
+
+            <!--Move Position-->
+            <Grid Grid.Row="1" Grid.Column="4" Margin="60,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBox materialDesign:HintAssist.Hint="X" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="75" Height="50" Margin="10" Text="{Binding MovePositionX}" />
+                    <TextBox materialDesign:HintAssist.Hint="Y" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="75" Height="50" Margin="10" Text="{Binding MovePositionY}"/>
+                    <TextBox materialDesign:HintAssist.Hint="Z" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="75" Height="50" Margin="10" Text="{Binding MovePositionZ}"/>
+                </StackPanel>
+                <Button Grid.Column="1" Margin="40,0,0,0" Style="{StaticResource MaterialDesignFlatDarkBgButton}"  Command="{Binding MovetoPoint}" >
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Axis" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <!--Speed-->
+            <StackPanel Grid.Row="1">
+                <Label FontSize="16" >Motion Speed</Label>
+                <StackPanel Orientation="Horizontal" >
+                    <Label FontSize="14" Width="70">Normal</Label>
+                    <ToggleButton IsChecked="{Binding UseNormalSpeed}" ></ToggleButton>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" >
+                    <Label FontSize="14" Width="70">Slow</Label>
+                    <ToggleButton IsChecked="{Binding UseNormalSpeed, Converter={StaticResource NotConverter}}"></ToggleButton>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Home -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
+            <Button Width="105" Height="35" Margin="40,0" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeAll}">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
+                    <TextBlock Text="All" />
+                </StackPanel>
+            </Button>
+            <Button Width="105" Height="35" Margin="40,0" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeX}">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
+                    <TextBlock Text="X" />
+                </StackPanel>
+            </Button>
+            <Button Width="105" Height="35" Margin="40,0" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeY}">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
+                    <TextBlock Text="Y" />
+                </StackPanel>
+            </Button>
+            <Button Width="105" Height="35" Margin="40,0" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeZ}">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
+                    <TextBlock Text="Z" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
+
+        <!-- Extruder -->
+        <StackPanel Grid.Row="3" HorizontalAlignment="Center">
+            <StackPanel Orientation="Horizontal" >
+                <ListBox Grid.Row="0" Grid.Column="1" Margin="20,0" VerticalAlignment="Center"
+                         SelectedValue="{Binding JogEDistance}"  
+                         Style="{StaticResource MaterialDesignToolVerticalToggleListBox}" HorizontalAlignment="Center"
+                         ItemsSource="{Binding JogEDistanceSource}">
+                </ListBox>
+                <TextBox materialDesign:HintAssist.Hint="Extruder Length" Style="{StaticResource MaterialDesignOutlinedTextBox}" 
+                         Text="{Binding JogEDistance}" Width="150" Height="50" Margin="10,10,20,10" />
+                <StackPanel Grid.Row="2" Orientation="Horizontal">
+                    <Button  Width="125" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Margin="10" 
+                             Command="{Binding Retract}"   >
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Retract" VerticalAlignment="Center"/>
+                            <materialDesign:PackIcon Margin="10,0,0,0" Width="25" Height="25" Kind="ArrowUpThick" />
+                        </StackPanel>
+                    </Button>
+                    <Button Width="125" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Margin="10" 
+                            Command="{Binding Extrude}"   >
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Extrude" VerticalAlignment="Center"/>
+                            <materialDesign:PackIcon Margin="10,0,0,0" Width="25" Height="25" Kind="ArrowDownThick" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!--Speed-->
+                <StackPanel Margin="10,0,0,0">
+                    <Label FontSize="16" >Extruder Speed</Label>
+                    <StackPanel Orientation="Horizontal" >
+                        <Label FontSize="14" Width="70">Normal</Label>
+                        <ToggleButton IsChecked="{Binding UseNormalESpeed}"></ToggleButton>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" >
+                        <Label FontSize="14" Width="70">Slow</Label>
+                        <ToggleButton IsChecked="{Binding UseNormalESpeed, Converter={StaticResource NotConverter}}"></ToggleButton>
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</UserControl>

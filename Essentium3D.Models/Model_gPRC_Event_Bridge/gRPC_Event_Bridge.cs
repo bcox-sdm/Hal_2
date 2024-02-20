@@ -1,6 +1,7 @@
 ﻿using Common;
 using Common.Events;
 using Common.GatedEvents;
+using Device_Comms_NetMQ;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -20,14 +21,62 @@ namespace Model_gRPC_Event_Bridge
         public const bool LogBridgeTraffic = true;
 
         public GatedEventBase[] EventsList;                         // List of events used to subscribe to events that will come from the controller
-                                                                    //  Also used to dispatch incoming messages from the GUI, ie. convert to events to send to the controller
+                                                                    // Also used to dispatch incoming messages from the GUI, ie. convert to events to send to the controller
+        private CommsNetMQ Comms = null;
 
-        public gRPCEventBridge(string Name, List<Type> EventContainers, Type EventIDsType) : base(Name)
+        private EventBridgeSettings Settings;
+
+        public gRPCEventBridge(String Name, String ConfigFile) : base (Name) 
         {
+            if (ConfigFile == "")                                   // For compatibility with gRPC solution in 240.  Ideally, it would also have a config file that should specify this.
+                Settings = new EventBridgeSettings() { UseCommsNetMQ = false };
+            else
+                Settings = EventBridgeSettings.Load(ConfigFile).Save();
+
+            GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
+            GatedEventBase.Subscribe(CommonEvents.BridgeInfo, BridgeInfoHandler);
+            GatedEventBase.Subscribe(CommonEvents.TerminateComplete, TerminateCompleteHandler);
+        }
+
+        public gRPCEventBridge(string Name, List<Type> EventContainers, Type EventIDsType, string ConfigFile = "") : this(Name, ConfigFile)
+        {
+            Logger.WriteDebug("gRPCEventBridge");
             CreateAndSubscribeEvents(EventContainers, EventIDsType);// Subscribe to events specified by EventIDsType.  Events not specified here will not be sent across the bridge
                                                                     //  Actual events are in EventContainers
+            Logger.WriteDebug("gRPCEventBridge, done");
+        }
 
-            GatedEventBase.Subscribe(CommonEvents.TerminateComplete, TerminateCompleteHandler);
+        private void BridgeInfoHandler(IDescribe Sender, GatedEventBase ThisEvent, BridgeInfoArgs Args)
+        {
+            Logger.WriteDebug("BridgeInfo");
+            if (Args.Name == Name)                                  // Event may be used for multiple bridges in the future
+            { 
+                if (EventsList.Length > 0)
+                {
+                    throw new NotImplementedException($"{ThisEvent.Name} is only implemented for one use per Event Bridge instance");
+                }
+                CreateAndSubscribeEvents(Args.EventsContainers, Args.EventsEnum);
+                                                                    // Subscribe to events specified by EventIDsType.  Events not specified here will not be sent across the bridge
+                                                                    // Actual events are in EventContainers
+            }
+        }
+
+        private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            if (Settings.UseCommsNetMQ)
+            {
+                Comms = new CommsNetMQ(this, Process, EventQueue);
+                Comms.ErrorEvent += RaiseHseEvent;
+
+                if (Settings.IsServer)
+                {
+                    Comms.SetupMachineSide(Settings.ClientEndpoint, Settings.ServerEndpoint);
+                }
+                else
+                {
+                    Comms.SetupGuiSide(Settings.ClientEndpoint, Settings.ServerEndpoint);
+                }
+            }
         }
 
         #region Handle Incoming Messages
@@ -37,6 +86,9 @@ namespace Model_gRPC_Event_Bridge
             TaskEventBase Task;
             switch (msg.EventArgsCase)
             {
+                case EventsMsg.EventArgsOneofCase.None:
+                    Task = new TaskEvent<BaseArgs>(this, (GatedEvent)EventsList[msg.EventID]);
+                    break;
                 case EventsMsg.EventArgsOneofCase.DoubleArgs:
                     Task = new TaskEvent<DoubleArgs>(this, (GatedEventWithArgs<DoubleArgs>)EventsList[msg.EventID], msg.DoubleArgs);
                     break;
@@ -71,6 +123,9 @@ namespace Model_gRPC_Event_Bridge
                     PrinterStateArgs PArgs = msg.PrinterStateArgs;
                     PArgs.PrinterState = (Essentium3D.Internal.Domain.Enums.MainState) PArgs.I;
                     Task = new TaskEvent<PrinterStateArgs>(this, (GatedEventWithArgs<PrinterStateArgs>) EventsList[msg.EventID], PArgs);
+                    break;
+                case EventsMsg.EventArgsOneofCase.StringArgs:
+                    Task = new TaskEvent<StringArgs>(this, (GatedEventWithArgs<StringArgs>)EventsList[msg.EventID], msg.StringArgs);
                     break;
                 default:
                     Task = HseEventArgs.Task(this, ErrorSeverity.Critical, (uint) ErrorCodes.UnrecognizedEvent, ModelNames.EventBridge, 
@@ -114,16 +169,14 @@ namespace Model_gRPC_Event_Bridge
 
         #region Event Subscription Setup
 
-        private string[] EventNames;
         private void CreateAndSubscribeEvents(List<Type> EventContainers, Type EventIDsType)
         {
             int[] values = (int[])Enum.GetValues(EventIDsType);
             int max = values.Max();
-            
 
             EventsList = new GatedEventBase[max + 1];
+            string[] EventNames = new string[max + 1];
             string[] EventNameSource = System.Enum.GetNames(EventIDsType);
-            EventNames = new string[max + 1];
             for (int i = 0; i < EventNameSource.Length; i++)
             {
                 int idx = values[i];
@@ -132,7 +185,7 @@ namespace Model_gRPC_Event_Bridge
 
             foreach (var EventContainer in EventContainers)
             {
-                SubscribeToEvents(EventContainer);
+                SubscribeToEvents(EventNames, EventContainer);
             }
 
             for (int i = 1; i < EventsList.Length; i++)
@@ -148,7 +201,7 @@ namespace Model_gRPC_Event_Bridge
             }
         }
 
-        private void SubscribeToEvents(System.Type EventContainer)
+        private void SubscribeToEvents(string[] EventNames, System.Type EventContainer)
         {
             FieldInfo[] Fields = EventContainer.GetFields();
             foreach (FieldInfo Field in Fields)
@@ -163,7 +216,7 @@ namespace Model_gRPC_Event_Bridge
                     int Idx = Array.IndexOf(EventNames, Field.Name.ToUpper());
                     if (Idx >= 0)
                     {
-                        Logger.WriteDebug(Field.Name);
+                        Logger.WriteDebug("Bridge subscribing "+ Field.Name);
                         dynamic EventBase = Field.GetValue(Field);
                         EventsList[Idx] = EventBase;
                         SubscribeToEvent(EventBase, Idx);
@@ -229,6 +282,19 @@ namespace Model_gRPC_Event_Bridge
                     if (sender != this)
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx, DoubleArgs = args };
+                        QueueMessage(msg);
+                    }
+                });
+        }
+
+        private void SubscribeToEvent(GatedEventWithArgs<StringArgs> e, int Idx)
+        {
+            GatedEventBase.Subscribe(e,
+                (sender, @event, args) =>
+                {
+                    if (sender != this)
+                    {
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, StringArgs = args };
                         QueueMessage(msg);
                     }
                 });
@@ -380,7 +446,7 @@ namespace Model_gRPC_Event_Bridge
 
         private void SubscribeToEvent(GatedEventBase e, int Idx)
         {
-            Logger.WriteDebug("Not a recognized argument type for event: " + e.Name);
+            Logger.WriteError("Not a recognized argument type for event: " + e.Name);
         }
 
         #endregion Event Subscription Handling

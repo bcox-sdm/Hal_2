@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Essentium3D.Agito.Core" Version="1.3.7" />
+    <PackageReference Include="Google.Protobuf" Version="3.22.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Common\Common.csproj" />
+    <ProjectReference Include="..\..\..\Essentium3D.Models\Device_Controller_Agito\Device_Controller_Agito.csproj" />
+    <ProjectReference Include="..\..\CommonApp\CommonApp.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -22,6 +22,7 @@ namespace Common.GatedEvents
 
         private void HardInit(List<Type> EventContainers)
         {
+            Logger.WriteDebug("HardInit");
             foreach (var EventContainer in EventContainers)
             {
                 CommonEvents.InitializeEvents(EventContainer);
@@ -36,10 +37,13 @@ namespace Common.GatedEvents
         {
             CommonEvents.Processor.StartEventProcessing(null);      // Start event processing now that all models are declared and subscribed to events that they are interested in
 
-            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, CommonEvents.SoftInit, null,
+            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, CommonEvents.HardwareComplete, null,
+                                           new TaskEvent<BaseArgs>(this, CommonEvents.SoftInit, null,
                                            new TaskEvent<BaseArgs>(this, CommonEvents.IOInitComplete, null,
-                                           new TaskEvent<BaseArgs>(this, CommonEvents.SoftInitComplete, null))));
-                                                                    // SoftInit starts the initialization process if models don't automatically initialize when constructed
+                                           new TaskEvent<BaseArgs>(this, CommonEvents.SoftInitComplete, null)))));
+                                                                    // HardwareComplete starts teh initialization process.  Models that rely on other events to set up their subscriptions and/or gates
+                                                                    // should register to gate this event in their constructor to be sure that all initialization is complete prior to SoftInit processing
+                                                                    // SoftInit starts the software/device initialization process.  All models should have regisgtered their subscriptions and gates before this event is processed.
                                                                     // Each model that processes input from physical devices should gate IOInitComplete until they have posted event(s) showing the initial state of their inputs
                                                                     // Models that rely on events reporting input from other models should wait for the IOInitComplete event before they continue to initialize
                                                                     // Each model should gate SoftInitComplete until they are fully initialized and ready to work or their failure to initialize is posted as event(s)
@@ -51,6 +55,7 @@ namespace Common.GatedEvents
         /// Note that control event processor is shut down in an orderly fashion to close all models gracefully.  Data event processor just needs to be disposed.
         /// 
         /// </summary>
+        /// <param name="ShutDownMachine">True if to shutdown machine (called from gui), false if called from machine</param>
         public void Shutdown(bool ShutDownMachine)
         {
             Logger.WriteDebug("Shutdown");

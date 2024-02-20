@@ -14,7 +14,7 @@ namespace Essentium3D.Hse240.Models
 {
     public class Hse240AgitoConverter : AgitoConverterBase
     {
-        public Hse240AgitoConverter(List<IToolhead> toolHeads, CncSettingsCommon cncParameters, Dictionary<string, ICode> codes) : base(toolHeads, cncParameters, codes)
+        public Hse240AgitoConverter(List<IToolhead> toolHeads, CncSettingsCommon cncParameters, Dictionary<string, ICode> codes) : base(toolHeads, codes)
         {
             _conversionState = new Hse240ConversionState(cncParameters, toolHeads);
         }

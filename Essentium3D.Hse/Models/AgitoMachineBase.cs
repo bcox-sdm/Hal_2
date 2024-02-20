@@ -157,9 +157,9 @@ namespace Essentium3D.Hse.Models
         /// <returns></returns>
         protected Version GetEssentiumFirmwareVersion()
         {
-            var major = Messenger101.GetRegister<int>(RegistersCommon.MAJOR);
-            var minor = Messenger101.GetRegister<int>(RegistersCommon.MINOR);
-            var patch = Messenger101.GetRegister<int>(RegistersCommon.PATCH);
+            var major = Messenger101.GetRegister<int>(RegistersHseCommon.MAJOR);
+            var minor = Messenger101.GetRegister<int>(RegistersHseCommon.MINOR);
+            var patch = Messenger101.GetRegister<int>(RegistersHseCommon.PATCH);
             return new Version(major, minor, patch);
         }
 

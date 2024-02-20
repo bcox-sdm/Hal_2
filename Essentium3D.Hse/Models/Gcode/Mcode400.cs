@@ -1,9 +1,8 @@
 ﻿using Essentium3D.Agito.Core.Segments;
-using Essentium3D.Agito.Domain;
-using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models.Agito;
+using Essentium3D.Hse.Models.Gcode;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse.Models
@@ -18,7 +17,7 @@ namespace Essentium3D.Hse.Models
         public Mcode400(List<IToolhead> toolHeads)
         {
             // Instantiate this Mcodes RequestSetParameterList
-            RequestSetParameterList = new List<RequestSetParameters>();
+            RequestSetParameterList = new List<RequestSetParametersBase>();
 
             // Populate the RequestSetParameterList with this MCodes possible request sets. One per argument per head. 
             foreach (var toolHead in toolHeads)

@@ -5,6 +5,7 @@ using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Internal.Domain.Enums;
 using MongoDB.Bson.Serialization.Serializers;
 using System;

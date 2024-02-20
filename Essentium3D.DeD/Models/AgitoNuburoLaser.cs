@@ -22,7 +22,7 @@ namespace Essentium3D.DeD.Models
         public override bool IsEnabled => _IOPort.GetDigitalOutput(_settings.EnableDOut);
         public bool IsPulseEnabled => _IOPort.GetDigitalOutput(_settings.PulseSignalDOut);
 
-        public override bool GasValveOpen { 
+        public override bool GasValveOpen {                         // Deprecated.  Do not use
             get => _IOPort.GetDigitalOutput(_settings.GasValveDOut); 
             set => _IOPort.Messenger.SetRegister<bool>(Registers.Controller101.LASER_ARGON, value);
                                                                     // digital output is "owned" by firmware, command through register to write
@@ -38,7 +38,6 @@ namespace Essentium3D.DeD.Models
             _settings = settings;
             _IOPort = new IOModule(_port, messenger);
 
-            GatedEventBase.Subscribe(AppEvents.EStopPressed, EStopPressedHandler);
             GatedEventBase.Subscribe(AppEvents.LaserEnable, LaserEnableHandler);
             GatedEventBase.Subscribe(AppEvents.LaserAiming, LaserAimingHandler);
         }
@@ -54,14 +53,6 @@ namespace Essentium3D.DeD.Models
                 var power = Math.Min(200, value);
                 power = Math.Max(10, power);
                 _IOPort.Messenger.SetRegister<uint>(Registers.Controller101.LASER_OVERRIDE, power);
-            }
-        }
-
-        private void EStopPressedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
-        {
-            if (Args.B)
-            {
-                Disable();
             }
         }
 
@@ -84,36 +75,40 @@ namespace Essentium3D.DeD.Models
             _IOPort.Messenger.SetRegister<int>(Registers.Controller101.LASER_MODE, (int) NewMode);
         }
 
-        public override void Disable() => CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.LaserEnable, new BoolArgs() { B = false }));
+        public override void Disable() => CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnable, new DigitalStateArgs() { State = eDigitalState.False }));
                                                                     // Include for compatibility with ILaser
 
-        public override void Enable() => CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.LaserEnable, new BoolArgs() { B = true }));
+        public override void Enable() => CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnable, new DigitalStateArgs() { State = eDigitalState.True }));
                                                                     // Include for compatibility with ILaser
 
-        private void LaserEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        private void LaserEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
-            if (Args.B)                                             // Enable laser
+            if (!Args.Completed)
             {
-                SetLaserMode(LaserMode.MANUAL_CONTROL);             // Assume manual control.  If a gcode file is run, it will put it into another mode
+                if (Args.State == eDigitalState.True)               // Enable laser
+                {
+                    SetLaserMode(LaserMode.MANUAL_CONTROL);         // Assume manual control.  If a gcode file is run, it will put it into another mode
                                                                     // Manual mode will allow the user to set powers, etc. without interference with the firmware,
                                                                     // which sets the power for normal welding in all other control modes
-                StopLaser();
-                _IOPort.Messenger.SetRegister<bool>(Registers.Controller101.LASER_ENABLE, true);
-                Task.Delay(_settings.EnableDelay).Wait();
-            }
-            else                                                    // Disable laser
-            {
-                SetLaserMode(LaserMode.DISABLED);
-                _IOPort.Messenger.SetRegister<bool>(Registers.Controller101.LASER_ENABLE, false);
-                StopLaser();
-                SetPower(0);
-                Task.Delay(_settings.DisableDelay).Wait();
+                    StopLaser();
+                    _IOPort.Messenger.SetRegister<bool>(Registers.Controller101.LASER_ENABLE, true);
+                    Task.Delay(_settings.EnableDelay).Wait();
+                }
+                else                                                    // Disable laser
+                {
+                    SetLaserMode(LaserMode.DISABLED);
+                    _IOPort.Messenger.SetRegister<bool>(Registers.Controller101.LASER_ENABLE, false);
+                    StopLaser();
+                    SetPower(0);
+                    Task.Delay(_settings.DisableDelay).Wait();
+                }
             }
         }
 
-        private void LaserAimingHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        private void LaserAimingHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
-            _IOPort.Messenger.SetRegister<bool>(Registers.Controller101.LASER_AIM, Args.B);
+            if (!Args.Completed)
+                _IOPort.Messenger.SetRegister<bool>(Registers.Controller101.LASER_AIM, Args.State == eDigitalState.True);
         }
 
         public override bool GetErrorSignal() => _IOPort.GetDigitalInput(_settings.ErrorSignalDIn);
@@ -130,10 +125,10 @@ namespace Essentium3D.DeD.Models
             return (int)((alpha * MaxVoltage*1000) + (alpha - 1.0) * MinVoltage*1000);
         }
 
-        public override void StartAiming() => CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.LaserAiming, new BoolArgs() { B =  true }));
+        public override void StartAiming() => CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserAiming, new DigitalStateArgs() { State = eDigitalState.True }));
                                                                     // Include for compatibility with ILaser
 
-        public override void StopAiming() => CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.LaserAiming, new BoolArgs() { B = false }));
+        public override void StopAiming() => CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserAiming, new DigitalStateArgs() { State = eDigitalState.True }));
                                                                     // Include for compatibility with ILaser
 
         public override void StartLaser()

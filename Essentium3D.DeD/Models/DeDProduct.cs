@@ -6,7 +6,6 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Algorithms.BedLeveling;
 using Essentium3D.DeD.Data;
 using Essentium3D.DeD.Settings;
-using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.ModelLibrary;
@@ -103,10 +102,10 @@ namespace Essentium3D.DeD.Models
             GatedEventBase.Subscribe(AppEvents.PartHeight, PartHeightHandler);
             GatedEventBase.Subscribe(AppEvents.PartHeightSensorXOffset, PartHeightSensorXOffsetHandler);
             GatedEventBase.Subscribe(AppEvents.PartHeightSensorYOffset, PartHeightSensorYOffsetHandler);
-            GatedEventBase.Subscribe(AppEvents.PartHeightSensorZOffset, PartHeightSensorZOffsetHandler);
             GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
             GatedEventBase.Subscribe(CommonEvents.StartMove, StartMoveHandler);
+            GatedEventBase.Subscribe(CommonEvents.StartMoveRelative, StartMoveHandler);
             GatedEventBase.Subscribe(CommonEvents.WaitForMove, WaitForMoveHandler);
             Build();
         }
@@ -174,8 +173,9 @@ namespace Essentium3D.DeD.Models
             Controller101.CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z0 };
 
             ConversionUtilities.ConfigurePathUnitsConversion(X0.InitialConfiguration.UserUnitsDenominator / X0.InitialConfiguration.UserUnitsNumerator);
-            ConversionUtilities.ConfigurePathUnitsConversion(Z0.InitialConfiguration.UserUnitsDenominator / Z0.InitialConfiguration.UserUnitsNumerator);
+            ConversionUtilities.ConfigureVerticalUnitsConversion(Z0.InitialConfiguration.UserUnitsDenominator / Z0.InitialConfiguration.UserUnitsNumerator);
         }
+
         public override void CreatePeripherals()
         {
             //Configure Calibration Sensor
@@ -271,7 +271,6 @@ namespace Essentium3D.DeD.Models
 
             // ----------- Peripheral Mcode register dictionary -----------// 
         }
-        #endregion Build
 
 
         /// <summary>
@@ -319,22 +318,29 @@ namespace Essentium3D.DeD.Models
             CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as AgitoDigitalInput).IOSource, "FInPort", x => (x & 1 << (CalibrationSensor as AgitoDigitalInput).InputNum - 1) != 0);
             //_statusMonitor.agitoStatusItems.Add(CalibrationSensorStatus);
 
-
-
             // List of Mcode with the same conversion. 
             foreach (var mCode in PeripheralMCode)
             {
-                foreach (var requestSetParams in PeripheralMCode[mCode.Key].RequestSetParameterList)
+                foreach (var requestSetParamsBase in PeripheralMCode[mCode.Key].RequestSetParameterList)
                 {
-                    // Add request monitor for each request setpoint param group in this mcode
-                    Register requestRegisterSarg = requestSetParams.RequestRegister;
-                    requestSetParams.RequestMonitor = new AgitoStatusItem<bool>(Messenger101, requestRegisterSarg.ToString(), x => x != 0);
-                    _statusMonitor.agitoStatusItems.Add(requestSetParams.RequestMonitor);
+                    var requestSetParams = requestSetParamsBase as RequestSetParameters;
+                    // Check if the request has been set for this argument and head for this MCode.
+                    if (requestSetParams == null)
+                    {
+                        throw new Exception("StatusMonitor_OnCycledEnded, wrong type supplied");
+                    }
+                    else
+                    {
+                        // Add request monitor for each request setpoint param group in this mcode
+                        Register requestRegisterSarg = requestSetParams.RequestRegister;
+                        requestSetParams.RequestMonitor = new AgitoStatusItem<bool>(Messenger101, requestRegisterSarg.ToString(), x => x != 0);
+                        _statusMonitor.agitoStatusItems.Add(requestSetParams.RequestMonitor);
 
-                    // Add setpoint monitor for each request setpoint param group in this mcode
-                    Register setpointtRegisterSarg = requestSetParams.SetpointRegister;
-                    requestSetParams.SetpointMonitor = new AgitoStatusItem<double>(Messenger101, setpointtRegisterSarg.ToString(), x => x);
-                    _statusMonitor.agitoStatusItems.Add(requestSetParams.SetpointMonitor);
+                        // Add setpoint monitor for each request setpoint param group in this mcode
+                        Register setpointtRegisterSarg = requestSetParams.SetpointRegister;
+                        requestSetParams.SetpointMonitor = new AgitoStatusItem<double>(Messenger101, setpointtRegisterSarg.ToString(), x => x);
+                        _statusMonitor.agitoStatusItems.Add(requestSetParams.SetpointMonitor);
+                    }
                 }
             }
 
@@ -348,6 +354,10 @@ namespace Essentium3D.DeD.Models
             _statusMonitor.agitoStatusItems.Add(LaserErrorSignal);
 
         }
+
+        #endregion Build
+
+        #region Logging
 
         public override void StartDataLogging()
         {
@@ -428,6 +438,8 @@ namespace Essentium3D.DeD.Models
             Controller101.DataLogger.StopUploadTimer();
             Messenger101.SetRegister<bool>(Registers.Controller101.VIDEO_RECORDING_ON, false);
         }
+
+        #endregion Logging
 
         public override void OpenLatestDataLog()
         {
@@ -564,7 +576,7 @@ namespace Essentium3D.DeD.Models
                                 if (Feedrate < 2000)                // Finishing a weld
                                 {
                                     int i = s.IndexOf('F');
-                                    Out.WriteLine($"{s.Substring(0, i)}E-{CncSettings.TraceEndWireRetraction:F2} {s.Substring(i, s.Length - i)}");
+                                   //bdc Out.WriteLine($"{s.Substring(0, i)}E-{CncSettings.TraceEndWireRetraction:F2} {s.Substring(i, s.Length - i)}");
                                     foreach (var item in AfterTrace)
                                     {
                                         Out.WriteLine(item);
@@ -606,7 +618,7 @@ namespace Essentium3D.DeD.Models
             // File Conversion
             Logger.WriteDebug("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, ToolHeads.ToList<IToolhead>(), CncSettings, LaserSettings, Codes);
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, ToolHeads.ToList<IToolhead>(), CncSettings, Codes);
 
 
             // Buffer Preparation
@@ -1062,6 +1074,7 @@ namespace Essentium3D.DeD.Models
                     t.Settings.ToolOffset = ToolOffset;
                     t.Offsets[2] = PartHeight + t.Settings.ToolOffset;
                     Logger.WriteInfo($"Setting initial offset: {t.Offsets[2]:F3}, ToolOffset:{t.Settings.ToolOffset}, PartHeight: {PartHeight}");
+                    CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.ZOffset, new DoubleArgs() { D = t.Offsets[2] }));
 
                     if (IsAborted)
                         return;
@@ -1191,12 +1204,6 @@ namespace Essentium3D.DeD.Models
             PartHeightSensorYOffset = Args.D;
         }
 
-        private double PartHeightSensorZOffset;
-        private void PartHeightSensorZOffsetHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
-        {
-            PartHeightSensorZOffset = Args.D;
-        }
-
         private void ConnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
             Connect();
@@ -1209,36 +1216,40 @@ namespace Essentium3D.DeD.Models
 
         private void StartMoveHandler(IDescribe Sender, GatedEventBase ThisEvent, MovementArgs Args)
         {
-            double speed;
+            double speed = Args.Speed;
             IAxis ThisAxis;
             switch (Args.AxisID)
             {
                 case AxisID.X:
                     ThisAxis = X0;
-                    speed = CalibrationSettings.RoutineXYSpeed;
+                    if (speed == 0)
+                        speed = CalibrationSettings.RoutineXYSpeed;
                     break;
                 case AxisID.Y:
                     ThisAxis = Y0;
-                    speed = CalibrationSettings.RoutineXYSpeed;
+                    if (speed == 0)
+                        speed = CalibrationSettings.RoutineXYSpeed;
                     break;
                 case AxisID.Z:
                     if (!IsSynchronized)
                     {
                         string message = $"StartMove: Z axis not syncronized.";
+                        ThisEvent.CancelEvent(this);
                         RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, message));
                         return;
                     }
                     ThisAxis = Z0;
-                    speed = CalibrationSettings.RoutineZSpeed;
+                    if (speed == 0)
+                        speed = CalibrationSettings.RoutineZSpeed;
                     break;
                 default:
                     Logger.WriteDebug($"StartMoveHandler, unrecognized axis: {Args.AxisID}");
                     return;
             }
-            if (Args.IsRelativeMove)
-                ThisAxis.MoveRelative(Args.Position > 0 ? Directions.POSITIVE : Directions.NEGATIVE, Args.Position, Args.Speed == 0 ? speed : Args.Speed);
+            if (ThisEvent == CommonEvents.StartMoveRelative)
+                ThisAxis.MoveRelative(Args.Position > 0 ? Directions.POSITIVE : Directions.NEGATIVE, Args.Position, speed);
             else
-                ThisAxis.MoveAbsolute(Args.Position, Args.Speed == 0 ? speed : Args.Speed);
+                ThisAxis.MoveAbsolute(Args.IsPartCoordinates ? Args.Position + CurrentToolHead.Offsets[(int)Args.AxisID] : Args.Position, speed);
         }
 
         private void WaitForMoveHandler(IDescribe Sender, GatedEventBase ThisEvent, MovementArgs Args)

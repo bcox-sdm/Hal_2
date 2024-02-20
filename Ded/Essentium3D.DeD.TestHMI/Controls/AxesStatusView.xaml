@@ -1,0 +1,138 @@
+﻿<UserControl x:Class="Essentium3D.DeD.TestHMI.UserControls.AxesStatusView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Essentium3D.DeD.TestHMI.UserControls"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:Converters="clr-namespace:Essentium3D.DeD.TestHMI.Converters"
+             TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+             TextElement.FontWeight="Regular"
+             TextElement.FontSize="13"
+             TextOptions.TextFormattingMode="Ideal"
+             TextOptions.TextRenderingMode="Auto"
+             Background="{DynamicResource MaterialDesignPaper}"
+             FontFamily="{DynamicResource MaterialDesignFont}"
+             mc:Ignorable="d" >
+    <UserControl.Resources>
+        <Converters:DigitalStateToBoolConverter x:Key="DigitalStateToBool"/>
+    </UserControl.Resources>
+
+    <StackPanel Width="600" Height="600" >
+        <GroupBox Header="Printer Status" >
+            <StackPanel Orientation="Horizontal">
+                <Label>Printer Status: </Label>
+                <Label Content="{Binding PrinterStateStr}"></Label>
+            </StackPanel>
+        </GroupBox>
+        <GroupBox Header="Axis Status" >
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="140"/>
+                    <ColumnDefinition />
+                    <ColumnDefinition />
+                    <ColumnDefinition />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition />
+                </Grid.RowDefinitions>
+                <Grid Grid.Column="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                    </Grid.RowDefinitions>
+                    <Label Grid.Row="0" Content="Axis" FontWeight="Bold" />
+                    <Label Grid.Row="1" Content="Position" />
+                    <Label Grid.Row="2" Content="Error Mapping" />
+                    <Label Grid.Row="3" Content="Position Error" />
+                    <Label Grid.Row="4" Content="Velocity" />
+                    <Label Grid.Row="5" Content="Current (A)" />
+                    <Label Grid.Row="6" Content="Motor" />
+                    <Label Grid.Row="7" Content="Motion" />
+                    <Label Grid.Row="8" Content="Fault" />
+                    <Label Grid.Row="9" Content="Motion Ended" />
+                    <Label Grid.Row="10" Content="Limits/I²T Limits" />
+                    <Label Grid.Row="11" Content="Warnings/Saturations" />
+                    <Label Grid.Row="12" Content="HomingStat" />
+                </Grid>
+                <local:AxisView DataContext="{Binding Axes[0]}" Grid.Column="1" />
+                <local:AxisView DataContext="{Binding Axes[1]}" Grid.Column="2" />
+                <local:AxisView DataContext="{Binding Axes[2]}" Grid.Column="3" />
+                <local:AxisView DataContext="{Binding Axes[3]}" Grid.Column="4" />
+                <Grid Grid.Column="5">
+                    <Grid.RowDefinitions>
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                    </Grid.RowDefinitions>
+                </Grid>
+            </Grid>
+        </GroupBox>
+        <StackPanel DataContext="{Binding IOBoardVM}">
+            <GroupBox Header="Safety System" IsEnabled="{Binding IOBoardConnected}" >
+                <DockPanel>
+                    <StackPanel>
+                        <Label DockPanel.Dock="Left" FontSize="16" FontWeight="Bold">Safety Status</Label>
+                        <Label Content="{Binding SafetyStatusStr, Mode=OneWay, FallbackValue=Ready}" DockPanel.Dock="Left" Width="60" FontSize="16" ></Label>
+                    </StackPanel>
+                    <Rectangle Width="5" Height="70" Margin="5,0,5,0" Fill="LightBlue"/>
+                    <Grid DockPanel.Dock="Left" Width="480" HorizontalAlignment="Left">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="50"/>
+                            <ColumnDefinition />
+                            <ColumnDefinition />
+                            <ColumnDefinition />
+                            <ColumnDefinition />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition />
+                            <RowDefinition />
+                            <RowDefinition />
+                            <RowDefinition />
+                        </Grid.RowDefinitions>
+                        <Label Grid.Column="0" Grid.Row="0" FontWeight="Bold" >Door</Label>
+                        <Label Grid.Column="0" Grid.Row="2" FontWeight="Bold" >Closed</Label>
+                        <Label Grid.Column="0" Grid.Row="3" FontWeight="Bold" >Lock</Label>
+                        <Label Grid.Row="0" Grid.Column="1" FontWeight="Bold" HorizontalAlignment="Center">Chamber</Label>
+                        <ToggleButton IsChecked="{Binding Button1Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="1" Grid.Row="2" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
+                        <ToggleButton IsChecked="{Binding Button1Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="1" Grid.Row="3" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
+                        <Label Grid.Row="0" Grid.Column="2" FontWeight="Bold" HorizontalAlignment="Center">Inner Airlock</Label>
+                        <ToggleButton IsChecked="{Binding Button2Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="2" Grid.Row="2" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
+                        <ToggleButton IsChecked="{Binding Button2Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="2" Grid.Row="3" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
+                        <Label Grid.Row="0" Grid.Column="3" FontWeight="Bold" HorizontalAlignment="Center">Outer Airlock</Label>
+                        <ToggleButton IsChecked="{Binding Button3Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="3" Grid.Row="2" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
+                        <ToggleButton IsChecked="{Binding Button3Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="3" Grid.Row="3" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
+                        <Label Grid.Row="0" Grid.Column="4" FontWeight="Bold" HorizontalAlignment="Center">Glove Cover</Label>
+                        <ToggleButton IsChecked="{Binding Button4Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="4" Grid.Row="2" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
+                        <ToggleButton IsChecked="{Binding Button4Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="4" Grid.Row="3" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
+                        <Label Grid.Row="0" Grid.Column="5" FontWeight="Bold" HorizontalAlignment="Center">Top</Label>
+                        <ToggleButton IsChecked="{Binding Button5Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="5" Grid.Row="2" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
+                        <ToggleButton IsChecked="{Binding Button5Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="5" Grid.Row="3" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
+                    </Grid>
+                </DockPanel>
+            </GroupBox>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

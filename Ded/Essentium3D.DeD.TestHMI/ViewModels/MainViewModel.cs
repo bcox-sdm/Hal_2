@@ -1,0 +1,910 @@
+﻿using Common;
+using Common.Events;
+using Common.GatedEvents;
+using Essentium3D.Agito.Domain;
+using Essentium3D.DeD.TestHMI.Views;
+using Essentium3D.DesktopApps.Domain;
+using Essentium3D.Internal.Domain.Enums;
+using Essentium3D.DeD.TestHMI.UserControls.Notifications;
+using MahApps.Metro.IconPacks;
+using MaterialDesignThemes.Wpf;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using CommonApp.Events;
+
+using Logger = Common.Logger;
+
+namespace Essentium3D.DeD.TestHMI.ViewModels
+{
+    public partial class MainViewModel : Common.ViewModelBase, IDescribe, IDisposable, INotifyPropertyChanged
+    {
+        #region SubViewModels
+
+        public AxisViewModel[] Axes { get; set; }
+        public PrintingPageViewModel PrintingPageVM { get; set; }
+
+        #endregion SubViewModels
+
+        private readonly ResourceDictionary _resourceDictionary;
+        private readonly SynchronizationContext _syncContext = SynchronizationContext.Current;
+
+        public MainViewModel(bool RunTask = true)
+        {
+            System.Diagnostics.Debug.WriteLine($"mainViewModel");
+
+            string[] AxisNames = Enum.GetNames(typeof(AxisID));
+            Axes = new AxisViewModel[AxisNames.Length];
+            for (int i = 0; i < AxisNames.Length; i++)
+                Axes[i] = new AxisViewModel(AxisNames[i]);
+
+            PrintingPageVM = new PrintingPageViewModel(RunTask);
+
+
+            if (RunTask)                                     // Will be null if instantiated for unit tests
+            {
+                GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
+                GatedEventBase.Subscribe(CommonEvents.SafetyStatus, SafetyStatusHandler);
+                GatedEventBase.Subscribe(CommonEvents.Position, PositionHandler);
+                GatedEventBase.Subscribe(CommonEvents.Velocity, VelocityHandler);
+                GatedEventBase.Subscribe(CommonEvents.Current, CurrentHandler);
+                GatedEventBase.Subscribe(CommonEvents.PositionError, PositionErrorHandler);
+                GatedEventBase.Subscribe(CommonEvents.MotorOn, MotorOnHandler);
+                GatedEventBase.Subscribe(CommonEvents.ControllerFault, ControllerFaultHandler);
+                GatedEventBase.Subscribe(CommonEvents.StatusRegister, StatusRegisterHandler);
+                GatedEventBase.Subscribe(CommonEvents.MotionReason, MotionReasonHandler);
+                GatedEventBase.Subscribe(CommonEvents.MotionStatus, MotionStatusHandler);
+                GatedEventBase.Subscribe(CommonEvents.DisplayStatusWindow, DisplayStatusWindowHandler);
+                GatedEventBase.Subscribe(CommonEvents.HseEvent, HseEventHandler);
+                GatedEventBase.Subscribe(CommonEvents.SelectTab, SelectTabHandler);
+                GatedEventBase.Subscribe(CommonEvents.HomingStatX, HomingStatXHandler);
+                GatedEventBase.Subscribe(CommonEvents.HomingStatY, HomingStatYHandler);
+                GatedEventBase.Subscribe(CommonEvents.HomingStatZ, HomingStatZHandler);
+                GatedEventBase.Subscribe(AppEvents.NormalXYSpeed, NormalXYSpeedHandler);
+                GatedEventBase.Subscribe(AppEvents.SlowXYSpeed, SlowXYSpeedHandler);
+                GatedEventBase.Subscribe(AppEvents.NormalZSpeed, NormalZSpeedHandler);
+                GatedEventBase.Subscribe(AppEvents.SlowZSpeed, SlowZSpeedHandler);
+                GatedEventBase.Subscribe(AppEvents.NormalESpeed, NormalESpeedHandler);
+                GatedEventBase.Subscribe(AppEvents.SlowESpeed, SlowESpeedHandler);
+            }
+
+            //CreateMenuItems();
+            CreateMenuItems();
+
+            ConfigItems = new TreeView().Items;
+            ConfigItems.Clear();
+
+            VersionHMI = Assembly.GetExecutingAssembly().GetName().Version.ToString();
+
+            //Set Default Path
+
+            //Get FilePath and Versions
+            // bdc UpdateVersions();
+
+            MessageQueue = new SnackbarMessageQueue(TimeSpan.FromMinutes(1));
+            MessageQueue.DiscardDuplicates = true;
+
+            Notifications = new List<Notification>();
+
+            InitMovementControl();
+        }
+
+        private int _SelectedIndex = (int)Tabs.InitializingPage;
+        public int SelectedIndex
+        {
+            get => _SelectedIndex;
+            set => SetProperty(ref _SelectedIndex, value);
+        }
+
+
+        #region Menu 
+        
+        public Frame navigationServiceEx { get; set; }
+
+        public ObservableCollection<MenuItem> Menu { get; } = new();
+
+        public ObservableCollection<MenuItem> OptionsMenu { get; } = new();
+
+        private void CreateMenuItems()
+        {
+            PrinterStateStr = "Initializing...";
+            // Build the menus
+            Menu.Add(new MenuItem()
+            {
+                Icon = new PackIconOcticons() { Kind = PackIconOcticonsKind.Dashboard },
+                Label = "Initialize",
+                NavigationType = typeof(InitializingPage),
+                NavigationDestination = new Uri("Views/InitializingPage.xaml", UriKind.RelativeOrAbsolute)
+            });
+            Menu.Add(new MenuItem()
+            {
+                Icon = new PackIconOcticons() { Kind = PackIconOcticonsKind.File },
+                Label = "Setup",
+                NavigationType = typeof(MachineSetupPage),
+                NavigationDestination = new Uri("Views/MachineSetupPage.xaml", UriKind.RelativeOrAbsolute)
+            });
+            Menu.Add(new MenuItem()
+            {
+                Icon = new PackIconFontAwesome() { Kind = PackIconFontAwesomeKind.BriefcaseMedicalSolid },
+                Label = "Recovery",
+                NavigationType = typeof(RecoveryPage),
+                NavigationDestination = new Uri("Views/RecoveryPage.xaml", UriKind.RelativeOrAbsolute)
+            });
+
+            OptionsMenu.Add(new MenuItem()
+            {
+                Icon = new PackIconFontAwesome() { Kind = PackIconFontAwesomeKind.CogsSolid },
+                Label = "Settings",
+                NavigationType = typeof(SettingsPage),
+                NavigationDestination = new Uri("Views/SettingsPage.xaml", UriKind.RelativeOrAbsolute)
+            });
+            OptionsMenu.Add(new MenuItem()
+            {
+                Icon = new PackIconFontAwesome() { Kind = PackIconFontAwesomeKind.InfoCircleSolid },
+                Label = "About",
+                //NavigationType = typeof(AboutPage),
+                NavigationDestination = new Uri("Views/AboutPage.xaml", UriKind.RelativeOrAbsolute)
+            });
+        }
+
+        #endregion Menu
+
+        #region Main Form Properties
+
+        private String _VersionHMI;
+        public String VersionHMI
+        {
+            get => _VersionHMI;
+            set => SetProperty(ref _VersionHMI, value);
+        }
+
+        private string _PrinterStateStr;
+        public string PrinterStateStr
+        {
+            get => _PrinterStateStr;
+            set => SetProperty(ref _PrinterStateStr, value);
+        }
+
+        private MainState _PrinterState;
+        public MainState PrinterState
+        {
+            get => _PrinterState;
+            set => SetProperty(ref _PrinterState, value);
+        }
+
+        private void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
+        {
+            PrinterState = Args.PrinterState;
+            Logger.WriteDebug($"New State: {PrinterState} VM");
+            PrinterStateStr = Args.PrinterState.ToString().Replace('_', ' ');
+        }
+
+        private List<Notification> _Notifications;
+        public List<Notification> Notifications
+        {
+            get => _Notifications;
+            set => SetProperty(ref _Notifications, value);
+        }
+
+        private void SelectTabHandler(IDescribe Sender, GatedEventBase ThisEvent, SelectTabArgs Args)
+        {
+            SelectedIndex = (int)Args.TabToSelect;
+        }
+
+        private bool _ShowStatusWindow = false;
+        public bool ShowStatusWindow
+        {
+            get { return _ShowStatusWindow; }
+            set
+            {
+                if (statusWindow == null)
+                {
+                    statusWindow = new StatusWindow(this);
+                }
+
+                SetProperty(ref _ShowStatusWindow, value);
+
+                if (_ShowStatusWindow)
+                    statusWindow.Show();
+                else
+                    statusWindow.Hide();
+            }
+        }
+
+        private StatusWindow statusWindow;
+        private void DisplayStatusWindowHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            ShowStatusWindow = Args.B;
+        }
+
+        private string _SafetyStatus;
+        public string SafetyStatus
+        {
+            get => _SafetyStatus;
+            set => SetProperty(ref _SafetyStatus, value);
+        }
+
+        private void SafetyStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, SafetyStatusArgs Args)
+        {
+            SafetyStatus = Args.SafetyStatus.ToString();
+        }
+
+        private SnackbarMessageQueue _MessageQueue;
+        public SnackbarMessageQueue MessageQueue
+        {
+            get => _MessageQueue;
+            set => SetProperty(ref _MessageQueue, value);
+        }
+
+        private void HseEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs args)
+        {
+            Guid id = Guid.NewGuid();
+            bool TryRecover = args.ErrorCode != (1 << 1);
+            bool AtLeastOneNotificationActive = false;
+            var foundNotifications = Notifications.FindAll(x => x.Args.Model == args.Model && x.Args.ErrorCode == args.ErrorCode);
+            var doActionStates = MainState.STANDBY | MainState.MAINTENANCE | MainState.RECOVERING;
+
+            switch (args.Severity)
+            {
+                case ErrorSeverity.ResolveError:
+                    foreach (Notification thisNotification in foundNotifications)
+                    {
+                        thisNotification.Resolved = true;
+                    }
+
+                    HseEventCritical = "";
+                    break;
+                case ErrorSeverity.Critical:
+                    foreach (Notification thisNotification in foundNotifications)
+                        AtLeastOneNotificationActive |= !thisNotification.ActionTaken;
+                    if (!AtLeastOneNotificationActive)
+                    {
+                        Notifications.Add(new Notification()
+                        {
+                            Id = id,
+                            Args = args,
+                            Action = async () =>
+                            {
+                                //if (doActionStates.HasFlag(PrinterState))
+                                //{
+                                //    if (TryRecover)
+                                //    {
+                                //        await TryToRecoverSmallMethod(null);
+                                //    }
+                                //    await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
+                                //}
+                            },
+                            Dismiss = () => { removeNotification(id); }
+                        });
+                    }
+                    HseEventCritical = args.Message;
+                    SelectedIndex = (int)Tabs.Recovery;
+                    break;
+                case ErrorSeverity.NonCritical:
+                    foreach (Notification thisNotification in foundNotifications)
+                        AtLeastOneNotificationActive |= !thisNotification.ActionTaken;
+                    if (!AtLeastOneNotificationActive)
+                    {
+                        Notifications.Add(new Notification()
+                        {
+                            Id = id,
+                            Args = args,
+                            Action = async () =>
+                            {
+                                if (doActionStates.HasFlag(PrinterState))
+                                {
+                                    //bdc await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
+                                }
+                            },
+                            Dismiss = () => { removeNotification(id); }
+                        });
+                    }
+                    break;
+                default:
+                    foreach (Notification thisNotification in foundNotifications)
+                        AtLeastOneNotificationActive |= !thisNotification.ActionTaken;
+                    if (!AtLeastOneNotificationActive)
+                    {
+                        Notifications.Add(new Notification()
+                        {
+                            Id = id,
+                            Args = args,
+                            Action = () =>
+                            {
+
+                            },
+                            Dismiss = () => { removeNotification(id); }
+                        });
+                    }
+                    HseEventCritical = args.Message;
+                    break;
+
+            }
+            var aux = Notifications.Select(D => D).ToList();
+            Notifications = null; // force update
+            Notifications = aux; // force update
+            NotifyPropertyChanged(nameof(Notifications));
+        }
+
+        private void removeNotification(Guid Id)
+        {
+            var to_Remove = Notifications.Where(x => x.Id == Id).FirstOrDefault();
+            Notifications.Remove(to_Remove);
+            var aux = Notifications.Select(D => D).ToList();
+            Notifications = null; // force update
+            Notifications = aux; // force update
+        }
+
+        #endregion Main Form Properties
+
+        #region Recovery Tab
+
+        private string _HseEventWarning;
+        public string HseEventWarning
+        {
+            get => _HseEventWarning;
+            set => SetProperty(ref _HseEventWarning, value);
+        }
+
+        private string _HseEventCritical;
+        public string HseEventCritical
+        {
+            get => _HseEventCritical;
+            set => SetProperty(ref _HseEventCritical, value);
+        }
+
+        #endregion Recovery Tab
+
+        #region Setup Tab
+
+        #endregion Setup Tab
+
+        #region Movement Control
+
+        private bool _EnableMovement = true;
+        public bool EnableMovement
+        {
+            get => _EnableMovement;
+            set => SetProperty(ref _EnableMovement, value);
+        }
+
+        public ICommand JogXPlus { get; set; }
+        public ICommand JogXMinus { get; set; }
+        public ICommand JogYPlus { get; set; }
+        public ICommand JogYMinus { get; set; }
+        public ICommand JogZPlus { get; set; }
+        public ICommand JogZMinus { get; set; }
+        public ICommand HomeAll { get; set; }
+        public ICommand HomeX { get; set; }
+        public ICommand HomeY { get; set; }
+        public ICommand HomeZ { get; set; }
+        public ICommand Extend { get; set; }
+        public ICommand Retract { get; set; }
+
+        public ICommand JogZ1Plus { get; set; }
+        public ICommand JogZ1Minus { get; set; }
+        public ICommand JogZ2Plus { get; set; }
+        public ICommand JogZ2Minus { get; set; }
+        public ICommand JogZ3Plus { get; set; }
+        public ICommand JogZ3Minus { get; set; }
+        public ICommand HomeZ1 { get; set; }
+        public ICommand HomeZ2 { get; set; }
+        public ICommand HomeZ3 { get; set; }
+
+        private void InitMovementControl()
+        {
+            JogXPlus = new DelegateCommand(JogXPlusHandler, (object o) => EnableMovement);
+            JogXMinus = new DelegateCommand(JogXMinusHandler, (object o) => EnableMovement);
+            JogYPlus = new DelegateCommand(JogYPlusHandler, (object o) => EnableMovement);
+            JogYMinus = new DelegateCommand(JogYMinusHandler, (object o) => EnableMovement);
+            JogZPlus = new DelegateCommand(JogZPlusHandler, (object o) => EnableMovement);
+            JogZMinus = new DelegateCommand(JogZMinusHandler, (object o) => EnableMovement);
+            HomeAll = new DelegateCommand(HomeAllHandler, (object o) => EnableMovement);
+            HomeX = new DelegateCommand(HomeXHandler, (object o) => EnableMovement);
+            HomeY = new DelegateCommand(HomeYHandler, (object o) => EnableMovement);
+            HomeZ = new DelegateCommand(HomeZHandler, (object o) => EnableMovement);
+            Extend = new DelegateCommand(ExtendHandler, (object o) => EnableMovement);
+            Retract = new DelegateCommand(RetractHandler, (object o) => EnableMovement);
+            JogZ1Plus = new DelegateCommand(JogZ1PlusHandler, (object o) => EnableMovement);
+            JogZ1Minus = new DelegateCommand(JogZ1MinusHandler, (object o) => EnableMovement);
+            JogZ2Plus = new DelegateCommand(JogZ2PlusHandler, (object o) => EnableMovement);
+            JogZ2Minus = new DelegateCommand(JogZ2MinusHandler, (object o) => EnableMovement);
+            JogZ3Plus = new DelegateCommand(JogZ3PlusHandler, (object o) => EnableMovement);
+            JogZ3Minus = new DelegateCommand(JogZ3MinusHandler, (object o) => EnableMovement);
+            HomeZ1 = new DelegateCommand(HomeZ1Handler, (object o) => EnableMovement);
+            HomeZ2 = new DelegateCommand(HomeZ2Handler, (object o) => EnableMovement);
+            HomeZ3 = new DelegateCommand(HomeZ3Handler, (object o) => EnableMovement);
+        }
+
+        #region Jogging
+
+        public double[] JogDistanceSource { get; set; } = { 0.1, 1, 5, 10, 25, 50, 100 };
+
+        private double _JogDistance;
+        public double JogDistance
+        {
+            get => _JogDistance;
+            set => SetProperty(ref _JogDistance, value);
+        }
+
+        private void JogXPlusHandler(object obj)
+        {
+            EnableMovement = false;
+            var Args = new MovementArgs(AxisID.X, JogDistance, DefaultXYSpeed);
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
+                                           new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args)));
+            EnableMovement = true;
+        }
+
+        private void JogXMinusHandler(object obj)
+        {
+            EnableMovement = false;
+            var Args = new MovementArgs(AxisID.X, -JogDistance, DefaultXYSpeed);
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
+                                           new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args)));
+            EnableMovement = true;
+        }
+
+        private void JogYPlusHandler(object obj)
+        {
+            EnableMovement = false;
+            var Args = new MovementArgs(AxisID.Y, JogDistance, DefaultXYSpeed);
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
+                                           new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args)));
+            EnableMovement = true;
+        }
+
+        private void JogYMinusHandler(object obj)
+        {
+            EnableMovement = false;
+            var Args = new MovementArgs(AxisID.Y, -JogDistance, DefaultXYSpeed);
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
+                                           new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args)));
+            EnableMovement = true;
+        }
+
+        double DefaultXYSpeed => UseNormalSpeed ? NormalXYSpeed : SlowXYSpeed;
+
+        private bool _UseNormalSpeed = true;
+        public bool UseNormalSpeed
+        {
+            get => _UseNormalSpeed;
+            set => SetProperty(ref _UseNormalSpeed, value);
+        }
+
+        private double _NormalXYSpeed;
+        public double NormalXYSpeed
+        {
+            get => _NormalXYSpeed;
+            set => CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.NormalXYSpeed, new DoubleArgs() { D = value }));
+        }
+
+        private void NormalXYSpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            _NormalXYSpeed = Args.D;
+            NotifyPropertyChanged(nameof(NormalXYSpeed));
+        }
+
+        private double _SlowXYSpeed;
+        public double SlowXYSpeed
+        {
+            get => _SlowXYSpeed;
+            set => CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.SlowXYSpeed, new DoubleArgs() { D = value }));
+        }
+
+        private void SlowXYSpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            _SlowXYSpeed = Args.D;
+            NotifyPropertyChanged(nameof(SlowXYSpeed));
+        }
+
+        public double[] JogZDistanceSource { get; set; } = { 0.1, 1, 5, 10, 25, 50 };
+
+        private void JogZPlusHandler(object obj)
+        {
+            EnableMovement = false;
+            var Args = new MovementArgs(AxisID.Z, JogDistance, DefaultZSpeed);
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
+                                          new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args)));
+            EnableMovement = true;
+        }
+
+        private void JogZMinusHandler(object obj)
+        {
+            EnableMovement = false;
+            var Args = new MovementArgs(AxisID.Z, -JogDistance, DefaultZSpeed);
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
+                                          new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args)));
+            EnableMovement = true;
+        }
+
+        private void JogZ1PlusHandler(object obj)
+        {
+            EnableMovement = false;
+            var Args = new MovementArgs(AxisID.Z1, JogDistance, DefaultZSpeed);
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartIndMoveRelative, Args,
+                                          new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args)));
+            EnableMovement = true;
+        }
+
+        private void JogZ1MinusHandler(object obj)
+        {
+            EnableMovement = false;
+            var Args = new MovementArgs(AxisID.Z1, -JogDistance, DefaultZSpeed);
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartIndMoveRelative, Args,
+                                          new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args)));
+            EnableMovement = true;
+        }
+
+        private void JogZ2PlusHandler(object obj)
+        {
+            EnableMovement = false;
+            var Args = new MovementArgs(AxisID.Z2, JogDistance, DefaultZSpeed);
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartIndMoveRelative, Args,
+                                          new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args)));
+            EnableMovement = true;
+        }
+
+        private void JogZ2MinusHandler(object obj)
+        {
+            EnableMovement = false;
+            var Args = new MovementArgs(AxisID.Z2, -JogDistance, DefaultZSpeed);
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartIndMoveRelative, Args,
+                                          new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args)));
+            EnableMovement = true;
+        }
+
+        private void JogZ3PlusHandler(object obj)
+        {
+            EnableMovement = false;
+            var Args = new MovementArgs(AxisID.Z3, JogDistance, DefaultZSpeed);
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartIndMoveRelative, Args,
+                                          new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args)));
+            EnableMovement = true;
+        }
+
+        private void JogZ3MinusHandler(object obj)
+        {
+            EnableMovement = false;
+            var Args = new MovementArgs(AxisID.Z3, -JogDistance, DefaultZSpeed);
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartIndMoveRelative, Args,
+                                          new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args)));
+            EnableMovement = true;
+        }
+
+        double DefaultZSpeed => UseNormalSpeed ? NormalZSpeed : SlowZSpeed;
+
+        private double _NormalZSpeed;
+        public double NormalZSpeed
+        {
+            get => _NormalZSpeed;
+            set => CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.NormalZSpeed, new DoubleArgs() { D = value }));
+        }
+
+        private void NormalZSpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            _NormalZSpeed = Args.D;
+            NotifyPropertyChanged(nameof(NormalZSpeed));
+        }
+
+        private double _SlowZSpeed;
+        public double SlowZSpeed
+        {
+            get => _SlowZSpeed;
+            set => CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.SlowZSpeed, new DoubleArgs() { D = value }));
+        }
+
+        private void SlowZSpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            _SlowZSpeed = Args.D;
+            NotifyPropertyChanged(nameof(SlowZSpeed));
+        }
+
+        #endregion Jogging
+
+        #region Homing
+
+        private void HomeAllHandler(object obj)
+        {
+            EnableMovement = false;
+            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.HomeAll));
+            EnableMovement = true;
+        }
+
+        private void HomeXHandler(object obj)
+        {
+            EnableMovement = false;
+            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.HomeX));
+            EnableMovement = true;
+        }
+
+        private void HomeYHandler(object obj)
+        {
+            EnableMovement = false;
+            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.HomeY));
+            EnableMovement = true;
+        }
+
+        private void HomeZHandler(object obj)
+        {
+            EnableMovement = false;
+            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.HomeZ));
+            EnableMovement = true;
+        }
+
+        private void HomeZ1Handler(object obj)
+        {
+            EnableMovement = false;
+            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.HomeZ1));
+            EnableMovement = true;
+        }
+
+        private void HomeZ2Handler(object obj)
+        {
+            EnableMovement = false;
+            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.HomeZ2));
+            EnableMovement = true;
+        }
+
+        private void HomeZ3Handler(object obj)
+        {
+            EnableMovement = false;
+            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.HomeZ3));
+            EnableMovement = true;
+        }
+
+        #endregion Homing
+
+        #region Extruder Jogging
+
+        private string _JogEDistanceStr;
+        public string JogEDistanceStr
+        {
+            get => _JogEDistanceStr;
+            set
+            {
+                SetProperty(ref _JogEDistanceStr, value.ToString());
+                if (Double.TryParse(_JogEDistanceStr, out double tmp))
+                {
+                    JogEDistance = tmp;
+                }
+            }
+        }
+
+        public double[] JogEDistanceSource { get; set; } = { 0.1, 1, 5 };
+
+        private double _JogEDistance;
+        public double JogEDistance
+        {
+            get => _JogEDistance;
+            set => SetProperty(ref _JogEDistance, value);
+        }
+
+        private void ExtendHandler(object obj)
+        {
+            EnableMovement = false;
+            var Args = new MovementArgs(AxisID.E, JogEDistance, DefaultESpeed);
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
+                                           new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args)));
+            EnableMovement = true;
+        }
+
+        private void RetractHandler(object obj)
+        {
+            EnableMovement = false;
+            var Args = new MovementArgs(AxisID.E, -JogEDistance, DefaultESpeed);
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
+                                           new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args)));
+            EnableMovement = true;
+        }
+
+        private bool _UseNormalESpeed = true;
+        public bool UseNormalESpeed
+        {
+            get => _UseNormalESpeed;
+            set => SetProperty(ref _UseNormalESpeed, value);
+        }
+
+        double DefaultESpeed => UseNormalESpeed ? NormalESpeed : SlowESpeed;
+
+        private double _NormalESpeed;
+        public double NormalESpeed
+        {
+            get => _NormalESpeed;
+            set => CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.NormalESpeed, new DoubleArgs() { D = value }));
+        }
+
+        private void NormalESpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            _NormalESpeed = Args.D;
+            NotifyPropertyChanged(nameof(NormalESpeed));
+        }
+
+        private double _SlowESpeed;
+        public double SlowESpeed
+        {
+            get => _SlowESpeed;
+            set => CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.SlowESpeed, new DoubleArgs() { D = value }));
+        }
+
+        private void SlowESpeedHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            _SlowESpeed = Args.D;
+            NotifyPropertyChanged(nameof(SlowESpeed));
+        }
+
+        #endregion Extruder Jogging
+
+        #endregion Movement Control
+
+        #region Maintenance Tab
+
+        private int _LaserDuration = 0;
+        public int LaserDuration 
+        { 
+            get { return _LaserDuration; }
+            set
+            {
+                _LaserDuration = value;
+                NotifyPropertyChanged();
+            }
+        }
+
+        #endregion Maintenance Tab
+
+        #region Status Popup
+
+        private void HomingStatXHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
+        {
+            Axes[0].HomingStat = (HomingStatType)args.I;
+        }
+
+        private void HomingStatYHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
+        {
+            Axes[1].HomingStat = (HomingStatType)args.I;
+        }
+
+        private void HomingStatZHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
+        {
+            Axes[2].HomingStat = (HomingStatType)args.I;
+        }
+
+        private void PositionHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+                Axes[args.I].Position = args.D;
+        }
+
+        private void PositionErrorHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+                Axes[args.I].PositionError = args.D;
+        }
+
+        private void VelocityHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+                Axes[args.I].Velocity = args.D;
+        }
+
+        private void CurrentHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+                Axes[args.I].Current = args.D;
+        }
+
+        private void MotorOnHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+            {
+                Axes[args.I].MotorOn = args.I2 == 1;
+                Axes[args.I].MotorOnStr = args.S;
+            }
+        }
+
+        private void ControllerFaultHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+            {
+                Axes[args.I].FaultStr = args.S;
+                Axes[args.I].FaultLongStr = args.S2;
+            }
+        }
+
+        private void StatusRegisterHandler(IDescribe Sender, GatedEventBase Event, IntIntArgs args)
+        {
+            if (args is null)
+            {
+                return;
+            }
+            if (args.I >= 0 && args.I < Axes.Length)
+            {
+                try
+                {
+                    StatReg StatusValue = (StatReg)args.I2;
+                    Axes[args.I].ProcessStatusRegister(StatusValue);
+                }
+                catch
+                {
+                    // todo handle more appropriately
+                    throw new NotImplementedException($"Status Value: {args.I2} not defined");
+                }
+            }
+        }
+
+        private void MotionReasonHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+            {
+                Axes[args.I].MotionReasonStr = args.S;
+                Axes[args.I].MotionReasonLongStr = args.S2;
+            }
+        }
+
+        private void MotionStatusHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+            {
+                Axes[args.I].MotionStatusStr = args.S;
+                Axes[args.I].MotionStatusLongStr = args.S2;
+            }
+        }
+
+        #endregion Status Popup
+
+        #region About Tab
+
+        private string _Versions;
+        public string Versions
+        {
+            get => _Versions;
+            set => SetProperty(ref _Versions, value);
+        }
+
+        private ItemCollection _ConfigItems;
+        public ItemCollection ConfigItems
+        {
+            get => _ConfigItems;
+            set => SetProperty(ref _ConfigItems, value);
+        }
+        #endregion About Tab
+
+        #region Commands
+
+        #endregion
+
+        #region IDescribe
+
+        public string Describe(string Preface = "") { return "TestHMI"; }
+
+        #endregion
+
+        public void Dispose()
+        {
+
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        protected virtual void NotifyPropertyChanged([CallerMemberName] string propertyName = null)
+        {
+            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        protected bool SetProperty<T>(ref T field, T newValue, [CallerMemberName] string propertyName = null)
+        {
+            if (!EqualityComparer<T>.Default.Equals(field, newValue))
+            {
+                field = newValue;
+                this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+                return true;
+            }
+            return false;
+        }
+
+    }
+}

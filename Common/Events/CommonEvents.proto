@@ -14,6 +14,9 @@ enum AxisID {
 	E = 3;
 	H0 = 4;
 	H1 = 5;
+	Z1 = 6;
+	Z2 = 7;
+	Z3 = 8;
 }
 
 message EventsMsg {
@@ -30,6 +33,7 @@ message EventsMsg {
 		HseEventArgs HseEventArgs = 10;
 		PrinterStateArgs printerStateArgs = 11;
 		SafetyStatusArgs safetyStatusArgs = 12;
+		StringArgs stringArgs = 13;
 	}
 }
 
@@ -92,7 +96,7 @@ message IntIntArgs
 
 message StringArgs
 {
-	string S = 3;
+	string S = 1;
 }
 
 message String2Args
@@ -117,6 +121,7 @@ enum eDigitalState	// NOTE: These definitions must have the same values as Essen
 message DigitalStateArgs
 {
 	eDigitalState State = 1;
+	bool Completed = 2;
 }
 
 enum ErrorSeverity
@@ -164,6 +169,8 @@ enum ModelNames
 	AgitoException = 31;
 	AgitoCNCBulkException = 32;
 	HeatersErrors = 33;
+	BuildControl = 34;
+	LaserNuburo = 35;
 }
 
 message HseEventArgs
