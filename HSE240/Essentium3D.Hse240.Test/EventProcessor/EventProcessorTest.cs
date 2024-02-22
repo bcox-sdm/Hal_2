@@ -185,7 +185,7 @@ namespace Essentium3D.Hse240.Test.EventProcessor
             //Assert
             Assert.False(WaitForEvent.WaitOne(500));                // Should timeout since gate is closed at start
 
-            EventToCancel.CancelEvent(this);
+            EventToCancel.CancelEvent(this, null);
 
             Assert.True(WaitForEvent.WaitOne(500));                 // This should process normally since first task was cancelled and we checked "AlwaysProcess"
         }
@@ -212,7 +212,7 @@ namespace Essentium3D.Hse240.Test.EventProcessor
             //Assert
             Assert.False(WaitForEvent.WaitOne(100));                // Should timeout since gate is closed at start
 
-            EventToCancel.CancelEvent(this);
+            EventToCancel.CancelEvent(this, null);
 
             Assert.False(WaitForEvent.WaitOne(100));                 // This should process normally since first task was cancelled and we checked "AlwaysProcess"
         }

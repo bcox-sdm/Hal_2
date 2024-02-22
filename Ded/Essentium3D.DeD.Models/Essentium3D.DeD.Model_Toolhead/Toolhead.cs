@@ -202,7 +202,7 @@ namespace DeD.Model_Toolhead
                     if (!IsSynchronized)
                     {
                         string message = $"StartMove: Z axis not syncronized.";
-                        ThisEvent.CancelEvent(this);
+                        ThisEvent.CancelEvent(this, Args);
                         RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, message));
                         return;
                     }
@@ -228,7 +228,7 @@ namespace DeD.Model_Toolhead
                 Thread.Sleep(10);
                 if (IsAborted)
                 {
-                    ThisEvent.CancelEvent(this);
+                    ThisEvent.CancelEvent(this, Args);
                 }
             }
         }
@@ -278,7 +278,7 @@ namespace DeD.Model_Toolhead
                         Thread.Sleep(10);
                         if (IsAborted)
                         {
-                            ThisEvent.CancelEvent(this);
+                            ThisEvent.CancelEvent(this, Args);
                             return;
                         }
                     }
@@ -584,33 +584,33 @@ namespace DeD.Model_Toolhead
                 var message = $"StartMove, unrecognized axis: {Args.AxisID}";
                 Logger.WriteDebug(message);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.UnrecognizedAxis, ModelNames.ToolHead0, message));
-                ThisEvent.CancelEvent(this);
+                ThisEvent.CancelEvent(this, Args);
             }
             else if (!IsSynchronized && Args.AxisID == AxisID.Z)
             {
                 string message = "StartMove: Z axis not syncronized";
-                ThisEvent.CancelEvent(this);
+                ThisEvent.CancelEvent(this, Args);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.ZAxisNotSynchronized, ModelNames.AxisZ, message));
             }
             else if (IsSynchronized && (Args.AxisID == AxisID.Z1 || Args.AxisID == AxisID.Z2 || Args.AxisID == AxisID.Z3))
             {
                 string message = "StartMove: Z axis syncronized on independent move";
-                ThisEvent.CancelEvent(this);
+                ThisEvent.CancelEvent(this, Args);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.ZAxisSynchronized, ModelNames.AxisZ, message));
             }
             else if (Homing != 0)
             {
                 string message = "StartMove: Can't start a move while homing in progress";
-                ThisEvent.CancelEvent(this);
+                ThisEvent.CancelEvent(this, Args);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.ZAxisSynchronized, ModelNames.ToolHead0, message));
             }
             else
             {
-                WaitForMotionGate(ThisEvent, Axes[AxesIdx]);
+                WaitForMotionGate(ThisEvent, Axes[AxesIdx], Args);
             }
         }
 
-        private void WaitForMotionGate(GatedEventBase ThisEvent, Axis axis)
+        private void WaitForMotionGate(GatedEventBase ThisEvent, Axis axis, BaseArgs Args)
         {
             do
             {
@@ -624,7 +624,7 @@ namespace DeD.Model_Toolhead
                     return;
                 }
             } while (!IsAborted);
-            ThisEvent.CancelEvent(this);
+            ThisEvent.CancelEvent(this, Args);
         }
 
         private void GantryMoveGateHandler(IDescribe Sender, GatedEventBase ThisEvent, GantryMoveArgs Args)
@@ -633,7 +633,7 @@ namespace DeD.Model_Toolhead
             {
                 string message = "StartMove: Z axis not syncronized.";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ZAxisNotSynchronized, ModelNames.AxisZ, message));
-                ThisEvent.CancelEvent(this);
+                ThisEvent.CancelEvent(this, Args);
             }
             else
             {
@@ -648,7 +648,7 @@ namespace DeD.Model_Toolhead
                             var message = $"StartMove, unrecognized axis: {args.AxisID}";
                             Logger.WriteDebug(message);
                             RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.UnrecognizedAxis, ModelNames.ToolHead0, message));
-                            ThisEvent.CancelEvent(this);
+                            ThisEvent.CancelEvent(this, Args);
                             return;
                         }
                         Axis axis = Axes[AxesIdx];
@@ -657,7 +657,7 @@ namespace DeD.Model_Toolhead
                             Thread.Sleep(10);
                             if (IsAborted)
                             {
-                                ThisEvent.CancelEvent(this);
+                                ThisEvent.CancelEvent(this, Args);
                                 return;
                             }
                         }

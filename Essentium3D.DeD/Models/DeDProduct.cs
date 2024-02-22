@@ -1234,7 +1234,7 @@ namespace Essentium3D.DeD.Models
                     if (!IsSynchronized)
                     {
                         string message = $"StartMove: Z axis not syncronized.";
-                        ThisEvent.CancelEvent(this);
+                        ThisEvent.CancelEvent(this, Args);
                         RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, message));
                         return;
                     }

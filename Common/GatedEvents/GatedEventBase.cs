@@ -217,7 +217,7 @@ namespace Common.GatedEvents
         /// 
         /// </summary>
         /// <param name="Requester"></param>
-        public void CancelEvent(IDescribe Requester)
+        public void CancelEvent(IDescribe Requester, BaseArgs Args)
         {
             lock (this)
             {
@@ -226,6 +226,8 @@ namespace Common.GatedEvents
                     CancellingEvent = true;
                     WaitingForGate.Set();
                     CommonEvents.DebugLog(Requester, $"Event: {Describe()} cancelled");
+                    if (Args != null)                               // Will be null if this is the gui we are processing an event that was cancelled by the machine
+                        CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, CommonEvents.EventCancelled, Args));
                 }
                 else
                     CommonEvents.DebugLog(Requester, $"Can't cancel event {Describe()} if not processing");

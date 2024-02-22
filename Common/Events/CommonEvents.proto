@@ -7,7 +7,8 @@ import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
 import "google/protobuf/timestamp.proto";
 
-enum AxisID {
+enum AxisID 
+{
 	X = 0;
 	Y = 1;
 	Z = 2;
@@ -19,8 +20,10 @@ enum AxisID {
 	Z3 = 8;
 }
 
-message EventsMsg {
+message EventsMsg 
+{
 	int32 EventID = 1;
+	uint32 SequenceNo = 15;
 	oneof EventArgs{
 		DoubleArgs doubleArgs = 2;
 		IntArgs intArgs = 3;
@@ -34,6 +37,7 @@ message EventsMsg {
 		PrinterStateArgs printerStateArgs = 11;
 		SafetyStatusArgs safetyStatusArgs = 12;
 		StringArgs stringArgs = 13;
+		NullArgs nullArgs = 14;
 	}
 }
 

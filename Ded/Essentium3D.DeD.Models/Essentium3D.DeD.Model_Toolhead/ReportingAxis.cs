@@ -117,7 +117,7 @@ namespace Essentium3D.DeD.Model_Toolhead
             {
                 if (IsInMotion)
                 {
-                    ThisEvent.CancelEvent(this);
+                    ThisEvent.CancelEvent(this, Args);
                     var msg = $"Please wait for axis {ModelName.ToString()} to finish motion before homing";
                     CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.AxisInMotionWhenHomeRequested, ModelName, msg)));
                     return;

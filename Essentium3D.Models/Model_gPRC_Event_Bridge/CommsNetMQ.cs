@@ -134,6 +134,7 @@ namespace Device_Comms_NetMQ
                         }
                         else
                         {
+                            //Logger.WriteDebug($"NetMQ, Raw data received, len:{data.Length}, Msg: {HexByteString(data)}");
                             EventsMsg Msg = EventsMsg.Parser.ParseFrom(data);
                             if (Msg == null)
                                 Logger.WriteError("NetMQ, Unrecognized Rcv message: " + HexByteString(data));
@@ -177,6 +178,8 @@ namespace Device_Comms_NetMQ
                             byte[] test = ((IMessage)Message).ToByteArray();
                             if (LogCommsNetMQTraffic)
                                 Logger.WriteDebug("NetMQ, xmit msg: " + Message.ToString());
+                            var rawdata = ((IMessage)Message).ToByteArray();
+                            //Logger.WriteDebug($"NetMQ, Raw data transmitted, len:{rawdata.Length}, Msg: {HexByteString(rawdata)}");
                             Transmitter.SendFrame(((IMessage)Message).ToByteArray());
                         }
                         catch (Exception e)

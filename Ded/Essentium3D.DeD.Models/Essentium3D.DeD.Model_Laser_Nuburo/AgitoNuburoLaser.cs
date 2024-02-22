@@ -126,7 +126,7 @@ namespace DeD.Model_Laser_Nuburo
         {
             if (!Args.Completed && Args.State == eDigitalState.True && !IsEnabled)
             {
-                AppEvents.LaserPulse.CancelEvent(this);
+                AppEvents.LaserPulse.CancelEvent(this, Args);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)ErrorCodes.LaserMustBeEnabledForPulse, 
                                                  ModelNames.LaserNuburo, "Laser must be enabled before it can be pulsed"));
             }

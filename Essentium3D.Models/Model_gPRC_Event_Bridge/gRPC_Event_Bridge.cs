@@ -7,6 +7,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Threading;
 
 namespace Model_gRPC_Event_Bridge
 {
@@ -26,7 +27,7 @@ namespace Model_gRPC_Event_Bridge
 
         private EventBridgeSettings Settings;
 
-        public gRPCEventBridge(String Name, String ConfigFile) : base (Name) 
+        public gRPCEventBridge(String Name, String ConfigFile) : base(Name)
         {
             if (ConfigFile == "")                                   // For compatibility with gRPC solution in 240.  Ideally, it would also have a config file that should specify this.
                 Settings = new EventBridgeSettings() { UseCommsNetMQ = false };
@@ -35,6 +36,7 @@ namespace Model_gRPC_Event_Bridge
 
             GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
             GatedEventBase.Subscribe(CommonEvents.BridgeInfo, BridgeInfoHandler);
+            GatedEventBase.Subscribe(CommonEvents.EventCancelled, EventCancelledHandler);
             GatedEventBase.Subscribe(CommonEvents.TerminateComplete, TerminateCompleteHandler);
         }
 
@@ -50,14 +52,14 @@ namespace Model_gRPC_Event_Bridge
         {
             Logger.WriteDebug("BridgeInfo");
             if (Args.Name == Name)                                  // Event may be used for multiple bridges in the future
-            { 
+            {
                 if (EventsList.Length > 0)
                 {
                     throw new NotImplementedException($"{ThisEvent.Name} is only implemented for one use per Event Bridge instance");
                 }
                 CreateAndSubscribeEvents(Args.EventsContainers, Args.EventsEnum);
-                                                                    // Subscribe to events specified by EventIDsType.  Events not specified here will not be sent across the bridge
-                                                                    // Actual events are in EventContainers
+                // Subscribe to events specified by EventIDsType.  Events not specified here will not be sent across the bridge
+                // Actual events are in EventContainers
             }
         }
 
@@ -81,61 +83,96 @@ namespace Model_gRPC_Event_Bridge
 
         #region Handle Incoming Messages
 
+        private uint CancellingEvent = 0;
         public void Process(EventsMsg msg)
         {
-            TaskEventBase Task;
-            switch (msg.EventArgsCase)
+            if (msg.EventID < 0)                                    // Internal event, only one defined right now
             {
-                case EventsMsg.EventArgsOneofCase.None:
-                    Task = new TaskEvent<BaseArgs>(this, (GatedEvent)EventsList[msg.EventID]);
-                    break;
-                case EventsMsg.EventArgsOneofCase.DoubleArgs:
-                    Task = new TaskEvent<DoubleArgs>(this, (GatedEventWithArgs<DoubleArgs>)EventsList[msg.EventID], msg.DoubleArgs);
-                    break;
-                case EventsMsg.EventArgsOneofCase.IntArgs:
-                    Task = new TaskEvent<IntArgs>(this, (GatedEventWithArgs<IntArgs>)EventsList[msg.EventID], msg.IntArgs);
-                    break;
-                case EventsMsg.EventArgsOneofCase.BoolArgs:
-                    Task = new TaskEvent<BoolArgs>(this, (GatedEventWithArgs<BoolArgs>)EventsList[msg.EventID], msg.BoolArgs);
-                    break;
-                case EventsMsg.EventArgsOneofCase.IntBoolArgs:
-                    Task = new TaskEvent<IntBoolArgs>(this, (GatedEventWithArgs<IntBoolArgs>)EventsList[msg.EventID], msg.IntBoolArgs);
-                    break;
-                case EventsMsg.EventArgsOneofCase.IntDoubleArgs:
-                    Task = new TaskEvent<IntDoubleArgs>(this, (GatedEventWithArgs<IntDoubleArgs>)EventsList[msg.EventID], msg.IntDoubleArgs);
-                    break;
-                case EventsMsg.EventArgsOneofCase.IntIntArgs:
-                    Task = new TaskEvent<IntIntArgs>(this, (GatedEventWithArgs<IntIntArgs>)EventsList[msg.EventID], msg.IntIntArgs);
-                    break;
-                case EventsMsg.EventArgsOneofCase.Int2String2Args:
-                    Task = new TaskEvent<Int2String2Args>(this, (GatedEventWithArgs<Int2String2Args>)EventsList[msg.EventID], msg.Int2String2Args);
-                    break;
-                case EventsMsg.EventArgsOneofCase.DigitalStateArgs:
-                    Task = new TaskEvent<DigitalStateArgs>(this, (GatedEventWithArgs<DigitalStateArgs>)EventsList[msg.EventID], msg.DigitalStateArgs);
-                    break;
-                case EventsMsg.EventArgsOneofCase.HseEventArgs:
-                    Task = new TaskEvent<HseEventArgs>(this, (GatedEventWithArgs<HseEventArgs>)EventsList[msg.EventID], msg.HseEventArgs);
-                    break;
-                case EventsMsg.EventArgsOneofCase.SafetyStatusArgs:
-                    Task = new TaskEvent<SafetyStatusArgs>(this, (GatedEventWithArgs<SafetyStatusArgs>) EventsList[msg.EventID], msg.SafetyStatusArgs);
-                    break;
-                case EventsMsg.EventArgsOneofCase.PrinterStateArgs:
-                    PrinterStateArgs PArgs = msg.PrinterStateArgs;
-                    PArgs.PrinterState = (Essentium3D.Internal.Domain.Enums.MainState) PArgs.I;
-                    Task = new TaskEvent<PrinterStateArgs>(this, (GatedEventWithArgs<PrinterStateArgs>) EventsList[msg.EventID], PArgs);
-                    break;
-                case EventsMsg.EventArgsOneofCase.StringArgs:
-                    Task = new TaskEvent<StringArgs>(this, (GatedEventWithArgs<StringArgs>)EventsList[msg.EventID], msg.StringArgs);
-                    break;
-                default:
-                    Task = HseEventArgs.Task(this, ErrorSeverity.Critical, (uint) ErrorCodes.UnrecognizedEvent, ModelNames.EventBridge, 
-                                             $"Unrecognized event type {msg.EventArgsCase}"); 
-                    break;
+                lock (this)
+                {
+                    if (WaitingEvents.TryGetValue(msg.SequenceNo, out AutoResetEvent EventDone))
+                    {
+                        if (msg.BoolArgs != null && msg.BoolArgs.B) // If cancelling event, indicate its sequence number here
+                            CancellingEvent = msg.SequenceNo;
+                        EventDone.Set();
+                        while (CancellingEvent != 0)                // Wait for event to be cancelled
+                            Thread.Sleep(10);
+                    }
+                }
             }
+            else
+            {
+                TaskEventBase Task;
+                switch (msg.EventArgsCase)
+                {
+                    case EventsMsg.EventArgsOneofCase.None:
+                        Task = new TaskEvent<BaseArgs>(this, (GatedEvent)EventsList[msg.EventID]);
+                        break;
+                    case EventsMsg.EventArgsOneofCase.NullArgs:
+                        msg.NullArgs.SequenceNo = msg.SequenceNo;
+                        Task = new TaskEvent<BaseArgs>(this, (GatedEvent)EventsList[msg.EventID], msg.NullArgs);
+                        break;
+                    case EventsMsg.EventArgsOneofCase.DoubleArgs:
+                        msg.DoubleArgs.SequenceNo = msg.SequenceNo;
+                        Task = new TaskEvent<DoubleArgs>(this, (GatedEventWithArgs<DoubleArgs>)EventsList[msg.EventID], msg.DoubleArgs);
+                        break;
+                    case EventsMsg.EventArgsOneofCase.IntArgs:
+                        msg.IntArgs.SequenceNo = msg.SequenceNo;
+                        Task = new TaskEvent<IntArgs>(this, (GatedEventWithArgs<IntArgs>)EventsList[msg.EventID], msg.IntArgs);
+                        break;
+                    case EventsMsg.EventArgsOneofCase.BoolArgs:
+                        msg.BoolArgs.SequenceNo = msg.SequenceNo;
+                        Task = new TaskEvent<BoolArgs>(this, (GatedEventWithArgs<BoolArgs>)EventsList[msg.EventID], msg.BoolArgs);
+                        break;
+                    case EventsMsg.EventArgsOneofCase.IntBoolArgs:
+                        msg.IntBoolArgs.SequenceNo = msg.SequenceNo;
+                        Task = new TaskEvent<IntBoolArgs>(this, (GatedEventWithArgs<IntBoolArgs>)EventsList[msg.EventID], msg.IntBoolArgs);
+                        break;
+                    case EventsMsg.EventArgsOneofCase.IntDoubleArgs:
+                        msg.IntDoubleArgs.SequenceNo = msg.SequenceNo;
+                        Task = new TaskEvent<IntDoubleArgs>(this, (GatedEventWithArgs<IntDoubleArgs>)EventsList[msg.EventID], msg.IntDoubleArgs);
+                        break;
+                    case EventsMsg.EventArgsOneofCase.IntIntArgs:
+                        msg.IntIntArgs.SequenceNo = msg.SequenceNo;
+                        Task = new TaskEvent<IntIntArgs>(this, (GatedEventWithArgs<IntIntArgs>)EventsList[msg.EventID], msg.IntIntArgs);
+                        break;
+                    case EventsMsg.EventArgsOneofCase.Int2String2Args:
+                        msg.Int2String2Args.SequenceNo = msg.SequenceNo;
+                        Task = new TaskEvent<Int2String2Args>(this, (GatedEventWithArgs<Int2String2Args>)EventsList[msg.EventID], msg.Int2String2Args);
+                        break;
+                    case EventsMsg.EventArgsOneofCase.DigitalStateArgs:
+                        msg.DigitalStateArgs.SequenceNo = msg.SequenceNo;
+                        Task = new TaskEvent<DigitalStateArgs>(this, (GatedEventWithArgs<DigitalStateArgs>)EventsList[msg.EventID], msg.DigitalStateArgs);
+                        break;
+                    case EventsMsg.EventArgsOneofCase.HseEventArgs:
+                        msg.HseEventArgs.SequenceNo = msg.SequenceNo;
+                        Task = new TaskEvent<HseEventArgs>(this, (GatedEventWithArgs<HseEventArgs>)EventsList[msg.EventID], msg.HseEventArgs);
+                        break;
+                    case EventsMsg.EventArgsOneofCase.SafetyStatusArgs:
+                        msg.SafetyStatusArgs.SequenceNo = msg.SequenceNo;
+                        Task = new TaskEvent<SafetyStatusArgs>(this, (GatedEventWithArgs<SafetyStatusArgs>)EventsList[msg.EventID], msg.SafetyStatusArgs);
+                        break;
+                    case EventsMsg.EventArgsOneofCase.PrinterStateArgs:
+                        PrinterStateArgs PArgs = msg.PrinterStateArgs;
+                        PArgs.PrinterState = (Essentium3D.Internal.Domain.Enums.MainState)PArgs.I;
+                        PArgs.SequenceNo = msg.SequenceNo;
+                        Task = new TaskEvent<PrinterStateArgs>(this, (GatedEventWithArgs<PrinterStateArgs>)EventsList[msg.EventID], PArgs);
+                        break;
+                    case EventsMsg.EventArgsOneofCase.StringArgs:
+                        msg.StringArgs.SequenceNo = msg.SequenceNo;
+                        Task = new TaskEvent<StringArgs>(this, (GatedEventWithArgs<StringArgs>)EventsList[msg.EventID], msg.StringArgs);
+                        break;
+                    default:
+                        Task = HseEventArgs.Task(this, ErrorSeverity.Critical, (uint)ErrorCodes.UnrecognizedEvent, ModelNames.EventBridge,
+                                                 $"Unrecognized event type {msg.EventArgsCase}");
+                        break;
+                }
 
-            if (gRPCEventBridge.LogBridgeTraffic)
-                Logger.WriteDebug($"Msg: Process, EventID: {msg.EventID}, {Task.Describe()}");
-            CommonEvents.Processor.AddTask(Task);
+                if (gRPCEventBridge.LogBridgeTraffic)
+                    Logger.WriteDebug($"Msg: Process, EventID: {msg.EventID}, {Task.Describe()}");
+
+                CommonEvents.Processor.AddTask(Task);
+            }
         }
 
         #endregion Handle Incoming Messages
@@ -146,6 +183,7 @@ namespace Model_gRPC_Event_Bridge
 
         public IObserver<EventsMsg> EventObserver { get; set; }
 
+        private Dictionary<uint, AutoResetEvent> WaitingEvents = new Dictionary<uint, AutoResetEvent>();
         public void QueueMessage(EventsMsg Msg)
         {
             if (Msg != null)
@@ -216,7 +254,7 @@ namespace Model_gRPC_Event_Bridge
                     int Idx = Array.IndexOf(EventNames, Field.Name.ToUpper());
                     if (Idx >= 0)
                     {
-                        Logger.WriteDebug("Bridge subscribing "+ Field.Name);
+                        Logger.WriteDebug("Bridge subscribing " + Field.Name);
                         dynamic EventBase = Field.GetValue(Field);
                         EventsList[Idx] = EventBase;
                         SubscribeToEvent(EventBase, Idx);
@@ -226,7 +264,7 @@ namespace Model_gRPC_Event_Bridge
                 }
                 else
                 {
-                    Logger.WriteDebug(Field.Name+" Not an event");
+                    Logger.WriteDebug(Field.Name + " Not an event");
                 }
             }
         }
@@ -235,15 +273,48 @@ namespace Model_gRPC_Event_Bridge
 
         #region Event Subscription Handling
 
+        private uint SequenceNo = 0;
+
         private void SubscribeToEvent(GatedEvent e, int Idx)
         {
-            GatedEventBase.Subscribe(e, 
+            GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender != this)
+                    if (Settings.IsServer)
                     {
-                        EventsMsg msg = new EventsMsg() { EventID = Idx };
+                        if (sender == this)                         // message originally from gui to machine, now being processed
+                        {
+                            QueueMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
+                        }
+                        else                                        // message from machine to gui, no need to track it
+                        {
+                            QueueMessage(new EventsMsg() { EventID = Idx });
+                        }
+                    }
+                    else
+                    {
+                        var waitEvent = new AutoResetEvent(false);
+                        uint ThisSequenceNo;
+                        lock (this)
+                        {
+                            ThisSequenceNo = ++SequenceNo;
+                            WaitingEvents.Add(ThisSequenceNo, waitEvent);
+                        }
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, SequenceNo = ThisSequenceNo, NullArgs = new NullArgs() };
                         QueueMessage(msg);
+                        Logger.WriteDebug($"NetMQ, About to Wait Sequence: {ThisSequenceNo}");
+                        while (!Terminating)                        // Wait for event to process on server before we declare it processed and go on to the next one
+                        {
+                            if (waitEvent.WaitOne(500))
+                                break;
+                        }
+                        if (CancellingEvent == ThisSequenceNo)      // This event is being cancelled
+                        {
+                            Logger.WriteDebug($"NetMQ, Cancelling event with sequence {ThisSequenceNo}");
+                            @event.CancelEvent(this, null);
+                            CancellingEvent = 0;
+                        }
+                        Logger.WriteDebug($"NetMQ, Done waiting Sequence: {ThisSequenceNo}");
                     }
                 });
         }
@@ -292,10 +363,41 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender != this)
+                    if (Settings.IsServer)
                     {
-                        EventsMsg msg = new EventsMsg() { EventID = Idx, StringArgs = args };
+                        if (sender == this)                         // message originally from gui to machine, now being processed
+                        {
+                            QueueMessage(new EventDone() { SequenceNo = args.SequenceNo });
+                        }
+                        else                                        // message from machine to gui, no need to track it
+                        {
+                            QueueMessage(new EventsMsg() { EventID = Idx, StringArgs = args  });
+                        }
+                    }
+                    else
+                    {
+                        var waitEvent = new AutoResetEvent(false);
+                        uint ThisSequenceNo;
+                        lock (this)
+                        {
+                            ThisSequenceNo = ++SequenceNo;
+                            WaitingEvents.Add(ThisSequenceNo, waitEvent);
+                        }
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, SequenceNo = ThisSequenceNo, StringArgs = args };
                         QueueMessage(msg);
+                        Logger.WriteDebug($"NetMQ, About to Wait Sequence: {ThisSequenceNo}");
+                        while (!Terminating)                        // Wait for event to process on server before we declare it processed and go on to the next one
+                        {
+                            if (waitEvent.WaitOne(500))
+                                break;
+                        }
+                        if (CancellingEvent == ThisSequenceNo)      // This event is being cancelled
+                        {
+                            Logger.WriteDebug($"NetMQ, Cancelling event with sequence {ThisSequenceNo}");
+                            @event.CancelEvent(this, null);
+                            CancellingEvent = 0;
+                        }
+                        Logger.WriteDebug($"NetMQ, Done waiting Sequence: {ThisSequenceNo}");
                     }
                 });
         }
@@ -451,8 +553,18 @@ namespace Model_gRPC_Event_Bridge
 
         #endregion Event Subscription Handling
 
+        private void EventCancelledHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            if (Args != null)
+            {
+                QueueMessage(new EventsMsg() { EventID = -1, SequenceNo = Args.SequenceNo, BoolArgs = new BoolArgs() { B = true } });
+            }
+        }
+
+        private bool Terminating = false;
         private void TerminateCompleteHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
+            Terminating = true;
             EventQueue.CompleteAdding();
         }
 
