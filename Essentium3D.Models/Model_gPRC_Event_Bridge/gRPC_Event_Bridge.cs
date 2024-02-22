@@ -92,11 +92,14 @@ namespace Model_gRPC_Event_Bridge
                 {
                     if (WaitingEvents.TryGetValue(msg.SequenceNo, out AutoResetEvent EventDone))
                     {
-                        if (msg.BoolArgs != null && msg.BoolArgs.B) // If cancelling event, indicate its sequence number here
-                            CancellingEvent = msg.SequenceNo;
+                        WaitingEvents.Remove(msg.SequenceNo);
+                        if (msg.BoolArgs != null && msg.BoolArgs.B) // Cancelling an event
+                        {
+                            while (CancellingEvent != 0)            // Wait for event previously cancelled to complete in case one cancelled very close to this one (not likely, but...)
+                                Thread.Sleep(10);
+                            CancellingEvent = msg.SequenceNo;       // Indicate event to be cancelled
+                        }
                         EventDone.Set();
-                        while (CancellingEvent != 0)                // Wait for event to be cancelled
-                            Thread.Sleep(10);
                     }
                 }
             }
@@ -184,20 +187,53 @@ namespace Model_gRPC_Event_Bridge
         public IObserver<EventsMsg> EventObserver { get; set; }
 
         private Dictionary<uint, AutoResetEvent> WaitingEvents = new Dictionary<uint, AutoResetEvent>();
-        public void QueueMessage(EventsMsg Msg)
+        private void ProcessMessage(EventsMsg msg)
+        {
+            if (Settings.IsServer)                                  // message from machine to gui, no need to track it         
+            {
+                SendMessage(msg);
+            }
+            else                                                    // message from gui to machine, wait for it to process on machine
+            {
+                var waitEvent = new AutoResetEvent(false);
+                uint ThisSequenceNo;
+                lock (this)
+                {
+                    ThisSequenceNo = ++SequenceNo;
+                    WaitingEvents.Add(ThisSequenceNo, waitEvent);
+                }
+                msg.SequenceNo = ThisSequenceNo;
+                SendMessage(msg);
+                Logger.WriteDebug($"NetMQ, About to Wait Sequence: {ThisSequenceNo}");
+                while (!Terminating)                                // Wait for event to process on server before we declare it processed and go on to the next one
+                {
+                    if (waitEvent.WaitOne(500))
+                        break;
+                }
+                if (CancellingEvent == ThisSequenceNo)              // This event is being cancelled
+                {
+                    EventsList[msg.EventID].CancelEvent(this, null);
+                    CancellingEvent = 0;                            // Indicate done cancelling event
+                    Logger.WriteDebug($"NetMQ, Cancelled event with sequence {ThisSequenceNo}");
+                }
+                Logger.WriteDebug($"NetMQ, Done waiting Sequence: {ThisSequenceNo}");
+            }
+        }
+
+        private void SendMessage(EventsMsg Msg)
         {
             if (Msg != null)
             {
                 if (EventObserver is not null)
                 {
                     if (gRPCEventBridge.LogBridgeTraffic)
-                        Logger.WriteDebug($"Msg: QueueMessage, observer: {Msg}");
+                        Logger.WriteDebug($"Msg: SendMessage, observer: {Msg}");
                     EventObserver.OnNext(Msg);
                 }
                 else
                 {
                     if (gRPCEventBridge.LogBridgeTraffic)
-                        Logger.WriteDebug($"Msg: QueueMessage, EventQueue: {Msg}");
+                        Logger.WriteDebug($"Msg: SendMessage, EventQueue: {Msg}");
                     EventQueue.Add(Msg);
                 }
             }
@@ -280,41 +316,15 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (Settings.IsServer)
+                    if (sender == this)
                     {
-                        if (sender == this)                         // message originally from gui to machine, now being processed
-                        {
-                            QueueMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
-                        }
-                        else                                        // message from machine to gui, no need to track it
-                        {
-                            QueueMessage(new EventsMsg() { EventID = Idx });
-                        }
+                        if (Settings.IsServer)
+                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
                     }
                     else
                     {
-                        var waitEvent = new AutoResetEvent(false);
-                        uint ThisSequenceNo;
-                        lock (this)
-                        {
-                            ThisSequenceNo = ++SequenceNo;
-                            WaitingEvents.Add(ThisSequenceNo, waitEvent);
-                        }
-                        EventsMsg msg = new EventsMsg() { EventID = Idx, SequenceNo = ThisSequenceNo, NullArgs = new NullArgs() };
-                        QueueMessage(msg);
-                        Logger.WriteDebug($"NetMQ, About to Wait Sequence: {ThisSequenceNo}");
-                        while (!Terminating)                        // Wait for event to process on server before we declare it processed and go on to the next one
-                        {
-                            if (waitEvent.WaitOne(500))
-                                break;
-                        }
-                        if (CancellingEvent == ThisSequenceNo)      // This event is being cancelled
-                        {
-                            Logger.WriteDebug($"NetMQ, Cancelling event with sequence {ThisSequenceNo}");
-                            @event.CancelEvent(this, null);
-                            CancellingEvent = 0;
-                        }
-                        Logger.WriteDebug($"NetMQ, Done waiting Sequence: {ThisSequenceNo}");
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, NullArgs = new NullArgs() };
+                        ProcessMessage(msg);
                     }
                 });
         }
@@ -324,10 +334,15 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender != this)
+                    if (sender == this)
+                    {
+                        if (Settings.IsServer)
+                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
+                    }
+                    else
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx, IntArgs = args };
-                        QueueMessage(msg);
+                        ProcessMessage(msg);
                     }
                 });
         }
@@ -337,10 +352,15 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender != this)
+                    if (sender == this)
+                    {
+                        if (Settings.IsServer)
+                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
+                    }
+                    else
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx, BoolArgs = args };
-                        QueueMessage(msg);
+                        ProcessMessage(msg);
                     }
                 });
         }
@@ -350,10 +370,15 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender != this)
+                    if (sender == this)
+                    {
+                        if (Settings.IsServer)
+                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
+                    }
+                    else
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx, DoubleArgs = args };
-                        QueueMessage(msg);
+                        ProcessMessage(msg);
                     }
                 });
         }
@@ -363,41 +388,15 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (Settings.IsServer)
+                    if (sender == this)
                     {
-                        if (sender == this)                         // message originally from gui to machine, now being processed
-                        {
-                            QueueMessage(new EventDone() { SequenceNo = args.SequenceNo });
-                        }
-                        else                                        // message from machine to gui, no need to track it
-                        {
-                            QueueMessage(new EventsMsg() { EventID = Idx, StringArgs = args  });
-                        }
+                        if (Settings.IsServer)
+                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
                     }
                     else
                     {
-                        var waitEvent = new AutoResetEvent(false);
-                        uint ThisSequenceNo;
-                        lock (this)
-                        {
-                            ThisSequenceNo = ++SequenceNo;
-                            WaitingEvents.Add(ThisSequenceNo, waitEvent);
-                        }
-                        EventsMsg msg = new EventsMsg() { EventID = Idx, SequenceNo = ThisSequenceNo, StringArgs = args };
-                        QueueMessage(msg);
-                        Logger.WriteDebug($"NetMQ, About to Wait Sequence: {ThisSequenceNo}");
-                        while (!Terminating)                        // Wait for event to process on server before we declare it processed and go on to the next one
-                        {
-                            if (waitEvent.WaitOne(500))
-                                break;
-                        }
-                        if (CancellingEvent == ThisSequenceNo)      // This event is being cancelled
-                        {
-                            Logger.WriteDebug($"NetMQ, Cancelling event with sequence {ThisSequenceNo}");
-                            @event.CancelEvent(this, null);
-                            CancellingEvent = 0;
-                        }
-                        Logger.WriteDebug($"NetMQ, Done waiting Sequence: {ThisSequenceNo}");
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, StringArgs = args };
+                        ProcessMessage(msg);
                     }
                 });
         }
@@ -407,10 +406,15 @@ namespace Model_gRPC_Event_Bridge
         //    GatedEventBase.Subscribe(e, 
         //        (sender, @event, args) =>
         //        {
-        //            if (sender != this)
+        //            if (sender == this)
+        //            {
+        //                if (Settings.IsServer)
+        //                    SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
+        //            }
+        //            else
         //            {
         //                EventsMsg msg = new EventsMsg() { EventID = Idx, DigitalOutArgs = args };
-        //                QueueMessage(msg);
+        //                ProcessMessage(msg);
         //            }
         //        });
         //}
@@ -420,10 +424,15 @@ namespace Model_gRPC_Event_Bridge
         //    GatedEventBase.Subscribe(e, 
         //        (sender, @event, args) =>
         //        {
-        //            if (sender != this)
+        //            if (sender == this)
+        //            {
+        //                if (Settings.IsServer)
+        //                    SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
+        //            }
+        //            else
         //            {
         //                EventsMsg msg = new EventsMsg() { EventID = Idx, AnalogOutArgs = args };
-        //                QueueMessage(msg);
+        //                ProcessMessage(msg);
         //            }
         //        });
         //}
@@ -433,10 +442,15 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender != this)
+                    if (sender == this)
+                    {
+                        if (Settings.IsServer)
+                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
+                    }
+                    else
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx, IntBoolArgs = args };
-                        QueueMessage(msg);
+                        ProcessMessage(msg);
                     }
                 });
         }
@@ -446,10 +460,15 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender != this)
+                    if (sender == this)
+                    {
+                        if (Settings.IsServer)
+                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
+                    }
+                    else
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx, IntDoubleArgs = args };
-                        QueueMessage(msg);
+                        ProcessMessage(msg);
                     }
                 });
         }
@@ -459,10 +478,15 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender != this)
+                    if (sender == this)
+                    {
+                        if (Settings.IsServer)
+                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
+                    }
+                    else
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx, Int2String2Args = args };
-                        QueueMessage(msg);
+                        ProcessMessage(msg);
                     }
                 });
         }
@@ -472,10 +496,15 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender != this)
+                    if (sender == this)
+                    {
+                        if (Settings.IsServer)
+                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
+                    }
+                    else
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx, HseEventArgs = args };
-                        QueueMessage(msg);
+                        ProcessMessage(msg);
                     }
                 });
         }
@@ -485,10 +514,15 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender != this)
+                    if (sender == this)
+                    {
+                        if (Settings.IsServer)
+                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
+                    }
+                    else
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx,  IntIntArgs = args };
-                        QueueMessage(msg);
+                        ProcessMessage(msg);
                     }
                 });
         }
@@ -498,10 +532,15 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender != this)
+                    if (sender == this)
+                    {
+                        if (Settings.IsServer)
+                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
+                    }
+                    else
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx, DigitalStateArgs = args };
-                        QueueMessage(msg);
+                        ProcessMessage(msg);
                     }
                 });
         }
@@ -511,10 +550,15 @@ namespace Model_gRPC_Event_Bridge
         //    GatedEventBase.Subscribe(e, 
         //        (sender, @event, args) =>
         //        {
-        //            if (sender != this)
+        //            if (sender == this)
+        //            {
+        //                if (Settings.IsServer)
+        //                    SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
+        //            }
+        //            else
         //            {
         //                EventsMsg msg = new EventsMsg() { EventID = Idx, String2Args = args };
-        //                QueueMessage(msg);
+        //                ProcessMessage(msg);
         //            }
         //        });
         //}
@@ -524,10 +568,15 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender != this)
+                    if (sender == this)
+                    {
+                        if (Settings.IsServer)
+                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
+                    }
+                    else
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx, SafetyStatusArgs = args };
-                        QueueMessage(msg);
+                        ProcessMessage(msg);
                     }
                 });
         }
@@ -537,11 +586,16 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender != this)
+                    if (sender == this)
+                    {
+                        if (Settings.IsServer)
+                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
+                    }
+                    else
                     {
                         args.I = (int)args.PrinterState;
                         EventsMsg msg = new EventsMsg() { EventID = Idx, PrinterStateArgs = args };
-                        QueueMessage(msg);
+                        ProcessMessage(msg);
                     }
                 });
         }
@@ -557,7 +611,7 @@ namespace Model_gRPC_Event_Bridge
         {
             if (Args != null)
             {
-                QueueMessage(new EventsMsg() { EventID = -1, SequenceNo = Args.SequenceNo, BoolArgs = new BoolArgs() { B = true } });
+                SendMessage(new EventsMsg() { EventID = -1, SequenceNo = Args.SequenceNo, BoolArgs = new BoolArgs() { B = true } });
             }
         }
 
@@ -566,6 +620,8 @@ namespace Model_gRPC_Event_Bridge
         {
             Terminating = true;
             EventQueue.CompleteAdding();
+            if (Settings.UseCommsNetMQ)
+                Comms.Dispose();
         }
 
         protected override void Dispose(bool Disposing)

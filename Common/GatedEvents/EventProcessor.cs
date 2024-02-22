@@ -271,8 +271,15 @@ namespace Common.GatedEvents
 
         private const int WaitingTime = 10000;
         /// <summary>
-        /// If this routine is called by HardInit() it may be necessary to terminate threads otherwise, the Event queue should be empty courtesy of WaitUntilDone() and 
-        ///         we just have to wait for each thread to complete and then close it down until all threads are gone
+        /// At the time this routine is called, all models have received the Terminate command and have gated the TerminateComplete command until they are done.
+        /// However, there may be some events in the queue that need to be processsed before they are really done.
+        /// This routine:
+        ///     1) Waits for the events in the event queue to finish
+        ///     2) Signals the event processing threads to finish and waits for them to exit
+        ///     3) If the total time exceeds WaitSeconds, this routine will forcibly terminate the threads
+        ///     
+        /// Note that this should be not called on an event processor thread or it will wait until the maximum time for itself to finish
+        ///     
         /// </summary>
         public void WaitUntilDone()
         {
@@ -285,40 +292,19 @@ namespace Common.GatedEvents
                 WaitingForDone.WaitOne(1000);                       // Wait for waiting events to process, each thread will open the WaitingForDone gate when exiting, so check if done then
             }
 
-            Time.Stop();
-
-            bool StillAlive = false;
-            for (int i = 0; i < ThreadList.Count; i++)
-            {
-                if (ThreadList[i].IsAlive)
-                    StillAlive = true;
-            } 
-
-            if (StillAlive)
+            if (TaskList.Count > 0)
                 Logger.WriteDebug($"EventProcessor still has work to do after waiting time of {WaitingTime} seconds");
             else
                 Logger.WriteDebug("Event queue empty");
 
             // Now that the event queue is empty, let's wait for each processing thread to conclude
 
-            TerminateThreads();
-        }
+            AllowToProcess = false;                             // Don't allow any more events to post
 
-        /// <summary>
-        /// Terminate processing.  Done for queue that should be stopped immediately without waiting for events to complete as WaitUntilDone does
-        /// </summary>
-        public void TerminateThreads()
-        {
-            Stopwatch Time = new Stopwatch();
+            TaskList.TerminateProcessing();                     // Signal all threads blocked waiting for input and all processing tasks to conclude their business and exit
 
-            AllowToProcess = false;                             // Not allowing any more processing
-
-            TaskList.TerminateProcessing();                     // Signal all threads blocked waiting for input to conclude their business
-
-            Time.Start();
-
-            while ((ThreadList.Count > 1) && (Time.ElapsedMilliseconds < WaitingTime))
-            {                                                   // Terminate all threads except the one running this (the terminate event thread)
+            while ((ThreadList.Count > 0) && (Time.ElapsedMilliseconds < WaitingTime))
+            {                                                   // Wait for all threads to complete
                 try
                 {
                     for (int i = 0; i < ThreadList.Count; i++)
@@ -338,6 +324,7 @@ namespace Common.GatedEvents
             }
 
             Time.Stop();
+            Logger.WriteDebug("Shutdown Done");
         }
 
         public String Describe(string Preface = "") { return "Processor"; }

@@ -57,15 +57,15 @@ namespace Essentium3D.DeD.Models
         }
         protected void TerminateHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            System.Diagnostics.Debug.WriteLine($"HseBase TerminateHandler, Sender: {Sender.Describe()}");
+            System.Diagnostics.Debug.WriteLine($"TerminateHandler, Sender: {Sender.Describe()}");
             Disconnect();
-            System.Diagnostics.Debug.WriteLine($"HseBase TerminateHandler Finished Disconnect");
+            System.Diagnostics.Debug.WriteLine($"TerminateHandler Finished Disconnect");
         }
         protected void TerminateMachineHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            System.Diagnostics.Debug.WriteLine($"HseBase TerminateMachineHandler, Sender: {Sender.Describe()}");
+            System.Diagnostics.Debug.WriteLine($"DeDBase TerminateMachineHandler, Sender: {Sender.Describe()}");
             MachineMaker.Shutdown(false);
-            System.Diagnostics.Debug.WriteLine($"HseBase TerminateMachineHandler Finished");
+            System.Diagnostics.Debug.WriteLine($"DeDBase TerminateMachineHandler Finished");
         }
 
 

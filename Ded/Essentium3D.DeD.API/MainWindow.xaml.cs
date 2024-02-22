@@ -73,6 +73,8 @@ namespace Essentium3D.DeD.API
                 BuildControl = new BuildControl("BuildControl", $"{_configFilePath}BuildControl.json");
                 Laser = new AgitoNuburoLaser("Laser", $"{_configFilePath}AgitoNuburoLaser.json");
 
+                GatedEventBase.Subscribe(CommonEvents.TerminateMachine, TerminateMachineHandler);
+
                 MachineMaker.DoSoftInit();
 
                 Application.Current.Exit += OnApplicationExit;
@@ -86,13 +88,19 @@ namespace Essentium3D.DeD.API
 
         private void OnApplicationExit(object sender, EventArgs e)
         {
-            MachineMaker.Shutdown(true);
+            MachineMaker.Shutdown(false);
             Application.Current.Exit -= OnApplicationExit;          // Handling is static, must remove handler or it will continue to consume memory
+        }
+
+        protected void TerminateMachineHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            System.Diagnostics.Debug.WriteLine($"TerminateMachineHandler, Sender: {Sender.Describe()}");
+            Dispatcher.Invoke(()=> Application.Current.Shutdown()); // Will call OnApplicationExit above to shut down machine
         }
 
         public string Describe(string Preface = "")					// Describes this model for use in a log file
         {
-            return "DeDHMI";
+            return "DeDAPI";
         }
     }
 }

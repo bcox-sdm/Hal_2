@@ -1,4 +1,5 @@
 ﻿using Common;
+using Common.Events;
 using Essentium3D.Agito.Core;
 using System.Text;
 using Common.GatedEvents;
@@ -19,6 +20,8 @@ namespace Model_Controller_Agito
         {
             this.Messenger = messenger;
             this.Settings = Settings;
+
+            GatedEventBase.Subscribe(CommonEvents.Terminate, TerminateHandler);
         }
 
         public void Add(MonitorItemBase item)
@@ -47,7 +50,8 @@ namespace Model_Controller_Agito
         public void Stop()
         {
             _Stopped = true;
-            SampleTimer.Dispose();
+            if (SampleTimer != null)
+                SampleTimer.Dispose();
         }
 
         private void Timer_Elapsed(object sender)
@@ -121,6 +125,14 @@ namespace Model_Controller_Agito
             catch (Exception ex)
             {
                 Logger.WriteError("Error on Update Status: " + ex.Message);
+            }
+        }
+
+        private void TerminateHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs Args)
+        {
+            if (!_Stopped)
+            {
+                Stop();
             }
         }
 

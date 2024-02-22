@@ -35,6 +35,7 @@ namespace Model_Controller_Agito
             GatedEventBase.Subscribe(CommonEvents.DataLoggingHeaderText, DataLoggingHeaderTextHandler);
             GatedEventBase.Subscribe(CommonEvents.EnableDataLogging, EnableDataLoggingHandler);
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
+            GatedEventBase.Subscribe(CommonEvents.Terminate, DisconnectHandler);
             GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
         }
 
@@ -177,7 +178,8 @@ namespace Model_Controller_Agito
         public virtual void StopDataLogging()
         {
             foreach(var controller in Controllers)
-                controller.DataLogger.StopUploadTimer();
+                if (controller.IsConnected)
+                    controller.DataLogger.StopUploadTimer();
         }
 
         private bool IsPaused = false;

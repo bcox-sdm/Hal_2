@@ -1,6 +1,7 @@
 ﻿using Common.Events;
 using System;
 using System.Collections.Generic;
+using System.Threading;
 
 namespace Common.GatedEvents
 {
@@ -69,9 +70,11 @@ namespace Common.GatedEvents
                                                                     // TerminateMachine event will tell machine to start shutting down
                                                                     // TerminateComplete event will fire after all other modules are finished with the Terminate event
                                                                     //    then DoTask will return
-                CommonEvents.Processor.WaitUntilDone();             // Wait for event queue to empty
+                Thread thread = new Thread(() => CommonEvents.Processor.WaitUntilDone());
+                thread.Name = "Terminating";
+                thread.Start();                                     // Wait for event queue to empty and processor threads to complete
+                                                                    // Since this may be called from an event, use an new thread so all event processor threads can terminate
             }
-            Logger.WriteDebug("Shutdown Done");
         }
     }
 }
