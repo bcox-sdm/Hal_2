@@ -282,7 +282,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                         });
                     }
                     HseEventCritical = args.Message;
-                    SelectedIndex = (int)Tabs.Recovery;
+                    //SelectedIndex = (int)Tabs.Recovery;
                     break;
                 case ErrorSeverity.NonCritical:
                     foreach (Notification thisNotification in foundNotifications)
@@ -360,6 +360,13 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         #endregion Recovery Tab
 
         #region Setup Tab
+
+        private int _SelectedCoupon = 0;
+        public int SelectedCoupon
+        {
+            get => _SelectedCoupon;
+            set => SetProperty(ref _SelectedCoupon, value);
+        }
 
         #endregion Setup Tab
 

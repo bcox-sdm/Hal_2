@@ -5,10 +5,9 @@ namespace Common.Events
     {
         InitializingPage = 0,
         MachineSetup,
-        Maintenance,
         Printing,
         Recovery,
-        Settings,
+        Maintenance,
         About,
     }
 
