@@ -13,7 +13,7 @@
         TextOptions.TextRenderingMode="Auto"
         Background="{DynamicResource MaterialDesignPaper}"
         FontFamily="{DynamicResource MaterialDesignFont}"
-        Title="Test HMI DeD" Width="1288" Height="970" >
+        Title="Test HMI DeD" Width="1288" Height="950" >
     <i:Interaction.Triggers>
         <i:EventTrigger EventName="Loaded">
             <i:InvokeCommandAction Command="{Binding InitializeViewModelCommand}"/>
@@ -233,7 +233,7 @@
                         </TabItem>
                     </TabControl>
                     <Frame Width="880" x:Uid="frm_MainViewNavigator" Name="frm_MainViewNavigator"  Navigating="frm_MainViewNavigator_Navigating" NavigationUIVisibility="Hidden" VerticalAlignment="Top"></Frame>
-                    <Grid Height="950">
+                    <Grid Height="970">
                         <StackPanel>
                             <Button Content="ABORT" VerticalAlignment="Top" Margin="15, 10, 0, 0" Width="200" FontSize="20" Height="80" Background="Red" Click="Abort_Click" ></Button>
                             <StackPanel Orientation="Horizontal" Margin="0,20,0,0" >
