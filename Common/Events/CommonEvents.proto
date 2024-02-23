@@ -23,21 +23,22 @@ enum AxisID
 message EventsMsg 
 {
 	int32 EventID = 1;
-	uint32 SequenceNo = 15;
+	uint32 SequenceNo = 2;
 	oneof EventArgs{
-		DoubleArgs doubleArgs = 2;
-		IntArgs intArgs = 3;
-		BoolArgs boolArgs = 4;
-		IntDoubleArgs intDoubleArgs = 5;
-		IntBoolArgs intBoolArgs = 6;
-		Int2String2Args int2String2Args = 7;
-		IntIntArgs	intIntArgs = 8;
-		DigitalStateArgs DigitalStateArgs = 9;
-		HseEventArgs HseEventArgs = 10;
-		PrinterStateArgs printerStateArgs = 11;
-		SafetyStatusArgs safetyStatusArgs = 12;
-		StringArgs stringArgs = 13;
-		NullArgs nullArgs = 14;
+		DoubleArgs doubleArgs = 3;
+		IntArgs intArgs = 4;
+		BoolArgs boolArgs = 5;
+		IntDoubleArgs intDoubleArgs = 6;
+		IntBoolArgs intBoolArgs = 7;
+		Int2String2Args int2String2Args = 8;
+		IntIntArgs	intIntArgs = 9;
+		DigitalStateArgs DigitalStateArgs = 10;
+		HseEventArgs HseEventArgs = 11;
+		PrinterStateArgs printerStateArgs = 12;
+		SafetyStatusArgs safetyStatusArgs = 13;
+		StringArgs stringArgs = 14;
+		NullArgs nullArgs = 15;
+		MovementArgs movementArgs = 16;
 	}
 }
 
@@ -204,5 +205,14 @@ message SafetyStatusArgs
 message PrinterStateArgs
 {
 	int32 I = 1;
+}
+
+message MovementArgs
+{
+	AxisID AxisID = 1;					// Axis to move
+	double Position = 2;				// Displacement of move or absolute position to move to (mm)
+	bool IsPartCoordinates = 3;			// If used with StartMove event: True if position in part coordinates (use Toolhead.Offset[AxisID] to correct to absolute machine coordinates)
+                                        // If used with StartMoveRelative, not used.
+	double Speed = 4;					// Velocity of move, mm/sec.  0 will move at default velocity
 }
 

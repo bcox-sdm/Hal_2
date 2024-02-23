@@ -165,6 +165,10 @@ namespace Model_gRPC_Event_Bridge
                         msg.StringArgs.SequenceNo = msg.SequenceNo;
                         Task = new TaskEvent<StringArgs>(this, (GatedEventWithArgs<StringArgs>)EventsList[msg.EventID], msg.StringArgs);
                         break;
+                    case EventsMsg.EventArgsOneofCase.MovementArgs:
+                        msg.MovementArgs.SequenceNo = msg.SequenceNo;
+                        Task = new TaskEvent<MovementArgs>(this, (GatedEventWithArgs<MovementArgs>)EventsList[msg.EventID], msg.MovementArgs);
+                        break;
                     default:
                         Task = HseEventArgs.Task(this, ErrorSeverity.Critical, (uint)ErrorCodes.UnrecognizedEvent, ModelNames.EventBridge,
                                                  $"Unrecognized event type {msg.EventArgsCase}");
@@ -595,6 +599,24 @@ namespace Model_gRPC_Event_Bridge
                     {
                         args.I = (int)args.PrinterState;
                         EventsMsg msg = new EventsMsg() { EventID = Idx, PrinterStateArgs = args };
+                        ProcessMessage(msg);
+                    }
+                });
+        }
+
+        private void SubscribeToEvent(GatedEventWithArgs<MovementArgs> e, int Idx)
+        {
+            GatedEventBase.Subscribe(e,
+                (sender, @event, args) =>
+                {
+                    if (sender == this)
+                    {
+                        if (Settings.IsServer)
+                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
+                    }
+                    else
+                    {
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, MovementArgs = args };
                         ProcessMessage(msg);
                     }
                 });

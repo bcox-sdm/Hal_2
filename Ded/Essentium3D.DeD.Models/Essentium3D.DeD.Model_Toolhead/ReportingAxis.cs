@@ -130,9 +130,9 @@ namespace Essentium3D.DeD.Model_Toolhead
         {
             switch(id)
             {
-                case AxisId.X1:
+                case AxisId.X0:
                     return AxisID.X;
-                case AxisId.Y1:
+                case AxisId.Y0:
                     return AxisID.Y;
                 case AxisId.Z1:
                     return AxisID.Z;

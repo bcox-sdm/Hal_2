@@ -401,6 +401,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         public ICommand HomeZ1 { get; set; }
         public ICommand HomeZ2 { get; set; }
         public ICommand HomeZ3 { get; set; }
+        public ICommand MoveToPoint { get; set; }
 
         private void InitMovementControl()
         {
@@ -425,6 +426,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             HomeZ1 = new DelegateCommand(HomeZ1Handler, (object o) => EnableMovement);
             HomeZ2 = new DelegateCommand(HomeZ2Handler, (object o) => EnableMovement);
             HomeZ3 = new DelegateCommand(HomeZ3Handler, (object o) => EnableMovement);
+            MoveToPoint = new DelegateCommand(MoveToPointHandler, (object o) => EnableMovement);
         }
 
         #region Jogging XY
@@ -750,6 +752,47 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         #endregion Extruder Jogging
 
+        #region Move Absolute
+
+        private double _MovePositionX;
+        public double MovePositionX
+        {
+            get => _MovePositionX;
+            set => SetProperty(ref _MovePositionX, value);
+        }
+
+        private double _MovePositionY;
+        public double MovePositionY
+        {
+            get => _MovePositionY;
+            set => SetProperty(ref _MovePositionY, value);
+        }
+
+        private double _MovePositionZ;
+        public double MovePositionZ
+        {
+            get => _MovePositionZ;
+            set => SetProperty(ref _MovePositionZ, value);
+        }
+
+        private void MoveToPointHandler(object obj)
+        {
+            EnableMovement = false;
+            var ArgsX = new MovementArgs() {  AxisID = AxisID.X, IsPartCoordinates = false, Position = MovePositionX, Speed = UseNormalSpeed ? NormalXYSpeed : SlowXYSpeed};
+            var ArgsY = new MovementArgs() {  AxisID = AxisID.Y, IsPartCoordinates = false, Position = MovePositionY, Speed = UseNormalSpeed ? NormalXYSpeed : SlowXYSpeed};
+            var ArgsZ = new MovementArgs() {  AxisID = AxisID.Z, IsPartCoordinates = false, Position = MovePositionZ, Speed = UseNormalSpeed ? NormalZSpeed : SlowZSpeed};
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, ArgsX,
+                                          new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, ArgsY,
+                                          new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, ArgsZ,
+                                          new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, ArgsX,
+                                          new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, ArgsY,
+                                          new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, ArgsZ)))))));
+            EnableMovement = true;
+        }
+
+        #endregion Move Absolute
+
+
         #endregion Movement Control
 
         #region Maintenance Tab
@@ -898,24 +941,5 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
 
         }
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-        protected virtual void NotifyPropertyChanged([CallerMemberName] string propertyName = null)
-        {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-        }
-
-        protected bool SetProperty<T>(ref T field, T newValue, [CallerMemberName] string propertyName = null)
-        {
-            if (!EqualityComparer<T>.Default.Equals(field, newValue))
-            {
-                field = newValue;
-                this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-                return true;
-            }
-            return false;
-        }
-
     }
 }

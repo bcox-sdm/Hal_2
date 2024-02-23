@@ -96,7 +96,7 @@
                     <TextBox materialDesign:HintAssist.Hint="Y" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="75" Height="50" Margin="10" Text="{Binding MovePositionY}"/>
                     <TextBox materialDesign:HintAssist.Hint="Z" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="75" Height="50" Margin="10" Text="{Binding MovePositionZ}"/>
                 </StackPanel>
-                <Button Grid.Column="1" Margin="40,0,0,0" Style="{StaticResource MaterialDesignFlatDarkBgButton}"  Command="{Binding MovetoPoint}" >
+                <Button Grid.Column="1" Margin="40,0,0,0" Style="{StaticResource MaterialDesignFlatDarkBgButton}"  Command="{Binding MoveToPoint}" >
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Axis" />
                     </StackPanel>
