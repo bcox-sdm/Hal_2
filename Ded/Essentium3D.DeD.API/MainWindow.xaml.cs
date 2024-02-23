@@ -95,7 +95,12 @@ namespace Essentium3D.DeD.API
         protected void TerminateMachineHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
             System.Diagnostics.Debug.WriteLine($"TerminateMachineHandler, Sender: {Sender.Describe()}");
-            Dispatcher.Invoke(()=> Application.Current.Shutdown()); // Will call OnApplicationExit above to shut down machine
+            MachineMaker.Shutdown(false);
+            Dispatcher.Invoke(() =>
+            {
+                Application.Current.Exit -= OnApplicationExit;      // Remove handler to exit when asked to.  We are already shut down
+                Application.Current.Shutdown();
+            });
         }
 
         public string Describe(string Preface = "")					// Describes this model for use in a log file
