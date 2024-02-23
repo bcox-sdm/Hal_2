@@ -28,6 +28,7 @@ namespace DeD.Model_Toolhead
         AxisError = 1005,
         CurrentHoming = 1006,
         AxisInMotionWhenHomeRequested = 1007,
+        ControllerNotInitialized = 1008,
     }
 
     public class Toolhead : ModelBase
@@ -579,10 +580,16 @@ namespace DeD.Model_Toolhead
         private void StartMoveGateHandler(IDescribe Sender, GatedEventBase ThisEvent, MovementArgs Args)
         {
             var AxesIdx = (int)Args.AxisID;
-            if (AxesIdx < 0 || AxesIdx >= Axes.Length)
+            if (!HardwareInitializationComplete)
+            {
+                var message = $"Controller must be initialized prior to moving any axis";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ControllerNotInitialized, ModelNames.ToolHead0, message));
+                ThisEvent.CancelEvent(this, Args);
+            }
+            else if (AxesIdx < 0 || AxesIdx >= Axes.Length)
             {
                 var message = $"StartMove, unrecognized axis: {Args.AxisID}";
-                Logger.WriteDebug(message);
+                Logger.WriteDebug("StartMove" + message);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.UnrecognizedAxis, ModelNames.ToolHead0, message));
                 ThisEvent.CancelEvent(this, Args);
             }

@@ -119,7 +119,6 @@
     <Compile Include="Events\EventUpdateArgs.cs" />
     <Compile Include="Events\MonitorActionArgs.cs" />
     <Compile Include="Events\MonitorArgs.cs" />
-    <Compile Include="Events\MovementArgs.cs" />
     <Compile Include="Events\PrinterStateArgs.cs" />
     <Compile Include="Events\IntStringArgs.cs" />
     <Compile Include="Events\ResumeArgs.cs" />
