@@ -85,9 +85,9 @@ namespace Essentium3D.Hse240.Settings
         {
             return new Dictionary<WipeOptions, double[]>()
             {
-                [WipeOptions.Blade] = new double[] { 196, 365 },
+                [WipeOptions.Blade] = new double[] { 190, 365 },
                 [WipeOptions.Brush] = new double[] { 138, 378 },
-                [WipeOptions.Both]  = new double[] { 196, 365 }
+                [WipeOptions.Both]  = new double[] { 190, 365 }
             };
         }
 

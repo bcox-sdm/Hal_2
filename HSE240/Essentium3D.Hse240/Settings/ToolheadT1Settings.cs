@@ -88,9 +88,9 @@ namespace Essentium3D.Hse240.Settings
         {
             return new Dictionary<WipeOptions, double[]>()
             {
-                [WipeOptions.Blade] = new double[] { 186, 366 },
+                [WipeOptions.Blade] = new double[] { 180, 366 },
                 [WipeOptions.Brush] = new double[] { 242, 378 },
-                [WipeOptions.Both] = new double[] { 186, 366 },
+                [WipeOptions.Both] = new double[] { 180, 366 },
             };
         }
 
@@ -98,8 +98,8 @@ namespace Essentium3D.Hse240.Settings
         {
             return new Dictionary<ParkOptions, double[]>()
             {
-                [ParkOptions.G27_M125] = new double[] { 218, 378, 0, 5, 500, 30, 30 },
-                [ParkOptions.Purge] = new double[] { 218, 378, 0, 5, 500, 50, 30 },
+                [ParkOptions.G27_M125] = new double[] { 215, 378, 0, 5, 500, 30, 30 },
+                [ParkOptions.Purge] = new double[] { 215, 378, 0, 5, 500, 50, 30 },
                 [ParkOptions.Door] = new double[] { 186, 248, 250, 5, 500, 50, 30 },
                 [ParkOptions.Bellows] = new double[] { 186, 248, 250, 0, 500, 30, 30 }
             };
