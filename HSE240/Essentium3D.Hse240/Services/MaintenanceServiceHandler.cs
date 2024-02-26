@@ -1002,8 +1002,14 @@ namespace Essentium3D.Hse240.Services
 
             IHse240 controller = (IHse240)_hseBase;
 
+
             if (controller.IsPaused)
                 throw new EssentiumHSE240Exception(70001);
+
+            // Check extruder has no error for unloading and loading steps
+            _hseBase.ToolHeads[toolHeadID].Extruder.ClearErrors();
+            if (!_hseBase.ToolHeads[toolHeadID].Extruder.NoFault)
+                throw new EssentiumHSE240Exception(70022);
 
             _observerSwapToolHeadStatus.OnNext(new SwapToolHeadStatus()
             {
