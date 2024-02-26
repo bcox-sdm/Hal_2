@@ -899,7 +899,6 @@ namespace Essentium3D.Hse240.Services
 
             // preheat to stanby temp while Swap toolhead to print mode
             canToken.ThrowIfCancellationRequested();
-            var toolHeadID = GetToolHeadID(canister.Id);
             double StandbyTemp = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "StandbyTemp");
             _hseBase.EnableHeaterWithoutWaitToReachTemperature(toolHeadID, StandbyTemp);
             (_hseBase as IDexToolhead)?.SwapToolhead(toolHeadID, SwapToolheadMode.PRINT_MODE);
