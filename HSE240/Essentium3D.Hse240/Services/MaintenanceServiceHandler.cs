@@ -671,17 +671,20 @@ namespace Essentium3D.Hse240.Services
             }
 
 
+            var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
+            var toolHead = printer.ToolHeads.Where(th => th.Canisters.Any(D => D.NameIdentification == Canister)).FirstOrDefault();
+            var canister = toolHead.Canisters.Where(cn => cn.NameIdentification == Canister).FirstOrDefault();
+            var toolHeadID = GetToolHeadID(canister.Id);
+
+            _hseBase.ToolHeads[toolHeadID].Extruder.ClearErrors();
             // Check there are no axis errors
-            if (_hseBase.GetAxesFault() || _hseBase.ToolHeads.Any(t => t.HozzleSafetyStatus.GetState().ToLogicalState()))
+            if (!_hseBase.ToolHeads[toolHeadID].Extruder.NoFault  || _hseBase.ToolHeads.Any(t => t.HozzleSafetyStatus.GetState().ToLogicalState()))
                 throw new EssentiumHSE240Exception(70022);
 
             IFilamentFeeder autoFilamentSwap = (_hseBase as IFilamentFeeder);
             IHse hse = (_hseBase as IHse);
 
 
-            var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
-            var toolHead = printer.ToolHeads.Where(th => th.Canisters.Any(D => D.NameIdentification == Canister)).FirstOrDefault();
-            var canister = toolHead.Canisters.Where(cn => cn.NameIdentification == Canister).FirstOrDefault();
             int canisterID = GetCanisterID(canister.Id);
             var status = autoFilamentSwap.GetCanisterState(canisterID);
 
@@ -823,14 +826,16 @@ namespace Essentium3D.Hse240.Services
             }
 
 
-            // Check there are no axis errors
-            if (_hseBase.GetAxesFault() || _hseBase.ToolHeads.Any(t => t.HozzleSafetyStatus.GetState().ToLogicalState()))
-                throw new EssentiumHSE240Exception(70022);
-
-            // Get Toolhead and Canister parameters from DB
             var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
             var toolHead = printer.ToolHeads.Where(th => th.Canisters.Any(D => D.NameIdentification == Canister)).FirstOrDefault();
             var canister = toolHead.Canisters.Where(cn => cn.NameIdentification == Canister).FirstOrDefault();
+            var toolHeadID = GetToolHeadID(canister.Id);
+
+            _hseBase.ToolHeads[toolHeadID].Extruder.ClearErrors();
+            // Check there are no axis errors
+            if (!_hseBase.ToolHeads[toolHeadID].Extruder.NoFault || _hseBase.ToolHeads.Any(t => t.HozzleSafetyStatus.GetState().ToLogicalState()))
+                throw new EssentiumHSE240Exception(70022);
+
             int canisterID = GetCanisterID(canister.Id);
 
             // Set flags
