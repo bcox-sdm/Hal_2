@@ -9,12 +9,15 @@ using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.DeD.Model_Toolhead;
 using Essentium3D.DeD.Model_Toolhead.Settings;
-using Essentium3D.Hse.Interfaces;
+using Essentium3D.Domain.Enums;
 using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse.Models.Gcode;
 using Essentium3D.Internal.Domain.Enums;
+
+using Axis = Essentium3D.Agito.Core.Axis;
+using System.Diagnostics;
 
 namespace DeD.Model_Toolhead
 {
@@ -29,6 +32,11 @@ namespace DeD.Model_Toolhead
         CurrentHoming = 1006,
         AxisInMotionWhenHomeRequested = 1007,
         ControllerNotInitialized = 1008,
+        AlreadyMovingToTouch = 1009,
+        WireAlreadyTouching = 1010,
+        HomeFirst = 1011,
+        StopMotionBeforeLocatingCoupon = 1012,
+        CannotFindCoupon = 1013,
     }
 
     public class Toolhead : ModelBase
@@ -108,7 +116,13 @@ namespace DeD.Model_Toolhead
             GatedEventBase.Subscribe(AppEvents.SlowZSpeed, SlowZSpeedHandler);
             GatedEventBase.Subscribe(AppEvents.NormalESpeed, NormalESpeedHandler);
             GatedEventBase.Subscribe(AppEvents.SlowESpeed, SlowESpeedHandler);
+            AppEvents.AlignmentButton1.RegisterEventGate(this, AlignmentButtonGateHandler);
+            GatedEventBase.Subscribe(AppEvents.AlignmentButton1, AlignmentButton1Handler);
+            AppEvents.AlignmentButton2.RegisterEventGate(this, AlignmentButtonGateHandler);
+            GatedEventBase.Subscribe(AppEvents.AlignmentButton2, AlignmentButton2Handler);
+            GatedEventBase.Subscribe(AppEvents.WireInContact, WireInContactHandler);
 
+            CommonEvents.HardwareComplete.RegisterEventGate(this, HardwareCompleteHandler);
             CommonEvents.StartMove.RegisterEventGate(this, StartMoveGateHandler);
             CommonEvents.StartMoveRelative.RegisterEventGate(this, StartMoveGateHandler);
             CommonEvents.GantryMove.RegisterEventGate(this, GantryMoveGateHandler);
@@ -550,6 +564,157 @@ namespace DeD.Model_Toolhead
         {
             if (ToolheadSettings.SlowESpeed != Args.D)
                 ToolheadSettings.SlowESpeed = Args.D;
+        }
+
+        private void AlignmentButtonGateHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
+        {
+            if (Messenger101.GetRegister<bool>(Registers.Controller101.MOVE_XY_TO_TOUCH))
+            {
+                var msg = "Please wait until current coupon search is complete";
+                ThisEvent.CancelEvent(this, Args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.AlreadyMovingToTouch, ModelNames.ToolHead0, msg));
+            }
+            else if (WireInContact)
+            {
+                var msg = "Please resposition head so that wire is not touching coupon and retry";
+                ThisEvent.CancelEvent(this, Args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.WireAlreadyTouching, ModelNames.ToolHead0, msg));
+            }
+            else if (!HardwareInitializationComplete)
+            {
+                var message = $"Controller must be initialized prior to moving any axis";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ControllerNotInitialized, ModelNames.ToolHead0, message));
+                ThisEvent.CancelEvent(this, Args);
+            }
+            else if (Homing != 0 || !X0.IsHomeSuccessful || !Y0.IsHomeSuccessful)
+            {
+                string message = "Please make sure X, Y axes are homed prior to locating coupon";
+                ThisEvent.CancelEvent(this, Args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.HomeFirst, ModelNames.ToolHead0, message));
+            }
+            else if (X0.IsInMotion || Y0.IsInMotion)
+            {
+                string message = "X, Y axes must not be in motion when locating coupon";
+                ThisEvent.CancelEvent(this, Args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.StopMotionBeforeLocatingCoupon, ModelNames.ToolHead0, message));
+            }
+            else
+            {
+                ThisEvent.ReleaseEvent(this);
+            }
+        }
+
+        private double[] CouponX = new double[4];
+        private double[] CouponY = new double[4];
+        private void AlignmentButton1Handler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
+        {
+            try
+            {
+                switch (Args.I)
+                {
+                    case (int)(CouponTypes.Pipe):
+                        var XCenter = X0.Position;                  // Save approximate center as the user sees it
+                        var YCenter = Y0.Position;
+                        CouponX[0] = CouponLineSearch(X0, X0.Position, Directions.NEGATIVE);
+                        CouponY[0] = YCenter;
+                        CouponX[2] = CouponLineSearch(X0, 2 * (XCenter - CouponX[0]), Directions.POSITIVE);
+                        CouponY[0] = YCenter;
+                        XCenter = (CouponX[0] + CouponX[2]) / 2;
+                        X0.MoveAbsolute(XCenter, ToolheadSettings.NormalXYSpeed);
+                        WaitForMotion(X0);                          // Move to more exact center
+                        CouponX[1] = XCenter;
+                        CouponY[1] = CouponLineSearch(Y0, Y0.Position, Directions.NEGATIVE);
+                        CouponX[3] = XCenter;
+                        CouponY[3] = CouponLineSearch(Y0, 2 * (YCenter - CouponY[1]), Directions.POSITIVE);
+                        YCenter = (CouponY[1] + CouponY[3]) / 2;
+                        Y0.MoveAbsolute(YCenter, ToolheadSettings.NormalXYSpeed);
+                        WaitForMotion(Y0);                          // Move to more exact center, should be at exact center now in both x and y
+                        break;
+                    case (int)(CouponTypes.PlateEdge):
+                        CouponY[0] = Y0.Position;
+                        CouponX[0] = CouponLineSearch(X0, 20, Directions.POSITIVE);
+                        WaitForMotion(X0);                          // Wait for move to complete
+                        break;
+                    case (int)(CouponTypes.FlatPlate):              // Nothing to do for alignment point one for this type
+                    default:
+                        break;
+                }
+            }
+            catch (Exception e)
+            {
+                if (!IsAborted)
+                {
+                    var msg = $"Exception finding coupon: {e}";
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.CannotFindCoupon, ModelNames.ToolHead0, msg));
+                }
+            }
+        }
+
+        private void AlignmentButton2Handler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
+        {
+            try
+            {
+                switch (Args.I)
+                {
+                    case (int)(CouponTypes.PlateEdge):
+                        CouponY[1] = Y0.Position;
+                        CouponX[1] = CouponLineSearch(X0, 20, Directions.POSITIVE);
+                        WaitForMotion(X0);                          // Wait for move to complete
+                        break;
+                    case (int)(CouponTypes.FlatPlate):              // Nothing to do for alignment two for this type
+                    case (int)(CouponTypes.Pipe):
+                    default:
+                        break;
+                }
+            }
+            catch (Exception e)
+            {
+                if (!IsAborted)
+                {
+                    var msg = $"Exception finding coupon: {e}";
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.CannotFindCoupon, ModelNames.ToolHead0, msg));
+                }
+            }
+        }
+
+        private void WaitForTouch()
+        {
+            while (Messenger101.GetRegister<bool>(Registers.Controller101.MOVE_XY_TO_TOUCH) && !IsAborted)
+            {                                                       // Note that this is only for coordination.  The high speed test is done in the controller user program.
+                Thread.Sleep(100);
+            }
+            if (IsAborted)
+                throw new Exception("Operation aborted");
+        }
+
+        private void WaitForMotion(Axis axis)
+        {
+            while (axis.IsInMotion && !IsAborted)
+            {
+                Thread.Sleep(10);
+            }
+            if (IsAborted)
+                throw new Exception("Operation aborted");
+        }
+
+        private double CouponLineSearch(Axis axis, double MaxDistance, Directions direction)
+        {
+            WaitForMotion(axis);                                    // If CouponLineSearch is called back to back, this will wait for the prior one to conclude
+            var StartingPoint = axis.Position;
+            Messenger101.SetRegister<bool>(Registers.Controller101.MOVE_XY_TO_TOUCH, true);
+            axis.MoveRelative(direction, MaxDistance, ToolheadSettings.SlowXYSpeed);
+            WaitForTouch();
+            var response = axis.Position;
+            var tmp = axis.Position;
+            X0.MoveAbsolute(StartingPoint, ToolheadSettings.NormalXYSpeed);
+                                                                    // Note motion is started here, but calling routine may modify this once it has a better destination without waiting for this to complete
+            return response;
+        }
+
+        private bool WireInContact;
+        private void WireInContactHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            WireInContact = Args.B;
         }
 
         private bool HardwareCompleteGateRequested = false;

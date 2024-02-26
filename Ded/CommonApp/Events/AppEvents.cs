@@ -17,6 +17,9 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<DoubleArgs>        SlowESpeed;             // Sent. Current default slow z speed, mm/sec
         public static GatedEventWithArgs<IntArgs>           Home;                   // Received. I = mask (1 << AxisID) for axis or -1 for all
         public static GatedEventWithArgs<IntArgs>           HomingComplete;         // Received. I = mask (1 << AxisID) for axis or -1 for all
+        public static GatedEventWithArgs<IntArgs>           AlignmentButton1;       // User pressed alignment button 1.  I = CouponType.  See enum CouponTypes
+        public static GatedEventWithArgs<IntArgs>           AlignmentButton2;       // User pressed alignment button 2.  I = CouponType.  See enum CouponTypes
+        public static GatedEventWithArgs<IntArgs>           AlignmentButton3;       // User pressed alignment button 3.  I = CouponType.  See enum CouponTypes
 
         // BuildControl Events
 

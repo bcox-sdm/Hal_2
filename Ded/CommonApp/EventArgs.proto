@@ -51,6 +51,9 @@ enum EventIDs {
     NormalZSpeed = 46;
     SlowZSpeed = 47;
 	Home = 48;
+	AlignmentButton1 = 49;
+	AlignmentButton2 = 50;
+	AlignmentButton3 = 51;
 
 	StartMove = 55;
 	StartMoveRelative = 56;
@@ -86,6 +89,14 @@ enum EventIDs {
     CancelPrint = 104;
     ResumePrint = 105;
     SelectFileResponse = 106;
+}
+
+enum CouponTypes
+{
+	Unknown = 0;
+	Pipe = 1;
+	PlateEdge = 2;
+	FlatPlate = 3;
 }
 
 

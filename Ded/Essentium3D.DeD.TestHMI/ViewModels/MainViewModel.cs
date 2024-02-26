@@ -90,6 +90,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
             Notifications = new List<Notification>();
 
+            InitSetupPage();
             InitMovementControl();
         }
 
@@ -366,6 +367,45 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             get => _SelectedCoupon;
             set => SetProperty(ref _SelectedCoupon, value);
+        }
+
+        public ICommand AlignmentButton1_Click { get; set; }
+        public ICommand AlignmentButton2_Click { get; set; }
+        public ICommand AlignmentButton3_Click { get; set; }
+
+        private void InitSetupPage()
+        {
+            AlignmentButton1_Click = new DelegateCommand(AlignmentButton1_ClickHandler, (object o) => EnableMovement);
+            AlignmentButton2_Click = new DelegateCommand(AlignmentButton2_ClickHandler, (object o) => EnableMovement);
+            AlignmentButton3_Click = new DelegateCommand(AlignmentButton3_ClickHandler, (object o) => EnableMovement);
+        }
+
+        private void AlignmentButton1_ClickHandler(object obj)
+        {
+            EnableMovement = false;
+            CommonEvents.Processor.DoTask(new TaskEvent<IntArgs>(this, AppEvents.AlignmentButton1, new IntArgs() { I = SelectedCoupon }));
+            EnableMovement = true;
+        }
+
+        private void AlignmentButton2_ClickHandler(object obj)
+        {
+            EnableMovement = false;
+            CommonEvents.Processor.DoTask(new TaskEvent<IntArgs>(this, AppEvents.AlignmentButton2, new IntArgs() { I = SelectedCoupon }));
+            EnableMovement = true;
+        }
+
+        private void AlignmentButton3_ClickHandler(object obj)
+        {
+            EnableMovement = false;
+            CommonEvents.Processor.DoTask(new TaskEvent<IntArgs>(this, AppEvents.AlignmentButton3, new IntArgs() { I = SelectedCoupon }));
+            EnableMovement = true;
+        }
+
+        private double _RoundCouponWallThickness = 3.0;             // default
+        public double RoundCouponWallThickness
+        {
+            get => _RoundCouponWallThickness;
+            set => SetProperty(ref _RoundCouponWallThickness, value);
         }
 
         #endregion Setup Tab
