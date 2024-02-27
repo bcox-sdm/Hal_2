@@ -64,6 +64,7 @@ enum EventIDs {
     SlowESpeed = 61;
 	HomingComplete = 62;
 	WireInContact = 63;
+	RecoverAxes = 64;
 
 	ToolHeadRelayOn = 88;
 

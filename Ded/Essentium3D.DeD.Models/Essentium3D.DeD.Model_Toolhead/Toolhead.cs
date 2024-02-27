@@ -121,6 +121,7 @@ namespace DeD.Model_Toolhead
             AppEvents.AlignmentButton2.RegisterEventGate(this, AlignmentButtonGateHandler);
             GatedEventBase.Subscribe(AppEvents.AlignmentButton2, AlignmentButton2Handler);
             GatedEventBase.Subscribe(AppEvents.WireInContact, WireInContactHandler);
+            GatedEventBase.Subscribe(AppEvents.RecoverAxes, RecoverAxesHandler);
 
             CommonEvents.HardwareComplete.RegisterEventGate(this, HardwareCompleteGateHandler);
             CommonEvents.StartMove.RegisterEventGate(this, StartMoveGateHandler);
@@ -145,6 +146,7 @@ namespace DeD.Model_Toolhead
         {
             CreateAxes();
             CreateCncAxes();
+            Recover();
 
             var T0 = new ToolheadBase(new List<Axis> { X0, Y0, Z1, E0 }, E0, ToolheadSettings);
 
@@ -844,6 +846,11 @@ namespace DeD.Model_Toolhead
         }
 
         #region Synchronize Axes Methods
+
+        private void RecoverAxesHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            Recover();
+        }
 
         public void SyncAxes_Enable()
         {

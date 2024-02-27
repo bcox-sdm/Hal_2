@@ -105,6 +105,7 @@ namespace Model_Controller_Agito
             }
             if (ConnectionSuccessful)
             {
+                ResetControllerPrograms();
                 StartStatusMonitor();
             }
         }
