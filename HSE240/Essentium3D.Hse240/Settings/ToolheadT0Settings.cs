@@ -54,7 +54,7 @@ namespace Essentium3D.Hse240.Settings
 
         public override double TriggerDistance { get; set; } = .3;
 
-        public override double[] CalibrationStartPoints { get; set; } = { 87.0, 365.5, 8.8 };// { 152.25, 372.25, 4.65 }; Commented out only for Alpha machine, I think these are right for betas.
+        public override double[] CalibrationStartPoints { get; set; } = { 81.0, 364.5, 8.8 };// { 152.25, 372.25, 4.65 }; Commented out only for Alpha machine, I think these are right for betas.
 
         private static Dictionary<WipeOptions, List<double[]>> GetWipeMovements()
         {
@@ -85,9 +85,9 @@ namespace Essentium3D.Hse240.Settings
         {
             return new Dictionary<WipeOptions, double[]>()
             {
-                [WipeOptions.Blade] = new double[] { 202, 366 },
-                [WipeOptions.Brush] = new double[] { 144, 379 },
-                [WipeOptions.Both]  = new double[] { 202, 366 }
+                [WipeOptions.Blade] = new double[] { 190, 365 },
+                [WipeOptions.Brush] = new double[] { 138, 378 },
+                [WipeOptions.Both]  = new double[] { 190, 365 }
             };
         }
 
@@ -95,10 +95,10 @@ namespace Essentium3D.Hse240.Settings
         {
             return new Dictionary<ParkOptions, double[]>()
             {
-                [ParkOptions.G27_M125] = new double[] { 167, 379, 0, 5, 500, 30, 30 },
-                [ParkOptions.Purge] = new double[] { 167, 379, 0, 5, 500, 50, 30 },
-                [ParkOptions.Door] = new double[] { 192, 249, 250, 5, 500, 50, 30 },
-                [ParkOptions.Bellows] = new double[] { 192, 249, 250, 0, 500, 30, 30 }
+                [ParkOptions.G27_M125] = new double[] { 161, 378, 0, 5, 500, 30, 30 },
+                [ParkOptions.Purge] = new double[] { 161, 378, 0, 5, 500, 50, 30 },
+                [ParkOptions.Door] = new double[] { 186, 248, 250, 5, 500, 50, 30 },
+                [ParkOptions.Bellows] = new double[] { 186, 248, 250, 0, 500, 30, 30 }
             };
         }
     }
