@@ -103,7 +103,6 @@ namespace Model_Controller_Agito
             foreach (var ThisInput in Settings.DigitalInputSettings)
             {
                 var item = new MonitorItemDIO(Settings.Name, ThisInput);
-                Logger.WriteDebug($"Adding input {ThisInput.Name} to {ThisInput.MonitorName} monitor");
                 var ThisMonitor = Monitors.Find(x => x.Name == ThisInput.MonitorName);
                 if (ThisMonitor == null)
                 {
@@ -112,6 +111,7 @@ namespace Model_Controller_Agito
                 }
                 else                                                // Add New Monitor Item to list
                 {
+                    Logger.WriteDebug($"Adding input {ThisInput.Name} to {ThisInput.MonitorName} monitor");
                     ThisMonitor.Add(item);
                 }
             }

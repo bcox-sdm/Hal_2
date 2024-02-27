@@ -18,6 +18,7 @@ using System.Windows.Input;
 using CommonApp.Events;
 
 using Logger = Common.Logger;
+using CommonApp;
 
 namespace Essentium3D.DeD.TestHMI.ViewModels
 {
@@ -362,12 +363,17 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         #region Setup Tab
 
-        private int _SelectedCoupon = 0;
-        public int SelectedCoupon
+        private CouponTypes _SelectedCoupon = CouponTypes.Pipe;
+        public int SelectedCouponIdx
         {
-            get => _SelectedCoupon;
-            set => SetProperty(ref _SelectedCoupon, value);
+            get => (int)_SelectedCoupon - 1;
+            set
+            {
+                _SelectedCoupon = (CouponTypes)(value + 1);
+                NotifyPropertyChanged();
+            }
         }
+        public int SelectedCoupon => (int)_SelectedCoupon;
 
         public ICommand AlignmentButton1_Click { get; set; }
         public ICommand AlignmentButton2_Click { get; set; }
@@ -429,7 +435,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         public ICommand HomeX { get; set; }
         public ICommand HomeY { get; set; }
         public ICommand HomeZ { get; set; }
-        public ICommand Extend { get; set; }
+        public ICommand Extrude { get; set; }
         public ICommand Retract { get; set; }
 
         public ICommand JogZ1Plus { get; set; }
@@ -455,7 +461,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             HomeX = new DelegateCommand(HomeXHandler, (object o) => EnableMovement);
             HomeY = new DelegateCommand(HomeYHandler, (object o) => EnableMovement);
             HomeZ = new DelegateCommand(HomeZHandler, (object o) => EnableMovement);
-            Extend = new DelegateCommand(ExtendHandler, (object o) => EnableMovement);
+            Extrude = new DelegateCommand(ExtrudeHandler, (object o) => EnableMovement);
             Retract = new DelegateCommand(RetractHandler, (object o) => EnableMovement);
             JogZ1Plus = new DelegateCommand(JogZ1PlusHandler, (object o) => EnableMovement);
             JogZ1Minus = new DelegateCommand(JogZ1MinusHandler, (object o) => EnableMovement);
@@ -737,7 +743,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             set => SetProperty(ref _JogEDistance, value);
         }
 
-        private void ExtendHandler(object obj)
+        private void ExtrudeHandler(object obj)
         {
             EnableMovement = false;
             var Args = new MovementArgs(AxisID.E, JogEDistance, DefaultESpeed);

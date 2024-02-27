@@ -30,6 +30,7 @@ namespace Model_Controller_Agito
             CreateControllers();
             ModelSettings.Save(); // bdc
             GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
+            CommonEvents.PrinterState.RegisterEventGate(this, PrinterStateGateHandler);
             GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);
             GatedEventBase.Subscribe(CommonEvents.FileBeingPrinted, FileToPrintHandler);
             GatedEventBase.Subscribe(CommonEvents.DataLoggingHeaderText, DataLoggingHeaderTextHandler);
@@ -59,9 +60,21 @@ namespace Model_Controller_Agito
             ConnectHandler(Sender, ThisEvent, Args);                // Now that the machine is set up, connect
         }
 
+        private void PrinterStateGateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
+        {
+            if (!ConnectionSuccessful && Args.PrinterState != MainState.DISCONNECTED)
+            {
+                CommonEvents.PrinterState.CancelEvent(this, Args);
+                CommonEvents.Processor.AddTask(new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.DISCONNECTED)));
+            }
+            else
+                CommonEvents.PrinterState.ReleaseEvent(this);
+        }
+
+        bool ConnectionSuccessful = false;
         private void ConnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            bool successful = true;
+            ConnectionSuccessful = true;
             string CurrentControllerName = "";
             foreach (var controller in Controllers)
             {
@@ -70,7 +83,7 @@ namespace Model_Controller_Agito
                     CurrentControllerName = controller.Name;
                     if (!controller.Connect())
                     {
-                        successful = false;
+                        ConnectionSuccessful = false;
                         var msg = $"Not possible to connect {CurrentControllerName}, Check connection and configuration";
                         RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION,
                                                          ModelNames.Controller0, msg));
@@ -79,17 +92,18 @@ namespace Model_Controller_Agito
                     {
                         Logger.WriteInfo("\n***** Checking Versions ****");
                         controller.ValidateVersions();
+                        controller.StartMonitors();
                     }
                 }
                 catch (Exception)
                 {
-                    successful = false;
+                    ConnectionSuccessful = false;
                     var msg = $"Not possible to connect {CurrentControllerName}, Check connection and configuration";
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION,
                                                         ModelNames.Controller0, msg));
                 }
             }
-            if (successful)
+            if (ConnectionSuccessful)
             {
                 StartStatusMonitor();
             }

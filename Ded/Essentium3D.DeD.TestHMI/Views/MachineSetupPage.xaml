@@ -32,7 +32,7 @@
                     <Canvas Height="270" >
                         <StackPanel Orientation="Horizontal" >
                             <Label VerticalAlignment="Center">Select Coupon Type:</Label>
-                            <ComboBox SelectionChanged="ComboBox_SelectionChanged" SelectedIndex="{Binding SelectedCoupon}" 
+                            <ComboBox SelectionChanged="ComboBox_SelectionChanged" SelectedIndex="{Binding SelectedCouponIdx}" 
                                   Width="180" BorderThickness="0" HorizontalAlignment="Left" VerticalAlignment="Center">
                                 <ComboBoxItem >
                                     <StackPanel Orientation="Horizontal" >

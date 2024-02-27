@@ -63,6 +63,8 @@ enum EventIDs {
     NormalESpeed = 60;
     SlowESpeed = 61;
 	HomingComplete = 62;
+	WireInContact = 63;
+
 	ToolHeadRelayOn = 88;
 
 	//89 unused

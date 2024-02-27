@@ -45,7 +45,7 @@ namespace Essentium3D.DeD.API
                 InitializeComponent();
 
                 var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents), typeof(AgitoEvents) };
-                MachineMaker = new InitEventProcessor("Main Window", EventContainers);
+                MachineMaker = new InitEventProcessor("DeD API", EventContainers);
 
                 // Load models here (hard code for now, Convert to config file later)
 

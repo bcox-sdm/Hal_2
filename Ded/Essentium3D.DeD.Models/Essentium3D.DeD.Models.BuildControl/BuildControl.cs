@@ -32,6 +32,7 @@ namespace DeD.Model_BuildControl
             Settings = BuildControlSettings.Load(ConfigFile);
 
             GatedEventBase.Subscribe(AgitoEvents.MessengerInfo, MessengerInfoHandler);
+            GatedEventBase.Subscribe(CommonEvents.SoftInitComplete, SoftInitCompleteHandler);
             AppEvents.SelectFile.RegisterEventGate(this, SelectFileGateHandler);
             GatedEventBase.Subscribe(AppEvents.SelectFile, SelectFileHandler);
             AppEvents.Print.RegisterEventGate(this, PrintGateHandler);
@@ -49,6 +50,11 @@ namespace DeD.Model_BuildControl
         private void MessengerInfoHandler(IDescribe Sender, GatedEventBase ThisEvent, MessengerInfoArgs Args)
         {
             CncSettings = Args.Settings;
+        }
+
+        public void SoftInitCompleteHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            CommonEvents.Processor.AddTask(new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.STANDBY)));
         }
 
         public void PrintGateHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)

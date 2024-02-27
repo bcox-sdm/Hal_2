@@ -180,7 +180,11 @@ namespace MeasurePart.BLTouch
             Sensor.DeployTouch();
             int trys = 5;
             while (!IsBLTouchExtended && trys-- > 0)
+            {
+                Sensor.AlarmRelease();
+                Sensor.DeployTouch();
                 Thread.Sleep(40);
+            }
 
             return IsBLTouchExtended;
         }

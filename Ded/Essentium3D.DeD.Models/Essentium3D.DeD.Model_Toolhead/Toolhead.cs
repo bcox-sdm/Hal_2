@@ -122,7 +122,7 @@ namespace DeD.Model_Toolhead
             GatedEventBase.Subscribe(AppEvents.AlignmentButton2, AlignmentButton2Handler);
             GatedEventBase.Subscribe(AppEvents.WireInContact, WireInContactHandler);
 
-            CommonEvents.HardwareComplete.RegisterEventGate(this, HardwareCompleteHandler);
+            CommonEvents.HardwareComplete.RegisterEventGate(this, HardwareCompleteGateHandler);
             CommonEvents.StartMove.RegisterEventGate(this, StartMoveGateHandler);
             CommonEvents.StartMoveRelative.RegisterEventGate(this, StartMoveGateHandler);
             CommonEvents.GantryMove.RegisterEventGate(this, GantryMoveGateHandler);
@@ -192,6 +192,9 @@ namespace DeD.Model_Toolhead
 
             //Initialize CNC Axes
             //bdc CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z0 };
+
+            Messenger101.SetRegister<bool>(Registers.Controller101.MOVE_XY_TO_TOUCH, false);
+            Messenger101.SetRegister<bool>(Registers.Controller101.EXTRUDE_TO_TOUCH, false);
 
             ConversionUtilities.ConfigurePathUnitsConversion(X0.InitialConfiguration.UserUnitsDenominator / X0.InitialConfiguration.UserUnitsNumerator);
             ConversionUtilities.ConfigureVerticalUnitsConversion(Z1.InitialConfiguration.UserUnitsDenominator / Z1.InitialConfiguration.UserUnitsNumerator);
@@ -718,7 +721,7 @@ namespace DeD.Model_Toolhead
         }
 
         private bool HardwareCompleteGateRequested = false;
-        private void HardwareCompleteHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        private void HardwareCompleteGateHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
             HardwareCompleteGateRequested = true;
             if (HardwareInitializationComplete)
