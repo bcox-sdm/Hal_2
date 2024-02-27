@@ -199,8 +199,8 @@ namespace Essentium3D.DeD.Models
             var settingsT0 = ToolheadT0Settings.Load($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_0}").Backup().Save();
 
             T0 = new AgitoDedToolhead(new List<Axis> { X0, Y0, Z0, E0 }, E0, settingsT0);
-            T0.Reg_MoveToTouch = new Register(Registers.Controller101.MOVE_TO_TOUCH);
-            T0.Reg_MaxMoveToTouch = new Register(Registers.Controller101.MAX_MOVE_TO_TOUCH);
+            T0.Reg_MoveToTouch = new Register(Registers.Controller101.EXTRUDE_TO_TOUCH);
+            T0.Reg_MaxMoveToTouch = new Register(Registers.Controller101.MAX_Z_MOVEMENT_TO_TOUCH);
             T0.Reg_TouchSpeed = new Register(Registers.Controller101.TOUCH_SPEED);
 
             ToolHeads.Add(T0);

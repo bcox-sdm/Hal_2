@@ -31,8 +31,8 @@ namespace Essentium3D.DeD.Models
 
         public Gcode38()
         {
-            Reg_MoveToTouch = new Register(Registers.Controller101.MOVE_TO_TOUCH);
-            Reg_MaxMoveToTouch = new Register(Registers.Controller101.MAX_MOVE_TO_TOUCH);
+            Reg_MoveToTouch = new Register(Registers.Controller101.EXTRUDE_TO_TOUCH);
+            Reg_MaxMoveToTouch = new Register(Registers.Controller101.MAX_Z_MOVEMENT_TO_TOUCH);
             Reg_TouchSpeed = new Register(Registers.Controller101.TOUCH_SPEED);
         }
 

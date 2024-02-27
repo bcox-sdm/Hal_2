@@ -691,7 +691,7 @@ namespace DeD.Model_Toolhead
         {
             while (axis.IsInMotion && !IsAborted)
             {
-                Thread.Sleep(10);
+                Thread.Sleep(100);
             }
             if (IsAborted)
                 throw new Exception("Operation aborted");

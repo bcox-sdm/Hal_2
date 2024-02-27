@@ -62,8 +62,8 @@
             public string MIN_Z_CAL { get; }                              = "AGenData[524]";	//From file: controller101.routines.pup2
             public string PROBE_SOURCE_CAL { get; }                       = "AGenData[525]";	//From file: controller101.routines.pup2
             public string TRIGGER_CAL { get; }                            = "AGenData[526]";	//From file: controller101.routines.pup2
-            public string MOVE_TO_TOUCH{ get; }                           = "AGenData[532]";	//From file: controller101.CNC_Extruder.pup2
-            public string MAX_MOVE_TO_TOUCH { get; }                      = "AGenData[533]";	//From file: controller101.CNC_Extruder.pup2
+            public string EXTRUDE_TO_TOUCH{ get; }                        = "AGenData[532]";	//From file: controller101.CNC_Extruder.pup2
+            public string MAX_Z_MOVEMENT_TO_TOUCH { get; }                = "AGenData[533]";	//From file: controller101.CNC_Extruder.pup2
             public string POS_LATCH { get; }                              = "AGenData[534]";	//From file: controller101.CNC_Extruder.pup2
             public string ORIGINAL_MODE { get; }                          = "AGenData[535]";	//From file: controller101.CNC_Extruder.pup2
             public string TOUCH_SPEED { get; }                            = "AGenData[536]";	//From file: controller101.CNC_Extruder.pup2
