@@ -3,7 +3,7 @@
 //
 // PCSuite version:		11.4.0-4.0
 // Controller type:		AGM800
-// Date:				27 February 2024, 09:47:38
+// Date:				27 February 2024, 09:54:23
 // Firmware version:	1.5.0.2-915 (ALPHA)
 // FPGA version:		0.1.0
 //
@@ -21,12 +21,12 @@
 // Port K:				Not connected
 // Port L:				Not connected
 //
-// File Checksum: 		0xC3B1
+// File Checksum: 		0xFFA3
 //
 // Controller parameters Checksum:
-// Without EthernetMAC and EthernetIP:	0x4F63 (20323)
-// Without EthernetMAC:					0x5076 (20598)
-// All parameters:						0x53D2 (21458)
+// Without EthernetMAC and EthernetIP:	0x667F (26239)
+// Without EthernetMAC:					0x6792 (26514)
+// All parameters:						0x6AEE (27374)
 // Note:
 // File Checksum should be equal to one of Controller Checksums if:
 //		The relevant Checksum is used, depending on the uploaded parameters to the file.
@@ -25409,8 +25409,8 @@ IForceKi=0
 JForceKi=0
 KForceKi=0
 LForceKi=0
-AFwdPLim=500000
-BFwdPLim=389000
+AFwdPLim=645000
+BFwdPLim=380000
 CFwdPLim=400000
 DFwdPLim=2147483646
 EFwdPLim=2000000000
@@ -26072,7 +26072,7 @@ AGenData[648]=0
 AGenData[649]=0
 AGenData[650]=0
 AGenData[651]=0
-AGenData[652]=0
+AGenData[652]=1
 AGenData[653]=0
 AGenData[654]=0
 AGenData[655]=0
@@ -26273,7 +26273,7 @@ AGenData[849]=0
 AGenData[850]=1
 AGenData[851]=0
 AGenData[852]=2
-AGenData[853]=1
+AGenData[853]=0
 AGenData[854]=0
 AGenData[855]=0
 AGenData[856]=0
@@ -50810,7 +50810,7 @@ ACANDelay=6
 AComtMode[1]=0
 AComtMode[2]=4
 AComtMode[3]=100
-AComtMode[4]=18088
+AComtMode[4]=-201788
 AComtMode[5]=0
 AComtMode[6]=0
 AComtMode[7]=0
@@ -50834,7 +50834,7 @@ AComtMode[24]=0
 BComtMode[1]=0
 BComtMode[2]=3
 BComtMode[3]=100
-BComtMode[4]=19256
+BComtMode[4]=-214128
 BComtMode[5]=0
 BComtMode[6]=0
 BComtMode[7]=0
@@ -50855,7 +50855,7 @@ BComtMode[21]=0
 BComtMode[22]=0
 BComtMode[23]=0
 BComtMode[24]=0
-CComtMode[1]=0
+CComtMode[1]=4
 CComtMode[2]=4
 CComtMode[3]=100
 CComtMode[4]=-209552
@@ -79129,19 +79129,19 @@ EUserParam[247]=0
 EUserParam[248]=0
 EUserParam[249]=0
 EUserParam[250]=0
-FUserParam[1]=15578
-FUserParam[2]=-20257
+FUserParam[1]=15407
+FUserParam[2]=-15416
 FUserParam[3]=0
-FUserParam[4]=-12
+FUserParam[4]=-300
 FUserParam[5]=250
 FUserParam[6]=1000
 FUserParam[7]=4
 FUserParam[8]=0
 FUserParam[9]=22791
-FUserParam[10]=16
+FUserParam[10]=0
 FUserParam[11]=0
 FUserParam[12]=0
-FUserParam[13]=15199
+FUserParam[13]=15416
 FUserParam[14]=0
 FUserParam[15]=0
 FUserParam[16]=0
@@ -79392,7 +79392,7 @@ GUserParam[10]=0
 GUserParam[11]=0
 GUserParam[12]=0
 GUserParam[13]=0
-GUserParam[14]=1267
+GUserParam[14]=1360
 GUserParam[15]=42
 GUserParam[16]=0
 GUserParam[17]=0
@@ -79415,7 +79415,7 @@ GUserParam[33]=1456
 GUserParam[34]=-2300
 GUserParam[35]=0
 GUserParam[36]=2300
-GUserParam[37]=1267
+GUserParam[37]=1520
 GUserParam[38]=500
 GUserParam[39]=0
 GUserParam[40]=0
@@ -88363,7 +88363,7 @@ KMaxVBusAbs=36000
 LMaxVBusAbs=36000
 AMotionMode=1
 BMotionMode=1
-CMotionMode=1
+CMotionMode=0
 DMotionMode=2
 EMotionMode=2
 FMotionMode=2
