@@ -5,6 +5,7 @@ using Essentium3D.Storage.Context.DataConfig;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using System;
+using Essentium3D.Storage.Model.Errors;
 
 namespace Essentium3D.Storage.Context
 {
@@ -33,6 +34,13 @@ namespace Essentium3D.Storage.Context
         public DbSet<PrintJob> PrintJobs { get; set; }
         public DbSet<BedPlanarizationRanges> BedPlanarizationRanges { get; set; }
 
+
+        public DbSet<RecoveryError> RecoveryErrors { get; set; }
+        public DbSet<RecoveryErrorStep> RecoveryErrorSteps { get; set; }
+        public DbSet<RecoveryErrorFieldRule> RecoveryErrorFieldRules { get; set; }
+
+        public DbSet<RecoveryValuesToCheck> RecoveryValuesToChecks { get; set; }
+
         public DbSet<PrinterGeneralConfigurations> PrinterGeneralConfigurations { get; set; }
 
         #endregion
@@ -52,15 +60,15 @@ namespace Essentium3D.Storage.Context
             System.IO.Directory.CreateDirectory(essentiumFodler);
 
 
-            _DbPath = System.IO.Path.Join(path,"Essentium", "Printer.db");
+            _DbPath = System.IO.Path.Join(path, "Essentium", "Printer.db");
             var password = configuration.GetValue<string>("SqlLite:EncryptKey");
             _connection = $"Data Source={_DbPath};Password={password}";
         }
 
         public PrinterDBContext(string connection)
         {
-            _connection= connection;
-    }
+            _connection = connection;
+        }
 
         protected override void OnConfiguring(DbContextOptionsBuilder options)
         {
@@ -77,6 +85,7 @@ namespace Essentium3D.Storage.Context
             modelBuilder.AddMaterialManagment();
             modelBuilder.AddBedPlanarizationRanges();
             modelBuilder.AddPrinterGeneralConfigurations();
+            modelBuilder.AddRecoveryErrors();
         }
     }
 }

@@ -11,4 +11,21 @@ service RecoveryService{
 	rpc TryRecover(google.protobuf.Empty) returns (google.protobuf.Empty);
 	rpc TryRecoverWithOutChangeState(google.protobuf.Empty) returns (google.protobuf.Empty);
 	rpc ResetAxes(google.protobuf.Empty) returns (google.protobuf.Empty);
+	rpc GetErrorDetail(google.protobuf.Empty) returns (ErrorMessage);
+}
+
+
+
+message ErrorMessage{
+    string ErrorNo = 1;
+	string Name = 2;
+	string Description = 3;
+	repeated ErrorSteps ErrorSteps=4;
+}
+
+
+message ErrorSteps{
+    int32 Order = 1;
+	string StepNo = 2;
+	string Description = 3;
 }
