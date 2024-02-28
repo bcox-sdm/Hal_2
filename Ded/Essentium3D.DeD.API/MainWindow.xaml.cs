@@ -24,8 +24,8 @@ namespace Essentium3D.DeD.API
     /// </summary>
     public partial class MainWindow : Window, IDescribe
     {
-        public readonly string _configFilePath = $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}";
-        private readonly string _featuresPath = $"{FilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FilePathCommon.FEATURES_FOLDER}";
+        public readonly string _configFilePath = $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER_NEW}";
+        private readonly string _featuresPath = $"{FilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER_NEW}{FilePathCommon.FEATURES_FOLDER}";
         
         private InitEventProcessor MachineMaker;
         public static gRPCEventBridge Bridge;
@@ -49,7 +49,7 @@ namespace Essentium3D.DeD.API
 
                 // Load models here (hard code for now, Convert to config file later)
 
-                var ConfigFile = Path.Combine(FilePaths.CONFIG_BASE_PATH, FilePaths.CONFIG_FOLDER, "EventBridge-DedAPI.json");
+                var ConfigFile = Path.Combine(_configFilePath, "EventBridge-DedAPI.json");
                
                 Bridge = new gRPCEventBridge("DedAPI", EventContainers, typeof(EventIDs), ConfigFile);               
 

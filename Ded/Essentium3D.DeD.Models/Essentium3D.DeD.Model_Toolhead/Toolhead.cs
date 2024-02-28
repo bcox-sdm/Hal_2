@@ -165,7 +165,7 @@ namespace DeD.Model_Toolhead
 
         public void CreateAxes()
         {
-            string _axisFilePath = $"{FilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FilePathCommon.AGITO_FOLDER}";
+            string _axisFilePath = $"{FilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER_NEW}{FilePathCommon.AGITO_FOLDER}";
 
             X0 = new ReportingAxis(ModelNames.AxisX, Settings.X0.Load($"{_axisFilePath}{FileNames.X}").Backup().Save().Cast(), ControllerName, Messenger101);
             Y0 = new ReportingAxis(ModelNames.AxisY, Settings.Y0.Load($"{_axisFilePath}{FileNames.Y}").Backup().Save().Cast(), ControllerName, Messenger101);
