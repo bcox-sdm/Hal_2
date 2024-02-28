@@ -30,6 +30,8 @@ namespace Essentium3D.Hse240.Services.EventProcessors
         private readonly IMaintenanceService _maintenanceService;
         private readonly IRepository<PrinterModel> _repository;
         private readonly IRepository<LastExecutedStatus> _repositoryLastStatus;
+        private readonly IRecoveryErrorMessageService _recoveryErrorMessageService;
+
         public CriticalProcessor(
                IStateMachineIsolated stateMachine,
                ObserversList observersList,
@@ -38,7 +40,8 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                IPrintService printeService,
                IMaintenanceService maintenanceService,
                IRepository<PrinterModel> repository,
-               IRepository<LastExecutedStatus> repositoryLastStatus)
+               IRepository<LastExecutedStatus> repositoryLastStatus,
+               IRecoveryErrorMessageService recoveryErrorMessageService)
         {
             _stateMachine = stateMachine;
             _observableStatus = observersList.GetObserver<StatusUpdate>();
@@ -48,6 +51,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             _maintenanceService = maintenanceService;
             _repository = repository;
             _repositoryLastStatus = repositoryLastStatus;
+            _recoveryErrorMessageService = recoveryErrorMessageService;
         }
 
         public string Describe(string Preface = "")
@@ -57,10 +61,10 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
         public async Task ProcessEvent(HseEventArgs args)
         {
-            GoToRecoveryState(args);
+            await GoToRecoveryState(args);
         }
 
-        private void GoToRecoveryState(HseEventArgs args)
+        private async Task GoToRecoveryState(HseEventArgs args)
         {
             if (!_stateMachine.CanFire(MainTrigger.GO_TO_RECOVERY))
             {
@@ -253,6 +257,28 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 _controller.CanisterStop(CanisterIndex);
             }
 
+            try
+            {
+                if (snapshot.Count > 0)
+                {
+                    await _recoveryErrorMessageService.StoreSnapShot(snapshot);
+                    _controller.LogSnapshot(snapshot);
+                    snapshotMsg.Message = $"Snapshot Created succesfully";
+                    snapshotMsg.ErrorCode = (int)HseEvents.NO_EVENT;
+                    CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, snapshotMsg));
+                }
+                else
+                {
+                    snapshotMsg.Message = $"No Items on Snapshot";
+                    CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, snapshotMsg));
+                }
+            }
+            catch (Exception ex)
+            {
+                snapshotMsg.Message = $"Error Logging Snapshot\n {ex.Message}";
+                CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, snapshotMsg));
+            }
+
 
             _stateMachine.Fire(MainTrigger.GO_TO_RECOVERY);
             if (CommonEvents.PrinterState != null)
@@ -274,33 +300,12 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 PreviousStatus = prevState
             };
 
-            _repositoryLastStatus.DeleteAll();
-            _repositoryLastStatus.Add(dbUpdate);
+            await _repositoryLastStatus.DeleteAll();
+            await _repositoryLastStatus.Add(dbUpdate);
 
             CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, args));
 
-            // TODO: Report snapshot to DataBase for showing information
-            // TODO: Encapsulate Log Snapshot
-            try
-            {
-                if (snapshot.Count > 0)
-                {
-                    _controller.LogSnapshot(snapshot);
-                    snapshotMsg.Message = $"Snapshot Created succesfully";
-                    snapshotMsg.ErrorCode = (int)HseEvents.NO_EVENT;
-                    CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, snapshotMsg));
-                }
-                else
-                {
-                    snapshotMsg.Message = $"No Items on Snapshot";
-                    CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, snapshotMsg));
-                }
-            }
-            catch (Exception ex)
-            {
-                snapshotMsg.Message = $"Error Logging Snapshot\n {ex.Message}";
-                CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, snapshotMsg));
-            }
+           
         }
     }
 }

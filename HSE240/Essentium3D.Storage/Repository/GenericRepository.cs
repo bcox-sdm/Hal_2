@@ -70,5 +70,23 @@ namespace Essentium3D.Storage.Repository
             await _dbContext.SaveChangesAsync();
 
         }
+
+        public async Task TruncateTable()
+        {
+            var table = GetTableName<T>();
+            await _dbContext.Database.ExecuteSqlRawAsync($"DELETE FROM {table}");
+        }
+
+        private string GetTableName<T>() where T : class
+        {
+            
+
+            var model = _dbContext.Model;
+            var entityTypes = model.GetEntityTypes();
+            var entityType = entityTypes.First(t => t.ClrType == typeof(T));
+            var tableNameAnnotation = entityType.GetAnnotation("Relational:TableName");
+            var tableName = tableNameAnnotation.Value.ToString();
+            return tableName;
+        }
     }
 }

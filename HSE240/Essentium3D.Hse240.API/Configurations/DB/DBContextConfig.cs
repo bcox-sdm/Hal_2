@@ -10,6 +10,7 @@ using Essentium3D.Storage.Context;
 using Microsoft.Extensions.DependencyInjection;
 using Essentium3D.Hse.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using Essentium3D.Storage.Model.Errors;
 
 namespace Essentium3D.Hse240.API.Configurations.DB
 {
@@ -43,6 +44,9 @@ namespace Essentium3D.Hse240.API.Configurations.DB
             services.AddScoped<IRepository<BedPlanarizationRanges>, GenericRepository<BedPlanarizationRanges>>();
             services.AddScoped<IRepository<PrinterGeneralConfigurations>, GenericRepository<PrinterGeneralConfigurations>>();
 
+            services.AddScoped<IRepository<RecoveryValuesToCheck>, GenericRepository<RecoveryValuesToCheck>>();
+            services.AddScoped<IRepository<RecoveryErrorFieldRule>, GenericRepository<RecoveryErrorFieldRule>>();
+            services.AddScoped<IRepository<RecoveryError>, GenericRepository<RecoveryError>>();
         }
     }
 }

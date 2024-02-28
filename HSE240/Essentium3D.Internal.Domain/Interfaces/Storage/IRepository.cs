@@ -16,5 +16,6 @@ namespace Essentium3D.Internal.Domain.Interfaces.Storage
         System.Linq.IQueryable<T> All() ;
         Task<T> Add(T item) ;
         Task Add(IEnumerable<T> items);
+        Task TruncateTable();
     }
 }

@@ -12,6 +12,7 @@ using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Microsoft.EntityFrameworkCore;
 using Realms.Sync.ErrorHandling;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using static Essentium3D.Hse240.API.gRPC.GeneralService;
 
@@ -65,9 +66,12 @@ namespace Essentium3D.Hse240.API.Services
 
         public async override Task<gRPC.ConfigPath> GetConfigPath(Empty request, ServerCallContext context)
         {
+            string path = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
             return new gRPC.ConfigPath()
             {
                 Path = _hse240.ConfigFilePath,
+                APIPath = path,
+                APILogsPath = Path.Combine(path, "Logs", "controllerLog.txt")
             };
         }
 
