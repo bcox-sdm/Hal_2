@@ -52,7 +52,7 @@ namespace Essentium3D.Hse240.Settings
 
         public override double ToolOffset { get; set; } = 0.313;
 
-        public override double TriggerDistance { get; set; } = .3;
+        public override double TriggerDistance { get; set; } = .03;
 
         /// <summary>
         /// Starting point per toolhead defined in X,Y,Z coordiantes
