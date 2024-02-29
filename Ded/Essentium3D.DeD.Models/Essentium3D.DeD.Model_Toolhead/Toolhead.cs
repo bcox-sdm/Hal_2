@@ -914,13 +914,23 @@ namespace DeD.Model_Toolhead
             Logger.WriteDebug($"Resetting Sync Axes...");
             Task task = Task.Run(() =>
             {
-                while (SynchronizedAxes.Any(a => !a.IsInMotion | a.MotionMode != MotionModeType.ECAM_Dir) | Messenger101.GetRegister<bool>($"{Registers.Controller101.AXES_RESET_Z}"))
+                Thread.Sleep(1000);                                 // Sleep a bit to allow reset to occur
+                while (Z1.IsInMotion |
+                       Z1.MotionMode != MotionModeType.PTP |
+                       Z2.MotionMode != MotionModeType.ECAM_Dir |
+                       Z3.MotionMode != MotionModeType.ECAM_Dir |
+                       Messenger101.GetRegister<bool>(Registers.Controller101.AXES_RESET_Z) |
+                       !Messenger101.GetRegister<bool>(Registers.Controller101.AXES_SYNCHRONIZE_Z))
                 {
+                    Logger.WriteDebug($"Sync, Z1Motion: {Z1.IsInMotion}, Z1,2,3 Motion Mode: {Z1.MotionMode}, {Z2.MotionMode}, {Z3.MotionMode}");
+                    Logger.WriteDebug($"Sync, Reset Flag: {Messenger101.GetRegister<bool>(Registers.Controller101.AXES_RESET_Z)}, Sync Flag: {Messenger101.GetRegister<bool>(Registers.Controller101.AXES_SYNCHRONIZE_Z)}");
                     if (IsAborted)
                     {
                         return;
                     }
-                    Thread.Sleep(100);
+                    Messenger101.SetRegister<ON_OFF>($"{Registers.Controller101.AXES_RESET_Z}", ON_OFF.ON);
+                                                                    // User program may not be up yet.  if it starts, it will zero the reset flag and the reset won't occur, so set flag again.
+                    Thread.Sleep(2000);                             // Sleep a bit to allow reset to occur
                 }
             });
             if (task.Wait(TimeSpan.FromMilliseconds((ToolheadSettings.TimeOut_ResetAxis))))
