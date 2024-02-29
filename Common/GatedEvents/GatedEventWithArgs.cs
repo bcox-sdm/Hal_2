@@ -120,6 +120,7 @@ namespace Common.GatedEvents
                 }
                 catch (Exception e)
                 {
+                    Logger.WriteError($"Exception processing event {Name}, {e}");
                     IgnoredExceptions.Enqueue(e);
                 }
             });

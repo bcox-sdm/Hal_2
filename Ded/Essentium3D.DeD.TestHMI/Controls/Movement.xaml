@@ -63,7 +63,7 @@
             </Grid>
 
             <ListBox Grid.Row="1" Grid.Column="1" Margin="20,0" VerticalAlignment="Center"
-                     SelectedValue="{Binding JogDistance}" SelectedIndex="{Binding JogDistanceIndex}"
+                     SelectedValue="{Binding JogDistance}"
                      Style="{StaticResource MaterialDesignToolVerticalToggleListBox}" HorizontalAlignment="Center"
                      ItemsSource="{Binding JogDistanceSource}">
             </ListBox>
@@ -92,9 +92,9 @@
                     <ColumnDefinition />
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0">
-                    <TextBox materialDesign:HintAssist.Hint="X" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="75" Height="50" Margin="10" Text="{Binding MovePositionX}" />
-                    <TextBox materialDesign:HintAssist.Hint="Y" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="75" Height="50" Margin="10" Text="{Binding MovePositionY}"/>
-                    <TextBox materialDesign:HintAssist.Hint="Z" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="75" Height="50" Margin="10" Text="{Binding MovePositionZ}"/>
+                    <TextBox materialDesign:HintAssist.Hint="X" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="75" Height="50" Margin="10" Text="{Binding MovePositionX, StringFormat=F3}" />
+                    <TextBox materialDesign:HintAssist.Hint="Y" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="75" Height="50" Margin="10" Text="{Binding MovePositionY, StringFormat=F3}"/>
+                    <TextBox materialDesign:HintAssist.Hint="Z" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="75" Height="50" Margin="10" Text="{Binding MovePositionZ, StringFormat=F3}"/>
                 </StackPanel>
                 <Button Grid.Column="1" Margin="40,0,0,0" Style="{StaticResource MaterialDesignFlatDarkBgButton}"  Command="{Binding MoveToPoint}" >
                     <StackPanel Orientation="Horizontal">
@@ -114,6 +114,34 @@
                     <Label FontSize="14" Width="70">Slow</Label>
                     <ToggleButton IsChecked="{Binding UseNormalSpeed, Converter={StaticResource NotConverter}}"></ToggleButton>
                 </StackPanel>
+                <Grid Margin="0,15,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" >
+                        <Label FontSize="13" Width="20">X:</Label>
+                        <TextBox HorizontalAlignment="Left" Text="{Binding Axes[0].Position, StringFormat=F3, Mode=OneWay}"
+                             BorderThickness="0" VerticalAlignment="Center" FontSize="13"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Orientation="Horizontal">
+                        <Label FontSize="13" Width="20">Y:</Label>
+                        <TextBox HorizontalAlignment="Left" Text="{Binding Axes[1].Position, StringFormat=F3, Mode=OneWay}" 
+                             BorderThickness="0" VerticalAlignment="Center" FontSize="13"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="2" Orientation="Horizontal">
+                        <Label FontSize="13" Width="20">Z:</Label>
+                        <TextBox HorizontalAlignment="Left" Text="{Binding Axes[2].Position, StringFormat=F3, Mode=OneWay}" 
+                             BorderThickness="0" VerticalAlignment="Center" FontSize="13"/>
+                    </StackPanel>
+                    <Button Grid.Row="1" Grid.Column="1" Command="{Binding TransferCoordsToAbsolute}"
+                            Content="Transfer" Margin="10,-5,0,-5" />
+                </Grid>
             </StackPanel>
         </StackPanel>
 

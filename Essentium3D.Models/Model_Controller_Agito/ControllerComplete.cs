@@ -10,6 +10,7 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Models.Gcode;
+using Essentium3D.Internal.Domain.Enums;
 using Model_Controller_Agito.Settings;
 using System.Text;
 
@@ -47,6 +48,9 @@ namespace Model_Controller_Agito
             }
 
             GatedEventBase.Subscribe(CommonEvents.MonitorItem, MonitorItemHandler);
+            GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
+            CommonEvents.PrinterState.RegisterEventGate(this, PrinterStateGateHandler);
+            GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);
             GatedEventBase.Subscribe(CommonEvents.MonitorMethod, MonitorMethodHandler);
             GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
             GatedEventBase.Subscribe(AgitoEvents.StartCNC, StartCNCHandler);
@@ -63,6 +67,121 @@ namespace Model_Controller_Agito
             return new ControllerComplete(controllerSettings, ThisMessenger);
         }
 
+        private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            ConnectHandler(Sender, ThisEvent, Args);                // Now that the machine is set up, connect
+        }
+
+        private void PrinterStateGateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
+        {
+            if (!ConnectionSuccessful && Args.PrinterState != MainState.DISCONNECTED)
+            {
+                CommonEvents.PrinterState.CancelEvent(this, Args);
+                CommonEvents.Processor.AddTask(new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.DISCONNECTED)));
+            }
+            else
+                CommonEvents.PrinterState.ReleaseEvent(this);
+        }
+
+        bool ConnectionSuccessful = false;
+        private void ConnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            Logger.WriteDebug($"{Name} connecting...");
+            try
+            {
+                ConnectionSuccessful = true;                        // Assume success.  Other routines should change this if they have an issue
+                if (!Connect())
+                {
+                    ConnectionSuccessful = false;
+                    var msg = $"Not possible to connect {Name}, Check connection and configuration";
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION,
+                                                     ModelNames.Controller0, msg));
+                }
+                else if (Settings.EnableVersionCheck)
+                {
+                    Logger.WriteInfo("\n***** Checking Versions ****");
+                    ValidateVersions();
+                    StartMonitors();
+                    Logger.WriteDebug($"{Name} Checking user programs");
+                    ResetControllerPrograms();
+                }
+            }
+            catch (Exception)
+            {
+                ConnectionSuccessful = false;
+                var msg = $"Not possible to connect {Name}, Check connection and configuration";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION,
+                                                    ModelNames.Controller0, msg));
+            }
+        }
+
+        public void ResetControllerPrograms()
+        {
+            if (!CheckUserPrograms(false))
+            {
+                UPManager.HaltAll();
+                UPManager.ResetAll();
+                UPManager.RunMainTask();
+                Task task = Task.Run(() =>
+                {
+                    while (UPManager.ProgStat[1] == Essentium3D.Agito.Domain.ThreadState.Halted)
+                    {
+                        Thread.Sleep(500);
+                    }
+                });
+
+                if (!task.Wait(TimeSpan.FromMilliseconds(Settings.TimeOut_ResetPrograms)))
+                {
+                    ConnectionSuccessful = false;
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.ResetUserProgramTimeout, ModelNames.Controller0, "Reset Programs Timeout"));
+                }
+                CheckUserPrograms(true);
+            }
+            Logger.WriteDebug($"{Name} User Program Check Done");
+        }
+
+        private bool CheckUserPrograms(bool AnnounceError)
+        {
+            string ProgramsNotRunning = "";
+            var ProgStatus = UPManager.ProgStat;
+
+            if (ProgStatus[0] != Essentium3D.Agito.Domain.ThreadState.Running)
+            {
+                ProgramsNotRunning += "1, ";
+            }
+            if (ProgStatus[1] != Essentium3D.Agito.Domain.ThreadState.Running)
+            {
+                ProgramsNotRunning += "2, ";
+            }
+            if (ProgStatus[2] != Essentium3D.Agito.Domain.ThreadState.Running)
+            {
+                ProgramsNotRunning += "3, ";
+            }
+            if (ProgStatus[3] != Essentium3D.Agito.Domain.ThreadState.Running)
+            {
+                ProgramsNotRunning += "4, ";
+            }
+            if (ProgStatus[6] != Essentium3D.Agito.Domain.ThreadState.Running)
+            {
+                ProgramsNotRunning += "7, ";
+            }
+            if (ProgramsNotRunning == "")
+            {
+                return true;
+            }
+            else
+            {
+                if (AnnounceError)
+                {
+                    var msg = $"Can't start user program(s) {ProgramsNotRunning.Substring(0, ProgramsNotRunning.Length - 2)}";
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.UserProgramsNotRunning, ModelNames.ToolHead0, msg));
+                }
+                return false;
+            }
+        }
+
+        #region Creating Status, Inputs, Outputs
+
         // Most of these MonitorItem's are used only locally for debug file.  Some are sent as events to other models.
         private MonitorItemBase IsPrinting;
         private MonitorItemBase FeedRate;
@@ -77,7 +196,7 @@ namespace Model_Controller_Agito
             var ThisMonitor = Monitors.Find(x => x.Name == Settings.StatusMonitorName);
             if (ThisMonitor == null)
             {
-                RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MonitorNameNotFound,
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MonitorNameNotFound,
                                                ModelNames.Controller0, $"Status monitor {Settings.StatusMonitorName} not found"));
             }
             else                                                    // Add New Monitor Item to list
@@ -106,7 +225,7 @@ namespace Model_Controller_Agito
                 var ThisMonitor = Monitors.Find(x => x.Name == ThisInput.MonitorName);
                 if (ThisMonitor == null)
                 {
-                    RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MonitorNameNotFound,
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MonitorNameNotFound,
                                                      ModelNames.Controller0, $"Status monitor {ThisInput.MonitorName} not found"));
                 }
                 else                                                // Add New Monitor Item to list
@@ -140,7 +259,7 @@ namespace Model_Controller_Agito
                 var ThisMonitor = Monitors.Find(x => x.Name == ThisOutput.MonitorName);
                 if (ThisMonitor == null)
                 {
-                    RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MonitorNameNotFound,
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MonitorNameNotFound,
                                                      ModelNames.Controller0, $"Status monitor {ThisOutput.MonitorName} not found"));
                 }
                 else                                                // Add New Monitor Item to list
@@ -149,6 +268,8 @@ namespace Model_Controller_Agito
                 }
             }
         }
+
+        #endregion Creating Status, Inputs, Outputs
 
         #region Logging
 
@@ -257,7 +378,7 @@ namespace Model_Controller_Agito
                 var ThisMonitor = Monitors.Find(x => x.Name == Args.Item.MonitorName);
                 if (ThisMonitor == null)
                 {
-                    RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MonitorNameNotFound,
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MonitorNameNotFound,
                                                      ModelNames.Controller0, $"{Args.Item.MonitorName} monitor specified by item {Args.Item.Message} not found"));
                 }
                 else                                                    // Add New Monitor Item to list
@@ -275,7 +396,7 @@ namespace Model_Controller_Agito
                 var ThisMonitor = Monitors.Find(x => x.Name == Args.Item.MonitorName);
                 if (ThisMonitor == null)
                 {
-                    RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MonitorNameNotFound,
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MonitorNameNotFound,
                                                      ModelNames.Controller0, $"{Args.Item.MonitorName} monitor specified by item {Args.Item.Message} not found"));
                 }
                 else                                                    // Add New Monitor Item to list
@@ -329,7 +450,7 @@ namespace Model_Controller_Agito
             gcodeSegmentStreamer = Args.PrintInfo as GcodeSegmentStreamerBase;
             if (gcodeSegmentStreamer == null)
             {
-                RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ImproperPrintInfo, ModelNames.Controller0, 
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ImproperPrintInfo, ModelNames.Controller0, 
                                                  "Print information sent not compatible with this controller"));
             }
             else
@@ -383,7 +504,7 @@ namespace Model_Controller_Agito
                 catch (Exception ex)
                 {
                     string msg = $"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}";
-                    RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.PrintLoopException, ModelNames.Controller0, msg));
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.PrintLoopException, ModelNames.Controller0, msg));
                 }
             }
             StopCNC();
@@ -581,9 +702,9 @@ namespace Model_Controller_Agito
                 }
                 catch (Exception ex)
                 {
-                    RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SOFTWARE_ERROR,
-                                                     ModelNames.Controller0, "Error processing the file please review it"));
-                    Logger.WriteError($"Error downloading segments: \n{ex.Message}");
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.SegmentDownloadError,
+                                                   ModelNames.Controller0, "Error processing the file please review it"));
+                    Logger.WriteError($"Error downloading segments: \n{ex}");
                 }
             }
 
@@ -606,7 +727,7 @@ namespace Model_Controller_Agito
             var FirmwareVersionComparison = CheckFirmwareVersion();
             if (FirmwareVersionComparison < 0)
             {
-                RaiseErrorEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR,
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.ControllerFirmwareVersion,
                                                  ModelNames.Controller0,
                                                  $"{Name} controller firmware needs to be upgraded to {MinFirmwareVersion}"));
                 Logger.WriteError("Firmware Version: Older than expected or error parsing version");
@@ -623,7 +744,7 @@ namespace Model_Controller_Agito
             var UPVersionComparison = CheckUserProgramVersion();
             if (UPVersionComparison < 0)
             {
-                RaiseErrorEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR,
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.UserProgramVersion,
                                                  ModelNames.Controller0,
                                                  $"{Name} user program version needs to be upgraded to {MinUserProgramVersion}"));
                 Logger.WriteError("User Program Version: Older than expected or error parsing version");
@@ -640,7 +761,7 @@ namespace Model_Controller_Agito
             var EssentiumFirmwareComparison = CheckEssentiumFirmwareVersion();
             if (EssentiumFirmwareComparison < 0)
             {
-                RaiseErrorEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR,
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.EssentiumFirmwareVersion,
                                                  ModelNames.Controller0,
                                                  $"{Name} Essentium firmware version needs to be upgraded to {MinEssentiumFirmwareVersion}"));
                 Logger.WriteError("Essentium Firmware Version: Older than expected or error parsing version");
@@ -692,9 +813,9 @@ namespace Model_Controller_Agito
             CNCA.Abort();
         }
 
-        private void RaiseErrorEvent(HseEventArgs Args)
+        private void RaiseHseEvent(HseEventArgs e)
         {
-            CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, Args));
+            CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, e));
         }
 
         public string Describe(string Preface = "")

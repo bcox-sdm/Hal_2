@@ -18,5 +18,6 @@ namespace Model_Controller_Agito.Settings
         public List<DigitalInputSetting> DigitalInputSettings { get; set; } = new List<DigitalInputSetting>();
         public List<DigitalOutputSetting> DigitalOutputSettings { get; set; } = new List<DigitalOutputSetting>();
         public List<DataLoggerEntry> DataLoggerEntries { get; set; } = new List<DataLoggerEntry>();
+        public virtual double TimeOut_ResetPrograms { get; set; } = 8000;
     }
 }

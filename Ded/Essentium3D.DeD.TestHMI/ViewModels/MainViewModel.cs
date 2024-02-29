@@ -448,6 +448,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         public ICommand HomeZ2 { get; set; }
         public ICommand HomeZ3 { get; set; }
         public ICommand MoveToPoint { get; set; }
+        public ICommand TransferCoordsToAbsolute { get; set; }
 
         private void InitMovementControl()
         {
@@ -473,6 +474,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             HomeZ2 = new DelegateCommand(HomeZ2Handler, (object o) => EnableMovement);
             HomeZ3 = new DelegateCommand(HomeZ3Handler, (object o) => EnableMovement);
             MoveToPoint = new DelegateCommand(MoveToPointHandler, (object o) => EnableMovement);
+            TransferCoordsToAbsolute = new DelegateCommand(TransferCoordsToAbsoluteHandler, (object o) => EnableMovement);
         }
 
         #region Jogging XY
@@ -836,6 +838,13 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             EnableMovement = true;
         }
 
+        private void TransferCoordsToAbsoluteHandler(object obj)
+        {
+            MovePositionX = Axes[0].Position;
+            MovePositionY = Axes[1].Position;
+            MovePositionZ = Axes[2].Position;
+        }
+
         #endregion Move Absolute
 
 
@@ -979,7 +988,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         #region IDescribe
 
-        public string Describe(string Preface = "") { return "TestHMI"; }
+        public string Describe(string Preface = "") { return "MainViewModel"; }
 
         #endregion
 

@@ -14,11 +14,6 @@
         Background="{DynamicResource MaterialDesignPaper}"
         FontFamily="{DynamicResource MaterialDesignFont}"
         Title="Test HMI DeD" Width="1288" Height="950" >
-    <i:Interaction.Triggers>
-        <i:EventTrigger EventName="Loaded">
-            <i:InvokeCommandAction Command="{Binding InitializeViewModelCommand}"/>
-        </i:EventTrigger>
-    </i:Interaction.Triggers>
 
     <Window.Resources>
         <ResourceDictionary>

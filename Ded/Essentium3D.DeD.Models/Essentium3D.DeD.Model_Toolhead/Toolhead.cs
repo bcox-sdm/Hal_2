@@ -98,6 +98,7 @@ namespace DeD.Model_Toolhead
         {
             ToolheadSettings = ToolheadSettings.Load(ConfigFile) as ToolheadSettings;
 
+            GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
             GatedEventBase.Subscribe(AgitoEvents.MessengerInfo, MessengerInfoHandler);
             GatedEventBase.Subscribe(CommonEvents.StartMove, StartMoveHandler);
             GatedEventBase.Subscribe(CommonEvents.StartMoveRelative, StartMoveHandler);
@@ -142,11 +143,31 @@ namespace DeD.Model_Toolhead
                 CommonEvents.HardwareComplete.ReleaseEvent(this);
         }
 
+        private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            int trys = 20;
+            while (!Messenger101.IsConnected && trys > 0)
+            {                                                       // Wait for connect to happen (also on Softinit event)
+                Thread.Sleep(50);
+                trys--;
+            }
+            if (Messenger101.IsConnected)
+            {
+                Messenger101.SetRegister<bool>(Registers.Controller101.MOVE_XY_TO_TOUCH, false);
+                Messenger101.SetRegister<bool>(Registers.Controller101.EXTRUDE_TO_TOUCH, false);
+                Recover();
+                CommonEvents.Processor.AddTask(new TaskEvent<IntDoubleArgs>(this, CommonEvents.Position, new IntDoubleArgs() { I = 1, D = 4.5 }));
+            }
+            else
+            {
+                Logger.WriteDebug($"Messenger did not connect for {Describe()} Connect");
+            }
+        }
+
         private void Build()
         {
             CreateAxes();
             CreateCncAxes();
-            Recover();
 
             var T0 = new ToolheadBase(new List<Axis> { X0, Y0, Z1, E0 }, E0, ToolheadSettings);
 
@@ -191,12 +212,8 @@ namespace DeD.Model_Toolhead
             E0.JamDetectionCounter = new Register(Registers.Controller101.JAM_DETECTION_COUNTER_E0);
             E0.SetRegisters();
 
-
             //Initialize CNC Axes
             //bdc CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z0 };
-
-            Messenger101.SetRegister<bool>(Registers.Controller101.MOVE_XY_TO_TOUCH, false);
-            Messenger101.SetRegister<bool>(Registers.Controller101.EXTRUDE_TO_TOUCH, false);
 
             ConversionUtilities.ConfigurePathUnitsConversion(X0.InitialConfiguration.UserUnitsDenominator / X0.InitialConfiguration.UserUnitsNumerator);
             ConversionUtilities.ConfigureVerticalUnitsConversion(Z1.InitialConfiguration.UserUnitsDenominator / Z1.InitialConfiguration.UserUnitsNumerator);

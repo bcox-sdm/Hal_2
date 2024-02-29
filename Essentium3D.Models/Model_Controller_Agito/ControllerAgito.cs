@@ -14,6 +14,13 @@ namespace Model_Controller_Agito
         MonitorNameNotFound = 1001,
         PrintLoopException = 1002,
         ImproperPrintInfo = 1003,
+        UserProgramError = 1004,
+        ControllerFirmwareVersion = 1005,
+        UserProgramVersion = 1006,
+        EssentiumFirmwareVersion = 1007,
+        UserProgramsNotRunning = 1008,
+        ResetUserProgramTimeout = 1009,
+        SegmentDownloadError = 1010,
     }
 
     public class ControllerAgito : ModelBase
@@ -29,9 +36,6 @@ namespace Model_Controller_Agito
 
             CreateControllers();
             ModelSettings.Save(); // bdc
-            GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
-            CommonEvents.PrinterState.RegisterEventGate(this, PrinterStateGateHandler);
-            GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);
             GatedEventBase.Subscribe(CommonEvents.FileBeingPrinted, FileToPrintHandler);
             GatedEventBase.Subscribe(CommonEvents.DataLoggingHeaderText, DataLoggingHeaderTextHandler);
             GatedEventBase.Subscribe(CommonEvents.EnableDataLogging, EnableDataLoggingHandler);
@@ -53,87 +57,6 @@ namespace Model_Controller_Agito
 
             CommonEvents.Processor.AddTask(new TaskEvent<MessengerInfoArgs>(this, AgitoEvents.MessengerInfo, new MessengerInfoArgs(Controllers[0].Name, MessengerInfoList, Controllers[0].Settings.CncSettings)));
                                                                     // Send Messenger info to other models which need it
-        }
-
-        private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
-        {
-            ConnectHandler(Sender, ThisEvent, Args);                // Now that the machine is set up, connect
-        }
-
-        private void PrinterStateGateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
-        {
-            if (!ConnectionSuccessful && Args.PrinterState != MainState.DISCONNECTED)
-            {
-                CommonEvents.PrinterState.CancelEvent(this, Args);
-                CommonEvents.Processor.AddTask(new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.DISCONNECTED)));
-            }
-            else
-                CommonEvents.PrinterState.ReleaseEvent(this);
-        }
-
-        bool ConnectionSuccessful = false;
-        private void ConnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
-        {
-            ConnectionSuccessful = true;
-            string CurrentControllerName = "";
-            foreach (var controller in Controllers)
-            {
-                try
-                {
-                    CurrentControllerName = controller.Name;
-                    if (!controller.Connect())
-                    {
-                        ConnectionSuccessful = false;
-                        var msg = $"Not possible to connect {CurrentControllerName}, Check connection and configuration";
-                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION,
-                                                         ModelNames.Controller0, msg));
-                    }
-                    else if (controller.Settings.EnableVersionCheck)
-                    {
-                        Logger.WriteInfo("\n***** Checking Versions ****");
-                        controller.ValidateVersions();
-                        controller.StartMonitors();
-                    }
-                }
-                catch (Exception)
-                {
-                    ConnectionSuccessful = false;
-                    var msg = $"Not possible to connect {CurrentControllerName}, Check connection and configuration";
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION,
-                                                        ModelNames.Controller0, msg));
-                }
-            }
-            if (ConnectionSuccessful)
-            {
-                ResetControllerPrograms();
-                StartStatusMonitor();
-            }
-        }
-
-        public virtual bool ResetControllerPrograms()
-        {
-            foreach (Controller cntr in Controllers)
-            {
-                cntr.UPManager.HaltAll();
-                cntr.UPManager.ResetAll();
-                cntr.UPManager.RunMainTask();
-            }
-            Task task = Task.Run(() =>
-            {
-                while (Controllers.Any(c => c.UPManager.ProgStat[1] == Essentium3D.Agito.Domain.ThreadState.Halted))
-                {
-                    Thread.Sleep(500);
-                }
-            });
-            if (task.Wait(TimeSpan.FromMilliseconds(ModelSettings.TimeOut_ResetPrograms)))
-            {
-                return true;
-            }
-            else
-            {
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.USER_PROGRAM_ERROR, ModelNames.Controller0, "Reset Programs Timeout"));
-                return false;
-            }
         }
 
         private string FileName = "";
