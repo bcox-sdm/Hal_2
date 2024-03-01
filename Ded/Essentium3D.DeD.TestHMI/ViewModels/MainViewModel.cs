@@ -368,8 +368,13 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             get => (int)_SelectedCoupon - 1;
             set
             {
-                _SelectedCoupon = (CouponTypes)(value + 1);
-                NotifyPropertyChanged();
+                var newValue = (CouponTypes)(value + 1);
+                if (newValue != _SelectedCoupon)
+                {
+                    OriginSelected = -1;
+                    _SelectedCoupon = newValue;
+                    NotifyPropertyChanged();
+                }
             }
         }
         public int SelectedCoupon => (int)_SelectedCoupon;

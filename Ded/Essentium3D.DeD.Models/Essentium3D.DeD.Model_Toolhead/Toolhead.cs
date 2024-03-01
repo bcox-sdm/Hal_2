@@ -9,7 +9,6 @@ using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.DeD.Model_Toolhead;
 using Essentium3D.DeD.Model_Toolhead.Settings;
-using Essentium3D.Domain.Enums;
 using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Models.Agito;
@@ -17,7 +16,7 @@ using Essentium3D.Hse.Models.Gcode;
 using Essentium3D.Internal.Domain.Enums;
 
 using Axis = Essentium3D.Agito.Core.Axis;
-using System.Diagnostics;
+using System.Numerics;
 
 namespace DeD.Model_Toolhead
 {
@@ -37,6 +36,8 @@ namespace DeD.Model_Toolhead
         HomeFirst = 1011,
         StopMotionBeforeLocatingCoupon = 1012,
         CannotFindCoupon = 1013,
+        CirclePointsCollinear = 1014,
+        IdenticalPoints = 1015,
     }
 
     public class Toolhead : ModelBase
@@ -627,35 +628,29 @@ namespace DeD.Model_Toolhead
             }
         }
 
-        private double[] CouponX = new double[4];
-        private double[] CouponY = new double[4];
+        private Complex[] Coupon = new Complex[4];
         private void AlignmentButton1Handler(IDescribe Sender, GatedEventBase ThisEvent, IntDoubleArgs Args)
         {
             try
             {
                 switch (Args.I)
                 {
-                    case (int)(CouponTypes.Pipe):
+                    case (int)(CouponTypes.Pipe):                   // CouponX,Y assignments: 0 - 9:00, 1 - 6:00, 2 - 3:00, 3, 12:00
                         var XCenter = X0.Position;                  // Save approximate center as the user sees it
                         var YCenter = Y0.Position;
-                        CouponX[0] = CouponLineSearch(X0, X0.Position, Directions.NEGATIVE);
-                        CouponY[0] = YCenter;
-                        CouponX[2] = CouponLineSearch(X0, 2 * (XCenter - CouponX[0]), Directions.POSITIVE);
-                        CouponY[0] = YCenter;
-                        XCenter = (CouponX[0] + CouponX[2]) / 2;
+                        Coupon[0] = new Complex(CouponLineSearch(X0, X0.Position, Directions.NEGATIVE), YCenter);
+                        Coupon[2] = new Complex(CouponLineSearch(X0, 2 * (XCenter - Coupon[0].Real), Directions.POSITIVE), YCenter);
+                        XCenter = (Coupon[0].Real + Coupon[2].Real) / 2;
                         X0.MoveAbsolute(XCenter, ToolheadSettings.NormalXYSpeed);
                         WaitForMotion(X0);                          // Move to more exact center
-                        CouponX[1] = XCenter;
-                        CouponY[1] = CouponLineSearch(Y0, Y0.Position, Directions.NEGATIVE);
-                        CouponX[3] = XCenter;
-                        CouponY[3] = CouponLineSearch(Y0, 2 * (YCenter - CouponY[1]), Directions.POSITIVE);
-                        YCenter = (CouponY[1] + CouponY[3]) / 2;
+                        Coupon[1] = new Complex(XCenter, CouponLineSearch(Y0, Y0.Position, Directions.NEGATIVE));
+                        Coupon[3] = new Complex(XCenter, CouponLineSearch(Y0, 2 * (YCenter - Coupon[1].Imaginary), Directions.POSITIVE));
+                        YCenter = (Coupon[1].Imaginary + Coupon[3].Imaginary) / 2;
                         Y0.MoveAbsolute(YCenter, ToolheadSettings.NormalXYSpeed);
                         WaitForMotion(Y0);                          // Move to more exact center, should be at exact center now in both x and y
                         break;
                     case (int)(CouponTypes.PlateEdge):
-                        CouponY[0] = Y0.Position;
-                        CouponX[0] = CouponLineSearch(X0, 20, Directions.POSITIVE);
+                        Coupon[0] = new Complex(CouponLineSearch(X0, 20, Directions.POSITIVE), Y0.Position);
                         WaitForMotion(X0);                          // Wait for move to complete
                         break;
                     case (int)(CouponTypes.FlatPlate):              // Nothing to do for alignment point one for this type
@@ -680,11 +675,10 @@ namespace DeD.Model_Toolhead
                 switch (Args.I)
                 {
                     case (int)(CouponTypes.PlateEdge):
-                        CouponY[1] = Y0.Position;
-                        CouponX[1] = CouponLineSearch(X0, 20, Directions.POSITIVE);
+                        Coupon[1] = new Complex(CouponLineSearch(X0, 20, Directions.POSITIVE), Y0.Position);
                         WaitForMotion(X0);                          // Wait for move to complete
                         break;
-                    case (int)(CouponTypes.FlatPlate):              // Nothing to do for alignment two for this type
+                    case (int)(CouponTypes.FlatPlate):              // Nothing to do for alignment two for these types
                     case (int)(CouponTypes.Pipe):
                     default:
                         break;
@@ -762,21 +756,56 @@ namespace DeD.Model_Toolhead
             }
         }
 
+        /// <summary>
+        /// Find pipe coupon from three points identified already
+        /// Note: CouponX,Y assignments: 0 - 9:00, 1 - 6:00, 2 - 3:00, 3, 12:00
+        /// </summary>
+        /// <param name="desired"></param>
         private void ComputeOriginPipe(ref int desired)
         {
-            if (desired == 0)                                       // Only one button allowed
+            if (desired != 0)                                       // Only one button allowed
+                desired = -1;                                       // No origin selected
+            else if (Coupon[0] == Coupon[1] || Coupon[1] == Coupon[2] || Coupon[0] == Coupon[2])
             {
-
+                desired = -1;                                       // No origin selected
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.IdenticalPoints, ModelNames.ToolHead0, $"Must have 3 unique points to find a circle"));
             }
-            desired = -1;                                           // No origin selected
+            else
+            {
+                var working = (Coupon[2] - Coupon[0]) / (Coupon[1] - Coupon[0]);
+
+                if (working.Imaginary == 0)
+                {
+                    desired = -1;                                   // No origin selected
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.CirclePointsCollinear, ModelNames.ToolHead0, $"Can't find a circle from collinear points"));
+                }
+                else
+                {
+                    var magnitude_w = working.Magnitude;
+                    var center = (Coupon[1] - Coupon[0]) * (working - magnitude_w * magnitude_w)
+                                / (2 * Complex.ImaginaryOne * working.Imaginary)
+                                + Coupon[0];
+                    var radius = (Coupon[0] - center).Magnitude;    // radius not currently used
+
+                    OriginX = center.Real;
+                    OriginY = center.Imaginary;
+                }
+            }
         }
 
         private void ComputeOriginPlateEdge(ref int desired)
         {
-            if (desired >= 0 && desired < 2)                        // Only one button allowed
+            switch(desired)
             {
+                case 0:
+                case 1:
+                    OriginX = Coupon[2].Real;
+                    OriginY = Coupon[2].Imaginary;
+                    break;
+                default:
+                    desired = -1;
+                    break;
             }
-            desired = -1;                                           // No origin selected
         }
 
         private void ComputeOriginFlatPlate(ref int desired)
