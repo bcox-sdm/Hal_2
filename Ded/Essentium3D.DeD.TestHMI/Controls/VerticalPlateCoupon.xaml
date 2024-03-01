@@ -5,10 +5,14 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:converters="clr-namespace:Essentium3D.DeD.TestHMI.Converters"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="850">
+    <UserControl.Resources>
+        <converters:IntToYellowBlueConverter x:Key="IntToYellowBlueConverter" />
+    </UserControl.Resources>
     <StackPanel>
-        <TextBox Text="{Binding YMin, FallbackValue=000.000}" Margin="0,8,0,0" 
+        <TextBox Text="{Binding CouponPlateThickness, FallbackValue=000.000}" Margin="0,8,0,0" 
                  Width="120" materialDesign:HintAssist.Hint="Plate Thickness (mm)" Style="{StaticResource MaterialDesignOutlinedTextBox}" />
         <Canvas Height="220" Width="850">
             <Button Content="1" Canvas.Top="49" Canvas.Left="60" HorizontalAlignment="Left" VerticalAlignment="Center"/>
@@ -19,8 +23,10 @@
             <Button Canvas.Left="114" Canvas.Top="94" HorizontalAlignment="Center" VerticalAlignment="Center" />
             <Label Content="Set Limits" DockPanel.Dock="Bottom" Canvas.Left="88" Canvas.Top="185" FontSize="16" FontWeight="Bold"/>
             <Rectangle Width="100" Height="80" Fill="#81d4fa" Canvas.Left="285" Canvas.Top="43" HorizontalAlignment="Left" VerticalAlignment="Center" />
-            <Button Background="Yellow" Canvas.Left="320" Canvas.Top="105" HorizontalAlignment="Left" VerticalAlignment="Top" />
-            <Button Canvas.Left="320" Canvas.Top="67" HorizontalAlignment="Left" VerticalAlignment="Center" />
+            <Button Background ="{Binding OriginSelected, Converter={StaticResource IntToYellowBlueConverter}, ConverterParameter=0, FallbackValue=Yellow}" 
+                    Command="{Binding SetOrigin}" CommandParameter="0" Canvas.Left="320" Canvas.Top="105" HorizontalAlignment="Left" VerticalAlignment="Center" />
+            <Button Background ="{Binding OriginSelected, Converter={StaticResource IntToYellowBlueConverter}, ConverterParameter=1, FallbackValue=#2B6DB6}" 
+                    Command="{Binding SetOrigin}" CommandParameter="1" Canvas.Left="320" Canvas.Top="67" HorizontalAlignment="Left" VerticalAlignment="Center" />
             <Label Content="{Binding OriginStr, FallbackValue=000.000- 000.000}" Canvas.Left="280" Canvas.Top="148" Width="110" HorizontalContentAlignment="Center" />
             <Label Content="Set Origin" Canvas.Left="292" Canvas.Top="185" FontSize="16" FontWeight="Bold" HorizontalAlignment="Left" VerticalAlignment="Center"/>
             <StackPanel Orientation="Horizontal" Canvas.Top="0" Canvas.Left="460" HorizontalAlignment="Left" VerticalAlignment="Top">

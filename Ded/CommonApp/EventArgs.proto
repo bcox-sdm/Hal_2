@@ -54,6 +54,9 @@ enum EventIDs {
 	AlignmentButton1 = 49;
 	AlignmentButton2 = 50;
 	AlignmentButton3 = 51;
+	SelectOrigin = 52;
+	OriginX = 53;
+	OriginY = 54;
 
 	StartMove = 55;
 	StartMoveRelative = 56;

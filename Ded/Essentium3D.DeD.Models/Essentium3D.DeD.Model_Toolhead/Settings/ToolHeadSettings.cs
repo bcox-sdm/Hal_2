@@ -29,7 +29,9 @@ namespace Essentium3D.DeD.Model_Toolhead.Settings
         /// Timeout for user program response to reset desync axes
         /// </summary>
         public int TimeOut_Desync { get; set; } = 10000;
-
-
+        public double BuildAreaXMin { get; set; } = 100;
+        public double BuildAreaXMax { get; set; } = 300;
+        public double BuildAreaYMin { get; set; } = 0;
+        public double BuildAreaYMax { get; set; } = 400;
     }
 }

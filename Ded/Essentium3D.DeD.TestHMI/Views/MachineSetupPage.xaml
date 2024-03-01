@@ -20,12 +20,6 @@
                                        Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
                                        Kind="Checklist" />
         </DockPanel>
-        <GroupBox Header="File Selection">
-            <StackPanel Orientation="Horizontal" Grid.Row="1" >
-                <Button Content="Select File" Click="btnSelectFile_Click" Margin="20,0,0,0" Height="35" Width="125" FontSize="20"/>
-                <Label Content="{Binding SelectedFile, FallbackValue=Not Selected}" Margin="20,0,0,0" Height="30" FontSize="18" VerticalContentAlignment="Center" />
-            </StackPanel>
-        </GroupBox>
         <StackPanel >
             <GroupBox Header="Print Origin" Background="White" Margin="0">
                 <StackPanel >

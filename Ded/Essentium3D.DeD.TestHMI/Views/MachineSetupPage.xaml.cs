@@ -19,24 +19,6 @@ namespace Essentium3D.DeD.TestHMI.Views
             this.DataContext = ViewModelStorage.MainViewModel;
         }
 
-        private void btnSelectFile_Click(object sender, EventArgs e)
-        {
-            var openFileDialog = new OpenFileDialog();
-
-            // Set the properties of the dialog
-            openFileDialog.Title = "Select Gcode or NC file";
-            openFileDialog.Filter = "Gcode Files (*.gcode)|*.gcode|NC Files (*.nc)|*.nc";
-            openFileDialog.Multiselect = false;
-
-            // Show the dialog and process the result
-            if (openFileDialog.ShowDialog() == true)
-            {
-                // Get the selected file path
-                string filePath = openFileDialog.FileName;
-                CommonEvents.Processor.AddTask(new TaskEvent<StringArgs>(this, AppEvents.SelectFile, new StringArgs() { S = filePath }));
-            }
-        }
-
         public string Describe(string Preface)
         {
             return $"{Preface}SetupPage";

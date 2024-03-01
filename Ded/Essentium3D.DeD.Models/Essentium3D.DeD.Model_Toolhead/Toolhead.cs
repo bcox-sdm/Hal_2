@@ -121,6 +121,7 @@ namespace DeD.Model_Toolhead
             GatedEventBase.Subscribe(AppEvents.AlignmentButton1, AlignmentButton1Handler);
             AppEvents.AlignmentButton2.RegisterEventGate(this, AlignmentButtonGateHandler);
             GatedEventBase.Subscribe(AppEvents.AlignmentButton2, AlignmentButton2Handler);
+            GatedEventBase.Subscribe(AppEvents.SelectOrigin, SelectOriginHandler);
             GatedEventBase.Subscribe(AppEvents.WireInContact, WireInContactHandler);
             GatedEventBase.Subscribe(AppEvents.RecoverAxes, RecoverAxesHandler);
 
@@ -588,7 +589,7 @@ namespace DeD.Model_Toolhead
                 ToolheadSettings.SlowESpeed = Args.D;
         }
 
-        private void AlignmentButtonGateHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
+        private void AlignmentButtonGateHandler(IDescribe Sender, GatedEventBase ThisEvent, IntDoubleArgs Args)
         {
             if (Messenger101.GetRegister<bool>(Registers.Controller101.MOVE_XY_TO_TOUCH))
             {
@@ -628,7 +629,7 @@ namespace DeD.Model_Toolhead
 
         private double[] CouponX = new double[4];
         private double[] CouponY = new double[4];
-        private void AlignmentButton1Handler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
+        private void AlignmentButton1Handler(IDescribe Sender, GatedEventBase ThisEvent, IntDoubleArgs Args)
         {
             try
             {
@@ -672,7 +673,7 @@ namespace DeD.Model_Toolhead
             }
         }
 
-        private void AlignmentButton2Handler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
+        private void AlignmentButton2Handler(IDescribe Sender, GatedEventBase ThisEvent, IntDoubleArgs Args)
         {
             try
             {
@@ -731,6 +732,84 @@ namespace DeD.Model_Toolhead
             X0.MoveAbsolute(StartingPoint, ToolheadSettings.NormalXYSpeed);
                                                                     // Note motion is started here, but calling routine may modify this once it has a better destination without waiting for this to complete
             return response;
+        }
+
+        private double OriginX = 0;
+        private double OriginY = 0;
+        private void SelectOriginHandler(IDescribe sender, GatedEventBase thisEvent, IntIntArgs Args)
+        {
+            if (sender != this)
+            {
+                var desired = Args.I2;
+                switch ((CouponTypes)Args.I)
+                {
+                    case CouponTypes.Pipe:
+                        ComputeOriginPipe(ref desired);
+                        break;
+                    case CouponTypes.PlateEdge:
+                        ComputeOriginPlateEdge(ref desired);
+                        break;
+                    case CouponTypes.FlatPlate:
+                        ComputeOriginFlatPlate(ref desired);
+                        break;
+                    default:
+                        desired = -1;                               // No origin selected
+                        break;
+                }
+                CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.OriginX, new DoubleArgs() { D = OriginX },
+                                               new TaskEvent<DoubleArgs>(this, AppEvents.OriginY, new DoubleArgs() { D = OriginY },
+                                               new TaskEvent<IntIntArgs>(this, AppEvents.SelectOrigin, new IntIntArgs() { I = Args.I, I2 = desired }))));
+            }
+        }
+
+        private void ComputeOriginPipe(ref int desired)
+        {
+            if (desired == 0)                                       // Only one button allowed
+            {
+
+            }
+            desired = -1;                                           // No origin selected
+        }
+
+        private void ComputeOriginPlateEdge(ref int desired)
+        {
+            if (desired >= 0 && desired < 2)                        // Only one button allowed
+            {
+            }
+            desired = -1;                                           // No origin selected
+        }
+
+        private void ComputeOriginFlatPlate(ref int desired)
+        {
+            if (desired >= 0 && desired < 5)
+            {
+                switch (desired)
+                {
+                    case 0:                                         // Center
+                        OriginX = (ToolheadSettings.BuildAreaXMax + ToolheadSettings.BuildAreaXMin) / 2;
+                        OriginY = (ToolheadSettings.BuildAreaYMax + ToolheadSettings.BuildAreaYMin) / 2;
+                        break;
+                    case 1:                                         // Back Left
+                        OriginX = ToolheadSettings.BuildAreaXMin;
+                        OriginY = ToolheadSettings.BuildAreaYMax;
+                        break;
+                    case 2:                                         // Front Left
+                        OriginX = ToolheadSettings.BuildAreaXMin;
+                        OriginY = ToolheadSettings.BuildAreaYMin;
+                        break;
+                    case 3:                                         // Front Right
+                        OriginX = ToolheadSettings.BuildAreaXMax;
+                        OriginY = ToolheadSettings.BuildAreaYMin;
+                        break;
+                    case 4:                                         // Back Right
+                        OriginX = ToolheadSettings.BuildAreaXMax;
+                        OriginY = ToolheadSettings.BuildAreaYMax;
+                        break;
+                    default:
+                        desired = -1;                               // No origin selected
+                        break;
+                }
+            }
         }
 
         private bool WireInContact;

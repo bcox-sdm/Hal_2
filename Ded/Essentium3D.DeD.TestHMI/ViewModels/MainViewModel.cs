@@ -1,6 +1,6 @@
-﻿using Common;
-using Common.Events;
+﻿using Common.Events;
 using Common.GatedEvents;
+using CommonApp;
 using Essentium3D.Agito.Domain;
 using Essentium3D.DeD.TestHMI.Views;
 using Essentium3D.DesktopApps.Domain;
@@ -11,14 +11,12 @@ using MaterialDesignThemes.Wpf;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using CommonApp.Events;
 
 using Logger = Common.Logger;
-using CommonApp;
 
 namespace Essentium3D.DeD.TestHMI.ViewModels
 {
@@ -49,26 +47,29 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             if (RunTask)                                     // Will be null if instantiated for unit tests
             {
                 GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
-                GatedEventBase.Subscribe(CommonEvents.SafetyStatus, SafetyStatusHandler);
-                GatedEventBase.Subscribe(CommonEvents.Position, PositionHandler);
-                GatedEventBase.Subscribe(CommonEvents.Velocity, VelocityHandler);
-                GatedEventBase.Subscribe(CommonEvents.Current, CurrentHandler);
-                GatedEventBase.Subscribe(CommonEvents.PositionError, PositionErrorHandler);
-                GatedEventBase.Subscribe(CommonEvents.MotorOn, MotorOnHandler);
-                GatedEventBase.Subscribe(CommonEvents.ControllerFault, ControllerFaultHandler);
-                GatedEventBase.Subscribe(CommonEvents.StatusRegister, StatusRegisterHandler);
-                GatedEventBase.Subscribe(CommonEvents.MotionReason, MotionReasonHandler);
-                GatedEventBase.Subscribe(CommonEvents.MotionStatus, MotionStatusHandler);
-                GatedEventBase.Subscribe(CommonEvents.DisplayStatusWindow, DisplayStatusWindowHandler);
-                GatedEventBase.Subscribe(CommonEvents.HseEvent, HseEventHandler);
                 GatedEventBase.Subscribe(CommonEvents.SelectTab, SelectTabHandler);
-                GatedEventBase.Subscribe(CommonEvents.HomingStat, HomingStatHandler);
+                GatedEventBase.Subscribe(CommonEvents.DisplayStatusWindow, DisplayStatusWindowHandler);
+                GatedEventBase.Subscribe(CommonEvents.SafetyStatus, SafetyStatusHandler);
+                GatedEventBase.Subscribe(CommonEvents.HseEvent, HseEventHandler);
+                GatedEventBase.Subscribe(AppEvents.SelectOrigin, SelectOriginHandler);
+                GatedEventBase.Subscribe(AppEvents.OriginX, OriginXHandler);
+                GatedEventBase.Subscribe(AppEvents.OriginY, OriginYHandler);
                 GatedEventBase.Subscribe(AppEvents.NormalXYSpeed, NormalXYSpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.SlowXYSpeed, SlowXYSpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.NormalZSpeed, NormalZSpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.SlowZSpeed, SlowZSpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.NormalESpeed, NormalESpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.SlowESpeed, SlowESpeedHandler);
+                GatedEventBase.Subscribe(CommonEvents.Position, PositionHandler);
+                GatedEventBase.Subscribe(CommonEvents.PositionError, PositionErrorHandler);
+                GatedEventBase.Subscribe(CommonEvents.Velocity, VelocityHandler);
+                GatedEventBase.Subscribe(CommonEvents.Current, CurrentHandler);
+                GatedEventBase.Subscribe(CommonEvents.MotorOn, MotorOnHandler);
+                GatedEventBase.Subscribe(CommonEvents.ControllerFault, ControllerFaultHandler);
+                GatedEventBase.Subscribe(CommonEvents.StatusRegister, StatusRegisterHandler);
+                GatedEventBase.Subscribe(CommonEvents.HomingStat, HomingStatHandler);
+                GatedEventBase.Subscribe(CommonEvents.MotionReason, MotionReasonHandler);
+                GatedEventBase.Subscribe(CommonEvents.MotionStatus, MotionStatusHandler);
             }
 
             //CreateMenuItems();
@@ -102,7 +103,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
 
         #region Menu 
-        
+
         public Frame navigationServiceEx { get; set; }
 
         public ObservableCollection<MenuItem> Menu { get; } = new();
@@ -376,33 +377,107 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         public ICommand AlignmentButton1_Click { get; set; }
         public ICommand AlignmentButton2_Click { get; set; }
         public ICommand AlignmentButton3_Click { get; set; }
+        public ICommand SetOrigin { get; set; }
 
         private void InitSetupPage()
         {
             AlignmentButton1_Click = new DelegateCommand(AlignmentButton1_ClickHandler, (object o) => EnableMovement);
             AlignmentButton2_Click = new DelegateCommand(AlignmentButton2_ClickHandler, (object o) => EnableMovement);
             AlignmentButton3_Click = new DelegateCommand(AlignmentButton3_ClickHandler, (object o) => EnableMovement);
+            SetOrigin = new DelegateCommand(SetOriginHandler, (object o) => EnableMovement);
         }
 
         private void AlignmentButton1_ClickHandler(object obj)
         {
             EnableMovement = false;
-            CommonEvents.Processor.DoTask(new TaskEvent<IntArgs>(this, AppEvents.AlignmentButton1, new IntArgs() { I = SelectedCoupon }));
+            OriginSelected = -1;
+            CommonEvents.Processor.DoTask(new TaskEvent<IntDoubleArgs>(this, AppEvents.AlignmentButton1, new IntDoubleArgs() { I = SelectedCoupon, D = AlignmentValue() }));
             EnableMovement = true;
         }
 
         private void AlignmentButton2_ClickHandler(object obj)
         {
             EnableMovement = false;
-            CommonEvents.Processor.DoTask(new TaskEvent<IntArgs>(this, AppEvents.AlignmentButton2, new IntArgs() { I = SelectedCoupon }));
+            OriginSelected = -1;
+            CommonEvents.Processor.DoTask(new TaskEvent<IntDoubleArgs>(this, AppEvents.AlignmentButton2, new IntDoubleArgs() { I = SelectedCoupon, D = AlignmentValue() }));
             EnableMovement = true;
         }
 
         private void AlignmentButton3_ClickHandler(object obj)
         {
             EnableMovement = false;
-            CommonEvents.Processor.DoTask(new TaskEvent<IntArgs>(this, AppEvents.AlignmentButton3, new IntArgs() { I = SelectedCoupon }));
+            OriginSelected = -1;
+            CommonEvents.Processor.DoTask(new TaskEvent<IntDoubleArgs>(this, AppEvents.AlignmentButton3, new IntDoubleArgs() { I = SelectedCoupon, D = AlignmentValue() }));
             EnableMovement = true;
+        }
+
+        private double AlignmentValue()
+        {
+            switch (_SelectedCoupon)
+            {
+                case CouponTypes.Pipe:
+                    return RoundCouponWallThickness;
+                case CouponTypes.PlateEdge:
+                    return CouponPlateThickness;
+                default:
+                    return 0;
+            }
+        }
+
+        private int _OriginSelected = -1;
+        public int OriginSelected
+        {
+            get => _OriginSelected;
+            set => SetProperty(ref _OriginSelected, value);
+        }
+
+        private void SetOriginHandler(object obj)
+        {
+            if (int.TryParse((string)obj, out int desired))
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent<IntIntArgs>(this, AppEvents.SelectOrigin, new IntIntArgs() { I = SelectedCoupon, I2 = desired }));
+            }
+        }
+
+        private void SelectOriginHandler(IDescribe sender, GatedEventBase thisEvent, IntIntArgs Args)
+        {
+            if (sender != this)
+            {
+                OriginSelected = Args.I2;
+            }
+        }
+
+        public string OriginStr => $"{OriginX:F3}, {OriginY:F3}";
+        public double _OriginX;
+        public double OriginX
+        {
+            get => _OriginX;
+            set
+            {
+                SetProperty(ref _OriginX, value);
+                NotifyPropertyChanged(nameof(OriginStr));
+            }
+        }
+
+        private void OriginXHandler(IDescribe sender, GatedEventBase thisEvent, DoubleArgs Args)
+        {
+            OriginX = Args.D;
+        }
+
+        public double _OriginY;
+        public double OriginY
+        {
+            get => _OriginY;
+            set
+            {
+                SetProperty(ref _OriginY, value);
+                NotifyPropertyChanged(nameof(OriginStr));
+            }
+        }
+
+        private void OriginYHandler(IDescribe sender, GatedEventBase thisEvent, DoubleArgs Args)
+        {
+            OriginY = Args.D;
         }
 
         private double _RoundCouponWallThickness = 3.0;             // default
@@ -410,6 +485,13 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             get => _RoundCouponWallThickness;
             set => SetProperty(ref _RoundCouponWallThickness, value);
+        }
+
+        private double _CouponPlateThickness = 2.0;                 // default
+        public double CouponPlateThickness
+        {
+            get => _CouponPlateThickness;
+            set => SetProperty(ref _CouponPlateThickness, value);
         }
 
         #endregion Setup Tab
@@ -865,12 +947,6 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         #region Status Popup
 
-        private void HomingStatHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
-        {
-            if (args.I >= 0 && args.I < Axes.Length)
-                Axes[args.I].HomingStat = (HomingStatType)args.I2;
-        }
-
         private void PositionHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
         {
             if (args.I >= 0 && args.I < Axes.Length)
@@ -932,6 +1008,12 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                     throw new NotImplementedException($"Status Value: {args.I2} not defined");
                 }
             }
+        }
+
+        private void HomingStatHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+                Axes[args.I].HomingStat = (HomingStatType)args.I2;
         }
 
         private void MotionReasonHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)

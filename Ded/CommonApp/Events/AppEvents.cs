@@ -17,9 +17,9 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<DoubleArgs>        SlowESpeed;             // Sent. Current default slow z speed, mm/sec
         public static GatedEventWithArgs<IntArgs>           Home;                   // Received. I = mask (1 << AxisID) for axis or -1 for all
         public static GatedEventWithArgs<IntArgs>           HomingComplete;         // Received. I = mask (1 << AxisID) for axis or -1 for all
-        public static GatedEventWithArgs<IntArgs>           AlignmentButton1;       // User pressed alignment button 1.  I = CouponType.  See enum CouponTypes
-        public static GatedEventWithArgs<IntArgs>           AlignmentButton2;       // User pressed alignment button 2.  I = CouponType.  See enum CouponTypes
-        public static GatedEventWithArgs<IntArgs>           AlignmentButton3;       // User pressed alignment button 3.  I = CouponType.  See enum CouponTypes
+        public static GatedEventWithArgs<IntDoubleArgs>     AlignmentButton1;       // User pressed alignment button 1.  I = CouponType.  See enum CouponTypes, D = value for some coupon types
+        public static GatedEventWithArgs<IntDoubleArgs>     AlignmentButton2;       // User pressed alignment button 2.  I = CouponType.  See enum CouponTypes, D = value for some coupon types
+        public static GatedEventWithArgs<IntDoubleArgs>     AlignmentButton3;       // User pressed alignment button 3.  I = CouponType.  See enum CouponTypes, D = value for some coupon types
         public static GatedEvent                            RecoverAxes;            // Recover axes: reset and resynch
 
         // BuildControl Events
@@ -31,6 +31,9 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<StringArgs>        SelectFile;             // S = complete path of build file selected
         public static GatedEventWithArgs<Int2String2Args>   SelectFileResponse;     // S = complete path of build file selected or "" if error with file,
                                                                                     // I = number of layers in the file, S2, I2 not used
+        public static GatedEventWithArgs<IntIntArgs>        SelectOrigin;           // I = (int) CouponTypes, I2 = Origin location selected
+        public static GatedEventWithArgs<DoubleArgs>        OriginX;                // Sent. Origin X coordinate
+        public static GatedEventWithArgs<DoubleArgs>        OriginY;                // Sent. Origin Y coordinate
 
         // Laser Events
         public static GatedEventWithArgs<DigitalStateArgs>  LaserEnable;            // True if laser enabled (must be present to lase)
