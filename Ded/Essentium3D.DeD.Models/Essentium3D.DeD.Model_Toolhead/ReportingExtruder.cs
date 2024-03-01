@@ -14,13 +14,13 @@ namespace DeD.Model_Toolhead
         private const string StatusMon = "Status";
         public readonly string PortIDStr;
 
-        private MonitorItem<double> PositionX;
-        private MonitorItem<double> VelX;
-        private MonitorItem<ON_OFF> MotorOnX;
-        private MonitorItem<double> XCurrent;
-        private MonitorItem<HomingStatType> HomingStatX;
-        private MonitorItem<MotionStatType> MotionStatusX;
-        private MonitorItem<MotionReasonType> MotionReasonX;
+        private MonitorItem<double> Position;
+        private MonitorItem<double> Velocity;
+        private MonitorItem<ON_OFF> MotorOn;
+        private MonitorItem<double> Current;
+        private MonitorItem<HomingStatType> HomingStat;
+        private MonitorItem<MotionStatType> MotionStatus;
+        private MonitorItem<MotionReasonType> MotionReason;
         private MonitorItem<ConFlt> ConFlt;
         private MonitorItem<HWProtectBits> HWProtectBits;
         private MonitorItem<StatReg> StatReg;
@@ -33,13 +33,13 @@ namespace DeD.Model_Toolhead
             PortIDStr = PortId.ToString();
             int GuiID = (int)AxisIdToAxisID(ID);
 
-            PositionX = new MonitorItem<double>(ControllerName, StatusMon, PortIDStr, "Pos", x => this.ConvertToUserUnits(x), x => new TaskEvent<IntDoubleArgs>(this, CommonEvents.Position, new IntDoubleArgs() { I = GuiID, D = x }));
-            VelX = new MonitorItem<double>(ControllerName, StatusMon, PortIDStr, "Vel[3]", x => this.ConvertToUserUnits(x), x => new TaskEvent<IntDoubleArgs>(this, CommonEvents.Velocity, new IntDoubleArgs() { I = GuiID, D = x }));
-            MotorOnX = new MonitorItem<ON_OFF>(ControllerName, StatusMon, PortIDStr, "MotorOn", x => (ON_OFF)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.MotorOn, new Int2String2Args(x) { I = GuiID, I2 = (int)x }));
-            XCurrent = new MonitorItem<double>(ControllerName, StatusMon, PortIDStr, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER, x => new TaskEvent<IntDoubleArgs>(this, CommonEvents.Current, new IntDoubleArgs() { I = GuiID, D = x }));
-            HomingStatX = new MonitorItem<HomingStatType>(ControllerName, StatusMon, PortIDStr, "HomingStat", x => (HomingStatType)x, x => new TaskEvent<IntArgs>(this, CommonEvents.HomingStatX, new IntArgs() { I = (int)x }));
-            MotionStatusX = new MonitorItem<MotionStatType>(ControllerName, StatusMon, PortIDStr, "MotionStat", x => (MotionStatType)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.MotionStatus, new Int2String2Args(x) { I = GuiID, I2 = (int)x }));
-            MotionReasonX = new MonitorItem<MotionReasonType>(ControllerName, StatusMon, PortIDStr, "MotionReason", x => (MotionReasonType)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.MotionReason, new Int2String2Args(x) { I = GuiID, I2 = (int)x }));
+            Position = new MonitorItem<double>(ControllerName, StatusMon, PortIDStr, "Pos", x => this.ConvertToUserUnits(x), x => new TaskEvent<IntDoubleArgs>(this, CommonEvents.Position, new IntDoubleArgs() { I = GuiID, D = x }));
+            Velocity = new MonitorItem<double>(ControllerName, StatusMon, PortIDStr, "Vel[3]", x => this.ConvertToUserUnits(x), x => new TaskEvent<IntDoubleArgs>(this, CommonEvents.Velocity, new IntDoubleArgs() { I = GuiID, D = x }));
+            MotorOn = new MonitorItem<ON_OFF>(ControllerName, StatusMon, PortIDStr, "MotorOn", x => (ON_OFF)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.MotorOn, new Int2String2Args(x) { I = GuiID, I2 = (int)x }));
+            Current = new MonitorItem<double>(ControllerName, StatusMon, PortIDStr, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER, x => new TaskEvent<IntDoubleArgs>(this, CommonEvents.Current, new IntDoubleArgs() { I = GuiID, D = x }));
+            HomingStat = new MonitorItem<HomingStatType>(ControllerName, StatusMon, PortIDStr, "HomingStat", x => (HomingStatType)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.HomingStat, new Int2String2Args(x) { I = GuiID, I2 = (int)x }));
+            MotionStatus = new MonitorItem<MotionStatType>(ControllerName, StatusMon, PortIDStr, "MotionStat", x => (MotionStatType)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.MotionStatus, new Int2String2Args(x) { I = GuiID, I2 = (int)x }));
+            MotionReason = new MonitorItem<MotionReasonType>(ControllerName, StatusMon, PortIDStr, "MotionReason", x => (MotionReasonType)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.MotionReason, new Int2String2Args(x) { I = GuiID, I2 = (int)x }));
             ConFlt = new MonitorItem<ConFlt>(ControllerName, StatusMon, PortIDStr, "ConFlt", x => (ConFlt)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.ControllerFault, new Int2String2Args(x) { I = GuiID, I2 = (int)x }));
             HWProtectBits = new MonitorItem<HWProtectBits>(ControllerName, StatusMon, PortIDStr, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.HWProtectBits, new IntIntArgs() { I = GuiID, I2 = (int)x }));
             StatReg = new MonitorItem<StatReg>(ControllerName, StatusMon, PortIDStr, "StatReg", x => (StatReg)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.StatusRegister, new IntIntArgs() { I = GuiID, I2 = (int)x }));
@@ -47,13 +47,13 @@ namespace DeD.Model_Toolhead
 
             List<MonitorItemBase> list = new List<MonitorItemBase>()
             {
-                PositionX,
-                VelX,
-                MotorOnX,
-                XCurrent,
-                HomingStatX,
-                MotionStatusX,
-                MotionReasonX,
+                Position,
+                Velocity,
+                MotorOn,
+                Current,
+                HomingStat,
+                MotionStatus,
+                MotionReason,
                 ConFlt,
                 HWProtectBits,
                 StatReg,

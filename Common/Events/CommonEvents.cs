@@ -114,9 +114,7 @@ namespace Common.Events
         public static GatedEventWithArgs<BoolArgs>          TouchSensed;                // BoolArgs
         public static GatedEventWithArgs<BoolArgs>          TouchSensed1;               // BoolArgs
         public static GatedEventWithArgs<IntBoolArgs>       ToolHeadRelayOn;            // IntBoolArgs
-        public static GatedEventWithArgs<IntArgs>           HomingStatX;                // IntArgs, 
-        public static GatedEventWithArgs<IntArgs>           HomingStatY;                // IntArgs, 
-        public static GatedEventWithArgs<IntArgs>           HomingStatZ;                // IntArgs, 
+        public static GatedEventWithArgs<Int2String2Args>   HomingStat;                 // Int2String2Args, 
         public static GatedEventWithArgs<DoubleArgs>        KValue;                     // DoubleArgs, 
         public static GatedEventWithArgs<Int2String2Args>   ControllerFault;            // Int2String2Args, 
         public static GatedEventWithArgs<IntIntArgs>        HWProtectBits;              // IntIntArgs

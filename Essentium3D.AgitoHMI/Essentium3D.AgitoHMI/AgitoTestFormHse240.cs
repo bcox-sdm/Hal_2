@@ -2773,7 +2773,6 @@ namespace Essentium3D.AgitoHMI
                 E1Val.Text = $@"{statusT0.PositionE.Value:00}/{statusT0.ECurrent.Value:0.00}";
                 T1Val.Text = $@"{statusT0.H1Temperature.Value:00}/{statusT0.H1TargetTemperature.Value:00} {(statusT0.H1Enable.Value)}";
                 lbX1Home.Text = $@"{statusT0.HomingStatX.Value}";
-                lbX1Home.Text = $@"{statusT0.HomingStatX.Value}";
                 lbY1Home.Text = $@"{statusT0.HomingStatY.Value}";
                 X0Val.Text = $@"{statusT0.PositionX.Value}";
                 Y0Val.Text = $@"{statusT0.PositionY.Value}";

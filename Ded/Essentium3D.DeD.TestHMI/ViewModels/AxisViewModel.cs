@@ -34,7 +34,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             set => SetProperty(ref _Position, value);
         }
 
-        public string HomingStatStr => HomingStat == HomingStatType.HomeSuccessful ? "Homed" : HomingStat.ToString();
+        public string HomingStatStr => HomingStat == HomingStatType.HomeSuccessful ? "Homed" : "Not Homed";
         public string HomingStatDesc => HomingStat.AsString(EnumFormat.Description);
 
         private HomingStatType _HomingStat;

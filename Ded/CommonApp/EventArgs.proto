@@ -73,9 +73,10 @@ enum EventIDs {
 	IOBoardConnected = 90;
 	TouchSensed1 = 91;
 
-	HomingStatX = 92;
-	HomingStatY = 93;
-	HomingStatZ = 94;
+	HomingStat = 92;
+
+	//93 unused
+	//94 unused
 
 	ZOffset = 95;
 

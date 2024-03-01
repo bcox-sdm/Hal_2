@@ -62,9 +62,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(CommonEvents.DisplayStatusWindow, DisplayStatusWindowHandler);
                 GatedEventBase.Subscribe(CommonEvents.HseEvent, HseEventHandler);
                 GatedEventBase.Subscribe(CommonEvents.SelectTab, SelectTabHandler);
-                GatedEventBase.Subscribe(CommonEvents.HomingStatX, HomingStatXHandler);
-                GatedEventBase.Subscribe(CommonEvents.HomingStatY, HomingStatYHandler);
-                GatedEventBase.Subscribe(CommonEvents.HomingStatZ, HomingStatZHandler);
+                GatedEventBase.Subscribe(CommonEvents.HomingStat, HomingStatHandler);
                 GatedEventBase.Subscribe(AppEvents.NormalXYSpeed, NormalXYSpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.SlowXYSpeed, SlowXYSpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.NormalZSpeed, NormalZSpeedHandler);
@@ -867,19 +865,10 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         #region Status Popup
 
-        private void HomingStatXHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
+        private void HomingStatHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
         {
-            Axes[0].HomingStat = (HomingStatType)args.I;
-        }
-
-        private void HomingStatYHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
-        {
-            Axes[1].HomingStat = (HomingStatType)args.I;
-        }
-
-        private void HomingStatZHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
-        {
-            Axes[2].HomingStat = (HomingStatType)args.I;
+            if (args.I >= 0 && args.I < Axes.Length)
+                Axes[args.I].HomingStat = (HomingStatType)args.I2;
         }
 
         private void PositionHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)

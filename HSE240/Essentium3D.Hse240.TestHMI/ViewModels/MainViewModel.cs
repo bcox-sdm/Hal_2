@@ -317,35 +317,16 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             int toolHead = args.I / 2;
             int CanisterId = args.I - (toolHead * 2);
             _PrinterMaterialSetupConfiguration.ToolHeads[toolHead].Canisters[CanisterId].Status = ((CanisterState)args.I2).ToString();
-
-
         }
 
-        private void HomingStatXHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
+        private void HomingStatHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
         {
             if (_PrinterMaterialSetupConfiguration is null)
             {
                 return;
             }
-            Axes[0].HomingStat = (HomingStatType)args.I;
-        }
-
-        private void HomingStatYHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
-        {
-            if (_PrinterMaterialSetupConfiguration is null)
-            {
-                return;
-            }
-            Axes[1].HomingStat = (HomingStatType)args.I;
-        }
-
-        private void HomingStatZHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
-        {
-            if (_PrinterMaterialSetupConfiguration is null)
-            {
-                return;
-            }
-            Axes[2].HomingStat = (HomingStatType)args.I;
+            if (args.I >= 0 && args.I < Axes.Length)
+                Axes[args.I].HomingStat = (HomingStatType)args.I2;
         }
 
         private void PositionHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
@@ -557,9 +538,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 GatedEventBase.Subscribe(CommonEvents.SelectTab, SelectTabHandler);
                 GatedEventBase.Subscribe(CommonEvents.ToolHeadRelayOn, ToolHeadRelayOnHandler);
                 GatedEventBase.Subscribe(CommonEvents.CanisterStatus, CanisterStatusHandler);
-                GatedEventBase.Subscribe(CommonEvents.HomingStatX, HomingStatXHandler);
-                GatedEventBase.Subscribe(CommonEvents.HomingStatY, HomingStatYHandler);
-                GatedEventBase.Subscribe(CommonEvents.HomingStatZ, HomingStatZHandler);
+                GatedEventBase.Subscribe(CommonEvents.HomingStat, HomingStatHandler);
                 SubscribeAdvanceDataEvents();
             }
 
