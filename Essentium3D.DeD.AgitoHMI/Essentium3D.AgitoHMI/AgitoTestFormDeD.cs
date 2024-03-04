@@ -559,6 +559,9 @@ namespace Essentium3D.AgitoHMI
 
                     _product.StopCNC();
 
+                    if (cbAutoStartStop.Checked)
+                        _product.StopDataLogging();
+
                     if (CurrentLayer != LayerCount && !_product.IsAborted && !_product.CheckAxesErrors())
                     {
                         _product.AdjustZOffset();
@@ -571,10 +574,6 @@ namespace Essentium3D.AgitoHMI
                     }
 
                     CurrentLayer++;
-
-                    // Put things in here that need to happen on exiting a print.
-                    if (cbAutoStartStop.Checked)
-                        _product.StopDataLogging();
                 }
 
                 Logger.WriteInfo($"Finished on:\n {_product.ReportPrintProgress()}");

@@ -605,6 +605,13 @@ namespace Essentium3D.DeD.Models
         {
             if (!IsConnected)
                 base.Connect();
+            if (IsConnected)
+            {
+                Controller101.Messenger.SetParameter<int>("InTargetTol", X0.InitialConfiguration.InTargetTol, X0.PortIdChar);
+                Controller101.Messenger.SetParameter<int>("InTargetTime", X0.InitialConfiguration.InTargetTime, X0.PortIdChar);
+                Controller101.Messenger.SetParameter<int>("InTargetTol", Y0.InitialConfiguration.InTargetTol, Y0.PortIdChar);
+                Controller101.Messenger.SetParameter<int>("InTargetTime", Y0.InitialConfiguration.InTargetTime, Y0.PortIdChar);
+            }
         }
 
 

@@ -435,8 +435,10 @@ namespace Essentium3D.DeD.Models
 
         public override void StopDataLogging()
         {
-            Controller101.DataLogger.StopUploadTimer();
+            Logger.WriteDebug("StopDataLogging");
             Messenger101.SetRegister<bool>(Registers.Controller101.VIDEO_RECORDING_ON, false);
+            Controller101.DataLogger.StopUploadTimer();
+            Logger.WriteDebug("StopDataLogging Done");
         }
 
         #endregion Logging
@@ -999,6 +1001,12 @@ namespace Essentium3D.DeD.Models
             if (ToolOffset == double.MaxValue)
                 ToolOffset = CurrentToolHead.Settings.ToolOffset;
 
+            int tries = 0;
+            while (CurrentToolHead.IsInMotion && tries < 20)
+            {
+                Thread.Sleep(100);
+                tries++;
+            }
             if (CurrentToolHead.IsInMotion)
                 throw new Exception("Still in motion at beginning");
 
