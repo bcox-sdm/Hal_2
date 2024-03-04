@@ -38,6 +38,9 @@ namespace DeD.Model_Toolhead
         CannotFindCoupon = 1013,
         CirclePointsCollinear = 1014,
         IdenticalPoints = 1015,
+        SelectCouponTypeFirst = 1016,
+        AlignBeforeSetOrigin = 1017,
+        SetOriginBeforeMeasureCoupon = 1018,
     }
 
     public class Toolhead : ModelBase
@@ -123,6 +126,7 @@ namespace DeD.Model_Toolhead
             AppEvents.AlignmentButton2.RegisterEventGate(this, AlignmentButtonGateHandler);
             GatedEventBase.Subscribe(AppEvents.AlignmentButton2, AlignmentButton2Handler);
             GatedEventBase.Subscribe(AppEvents.SelectOrigin, SelectOriginHandler);
+            GatedEventBase.Subscribe(AppEvents.MeasureCoupon, MeasureCouponHandler);
             GatedEventBase.Subscribe(AppEvents.WireInContact, WireInContactHandler);
             GatedEventBase.Subscribe(AppEvents.RecoverAxes, RecoverAxesHandler);
 
@@ -198,7 +202,7 @@ namespace DeD.Model_Toolhead
             E0 = new ReportingExtruder(Settings.E0.Load($"{_axisFilePath}{FileNames.E}").Backup().Save().Cast(), ControllerName, Messenger101);
 
             Axes = new Axis[] { X0, Y0, Z1, E0, null, null, Z1, Z2, Z3 };
-                                                                    // Axes list must correspond to AxisID assignments
+            // Axes list must correspond to AxisID assignments
             MainAxes = new List<AgitoMainAxis>() { X0, Y0, Z1 };
             SynchronizedAxes = new List<Axis> { Z2, Z3 };
         }
@@ -383,10 +387,12 @@ namespace DeD.Model_Toolhead
                         return;
 
                     var SampleHeights = new List<double>();
-                    foreach (var samplePoint in Args.SamplePoints)
+                    for (int i=0; i < Args.SamplePoints.Count; i++)
                     {
-                        MeasureOneHeight(samplePoint);
+                        MeasureOneHeight(Args.SamplePoints[i]);
                         SampleHeights.Add(PartHeight);
+                        CommonEvents.Processor.AddTask(new TaskEvent<IntDoubleArgs>(this, AppEvents.CouponHeight, new IntDoubleArgs() { I = i, D = PartHeight }));
+                                                                        // Report height measured
                     }
                     double SelectedValue = SampleHeights[0];
                     double TargetHeight = SaveZ + 0.6;                  // 0.6mm is the intended layer thickness
@@ -590,7 +596,27 @@ namespace DeD.Model_Toolhead
                 ToolheadSettings.SlowESpeed = Args.D;
         }
 
-        private void AlignmentButtonGateHandler(IDescribe Sender, GatedEventBase ThisEvent, IntDoubleArgs Args)
+        [Flags]
+        private enum IdentifyCouponSteps
+        {
+            CouponSelected = 1,
+            Alignment1 = 2,
+            Alignment2 = 4,
+            Alignment3 = 8,
+            Alignment4 = 0x10,
+            SetOrigin = 0x20,
+            Measure = 0x40,
+        }
+        private IdentifyCouponSteps CouponStepsDone = 0;
+
+        CouponTypes SelectedCoupon;
+        private void CouponTypeHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
+        {
+            SelectedCoupon = (CouponTypes)Args.I;
+            CouponStepsDone = IdentifyCouponSteps.CouponSelected;
+        }
+
+        private void AlignmentButtonGateHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             if (Messenger101.GetRegister<bool>(Registers.Controller101.MOVE_XY_TO_TOUCH))
             {
@@ -622,20 +648,29 @@ namespace DeD.Model_Toolhead
                 ThisEvent.CancelEvent(this, Args);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.StopMotionBeforeLocatingCoupon, ModelNames.ToolHead0, message));
             }
+            else if ((CouponStepsDone & IdentifyCouponSteps.CouponSelected) == 0)
+            {
+                string message = "Please select coupon type prior to alignment";
+                ThisEvent.CancelEvent(this, Args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.SelectCouponTypeFirst, ModelNames.ToolHead0, message));
+            }
             else
             {
                 ThisEvent.ReleaseEvent(this);
             }
         }
 
+        private const IdentifyCouponSteps AlignmentMask = IdentifyCouponSteps.CouponSelected | IdentifyCouponSteps.Alignment1 | IdentifyCouponSteps.Alignment2 | 
+                                                          IdentifyCouponSteps.Alignment3 | IdentifyCouponSteps.Alignment4;
+
         private Complex[] Coupon = new Complex[4];
-        private void AlignmentButton1Handler(IDescribe Sender, GatedEventBase ThisEvent, IntDoubleArgs Args)
+        private void AlignmentButton1Handler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             try
             {
-                switch (Args.I)
+                switch (SelectedCoupon)
                 {
-                    case (int)(CouponTypes.Pipe):                   // CouponX,Y assignments: 0 - 9:00, 1 - 6:00, 2 - 3:00, 3, 12:00
+                    case CouponTypes.Pipe:                          // CouponX,Y assignments: 0 - 9:00, 1 - 6:00, 2 - 3:00, 3, 12:00
                         var XCenter = X0.Position;                  // Save approximate center as the user sees it
                         var YCenter = Y0.Position;
                         Coupon[0] = new Complex(CouponLineSearch(X0, X0.Position, Directions.NEGATIVE), YCenter);
@@ -649,14 +684,15 @@ namespace DeD.Model_Toolhead
                         Y0.MoveAbsolute(YCenter, ToolheadSettings.NormalXYSpeed);
                         WaitForMotion(Y0);                          // Move to more exact center, should be at exact center now in both x and y
                         break;
-                    case (int)(CouponTypes.PlateEdge):
+                    case CouponTypes.PlateEdge:
                         Coupon[0] = new Complex(CouponLineSearch(X0, 20, Directions.POSITIVE), Y0.Position);
                         WaitForMotion(X0);                          // Wait for move to complete
                         break;
-                    case (int)(CouponTypes.FlatPlate):              // Nothing to do for alignment point one for this type
+                    case CouponTypes.FlatPlate:                     // Nothing to do for alignment point one for this type
                     default:
                         break;
                 }
+                CouponStepsDone |= IdentifyCouponSteps.Alignment1;  // Mark Alignment1 done
             }
             catch (Exception e)
             {
@@ -665,24 +701,27 @@ namespace DeD.Model_Toolhead
                     var msg = $"Exception finding coupon: {e}";
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.CannotFindCoupon, ModelNames.ToolHead0, msg));
                 }
+                CouponStepsDone &= ~IdentifyCouponSteps.Alignment1;
             }
+            CouponStepsDone &= CouponStepsDone & AlignmentMask;     // Mask out later steps that need to be done/redone after this change.
         }
 
-        private void AlignmentButton2Handler(IDescribe Sender, GatedEventBase ThisEvent, IntDoubleArgs Args)
+        private void AlignmentButton2Handler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             try
             {
-                switch (Args.I)
+                switch (SelectedCoupon)
                 {
-                    case (int)(CouponTypes.PlateEdge):
+                    case CouponTypes.PlateEdge:
                         Coupon[1] = new Complex(CouponLineSearch(X0, 20, Directions.POSITIVE), Y0.Position);
                         WaitForMotion(X0);                          // Wait for move to complete
                         break;
-                    case (int)(CouponTypes.FlatPlate):              // Nothing to do for alignment two for these types
-                    case (int)(CouponTypes.Pipe):
+                    case CouponTypes.FlatPlate:                     // Nothing to do for alignment two for these types
+                    case CouponTypes.Pipe:
                     default:
                         break;
                 }
+                CouponStepsDone |= IdentifyCouponSteps.Alignment2;
             }
             catch (Exception e)
             {
@@ -691,7 +730,9 @@ namespace DeD.Model_Toolhead
                     var msg = $"Exception finding coupon: {e}";
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.CannotFindCoupon, ModelNames.ToolHead0, msg));
                 }
+                CouponStepsDone &= ~IdentifyCouponSteps.Alignment2;
             }
+            CouponStepsDone &= CouponStepsDone & AlignmentMask;     // Mask out later steps that need to be done/redone after this change.
         }
 
         private void WaitForTouch()
@@ -728,14 +769,45 @@ namespace DeD.Model_Toolhead
             return response;
         }
 
+        private const IdentifyCouponSteps PipeStepsForSetOrigin = IdentifyCouponSteps.CouponSelected | IdentifyCouponSteps.Alignment1;
+        private const IdentifyCouponSteps PlateEdgeStepsForSetOrigin = IdentifyCouponSteps.CouponSelected | IdentifyCouponSteps.Alignment1 | IdentifyCouponSteps.Alignment2;
+        private const IdentifyCouponSteps FlatPlateStepsForSetOrigin = IdentifyCouponSteps.CouponSelected;
+        private void SelectOriginGateHandler(IDescribe sender, GatedEventBase thisEvent, IntArgs Args)
+        {
+            bool ok;
+            switch (SelectedCoupon)
+            {
+                case CouponTypes.Pipe:
+                    ok = (CouponStepsDone & PipeStepsForSetOrigin) != PipeStepsForSetOrigin;
+                    break;
+                case CouponTypes.PlateEdge:
+                    ok = (CouponStepsDone & PlateEdgeStepsForSetOrigin) != PlateEdgeStepsForSetOrigin;
+                    break;
+                case CouponTypes.FlatPlate:
+                    ok = (CouponStepsDone & FlatPlateStepsForSetOrigin) != FlatPlateStepsForSetOrigin;
+                    break;
+                default:
+                    ok = false;                               // No origin selected
+                    break;
+            }
+            if (ok)
+                thisEvent.ReleaseEvent(this);
+            else
+            {
+                var msg = $"Please align coupon before selecting origin";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.AlignBeforeSetOrigin, ModelNames.ToolHead0, msg));
+                thisEvent.CancelEvent(this, Args);
+            }
+        }
+
         private double OriginX = 0;
         private double OriginY = 0;
-        private void SelectOriginHandler(IDescribe sender, GatedEventBase thisEvent, IntIntArgs Args)
+        private void SelectOriginHandler(IDescribe sender, GatedEventBase thisEvent, IntArgs Args)
         {
             if (sender != this)
             {
-                var desired = Args.I2;
-                switch ((CouponTypes)Args.I)
+                var desired = Args.I;
+                switch (SelectedCoupon)
                 {
                     case CouponTypes.Pipe:
                         ComputeOriginPipe(ref desired);
@@ -752,7 +824,9 @@ namespace DeD.Model_Toolhead
                 }
                 CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.OriginX, new DoubleArgs() { D = OriginX },
                                                new TaskEvent<DoubleArgs>(this, AppEvents.OriginY, new DoubleArgs() { D = OriginY },
-                                               new TaskEvent<IntIntArgs>(this, AppEvents.SelectOrigin, new IntIntArgs() { I = Args.I, I2 = desired }))));
+                                               new TaskEvent<IntArgs>(this, AppEvents.SelectOrigin, new IntArgs() { I = desired }))));
+                CouponStepsDone |= IdentifyCouponSteps.SetOrigin;   // Mark step done
+                CouponStepsDone &= ~IdentifyCouponSteps.Measure;    // Don't really need to remeasure, but do need to do offset calculation that comes with it.
             }
         }
 
@@ -785,8 +859,11 @@ namespace DeD.Model_Toolhead
                     var center = (Coupon[1] - Coupon[0]) * (working - magnitude_w * magnitude_w)
                                 / (2 * Complex.ImaginaryOne * working.Imaginary)
                                 + Coupon[0];
-                    var radius = (Coupon[0] - center).Magnitude;    // radius not currently used
-
+                    var radius = (Coupon[0] - center).Magnitude;
+                    Coupon[0] = center - radius;
+                    Coupon[1] = center - radius * Complex.ImaginaryOne;
+                    Coupon[2] = center + radius;
+                    Coupon[3] = center + radius * Complex.ImaginaryOne; 
                     OriginX = center.Real;
                     OriginY = center.Imaginary;
                 }
@@ -799,8 +876,8 @@ namespace DeD.Model_Toolhead
             {
                 case 0:
                 case 1:
-                    OriginX = Coupon[2].Real;
-                    OriginY = Coupon[2].Imaginary;
+                    OriginX = Coupon[1].Real;
+                    OriginY = Coupon[1].Imaginary;
                     break;
                 default:
                     desired = -1;
@@ -837,6 +914,81 @@ namespace DeD.Model_Toolhead
                     default:
                         desired = -1;                               // No origin selected
                         break;
+                }
+            }
+        }
+
+        private const IdentifyCouponSteps PipeStepsForMeasureCoupon = PipeStepsForSetOrigin | IdentifyCouponSteps.SetOrigin;
+        private const IdentifyCouponSteps PlateEdgeStepsForMeasureCoupon = PlateEdgeStepsForSetOrigin | IdentifyCouponSteps.SetOrigin;
+        private const IdentifyCouponSteps FlatPlateStepsForMeasureCoupon = FlatPlateStepsForSetOrigin | IdentifyCouponSteps.SetOrigin;
+        private void MeasureCouponGateHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs Args)
+        {
+            bool ok;
+            switch (SelectedCoupon)
+            {
+                case CouponTypes.Pipe:
+                    ok = (CouponStepsDone & PipeStepsForMeasureCoupon) != PipeStepsForMeasureCoupon;
+                    break;
+                case CouponTypes.PlateEdge:
+                    ok = (CouponStepsDone & PlateEdgeStepsForMeasureCoupon) != PlateEdgeStepsForMeasureCoupon;
+                    break;
+                case CouponTypes.FlatPlate:
+                    ok = (CouponStepsDone & FlatPlateStepsForMeasureCoupon) != FlatPlateStepsForMeasureCoupon;
+                    break;
+                default:
+                    ok = false;
+                    break;
+            }
+            if (ok)
+                thisEvent.ReleaseEvent(this);
+            else
+            {
+                var msg = $"Please set origin before measuring coupon height";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.SetOriginBeforeMeasureCoupon, ModelNames.ToolHead0, msg));
+                thisEvent.CancelEvent(this, Args);
+            }
+        }
+
+        private void MeasureCouponHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs Args)
+        {
+            if (sender != this)
+            {
+                List<double[]> SamplePoints = new List<double[]>();
+                int n; 
+                switch (SelectedCoupon)
+                {
+                    case CouponTypes.Pipe:
+                        n = 4;
+                        break;
+                    case CouponTypes.PlateEdge:
+                        n = 2;
+                        break;
+                    case CouponTypes.FlatPlate:
+                        n = 1;
+                        break;
+                    default:
+                        n = 0;
+                        break;
+                }
+
+                for (int i = 0; i < n; i++)
+                {
+                    double[] SamplePoint = new double[3];
+                    SamplePoint[0] = Coupon[i].Real;
+                    SamplePoint[1] = Coupon[i].Imaginary;
+                    SamplePoint[2] = Z1.Position;
+                    SamplePoints.Add(SamplePoint);
+                }
+
+                AutoResetEvent StillMeasuring = new AutoResetEvent(false);
+
+                if (SamplePoints.Count != 0)                        // No printing on this layer, so no need to adjust offset
+                {
+                    CommonEvents.Processor.AddTask(new TaskEvent<AdjustZOffsetArgs>(this, AppEvents.AdjustZOffset, new AdjustZOffsetArgs(SamplePoints),
+                                                   new TaskEvent<WaitForEventArgs>(this, CommonEvents.WaitForThisTaskToFinish, new WaitForEventArgs(StillMeasuring), null, true)));
+                    StillMeasuring.WaitOne();                       // Wait for measurement process
+
+                    CouponStepsDone |= IdentifyCouponSteps.Measure; // Mark Measure step done
                 }
             }
         }

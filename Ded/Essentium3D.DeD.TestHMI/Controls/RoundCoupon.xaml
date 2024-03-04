@@ -29,7 +29,7 @@
             <Label Content="{Binding OriginStr, FallbackValue=000.000- 000.000}" Canvas.Left="280" Canvas.Top="148" Width="110" HorizontalContentAlignment="Center" />
             <Label Content="Set Origin" Canvas.Left="293" Canvas.Top="185" FontSize="16" FontWeight="Bold"/>
             <StackPanel Orientation="Horizontal" Canvas.Top="0" Canvas.Left="460" HorizontalAlignment="Left" VerticalAlignment="Top">
-                <Button Content="Measure" />
+                <Button Content="Measure" Command="{Binding MeasureCoupon}"/>
                 <Label VerticalAlignment="Center" Margin="20,0,0,0" Content="Z:" />
                 <TextBox Text="{Binding PartHeight, FallbackValue=000.000}" VerticalAlignment="Center" Width="50" Margin="5,0"/>
                 <Label VerticalAlignment="Center" Margin="20,0,0,0" Content="Variation:" />
@@ -50,7 +50,8 @@
                     <Label Content="{Binding PartHeightDiff[3], FallbackValue=0.000}" Grid.Row="1" Grid.Column="2" />
                 </Grid>
             </StackPanel>
-            <TextBox Width="160" materialDesign:HintAssist.Hint="Working Distance (mm)" Style="{StaticResource MaterialDesignOutlinedTextBox}" Canvas.Left="460" Canvas.Top="66"/>
+            <TextBox Width="160" materialDesign:HintAssist.Hint="Working Distance (mm)" Style="{StaticResource MaterialDesignOutlinedTextBox}" 
+                     Text="{Binding WorkingDistance, StringFormat=F3}" Canvas.Left="460" Canvas.Top="66"/>
             <StackPanel Orientation="Horizontal" Canvas.Left="460" Canvas.Top="131">
                 <Label VerticalContentAlignment="Center" Content="Head Height:" />
                 <Label Content="{Binding Z, FallbackValue=000.000}" VerticalAlignment="Top" Canvas.Left="549" Canvas.Top="126"/>

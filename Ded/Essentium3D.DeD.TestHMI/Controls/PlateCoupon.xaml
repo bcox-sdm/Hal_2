@@ -27,11 +27,12 @@
             <Label Content="{Binding OriginStr, FallbackValue=000.000- 000.000}" Canvas.Left="285" Canvas.Top="148" Width="110" HorizontalContentAlignment="Center" />
             <Label Content="Set Origin" Canvas.Left="298" Canvas.Top="170" FontSize="16" FontWeight="Bold"/>
             <StackPanel Orientation="Horizontal" Canvas.Top="17" Canvas.Left="460" HorizontalAlignment="Center" VerticalAlignment="Top">
-                <Button Content="Measure" />
+                <Button Content="Measure" Command="{Binding MeasureCoupon}"/>
                 <Label VerticalAlignment="Center" Margin="20,0,0,0" Content="Z:" />
                 <TextBox Text="{Binding PartHeight, FallbackValue=000.000}" VerticalAlignment="Center" Width="50" Margin="5,0"/>
             </StackPanel>
-            <TextBox Width="130" materialDesign:HintAssist.Hint="Working Distance" Style="{StaticResource MaterialDesignOutlinedTextBox}" Canvas.Left="460" Canvas.Top="66"/>
+            <TextBox Width="130" materialDesign:HintAssist.Hint="Working Distance" Style="{StaticResource MaterialDesignOutlinedTextBox}" 
+                     Text="{Binding WorkingDistance, StringFormat=F3}" Canvas.Left="460" Canvas.Top="66"/>
             <StackPanel Orientation="Horizontal" Canvas.Left="460" Canvas.Top="131">
                 <Label VerticalContentAlignment="Center" Content="Head Height:" />
                 <Label Content="{Binding Z, FallbackValue=000.000}" VerticalAlignment="Top" Canvas.Left="549" Canvas.Top="126"/>

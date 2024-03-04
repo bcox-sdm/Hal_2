@@ -374,6 +374,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                     OriginSelected = -1;
                     _SelectedCoupon = newValue;
                     NotifyPropertyChanged();
+                    CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.CouponType, new IntArgs() { I = SelectedCoupon }));
                 }
             }
         }
@@ -383,6 +384,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         public ICommand AlignmentButton2_Click { get; set; }
         public ICommand AlignmentButton3_Click { get; set; }
         public ICommand SetOrigin { get; set; }
+        public ICommand MeasureCoupon { get; set; }
 
         private void InitSetupPage()
         {
@@ -390,13 +392,15 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             AlignmentButton2_Click = new DelegateCommand(AlignmentButton2_ClickHandler, (object o) => EnableMovement);
             AlignmentButton3_Click = new DelegateCommand(AlignmentButton3_ClickHandler, (object o) => EnableMovement);
             SetOrigin = new DelegateCommand(SetOriginHandler, (object o) => EnableMovement);
+            MeasureCoupon = new DelegateCommand((x) => { CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasureCoupon)); }, 
+                                                (object o) => EnableMovement);
         }
 
         private void AlignmentButton1_ClickHandler(object obj)
         {
             EnableMovement = false;
             OriginSelected = -1;
-            CommonEvents.Processor.DoTask(new TaskEvent<IntDoubleArgs>(this, AppEvents.AlignmentButton1, new IntDoubleArgs() { I = SelectedCoupon, D = AlignmentValue() }));
+            CommonEvents.Processor.DoTask(new TaskEvent<DoubleArgs>(this, AppEvents.AlignmentButton1, new DoubleArgs() { D = AlignmentValue() }));
             EnableMovement = true;
         }
 
@@ -404,7 +408,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             EnableMovement = false;
             OriginSelected = -1;
-            CommonEvents.Processor.DoTask(new TaskEvent<IntDoubleArgs>(this, AppEvents.AlignmentButton2, new IntDoubleArgs() { I = SelectedCoupon, D = AlignmentValue() }));
+            CommonEvents.Processor.DoTask(new TaskEvent<DoubleArgs>(this, AppEvents.AlignmentButton2, new DoubleArgs() { D = AlignmentValue() }));
             EnableMovement = true;
         }
 
@@ -412,7 +416,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             EnableMovement = false;
             OriginSelected = -1;
-            CommonEvents.Processor.DoTask(new TaskEvent<IntDoubleArgs>(this, AppEvents.AlignmentButton3, new IntDoubleArgs() { I = SelectedCoupon, D = AlignmentValue() }));
+            CommonEvents.Processor.DoTask(new TaskEvent<DoubleArgs>(this, AppEvents.AlignmentButton3, new DoubleArgs() { D = AlignmentValue() }));
             EnableMovement = true;
         }
 
@@ -440,15 +444,15 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             if (int.TryParse((string)obj, out int desired))
             {
-                CommonEvents.Processor.AddTask(new TaskEvent<IntIntArgs>(this, AppEvents.SelectOrigin, new IntIntArgs() { I = SelectedCoupon, I2 = desired }));
+                CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.SelectOrigin, new IntArgs() { I = desired }));
             }
         }
 
-        private void SelectOriginHandler(IDescribe sender, GatedEventBase thisEvent, IntIntArgs Args)
+        private void SelectOriginHandler(IDescribe sender, GatedEventBase thisEvent, IntArgs Args)
         {
             if (sender != this)
             {
-                OriginSelected = Args.I2;
+                OriginSelected = Args.I;
             }
         }
 
@@ -497,6 +501,29 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             get => _CouponPlateThickness;
             set => SetProperty(ref _CouponPlateThickness, value);
+        }
+
+        public double _WorkingDistance;
+        public double WorkingDistance
+        {
+            get => _WorkingDistance;
+            set
+            {
+                if (_WorkingDistance != value)
+                {
+                    CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.WorkingDistance, new DoubleArgs() { D = value }));
+                    SetProperty(ref _WorkingDistance, value);
+                }
+            }
+        }
+
+        private void WorkingDistanceHandler(IDescribe sender, GatedEventBase thisEvent, DoubleArgs Args)
+        {
+            if (sender != this)
+            {
+                _WorkingDistance = Args.D;
+                NotifyPropertyChanged(nameof(WorkingDistance));
+            }
         }
 
         #endregion Setup Tab

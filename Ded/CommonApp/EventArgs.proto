@@ -68,6 +68,10 @@ enum EventIDs {
 	HomingComplete = 62;
 	WireInContact = 63;
 	RecoverAxes = 64;
+	CouponType = 65;
+	MeasureCoupon = 66;
+	WorkingDistance = 67;
+	CouponHeight = 68;
 
 	ToolHeadRelayOn = 88;
 
