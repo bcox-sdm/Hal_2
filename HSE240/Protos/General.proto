@@ -32,6 +32,8 @@ message ProductVersion{
 
 message ConfigPath{
 	google.protobuf.StringValue Path=1;
+	google.protobuf.StringValue APIPath=2;
+	google.protobuf.StringValue APILogsPath=3;
 }
 
 

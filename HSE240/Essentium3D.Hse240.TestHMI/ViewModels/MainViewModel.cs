@@ -199,7 +199,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
 
         private void HandleCanisterInitialization(HseEventArgs args) {
-            if ((args.ErrorCode == (1 << 28) || args.ErrorCode == (1 << 27)) && args.Model == ModelNames.SmartFeeder) {
+            if ((args.ErrorCode == (8) || args.ErrorCode == (7)) && args.Model == ModelNames.SmartFeeder) {
                 _syncContext.Post(delegate
                 {
                     ShowStorePrinterMaterialSetupConfiguration();
@@ -212,7 +212,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             bool TryRecover = args.ErrorCode != (1 << 1);
             bool AtLeastOneNotificationActive = false;
             var foundNotifications = Notifications.FindAll(x => x.Args.Model == args.Model && x.Args.ErrorCode == args.ErrorCode);
-            var doActionStates = MainState.STANDBY | MainState.MAINTENANCE | MainState.RECOVERING;
+            
 
 
             HandleCanisterInitialization(args);
@@ -237,7 +237,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                             Args = args,
                             Action = async () =>
                             {
-                                if (doActionStates.HasFlag(PrinterState))
+                                if (_doActionStates.HasFlag(PrinterState))
                                 {
                                     if (TryRecover)
                                     {
@@ -263,10 +263,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                             Args = args,
                             Action = async () =>
                             {
-                                if (doActionStates.HasFlag(PrinterState))
-                                {
-                                    await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
-                                }
+                                DoActionOnNonCritical(args);
                             },
                             Dismiss = () => { removeNotification(id); }
                         });
@@ -297,6 +294,16 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             Notifications = aux; // force update
             //OnPropertyChanged("Notifications");
 
+        }
+
+        private async void DoActionOnNonCritical(HseEventArgs args)
+        {
+            if (_doActionStates.HasFlag(PrinterState))
+            {
+                // TODO: add case to close relay
+                // TODO: add condition to reset axes
+                await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
+            }
         }
 
         private void removeNotification(Guid Id)
@@ -493,6 +500,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private readonly SynchronizationContext _syncContext = SynchronizationContext.Current;
         private readonly IMapper _mapper;
         private readonly RecoveryServiceClient _recoveryserviceClient;
+
+        private MainState _doActionStates = MainState.STANDBY | MainState.MAINTENANCE | MainState.RECOVERING;
 
         private bool _IsPrinterMaterialSetupConfigurationConfigured = false;
 

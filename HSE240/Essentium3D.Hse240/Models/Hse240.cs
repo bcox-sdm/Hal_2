@@ -277,12 +277,12 @@ namespace Essentium3D.Hse240.Models
 
         public override void CreateAxes()
         {
-            X0 = new AgitoMainAxis(Settings.X0.Load($"{_axisFilePath}{FileNames.X}").Backup().Save().Cast(), Messenger101);
-            Y0 = new AgitoMainAxis(Settings.Y0.Load($"{_axisFilePath}{FileNames.Y}").Backup().Save().Cast(), Messenger101);
-            Z0 = new AgitoMainAxis(Z1.Load($"{_axisFilePath}{FileNames.Z}").Backup().Save().Cast(), Messenger101);
-            E0 = new AgitoExtruder(Settings.E0.Load($"{_axisFilePath}{FileNames.E}").Backup().Save().Cast(), Messenger101);
-            H0 = new AgitoHeater(Settings.H0.Load($"{_axisFilePath}{FileNames.H0}").Backup().Save().Cast(), Messenger101);
-            H1 = new AgitoHeater(Settings.H1.Load($"{_axisFilePath}{FileNames.H1}").Backup().Save().Cast(), Messenger101);
+            X0 = new AgitoMainAxis(Settings.X0.Load($"{_axisFilePath}{FileNames.X}").Save().Cast(), Messenger101);
+            Y0 = new AgitoMainAxis(Settings.Y0.Load($"{_axisFilePath}{FileNames.Y}").Save().Cast(), Messenger101);
+            Z0 = new AgitoMainAxis(Z1.Load($"{_axisFilePath}{FileNames.Z}").Save().Cast(), Messenger101);
+            E0 = new AgitoExtruder(Settings.E0.Load($"{_axisFilePath}{FileNames.E}").Save().Cast(), Messenger101);
+            H0 = new AgitoHeater(Settings.H0.Load($"{_axisFilePath}{FileNames.H0}").Save().Cast(), Messenger101);
+            H1 = new AgitoHeater(Settings.H1.Load($"{_axisFilePath}{FileNames.H1}").Save().Cast(), Messenger101);
 
             // Create Calibration Axes
             X0.Reg_StartMaxLimitRoutine = new Register(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_X);
@@ -394,8 +394,8 @@ namespace Essentium3D.Hse240.Models
 
         public override void CreateToolHead()
         {
-            var settingsT0 = ToolheadT0Settings.Load($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_0}").Backup().Save();
-            var settingsT1 = ToolheadT1Settings.Load($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_1}").Backup().Save();
+            var settingsT0 = ToolheadT0Settings.Load($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_0}").Save();
+            var settingsT1 = ToolheadT1Settings.Load($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_1}").Save();
 
             var swapT0 = new SwapToolhead(Messenger101)
             {
@@ -477,17 +477,17 @@ namespace Essentium3D.Hse240.Models
 
         public override void CreateParameters()
         {
-            AgitoSettings = AgitoSettings.Load($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.AGITO_PARAMS}").Backup().Save();
-            BedMapResults = BedMapResultSettings.Load($"{ConfigFilePath}{FileNames.BED_MAP_RESULTS}").Backup().Save();
-            BedMapSettings = Settings.BedMapSettings.Load($"{base.ConfigFilePath}{FileNames.BED_MAPPING_PARAMS}").Backup().Save();
-            EventSettings = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}").Backup().Save();
-            UserSettings = UserSettingsCommon.Load($"{ConfigFilePath}{FileNames.USER_PARAMS}").Backup().Save();
-            BedSettings = Settings.BedSettings.Load($"{base.ConfigFilePath}{FileNames.BED_PARAMS}").Backup().Save();
-            CncSettings = CncSettingsCommon.Load($"{ConfigFilePath}{FileNames.CNC_PARAMS}").Backup().Save();
-            SoftEnableSettings = SoftEnableSettings.Load($"{_featuresPath}{FileNames.MACHINE_SOFT_ENABLE_CONFIG}").Backup().Save();
-            CalibrationSettings = CalibrationSettings.Load($"{_featuresPath}{FileNames.CALIBRATION_PARAMS}").Backup().Save();
-            BuildVolumeHeaterSettings = BuildVolumeHeaterSettings.Load($"{_featuresPath}{FileNames.BUILD_VOLUME_HEATER_CONFIG}").Backup().Save();
-            BuildVolumeBlowerSettings = BuildVolumeBlowerSettings.Load($"{_featuresPath}{FileNames.BUILD_VOLUME_BLOWER_CONFIG}").Backup().Save();
+            AgitoSettings = AgitoSettings.Load($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.AGITO_PARAMS}").Save();
+            BedMapResults = BedMapResultSettings.Load($"{ConfigFilePath}{FileNames.BED_MAP_RESULTS}").Save();
+            BedMapSettings = Settings.BedMapSettings.Load($"{base.ConfigFilePath}{FileNames.BED_MAPPING_PARAMS}").Save();
+            EventSettings = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}").Save();
+            UserSettings = UserSettingsCommon.Load($"{ConfigFilePath}{FileNames.USER_PARAMS}").Save();
+            BedSettings = Settings.BedSettings.Load($"{base.ConfigFilePath}{FileNames.BED_PARAMS}").Save();
+            CncSettings = CncSettingsCommon.Load($"{ConfigFilePath}{FileNames.CNC_PARAMS}").Save();
+            SoftEnableSettings = SoftEnableSettings.Load($"{_featuresPath}{FileNames.MACHINE_SOFT_ENABLE_CONFIG}").Save();
+            CalibrationSettings = CalibrationSettings.Load($"{_featuresPath}{FileNames.CALIBRATION_PARAMS}").Save();
+            BuildVolumeHeaterSettings = BuildVolumeHeaterSettings.Load($"{_featuresPath}{FileNames.BUILD_VOLUME_HEATER_CONFIG}").Save();
+            BuildVolumeBlowerSettings = BuildVolumeBlowerSettings.Load($"{_featuresPath}{FileNames.BUILD_VOLUME_BLOWER_CONFIG}").Save();
         }
 
         public override void CreateStatus()
@@ -3589,7 +3589,7 @@ namespace Essentium3D.Hse240.Models
             SwapSettings _swapSettings;
             try
             {
-                _swapSettings = SwapSettings.Load($"{_featuresPath}{FileNames.SWAP_PARAMS}").Backup().Save();
+                _swapSettings = SwapSettings.Load($"{_featuresPath}{FileNames.SWAP_PARAMS}").Save();
             }
             catch (Exception ex)
             {

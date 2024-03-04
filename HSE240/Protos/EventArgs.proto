@@ -19,6 +19,7 @@ enum EventIDs {
 	TouchSensed = 8;                
 	Current = 9;   
 	VacuumPressure=10;	
+    PositionError=11;	
 	KValue = 12;
 	ControllerFault = 13;
 	HWProtectBits = 14;

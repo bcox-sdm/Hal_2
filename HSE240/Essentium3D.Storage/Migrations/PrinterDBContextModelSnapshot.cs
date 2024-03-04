@@ -144,6 +144,140 @@ namespace Essentium3D.Storage.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Essentium3D.Storage.Model.Errors.RecoveryError", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ErrorNo")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("RecoveryErrors");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("94fcf8e2-0ab5-4d66-985e-87d7d1b1a196"),
+                            Description = "User has pressed abort button",
+                            ErrorNo = "2800000100001",
+                            Name = "User Abort"
+                        });
+                });
+
+            modelBuilder.Entity("Essentium3D.Storage.Model.Errors.RecoveryErrorFieldRule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Contains")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("ErrorID")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("ErrorID");
+
+                    b.Property<string>("Field")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Validation")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ErrorID");
+
+                    b.ToTable("RecoveryErrorFieldRules");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("37a20eaa-b5de-4dff-a258-4aebb59f480f"),
+                            Contains = false,
+                            ErrorID = new Guid("94fcf8e2-0ab5-4d66-985e-87d7d1b1a196"),
+                            Field = "CriticalEventCode",
+                            Validation = 2
+                        },
+                        new
+                        {
+                            Id = new Guid("a512e679-89f3-4f33-bcca-2cde5d853709"),
+                            Contains = false,
+                            ErrorID = new Guid("94fcf8e2-0ab5-4d66-985e-87d7d1b1a196"),
+                            Field = "CriticalEventModel",
+                            Validation = 15
+                        });
+                });
+
+            modelBuilder.Entity("Essentium3D.Storage.Model.Errors.RecoveryErrorStep", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("ErrorID")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("ErrorID");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("StepNo")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ErrorID");
+
+                    b.ToTable("RecoveryErrorSteps");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("5f21687f-3cb6-48e5-82f6-55b76a2b7733"),
+                            Description = "Recover Machine",
+                            ErrorID = new Guid("94fcf8e2-0ab5-4d66-985e-87d7d1b1a196"),
+                            Order = 0,
+                            StepNo = "1"
+                        },
+                        new
+                        {
+                            Id = new Guid("e454c027-11c9-4eb1-a52d-a75a6bbf6b12"),
+                            Description = "Test Nozzle or temperature commands in case of suspecting Thermal runaway",
+                            ErrorID = new Guid("94fcf8e2-0ab5-4d66-985e-87d7d1b1a196"),
+                            Order = 1,
+                            StepNo = "2"
+                        });
+                });
+
+            modelBuilder.Entity("Essentium3D.Storage.Model.Errors.RecoveryValuesToCheck", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Field")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Validation")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("RecoveryValuesToChecks");
+                });
+
             modelBuilder.Entity("Essentium3D.Storage.Model.MaintenanceModeTable", b =>
                 {
                     b.Property<Guid>("Id")
@@ -6310,6 +6444,28 @@ namespace Essentium3D.Storage.Migrations
                     b.ToTable("LastExecutedStatus");
                 });
 
+            modelBuilder.Entity("Essentium3D.Storage.Model.Errors.RecoveryErrorFieldRule", b =>
+                {
+                    b.HasOne("Essentium3D.Storage.Model.Errors.RecoveryError", "Error")
+                        .WithMany("Rules")
+                        .HasForeignKey("ErrorID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Error");
+                });
+
+            modelBuilder.Entity("Essentium3D.Storage.Model.Errors.RecoveryErrorStep", b =>
+                {
+                    b.HasOne("Essentium3D.Storage.Model.Errors.RecoveryError", "Error")
+                        .WithMany("Steps")
+                        .HasForeignKey("ErrorID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Error");
+                });
+
             modelBuilder.Entity("Essentium3D.Storage.Model.MaterialManagment.BedSetup", b =>
                 {
                     b.HasOne("Essentium3D.Storage.Model.MaterialManagment.BedType", "BedType")
@@ -6419,6 +6575,13 @@ namespace Essentium3D.Storage.Migrations
                     b.Navigation("Nozzle");
 
                     b.Navigation("PrinterModel");
+                });
+
+            modelBuilder.Entity("Essentium3D.Storage.Model.Errors.RecoveryError", b =>
+                {
+                    b.Navigation("Rules");
+
+                    b.Navigation("Steps");
                 });
 
             modelBuilder.Entity("Essentium3D.Storage.Model.MaterialManagment.BedSetup", b =>

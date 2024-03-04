@@ -5,6 +5,7 @@ namespace Essentium3D.Hse.Interfaces
     public interface IExtruder : IAxis
     {
         double KValue { get; set; }
+        bool NoFault { get; }
         /// <summary>
         /// Pop CNC registers so we continue a CNC routine after PTP mode
         /// </summary>

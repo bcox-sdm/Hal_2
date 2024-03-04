@@ -8,7 +8,7 @@ namespace Essentium3D.Hse240.Settings
 
         public double Gain { get; set; } = 0.05;
 
-        public bool IsVacuumMonitorEnabled { get; set; } = true;
+        public bool IsVacuumMonitorEnabled { get; set; } = false;
 
         public int Offset { get; set; } = -2500;
 

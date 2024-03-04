@@ -103,6 +103,7 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
 
             //Snapshot
             services.AddScoped<ISnapshotHandler, SnapshotHandler>();
+            services.AddScoped<IRecoveryErrorMessageService, RecoveryErrorMessageService>();
 
             //Metadata 
             services.AddScoped<GnodeFactory>();
