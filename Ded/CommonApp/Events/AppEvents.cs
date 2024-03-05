@@ -8,7 +8,7 @@ namespace CommonApp.Events
         // TooHead events
         
         public static GatedEventWithArgs<AdjustZOffsetArgs> AdjustZOffset;          // Measure part height and adjust z offset accordingly
-        public static GatedEventWithArgs<DoubleArgs>        ZOffset;                // Sent. Current ZOffset
+        public static GatedEventWithArgs<DoubleArgs>        PrintheadHeight;                // Sent. Current ZOffset
         public static GatedEventWithArgs<DoubleArgs>        NormalXYSpeed;          // Sent. Current default normal xy speed, mm/sec
         public static GatedEventWithArgs<DoubleArgs>        SlowXYSpeed;            // Sent. Current default slow xy speed, mm/sec
         public static GatedEventWithArgs<DoubleArgs>        NormalZSpeed;           // Sent. Current default normal z speed, mm/sec
@@ -19,9 +19,9 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<IntArgs>           HomingComplete;         // Received. I = mask (1 << AxisID) for axis or -1 for all
         public static GatedEvent                            RecoverAxes;            // Recover axes: reset and resynch
         public static GatedEventWithArgs<IntArgs>           CouponType;             // Select Coupon Type I = CouponType (see enum CouponTypes)
-        public static GatedEventWithArgs<DoubleArgs>        AlignmentButton1;       // User pressed alignment button 1.  D = value for some coupon types
-        public static GatedEventWithArgs<DoubleArgs>        AlignmentButton2;       // User pressed alignment button 2.  D = value for some coupon types
-        public static GatedEventWithArgs<DoubleArgs>        AlignmentButton3;       // User pressed alignment button 3.  D = value for some coupon types
+        public static GatedEventWithArgs<DoubleArgs>        SetLimitButton1;        // User pressed SetLimit button 1.  D = value for some coupon types
+        public static GatedEventWithArgs<DoubleArgs>        SetLimitButton2;        // User pressed SetLimit button 2.  D = value for some coupon types
+        public static GatedEventWithArgs<DoubleArgs>        SetLimitButton3;        // User pressed SetLimit button 3.  D = value for some coupon types
         public static GatedEventWithArgs<IntArgs>           SelectOrigin;           // I = Origin location selected
         public static GatedEventWithArgs<DoubleArgs>        OriginX;                // Sent. Origin X coordinate
         public static GatedEventWithArgs<DoubleArgs>        OriginY;                // Sent. Origin Y coordinate

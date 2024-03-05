@@ -39,7 +39,7 @@ namespace DeD.Model_Toolhead
         CirclePointsCollinear = 1014,
         IdenticalPoints = 1015,
         SelectCouponTypeFirst = 1016,
-        AlignBeforeSetOrigin = 1017,
+        SetLimitBeforeSetOrigin = 1017,
         SetOriginBeforeMeasureCoupon = 1018,
     }
 
@@ -130,16 +130,20 @@ namespace DeD.Model_Toolhead
             GatedEventBase.Subscribe(AppEvents.SlowZSpeed, SlowZSpeedHandler);
             GatedEventBase.Subscribe(AppEvents.NormalESpeed, NormalESpeedHandler);
             GatedEventBase.Subscribe(AppEvents.SlowESpeed, SlowESpeedHandler);
-
             GatedEventBase.Subscribe(AppEvents.CouponType, CouponTypeHandler);
-            AppEvents.AlignmentButton1.RegisterEventGate(this, AlignmentButtonGateHandler);
-            GatedEventBase.Subscribe(AppEvents.AlignmentButton1, AlignmentButton1Handler);
-            AppEvents.AlignmentButton2.RegisterEventGate(this, AlignmentButtonGateHandler);
-            GatedEventBase.Subscribe(AppEvents.AlignmentButton2, AlignmentButton2Handler);
+
+            AppEvents.SetLimitButton1.RegisterEventGate(this, SetLimitButtonGateHandler);
+            GatedEventBase.Subscribe(AppEvents.SetLimitButton1, SetLimitButton1Handler);
+
+            AppEvents.SetLimitButton2.RegisterEventGate(this, SetLimitButtonGateHandler);
+            GatedEventBase.Subscribe(AppEvents.SetLimitButton2, SetLimitButton2Handler);
+
             AppEvents.SelectOrigin.RegisterEventGate(this, SelectOriginGateHandler);
             GatedEventBase.Subscribe(AppEvents.SelectOrigin, SelectOriginHandler);
+
             AppEvents.MeasureCoupon.RegisterEventGate(this, MeasureCouponGateHandler);
             GatedEventBase.Subscribe(AppEvents.MeasureCoupon, MeasureCouponHandler);
+
             GatedEventBase.Subscribe(AppEvents.WireInContact, WireInContactHandler);
 
             CommonEvents.HardwareComplete.RegisterEventGate(this, HardwareCompleteGateHandler);
@@ -506,6 +510,11 @@ namespace DeD.Model_Toolhead
                         CommonEvents.Processor.AddTask(new TaskEvent<IntDoubleArgs>(this, AppEvents.CouponHeight, new IntDoubleArgs() { I = i, D = PartHeight }));
                                                                         // Report height measured
                     }
+                    for (int i = Args.SamplePoints.Count; i < 4; i++)
+                    {                        
+                        CommonEvents.Processor.AddTask(new TaskEvent<IntDoubleArgs>(this, AppEvents.CouponHeight, new IntDoubleArgs() { I = i, D = 0 }));
+                                                                        // Zero heights not used
+                    }
 
                     PartHeight = SampleHeights.Average();
                     if (SampleHeights.Count > 2)
@@ -545,7 +554,7 @@ namespace DeD.Model_Toolhead
                 Toolhead0.Settings.ToolOffset = Args.ToolOffset;
                 Toolhead0.Offsets[2] = PartHeight + Toolhead0.Settings.ToolOffset;
                 Logger.WriteInfo($"Setting initial offset: {Toolhead0.Offsets[2]:F3}, ToolOffset:{Toolhead0.Settings.ToolOffset}, PartHeight: {PartHeight}");
-                CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.ZOffset, new DoubleArgs() { D = Toolhead0.Offsets[2] }));
+                CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.PrintheadHeight, new DoubleArgs() { D = Toolhead0.Offsets[2] }));
                 SendDataLoggingHeaderText();                        // Send with new offset in case modified
 
                 if (IsAborted)
@@ -710,10 +719,10 @@ namespace DeD.Model_Toolhead
         private enum IdentifyCouponSteps
         {
             CouponSelected = 1,
-            Alignment1 = 2,
-            Alignment2 = 4,
-            Alignment3 = 8,
-            Alignment4 = 0x10,
+            SetLimit1 = 2,
+            SetLimit2 = 4,
+            SetLimit3 = 8,
+            SetLimit4 = 0x10,
             SetOrigin = 0x20,
             Measure = 0x40,
         }
@@ -726,7 +735,7 @@ namespace DeD.Model_Toolhead
             CouponStepsDone = IdentifyCouponSteps.CouponSelected;
         }
 
-        private void AlignmentButtonGateHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        private void SetLimitButtonGateHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             if (Messenger101.GetRegister<bool>(Registers.Controller101.MOVE_XY_TO_TOUCH))
             {
@@ -760,7 +769,7 @@ namespace DeD.Model_Toolhead
             }
             else if ((CouponStepsDone & IdentifyCouponSteps.CouponSelected) == 0)
             {
-                string message = "Please select coupon type prior to alignment";
+                string message = "Please select coupon type prior to setting limits";
                 ThisEvent.CancelEvent(this, Args);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.SelectCouponTypeFirst, ModelNames.ToolHead0, message));
             }
@@ -770,11 +779,11 @@ namespace DeD.Model_Toolhead
             }
         }
 
-        private const IdentifyCouponSteps AlignmentMask = IdentifyCouponSteps.CouponSelected | IdentifyCouponSteps.Alignment1 | IdentifyCouponSteps.Alignment2 | 
-                                                          IdentifyCouponSteps.Alignment3 | IdentifyCouponSteps.Alignment4;
+        private const IdentifyCouponSteps SetLimitMask = IdentifyCouponSteps.CouponSelected | IdentifyCouponSteps.SetLimit1 | IdentifyCouponSteps.SetLimit2 | 
+                                                          IdentifyCouponSteps.SetLimit3 | IdentifyCouponSteps.SetLimit4;
 
         private Complex[] Coupon = new Complex[4];
-        private void AlignmentButton1Handler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        private void SetLimitButton1Handler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             try
             {
@@ -798,11 +807,11 @@ namespace DeD.Model_Toolhead
                         Coupon[0] = new Complex(CouponLineSearch(X0, 20, Directions.POSITIVE), Y0.Position);
                         WaitForMotion(X0);                          // Wait for move to complete
                         break;
-                    case CouponTypes.FlatPlate:                     // Nothing to do for alignment point one for this type
+                    case CouponTypes.FlatPlate:                     // Nothing to do for SetLimit point one for this type
                     default:
                         break;
                 }
-                CouponStepsDone |= IdentifyCouponSteps.Alignment1;  // Mark Alignment1 done
+                CouponStepsDone |= IdentifyCouponSteps.SetLimit1;  // Mark SetLimit1 done
             }
             catch (Exception e)
             {
@@ -811,12 +820,12 @@ namespace DeD.Model_Toolhead
                     var msg = $"Exception finding coupon: {e}";
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.CannotFindCoupon, ModelNames.ToolHead0, msg));
                 }
-                CouponStepsDone &= ~IdentifyCouponSteps.Alignment1;
+                CouponStepsDone &= ~IdentifyCouponSteps.SetLimit1;
             }
-            CouponStepsDone &= CouponStepsDone & AlignmentMask;     // Mask out later steps that need to be done/redone after this change.
+            CouponStepsDone &= CouponStepsDone & SetLimitMask;     // Mask out later steps that need to be done/redone after this change.
         }
 
-        private void AlignmentButton2Handler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        private void SetLimitButton2Handler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             try
             {
@@ -826,12 +835,12 @@ namespace DeD.Model_Toolhead
                         Coupon[1] = new Complex(CouponLineSearch(X0, 20, Directions.POSITIVE), Y0.Position);
                         WaitForMotion(X0);                          // Wait for move to complete
                         break;
-                    case CouponTypes.FlatPlate:                     // Nothing to do for alignment two for these types
+                    case CouponTypes.FlatPlate:                     // Nothing to do for SetLimit two for these types
                     case CouponTypes.Pipe:
                     default:
                         break;
                 }
-                CouponStepsDone |= IdentifyCouponSteps.Alignment2;
+                CouponStepsDone |= IdentifyCouponSteps.SetLimit2;
             }
             catch (Exception e)
             {
@@ -840,9 +849,9 @@ namespace DeD.Model_Toolhead
                     var msg = $"Exception finding coupon: {e}";
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.CannotFindCoupon, ModelNames.ToolHead0, msg));
                 }
-                CouponStepsDone &= ~IdentifyCouponSteps.Alignment2;
+                CouponStepsDone &= ~IdentifyCouponSteps.SetLimit2;
             }
-            CouponStepsDone &= CouponStepsDone & AlignmentMask;     // Mask out later steps that need to be done/redone after this change.
+            CouponStepsDone &= CouponStepsDone & SetLimitMask;     // Mask out later steps that need to be done/redone after this change.
         }
 
         private void WaitForTouch()
@@ -879,8 +888,8 @@ namespace DeD.Model_Toolhead
             return response;
         }
 
-        private const IdentifyCouponSteps PipeStepsForSetOrigin = IdentifyCouponSteps.CouponSelected | IdentifyCouponSteps.Alignment1;
-        private const IdentifyCouponSteps PlateEdgeStepsForSetOrigin = IdentifyCouponSteps.CouponSelected | IdentifyCouponSteps.Alignment1 | IdentifyCouponSteps.Alignment2;
+        private const IdentifyCouponSteps PipeStepsForSetOrigin = IdentifyCouponSteps.CouponSelected | IdentifyCouponSteps.SetLimit1;
+        private const IdentifyCouponSteps PlateEdgeStepsForSetOrigin = IdentifyCouponSteps.CouponSelected | IdentifyCouponSteps.SetLimit1 | IdentifyCouponSteps.SetLimit2;
         private const IdentifyCouponSteps FlatPlateStepsForSetOrigin = IdentifyCouponSteps.CouponSelected;
         private void SelectOriginGateHandler(IDescribe sender, GatedEventBase thisEvent, IntArgs Args)
         {
@@ -904,8 +913,8 @@ namespace DeD.Model_Toolhead
                 thisEvent.ReleaseEvent(this);
             else
             {
-                var msg = $"Please align coupon before selecting origin";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.AlignBeforeSetOrigin, ModelNames.ToolHead0, msg));
+                var msg = $"Please set coupon limits before selecting origin";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.SetLimitBeforeSetOrigin, ModelNames.ToolHead0, msg));
                 thisEvent.CancelEvent(this, Args);
             }
         }
@@ -986,6 +995,7 @@ namespace DeD.Model_Toolhead
             {
                 case 0:
                 case 1:
+                    Coupon[2] = (Coupon[0] + Coupon[1])/ 2;         // Sample at halfway point between front and back also
                     OriginX = Coupon[1].Real;
                     OriginY = Coupon[1].Imaginary;
                     break;
@@ -1071,7 +1081,7 @@ namespace DeD.Model_Toolhead
                         n = 4;
                         break;
                     case CouponTypes.PlateEdge:
-                        n = 2;
+                        n = 3;
                         break;
                     case CouponTypes.FlatPlate:
                         n = 1;

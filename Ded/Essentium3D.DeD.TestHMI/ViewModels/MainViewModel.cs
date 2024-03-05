@@ -54,6 +54,8 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(AppEvents.SelectOrigin, SelectOriginHandler);
                 GatedEventBase.Subscribe(AppEvents.OriginX, OriginXHandler);
                 GatedEventBase.Subscribe(AppEvents.OriginY, OriginYHandler);
+                GatedEventBase.Subscribe(AppEvents.CouponHeight, CouponHeightHandler);
+                GatedEventBase.Subscribe(AppEvents.PrintheadHeight, PrintheadHeightHandler);
                 GatedEventBase.Subscribe(AppEvents.WorkingDistance, WorkingDistanceHandler);
                 GatedEventBase.Subscribe(AppEvents.NormalXYSpeed, NormalXYSpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.SlowXYSpeed, SlowXYSpeedHandler);
@@ -381,47 +383,47 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         }
         public int SelectedCoupon => (int)_SelectedCoupon;
 
-        public ICommand AlignmentButton1_Click { get; set; }
-        public ICommand AlignmentButton2_Click { get; set; }
-        public ICommand AlignmentButton3_Click { get; set; }
+        public ICommand SetLimitButton1_Click { get; set; }
+        public ICommand SetLimitButton2_Click { get; set; }
+        public ICommand SetLimitButton3_Click { get; set; }
         public ICommand SetOrigin { get; set; }
         public ICommand MeasureCoupon { get; set; }
 
         private void InitSetupPage()
         {
-            AlignmentButton1_Click = new DelegateCommand(AlignmentButton1_ClickHandler, (object o) => EnableMovement);
-            AlignmentButton2_Click = new DelegateCommand(AlignmentButton2_ClickHandler, (object o) => EnableMovement);
-            AlignmentButton3_Click = new DelegateCommand(AlignmentButton3_ClickHandler, (object o) => EnableMovement);
+            SetLimitButton1_Click = new DelegateCommand(SetLimitButton1_ClickHandler, (object o) => EnableMovement);
+            SetLimitButton2_Click = new DelegateCommand(SetLimitButton2_ClickHandler, (object o) => EnableMovement);
+            SetLimitButton3_Click = new DelegateCommand(SetLimitButton3_ClickHandler, (object o) => EnableMovement);
             SetOrigin = new DelegateCommand(SetOriginHandler, (object o) => EnableMovement);
             MeasureCoupon = new DelegateCommand((x) => { CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasureCoupon)); }, 
                                                 (object o) => EnableMovement);
         }
 
-        private void AlignmentButton1_ClickHandler(object obj)
+        private void SetLimitButton1_ClickHandler(object obj)
         {
             EnableMovement = false;
             OriginSelected = -1;
-            CommonEvents.Processor.DoTask(new TaskEvent<DoubleArgs>(this, AppEvents.AlignmentButton1, new DoubleArgs() { D = AlignmentValue() }));
+            CommonEvents.Processor.DoTask(new TaskEvent<DoubleArgs>(this, AppEvents.SetLimitButton1, new DoubleArgs() { D = SetLimitValue() }));
             EnableMovement = true;
         }
 
-        private void AlignmentButton2_ClickHandler(object obj)
+        private void SetLimitButton2_ClickHandler(object obj)
         {
             EnableMovement = false;
             OriginSelected = -1;
-            CommonEvents.Processor.DoTask(new TaskEvent<DoubleArgs>(this, AppEvents.AlignmentButton2, new DoubleArgs() { D = AlignmentValue() }));
+            CommonEvents.Processor.DoTask(new TaskEvent<DoubleArgs>(this, AppEvents.SetLimitButton2, new DoubleArgs() { D = SetLimitValue() }));
             EnableMovement = true;
         }
 
-        private void AlignmentButton3_ClickHandler(object obj)
+        private void SetLimitButton3_ClickHandler(object obj)
         {
             EnableMovement = false;
             OriginSelected = -1;
-            CommonEvents.Processor.DoTask(new TaskEvent<DoubleArgs>(this, AppEvents.AlignmentButton3, new DoubleArgs() { D = AlignmentValue() }));
+            CommonEvents.Processor.DoTask(new TaskEvent<DoubleArgs>(this, AppEvents.SetLimitButton3, new DoubleArgs() { D = SetLimitValue() }));
             EnableMovement = true;
         }
 
-        private double AlignmentValue()
+        private double SetLimitValue()
         {
             switch (_SelectedCoupon)
             {
@@ -504,6 +506,45 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             set => SetProperty(ref _CouponPlateThickness, value);
         }
 
+        private double[] CouponHeights = new double[4];
+        private void CouponHeightHandler(IDescribe Sender, GatedEventBase ThisEvent, IntDoubleArgs Args)
+        {
+            CouponHeights[Args.I] = Args.D;
+        }
+
+        public double _PrintheadHeight;
+        public double PrintheadHeight
+        {
+            get => _PrintheadHeight;
+            set
+            {
+                SetProperty(ref _PrintheadHeight, value);
+                NotifyPropertyChanged(nameof(PartHeight));
+            }
+        }
+
+        public double[] PartHeightDiff { get; set; } = new double[4];
+        private void PrintheadHeightHandler(IDescribe sender, GatedEventBase thisEvent, DoubleArgs Args)
+        {
+            PrintheadHeight = Args.D;
+            double sum = CouponHeights.Sum();
+            int n = 4;
+            for (int i = n - 1; i > 0; i--)
+            {
+                if (CouponHeights[i] != 0)
+                {
+                    break;
+                }
+                n--;
+            }
+            double average = sum / n;
+            for (int i = 0; i < n; i++)
+            {
+                PartHeightDiff[i] = CouponHeights[i] - average;
+            }
+            NotifyPropertyChanged(nameof(PartHeightDiff));
+        }
+
         public double _WorkingDistance;
         public double WorkingDistance
         {
@@ -513,7 +554,6 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 if (_WorkingDistance != value)
                 {
                     CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.WorkingDistance, new DoubleArgs() { D = value }));
-                    SetProperty(ref _WorkingDistance, value);
                 }
             }
         }
@@ -524,8 +564,11 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             {
                 _WorkingDistance = Args.D;
                 NotifyPropertyChanged(nameof(WorkingDistance));
+                NotifyPropertyChanged(nameof(PartHeight));
             }
         }
+
+        public double PartHeight => PrintheadHeight - WorkingDistance;
 
         #endregion Setup Tab
 

@@ -51,9 +51,9 @@ enum EventIDs {
     NormalZSpeed = 46;
     SlowZSpeed = 47;
 	Home = 48;
-	AlignmentButton1 = 49;
-	AlignmentButton2 = 50;
-	AlignmentButton3 = 51;
+	SetLimitButton1 = 49;
+	SetLimitButton2 = 50;
+	SetLimitButton3 = 51;
 	SelectOrigin = 52;
 	OriginX = 53;
 	OriginY = 54;

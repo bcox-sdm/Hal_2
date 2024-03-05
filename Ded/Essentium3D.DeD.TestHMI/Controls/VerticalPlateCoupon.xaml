@@ -15,8 +15,8 @@
         <TextBox Text="{Binding CouponPlateThickness, FallbackValue=000.000}" Margin="0,8,0,0" 
                  Width="120" materialDesign:HintAssist.Hint="Plate Thickness (mm)" Style="{StaticResource MaterialDesignOutlinedTextBox}" />
         <Canvas Height="220" Width="850">
-            <Button Content="1" Command="{Binding AlignmentButton1_Click}" Canvas.Top="43" Canvas.Left="60" HorizontalAlignment="Center" VerticalAlignment="Top"/>
-            <Button Content="2" Command="{Binding AlignmentButton2_Click}" Canvas.Left="59" Canvas.Top="102" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+            <Button Content="1" Command="{Binding SetLimitButton1_Click}" Canvas.Top="43" Canvas.Left="60" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+            <Button Content="2" Command="{Binding SetLimitButton2_Click}" Canvas.Left="59" Canvas.Top="102" HorizontalAlignment="Center" VerticalAlignment="Top"/>
             <Rectangle Width="10" Height="100" Fill="#81d4fa" Canvas.Left="124" Canvas.Top="38" HorizontalAlignment="Left" VerticalAlignment="Top" />
             <Button Canvas.Left="114" Canvas.Top="43" HorizontalAlignment="Center" VerticalAlignment="Top" />
             <Button Canvas.Left="114" Canvas.Top="102" HorizontalAlignment="Center" VerticalAlignment="Top" />
@@ -31,7 +31,7 @@
             <StackPanel Orientation="Horizontal" Canvas.Top="0" Canvas.Left="460" HorizontalAlignment="Left" VerticalAlignment="Top">
                 <Button Content="Measure" Command="{Binding MeasureCoupon}"/>
                 <Label VerticalAlignment="Center" Margin="20,0,0,0" Content="Z:" />
-                <TextBox Text="{Binding PartHeight, FallbackValue=000.000}" VerticalAlignment="Center" Width="50" Margin="5,0"/>
+                <TextBox Text="{Binding PartHeight, FallbackValue=000.000}" VerticalAlignment="Center" Width="50" Margin="5,0" BorderThickness="0"/>
                 <Label VerticalAlignment="Center" Margin="20,0,0,0" Content="Variation:" />
                 <Grid ShowGridLines="True" Margin="5,0,0,0">
                     <Grid.RowDefinitions>
@@ -45,6 +45,7 @@
                         <ColumnDefinition />
                     </Grid.ColumnDefinitions>
                     <Label Content="{Binding PartHeightDiff[0], FallbackValue=0.000}" Grid.Row="0" Grid.Column="1" />
+                    <Label Content="{Binding PartHeightDiff[1], FallbackValue=0.000}" Grid.Row="1" Grid.Column="1" />
                     <Label Content="{Binding PartHeightDiff[2], FallbackValue=0.000}" Grid.Row="2" Grid.Column="1" />
                 </Grid>
             </StackPanel>
@@ -52,7 +53,7 @@
                      Text="{Binding WorkingDistance, StringFormat=F3}" Canvas.Left="460" Canvas.Top="66"/>
             <StackPanel Orientation="Horizontal" Canvas.Left="460" Canvas.Top="131">
                 <Label VerticalContentAlignment="Center" Content="Head Height:" />
-                <Label Content="{Binding Z, FallbackValue=000.000}" VerticalAlignment="Top" Canvas.Left="549" Canvas.Top="126"/>
+                <Label Content="{Binding PrintheadHeight, FallbackValue=000.000}" VerticalAlignment="Top" Canvas.Left="549" Canvas.Top="126"/>
             </StackPanel>
             <Label FontSize="16" Canvas.Left="479" Canvas.Top="185" HorizontalAlignment="Left" VerticalAlignment="Center" Content="Set Height" FontWeight="Bold"/>
             <Button Canvas.Bottom="50" Canvas.Right="10" Content="MoveTo Origin" />

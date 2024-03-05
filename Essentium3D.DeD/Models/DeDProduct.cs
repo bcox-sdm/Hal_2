@@ -1074,7 +1074,7 @@ namespace Essentium3D.DeD.Models
                     t.Settings.ToolOffset = ToolOffset;
                     t.Offsets[2] = PartHeight + t.Settings.ToolOffset;
                     Logger.WriteInfo($"Setting initial offset: {t.Offsets[2]:F3}, ToolOffset:{t.Settings.ToolOffset}, PartHeight: {PartHeight}");
-                    CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.ZOffset, new DoubleArgs() { D = t.Offsets[2] }));
+                    CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.PrintheadHeight, new DoubleArgs() { D = t.Offsets[2] }));
 
                     if (IsAborted)
                         return;
