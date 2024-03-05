@@ -556,6 +556,7 @@ namespace Essentium3D.AgitoHMI
                     }));
 
                     Logger.WriteDebug($"{(_product as IAgitoProduct).ReportExtruderRegisters(_product.ToolHeads[0].Extruder as AgitoExtruder)}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
+                    Logger.WriteDebug($"Exiting CNC loop, Status\n{_product.CNCLoopExitStatus()}");
 
                     _product.StopCNC();
 

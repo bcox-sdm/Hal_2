@@ -448,6 +448,8 @@ namespace Essentium3D.DeD.Models
             Process.Start(UserSettings.DefaultTextEditor, $"{Controller101.DataLogger.LogFilePath}{Controller101.DataLogger.LogFileName}");
         }
 
+        #region File Processing
+
         public string LayerFileName(int layer) { return $"{FileSourceNoExtension}, Layer {layer}.gcode"; }
 
         private bool BeforeCommandsDone = false;
@@ -614,6 +616,8 @@ namespace Essentium3D.DeD.Models
             return LayerCount;                                      // Must be at least one layer
         }
 
+        #endregion File Processing
+
         public override void StartCNC()
         {
             IsPaused = false;
@@ -692,6 +696,17 @@ namespace Essentium3D.DeD.Models
             _gcodeSegmentStreamer.Close();
 
             Controller101.CNCA.StopCNC();
+        }
+
+        public string CNCLoopExitStatus()
+        {
+            StringBuilder s = new StringBuilder();
+            s.Append($"CNCsegment Last Printed: {Messenger101.GetParameter<int>($"CNCAStatus[9]", 'A')}, Last segment: {Messenger101.GetParameter<int>($"CNCAStatus[8]", 'A')}\n");
+            s.Append($"X: Motion: {X0.MotionMode}, end reason: {X0.MotionReason}, MotorOn: {X0.IsEnabled}, ConFlt: {X0.ConFlt}\n");
+            s.Append($"Y: Motion: {Y0.MotionMode}, end reason: {Y0.MotionReason}, MotorOn: {Y0.IsEnabled}, ConFlt: {Y0.ConFlt}\n");
+            s.Append($"Z: Motion: {Z0.MotionMode}, end reason: {Z0.MotionReason}, MotorOn: {Z0.IsEnabled}, ConFlt: {Z0.ConFlt}\n");
+            s.Append($"E: Motion: {E0.MotionMode}, end reason: {E0.MotionReason}, MotorOn: {E0.IsEnabled}, ConFlt: {E0.ConFlt}\n");
+            return s.ToString();
         }
 
         public GridProbeResult GridProbe((double, double, double) startCord, (double, double) increments, (int, int) nxn, CancellationToken canToken, int nSamples = 1, double minZ = -1, int toolHead = -1, bool dumpToCsv = false, string filenamePrefix = "", bool isBedMapping = false)
