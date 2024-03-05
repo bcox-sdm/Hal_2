@@ -54,6 +54,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(AppEvents.SelectOrigin, SelectOriginHandler);
                 GatedEventBase.Subscribe(AppEvents.OriginX, OriginXHandler);
                 GatedEventBase.Subscribe(AppEvents.OriginY, OriginYHandler);
+                GatedEventBase.Subscribe(AppEvents.WorkingDistance, WorkingDistanceHandler);
                 GatedEventBase.Subscribe(AppEvents.NormalXYSpeed, NormalXYSpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.SlowXYSpeed, SlowXYSpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.NormalZSpeed, NormalZSpeedHandler);
