@@ -58,8 +58,8 @@
                         <controls:PlateCoupon x:Name="PlateCoupon" />
                     </Canvas>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Background="LightBlue" >
-                        <CheckBox Content="EStop" Margin="10,0"/>
-                        <CheckBox Content="Wire Contact" Margin="10,0"/>
+                        <CheckBox Content="EStop" IsChecked="{Binding EStopPressed, Mode=OneWay}" Margin="10,0"/>
+                        <CheckBox Content="Wire Contact" IsChecked="{Binding WireInContact, Mode=OneWay}" Margin="10,0"/>
                         <CheckBox Content="Safety System Ready" Margin="10,0"/>
                         <CheckBox Content="Front Door" Margin="10,0"/>
                         <CheckBox Content="Glove Cover" Margin="10,0"/>

@@ -29,7 +29,7 @@
             <StackPanel Orientation="Horizontal" Canvas.Top="17" Canvas.Left="460" HorizontalAlignment="Center" VerticalAlignment="Top">
                 <Button Content="Measure" Command="{Binding MeasureCoupon}"/>
                 <Label VerticalAlignment="Center" Margin="20,0,0,0" Content="Z:" />
-                <TextBox Text="{Binding PartHeight, FallbackValue=000.000}" VerticalAlignment="Center" Width="50" Margin="5,0" BorderThickness="0"/>
+                <TextBox Text="{Binding PartHeight, Mode=OneWay, FallbackValue=000.000}" VerticalAlignment="Center" Width="50" Margin="5,0" BorderThickness="0"/>
             </StackPanel>
             <TextBox Width="130" materialDesign:HintAssist.Hint="Working Distance" Style="{StaticResource MaterialDesignOutlinedTextBox}" 
                      Text="{Binding WorkingDistance, StringFormat=F3}" Canvas.Left="460" Canvas.Top="66"/>

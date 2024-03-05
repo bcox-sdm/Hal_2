@@ -91,7 +91,7 @@ namespace DeD.Model_Toolhead
 
         private Axis[] Axes;
 
-        public virtual bool GetAxesFault() { return Axes.Any(a => !a.NoFault); }
+        public virtual bool GetAxesFault() { return Axes.Any(a => (a != null) ? !a.NoFault : false); }
         public double CalibrationMinZ
         {
             get => Z1.ConvertToUserUnits(Messenger101.GetRegister<int>(Registers.Controller101.MIN_Z_CAL));
@@ -315,6 +315,11 @@ namespace DeD.Model_Toolhead
                     ThisAxis = Y0;
                     if (speed == 0)
                         speed = ToolheadSettings.NormalXYSpeed;
+                    break;
+                case AxisID.E:
+                    ThisAxis = E0;
+                    if (speed == 0)
+                        speed = ToolheadSettings.NormalESpeed;
                     break;
                 case AxisID.Z:
                     if (!IsSynchronized)
@@ -675,7 +680,7 @@ namespace DeD.Model_Toolhead
             IsAborted = Args.B;
             if (IsAborted)
             {
-                Array.ForEach(Axes, a => a.Abort());
+                Array.ForEach(Axes, a => { if (a != null) a.Abort(); });
             }
         }
 

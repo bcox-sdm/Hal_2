@@ -73,6 +73,8 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(CommonEvents.HomingStat, HomingStatHandler);
                 GatedEventBase.Subscribe(CommonEvents.MotionReason, MotionReasonHandler);
                 GatedEventBase.Subscribe(CommonEvents.MotionStatus, MotionStatusHandler);
+                GatedEventBase.Subscribe(AppEvents.EStopPressed, EStopPressedHandler);
+                GatedEventBase.Subscribe(AppEvents.WireInContact, WireInContactHandler);
             }
 
             //CreateMenuItems();
@@ -1108,6 +1110,20 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 Axes[args.I].MotionStatusStr = args.S;
                 Axes[args.I].MotionStatusLongStr = args.S2;
             }
+        }
+
+        public bool EStopPressed { get; set; }
+        private void EStopPressedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            EStopPressed = Args.B;
+            NotifyPropertyChanged(nameof(EStopPressed));
+        }
+
+        public bool WireInContact { get; set; }
+        private void WireInContactHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            WireInContact = Args.B;
+            NotifyPropertyChanged(nameof(WireInContact));
         }
 
         #endregion Status Popup

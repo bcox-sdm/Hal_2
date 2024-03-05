@@ -810,7 +810,8 @@ namespace Model_Controller_Agito
 
         public void Abort()
         {
-            CNCA.Abort();
+            if (CNCA.InMotionId != 0)
+                CNCA.Abort();
         }
 
         private void RaiseHseEvent(HseEventArgs e)
