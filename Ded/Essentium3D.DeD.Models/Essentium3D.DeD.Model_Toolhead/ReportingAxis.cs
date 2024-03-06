@@ -8,6 +8,7 @@ using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Models.Agito;
 using DeD.Model_Toolhead;
 using CommonApp.Events;
+using System.Configuration;
 
 namespace Essentium3D.DeD.Model_Toolhead
 {
@@ -74,10 +75,12 @@ namespace Essentium3D.DeD.Model_Toolhead
             }
 
             CommonEvents.Processor.DoTask(Task);
+        }
 
-            GatedEventBase.Subscribe(AppEvents.Home, HomeHandler);
-
-            AppEvents.Home.RegisterEventGate(this, HomeGateHandler);
+        public void SetPositionLimits(bool HomeIsZero)
+        {
+            SetPosition(HomeIsZero ? 0 : InitialConfiguration.HomePosition);
+            SetPositionLimits(InitialConfiguration.MinPositionLimit, InitialConfiguration.MaxPositionLimit);
         }
 
         private void ErrorCheck()
@@ -100,30 +103,6 @@ namespace Essentium3D.DeD.Model_Toolhead
                     CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, args));
                 }
             }
-        }
-
-        private void HomeHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
-        {
-            if ((Args.I & (1 << GuiID)) != 0)
-            {
-                // bdc do homing process here.  Must process Z axis differently.
-                // Home();
-            }
-        }
-
-        private void HomeGateHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
-        {
-            if ((Args.I & (1 << GuiID)) != 0)
-            {
-                if (IsInMotion)
-                {
-                    ThisEvent.CancelEvent(this, Args);
-                    var msg = $"Please wait for axis {ModelName.ToString()} to finish motion before homing";
-                    CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.AxisInMotionWhenHomeRequested, ModelName, msg)));
-                    return;
-                }
-            }
-            ThisEvent.ReleaseEvent(this);
         }
 
         private AxisID AxisIdToAxisID(AxisId id)

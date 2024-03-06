@@ -24,6 +24,8 @@ namespace Essentium3D.DeD.Model_Toolhead.Settings
         /// Timeout for user program response to reset sync axes
         /// </summary>
         public int TimeOut_ResetAxis { get; set; } = 10000;
+        public double Z2OffsetFromHome { get; set; } = 1.0;         // mm
+        public double Z3OffsetFromHome { get; set; } = 1.5;         // mm
 
         /// <summary>
         /// Timeout for user program response to reset desync axes

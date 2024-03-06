@@ -41,6 +41,7 @@ namespace DeD.Model_Toolhead
         SelectCouponTypeFirst = 1016,
         SetLimitBeforeSetOrigin = 1017,
         SetOriginBeforeMeasureCoupon = 1018,
+        HomingUnsuccessful = 1019,
     }
 
     public class Toolhead : ModelBase
@@ -50,22 +51,22 @@ namespace DeD.Model_Toolhead
         private bool GantrySetupDone = false;
 
         private ToolheadBase Toolhead0;
-        protected AgitoMainAxis X0 { get; set; }
+        protected ReportingAxis X0 { get; set; }
 
         /// <summary>
         /// Main T0 Gantry Axes
         /// </summary>
-        protected AgitoMainAxis Y0 { get; set; }
+        protected ReportingAxis Y0 { get; set; }
 
         /// <summary>
         /// Main T0 Gantry Axes
         /// </summary>
-        protected AgitoMainAxis Z1 { get; set; }
+        protected ReportingAxis Z1 { get; set; }
 
         /// <summary>
         /// T0 Extruder
         /// </summary>
-        protected AgitoExtruder E0 { get; set; }
+        protected ReportingExtruder E0 { get; set; }
 
         #region FOR PRODUCTS WITH SYNC BED 
 
@@ -147,10 +148,11 @@ namespace DeD.Model_Toolhead
             GatedEventBase.Subscribe(AppEvents.WireInContact, WireInContactHandler);
 
             CommonEvents.HardwareComplete.RegisterEventGate(this, HardwareCompleteGateHandler);
-            GatedEventBase.Subscribe(AppEvents.Home, HomeHandler);
-            GatedEventBase.Subscribe(AppEvents.HomingComplete, HomingCompleteHandler);
-            GatedEventBase.Subscribe(AppEvents.RecoverAxes, RecoverAxesHandler);
 
+            AppEvents.Home.RegisterEventGate(this, HomeGateHandler);
+            GatedEventBase.Subscribe(AppEvents.Home, HomeHandler);
+            GatedEventBase.Subscribe(AppEvents.RecoverAxes, RecoverAxesHandler);
+            GatedEventBase.Subscribe(CommonEvents.Terminate, TerminateHandler);
         }
 
         private string ControllerName;
@@ -195,7 +197,7 @@ namespace DeD.Model_Toolhead
             var T0 = new ToolheadBase(new List<Axis> { X0, Y0, Z1, E0 }, E0, ToolheadSettings);
 
             GcodeSegmentStreamerBase.Toolheads = new List<IToolhead>() { T0 };
-            // Accomodate linked architecture of gcode processor
+                                                                    // Accomodate linked architecture of gcode processor
             CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.NormalXYSpeed, new DoubleArgs() { D = ToolheadSettings.NormalXYSpeed },
                                            new TaskEvent<DoubleArgs>(this, AppEvents.SlowXYSpeed, new DoubleArgs() { D = ToolheadSettings.SlowXYSpeed },
                                            new TaskEvent<DoubleArgs>(this, AppEvents.NormalZSpeed, new DoubleArgs() { D = ToolheadSettings.NormalZSpeed },
@@ -271,7 +273,7 @@ namespace DeD.Model_Toolhead
                 ThisEvent.CancelEvent(this, Args);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.ZAxisSynchronized, ModelNames.AxisZ, message));
             }
-            else if (Homing != 0)
+            else if (Homing)
             {
                 string message = "StartMove: Can't start a move while homing in progress";
                 ThisEvent.CancelEvent(this, Args);
@@ -287,7 +289,7 @@ namespace DeD.Model_Toolhead
         {
             do
             {
-                if (axis.IsInMotion || Homing != 0)
+                if (axis.IsInMotion || Homing)
                 {
                     Thread.Sleep(10);
                 }
@@ -760,7 +762,7 @@ namespace DeD.Model_Toolhead
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ControllerNotInitialized, ModelNames.ToolHead0, message));
                 ThisEvent.CancelEvent(this, Args);
             }
-            else if (Homing != 0 || !X0.IsHomeSuccessful || !Y0.IsHomeSuccessful)
+            else if (Homing || !X0.IsHomeSuccessful || !Y0.IsHomeSuccessful)
             {
                 string message = "Please make sure X, Y axes are homed prior to locating coupon";
                 ThisEvent.CancelEvent(this, Args);
@@ -1132,21 +1134,158 @@ namespace DeD.Model_Toolhead
                 CommonEvents.HardwareComplete.ReleaseEvent(this);
         }
 
-        private int Homing = 0;
-        private void HomeHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
+        private bool Homing = false;
+        private void HomeGateHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
         {
-            lock (this)
+            if (!HardwareInitializationComplete)
             {
-                Homing |= Args.I;
+                var message = $"Controller must be initialized prior to homing any axis";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ControllerNotInitialized, ModelNames.ToolHead0, message));
+                ThisEvent.CancelEvent(this, Args);
+            }
+            else
+            {
+                bool CannotHomeNow = ((Args.I & (1 << (int)AxisID.X)) != 0 && X0.IsInMotion) ||
+                                     ((Args.I & (1 << (int)AxisID.Y)) != 0 && Y0.IsInMotion) ||
+                                     ((Args.I & ((1 << (int)AxisID.Z) | (1 << (int)AxisID.Z1))) != 0 && Z1.IsInMotion) ||
+                                     ((Args.I & (1 << (int)AxisID.Z2)) != 0 && Z2.IsInMotion) ||
+                                     ((Args.I & (1 << (int)AxisID.Z3)) != 0 && Z3.IsInMotion);
+                if (CannotHomeNow)
+                {
+                    var msg = $"Please wait for all motion to finish before homing";
+                    ThisEvent.CancelEvent(this, Args);
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.AxisInMotionWhenHomeRequested, ModelNames.ToolHead0, msg));
+                }
+                else if (!IsSynchronized && (Args.I & (1 << (int)AxisID.Z)) != 0)
+                {
+                    string message = "Z axis must be synchronized before homing";
+                    ThisEvent.CancelEvent(this, Args);
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.ZAxisNotSynchronized, ModelNames.AxisZ, message));
+                }
+                else if (Homing)
+                {
+                    string message = "Please wait for current homing operation to finish";
+                    ThisEvent.CancelEvent(this, Args);
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.ZAxisSynchronized, ModelNames.ToolHead0, message));
+                }
+                else
+                {
+                    ThisEvent.ReleaseEvent(this);
+                }
             }
         }
 
-        private void HomingCompleteHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
+        private void HomeHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
         {
-            lock (this)
+            Homing = true;
+
+            if ((Args.I & (1 << (int)AxisID.X)) != 0)               // Start homing x
             {
-                Homing &= ~Args.I;
+                X0.SetPositionLimits(-30E6, 30E6);                  // Let move far enough no matter what initial position is
+                X0.Home();
+                WaitForMotion(X0);
+                if (X0.IsHomeSuccessful)
+                    X0.SetPositionLimits(true);                     // Set home position to zero, config limits
+                else
+                {
+                    var msg = "X Axis homing unsuccessful";
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.HomingUnsuccessful, ModelNames.AxisX, msg));
+                }
             }
+
+            if ((Args.I & (1 << (int)AxisID.Y)) != 0)               // Start homing y
+            {
+                Y0.SetPositionLimits(-30E6, 30E6);                  // Let move far enough no matter what initial position is
+                Y0.Home();
+                WaitForMotion(Y0);
+                if (Y0.IsHomeSuccessful)
+                    Y0.SetPositionLimits(true);
+                else
+                {
+                    var msg = "Y Axis homing unsuccessful";
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.HomingUnsuccessful, ModelNames.AxisY, msg));
+                }
+            }
+
+            if ((Args.I & ((1 << (int)AxisID.Z) | (1 << (int)AxisID.Z1) | (1 << (int)AxisID.Z2) | (1 << (int)AxisID.Z3))) != 0)
+            {                                                       // Need to home one of the z axes
+                SyncAxes_Disable();
+                Z1.SetPositionLimits(-30E6, 30E6);                  // Let move far enough to hit limit switches no matter what the position is right now
+                Z2.SetPositionLimits(-30E6, 30E6);
+                Z3.SetPositionLimits(-30E6, 30E6);
+
+                if ((Args.I & (1 << (int)AxisID.Z)) != 0)
+                {
+                    SyncAxes_SetOffsets(ToolheadSettings.Z2OffsetFromHome, ToolheadSettings.Z3OffsetFromHome);
+                    SyncAxes_Home();                                // Will move to home, and use new offsets to move axes to correct position to level bed
+                    if (Z1.IsHomeSuccessful)
+                    {
+                        Z1.SetPositionLimits(false);                        // Set home position to config home position and limits
+                        Z2.SetPosition(Z1.Position);                        // Set position to same as Z1
+                        Z3.SetPosition(Z1.Position);
+                    }
+                    else
+                    {
+                        var msg = "Z Axis homing unsuccessful";
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.HomingUnsuccessful, ModelNames.AxisZ, msg));
+                    }
+                }
+                else
+                {
+                    if ((Args.I & (1 << (int)AxisID.Z1)) != 0)
+                    {
+                        Z1.Home();
+                        WaitForMotion(Z1);
+                        if (Z1.IsHomeSuccessful)
+                        {
+                            Z1.SetPositionLimits(false);                        // Set home position to config home position and limits
+                            Z2.SetPosition(Z1.Position);                        // Set position to same as Z1
+                            Z3.SetPosition(Z1.Position);
+                        }
+                        else
+                        {
+                            var msg = "Z1 Axis homing unsuccessful";
+                            RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.HomingUnsuccessful, ModelNames.AxisZ, msg));
+                        }
+                    }
+                    else if ((Args.I & (1 << (int)AxisID.Z2)) != 0)
+                    {
+                        Z2.Home();
+                        WaitForMotion(Z2);
+                        if (Z2.IsHomeSuccessful)
+                        {
+                            Z2.SetPosition(Z1.Position);                        // Set position to same as Z1
+                        }
+                        else
+                        {
+                            var msg = "Z2 Axis homing unsuccessful";
+                            RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.HomingUnsuccessful, ModelNames.AxisZ2, msg));
+                        }
+                    }
+                    else if ((Args.I & (1 << (int)AxisID.Z3)) != 0)
+                    {
+                        Z3.Home();
+                        WaitForMotion(Z3);
+                        if (Z3.IsHomeSuccessful)
+                        {
+                            Z3.SetPosition(Z1.Position);                        // Set position to same as Z1
+                        }
+                        else
+                        {
+                            var msg = "Z3 Axis homing unsuccessful";
+                            RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.HomingUnsuccessful, ModelNames.AxisZ3, msg));
+                        }
+                    }
+                }
+            }
+
+            if (IsAborted)
+            {
+                SyncAxes_Reset();
+                Thread.Sleep(250);                                  // Let axes settle
+            }
+
+            Homing = false;
         }
 
         #region Synchronize Axes Methods
@@ -1159,6 +1298,7 @@ namespace DeD.Model_Toolhead
         public void SyncAxes_Enable()
         {
             Messenger101.SetRegister<ON_OFF>($"{Registers.Controller101.AXES_SYNCHRONIZE_Z}", ON_OFF.ON);
+            Logger.WriteDebug($"Enabling Sync Axes...");
         }
 
         public void SyncAxes_Disable()
@@ -1173,7 +1313,12 @@ namespace DeD.Model_Toolhead
         /// </summary>
         public void SyncAxes_Home()
         {
-            Messenger101.SetRegister<ON_OFF>($"{Registers.Controller101.AXES_HOME_Z}", ON_OFF.ON);
+            Messenger101.SetRegister<bool>($"{Registers.Controller101.AXES_HOME_Z}", true);
+                                                                    // Hardware home all Z axes
+            while (!IsAborted && Messenger101.GetRegister<bool>(Registers.Controller101.AXES_HOME_Z))
+            {
+                Thread.Sleep(200);
+            }
         }
 
         private bool RecoveryInProgress = false;
@@ -1183,6 +1328,8 @@ namespace DeD.Model_Toolhead
             MainAxes.ForEach(a => a.Reset());
             MainAxes.ForEach(a => a.MotionMode = MotionModeType.PTP);
             SyncAxes_Reset();
+            E0.Stop();
+            E0.Enable();
             IsAborted = false;
             RecoveryInProgress = false;
         }
@@ -1277,6 +1424,11 @@ namespace DeD.Model_Toolhead
         }
 
         #endregion Synchronize Axes Methods
+
+        private void TerminateHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
+        {
+            IsAborted = true;
+        }
 
         protected override void Dispose(bool Disposing)
         {
