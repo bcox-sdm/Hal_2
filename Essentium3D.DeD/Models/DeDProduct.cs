@@ -29,6 +29,7 @@ using Essentium3D.Hse.Models.Agito;
 using CommonNet6.Settings;
 using Essentium3D.DeD.Models.GCode;
 using Essentium3D.Hse.Interfaces.ToolHeads;
+using System.ComponentModel;
 
 namespace Essentium3D.DeD.Models
 {
@@ -702,12 +703,37 @@ namespace Essentium3D.DeD.Models
         {
             StringBuilder s = new StringBuilder();
             s.Append($"CNCsegment Last Printed: {Messenger101.GetParameter<int>($"CNCAStatus[9]", 'A')}, Last segment: {Messenger101.GetParameter<int>($"CNCAStatus[8]", 'A')}\n");
-            s.Append($"X: Motion: {X0.MotionMode}, end reason: {X0.MotionReason}, MotorOn: {X0.IsEnabled}, ConFlt: {X0.ConFlt}\n");
-            s.Append($"Y: Motion: {Y0.MotionMode}, end reason: {Y0.MotionReason}, MotorOn: {Y0.IsEnabled}, ConFlt: {Y0.ConFlt}\n");
-            s.Append($"Z: Motion: {Z0.MotionMode}, end reason: {Z0.MotionReason}, MotorOn: {Z0.IsEnabled}, ConFlt: {Z0.ConFlt}\n");
-            s.Append($"E: Motion: {E0.MotionMode}, end reason: {E0.MotionReason}, MotorOn: {E0.IsEnabled}, ConFlt: {E0.ConFlt}\n");
+            s.Append($"X: Motion: {X0.MotionMode}, MotorOn: {X0.IsEnabled}, ConFlt: {X0.ConFlt}, end reason: {GetAttributesForEnum(X0.MotionReason)}\n");
+            s.Append($"Y: Motion: {Y0.MotionMode}, MotorOn: {Y0.IsEnabled}, ConFlt: {Y0.ConFlt}, end reason: {GetAttributesForEnum(Y0.MotionReason)}\n");
+            s.Append($"Z: Motion: {Z0.MotionMode}, MotorOn: {Z0.IsEnabled}, ConFlt: {Z0.ConFlt}, end reason: {GetAttributesForEnum(Z0.MotionReason)}\n");
+            s.Append($"E: Motion: {E0.MotionMode}, MotorOn: {E0.IsEnabled}, ConFlt: {E0.ConFlt}, end reason: {GetAttributesForEnum(E0.MotionReason)}\n");
             return s.ToString();
         }
+
+        public string GetAttributesForEnum(Enum enumValue)
+        {
+            string[] fields = enumValue.ToString().Split(',');
+            StringBuilder Attributes = new StringBuilder();
+            foreach (string s in fields)
+            {
+                var field = enumValue.GetType().GetField(s.Trim());
+                if (field != null)
+                {
+                    if (Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute)) is DescriptionAttribute attribute)
+                    {
+                        if (Attributes.Length > 0)
+                            Attributes.Append(", ");
+                        Attributes.Append(attribute.Description);
+                    }
+                }
+                else
+                {
+                    Logger.WriteError($"Unrecognized {s} in enumValue: {enumValue}");
+                }
+            }
+            return Attributes.ToString();
+        }
+
 
         public GridProbeResult GridProbe((double, double, double) startCord, (double, double) increments, (int, int) nxn, CancellationToken canToken, int nSamples = 1, double minZ = -1, int toolHead = -1, bool dumpToCsv = false, string filenamePrefix = "", bool isBedMapping = false)
         {
