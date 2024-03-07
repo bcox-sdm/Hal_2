@@ -112,61 +112,47 @@ namespace Model_gRPC_Event_Bridge
                         Task = new TaskEvent<BaseArgs>(this, (GatedEvent)EventsList[msg.EventID]);
                         break;
                     case EventsMsg.EventArgsOneofCase.NullArgs:
-                        msg.NullArgs.SequenceNo = msg.SequenceNo;
                         Task = new TaskEvent<BaseArgs>(this, (GatedEvent)EventsList[msg.EventID], msg.NullArgs);
                         break;
                     case EventsMsg.EventArgsOneofCase.DoubleArgs:
-                        msg.DoubleArgs.SequenceNo = msg.SequenceNo;
                         Task = new TaskEvent<DoubleArgs>(this, (GatedEventWithArgs<DoubleArgs>)EventsList[msg.EventID], msg.DoubleArgs);
                         break;
                     case EventsMsg.EventArgsOneofCase.IntArgs:
-                        msg.IntArgs.SequenceNo = msg.SequenceNo;
                         Task = new TaskEvent<IntArgs>(this, (GatedEventWithArgs<IntArgs>)EventsList[msg.EventID], msg.IntArgs);
                         break;
                     case EventsMsg.EventArgsOneofCase.BoolArgs:
-                        msg.BoolArgs.SequenceNo = msg.SequenceNo;
                         Task = new TaskEvent<BoolArgs>(this, (GatedEventWithArgs<BoolArgs>)EventsList[msg.EventID], msg.BoolArgs);
                         break;
                     case EventsMsg.EventArgsOneofCase.IntBoolArgs:
-                        msg.IntBoolArgs.SequenceNo = msg.SequenceNo;
                         Task = new TaskEvent<IntBoolArgs>(this, (GatedEventWithArgs<IntBoolArgs>)EventsList[msg.EventID], msg.IntBoolArgs);
                         break;
                     case EventsMsg.EventArgsOneofCase.IntDoubleArgs:
-                        msg.IntDoubleArgs.SequenceNo = msg.SequenceNo;
                         Task = new TaskEvent<IntDoubleArgs>(this, (GatedEventWithArgs<IntDoubleArgs>)EventsList[msg.EventID], msg.IntDoubleArgs);
                         break;
                     case EventsMsg.EventArgsOneofCase.IntIntArgs:
-                        msg.IntIntArgs.SequenceNo = msg.SequenceNo;
                         Task = new TaskEvent<IntIntArgs>(this, (GatedEventWithArgs<IntIntArgs>)EventsList[msg.EventID], msg.IntIntArgs);
                         break;
                     case EventsMsg.EventArgsOneofCase.Int2String2Args:
-                        msg.Int2String2Args.SequenceNo = msg.SequenceNo;
                         Task = new TaskEvent<Int2String2Args>(this, (GatedEventWithArgs<Int2String2Args>)EventsList[msg.EventID], msg.Int2String2Args);
                         break;
                     case EventsMsg.EventArgsOneofCase.DigitalStateArgs:
-                        msg.DigitalStateArgs.SequenceNo = msg.SequenceNo;
                         Task = new TaskEvent<DigitalStateArgs>(this, (GatedEventWithArgs<DigitalStateArgs>)EventsList[msg.EventID], msg.DigitalStateArgs);
                         break;
                     case EventsMsg.EventArgsOneofCase.HseEventArgs:
-                        msg.HseEventArgs.SequenceNo = msg.SequenceNo;
                         Task = new TaskEvent<HseEventArgs>(this, (GatedEventWithArgs<HseEventArgs>)EventsList[msg.EventID], msg.HseEventArgs);
                         break;
                     case EventsMsg.EventArgsOneofCase.SafetyStatusArgs:
-                        msg.SafetyStatusArgs.SequenceNo = msg.SequenceNo;
                         Task = new TaskEvent<SafetyStatusArgs>(this, (GatedEventWithArgs<SafetyStatusArgs>)EventsList[msg.EventID], msg.SafetyStatusArgs);
                         break;
                     case EventsMsg.EventArgsOneofCase.PrinterStateArgs:
                         PrinterStateArgs PArgs = msg.PrinterStateArgs;
                         PArgs.PrinterState = (Essentium3D.Internal.Domain.Enums.MainState)PArgs.I;
-                        PArgs.SequenceNo = msg.SequenceNo;
                         Task = new TaskEvent<PrinterStateArgs>(this, (GatedEventWithArgs<PrinterStateArgs>)EventsList[msg.EventID], PArgs);
                         break;
                     case EventsMsg.EventArgsOneofCase.StringArgs:
-                        msg.StringArgs.SequenceNo = msg.SequenceNo;
                         Task = new TaskEvent<StringArgs>(this, (GatedEventWithArgs<StringArgs>)EventsList[msg.EventID], msg.StringArgs);
                         break;
                     case EventsMsg.EventArgsOneofCase.MovementArgs:
-                        msg.MovementArgs.SequenceNo = msg.SequenceNo;
                         Task = new TaskEvent<MovementArgs>(this, (GatedEventWithArgs<MovementArgs>)EventsList[msg.EventID], msg.MovementArgs);
                         break;
                     default:
@@ -178,7 +164,14 @@ namespace Model_gRPC_Event_Bridge
                 if (gRPCEventBridge.LogBridgeTraffic)
                     Logger.WriteDebug($"Msg: Process, EventID: {msg.EventID}, {Task.Describe()}");
 
-                CommonEvents.Processor.AddTask(Task);
+                if (Settings.IsServer)
+                {
+                    CommonEvents.Processor.DoTask(Task);
+                    msg.EventID = -1;
+                    SendMessage(msg);               
+                }
+                else
+                    CommonEvents.Processor.AddTask(Task);
             }
         }
 
@@ -320,12 +313,7 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender == this)
-                    {
-                        if (Settings.IsServer)
-                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
-                    }
-                    else
+                    if (sender != this)
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx, NullArgs = new NullArgs() };
                         ProcessMessage(msg);
@@ -338,12 +326,7 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender == this)
-                    {
-                        if (Settings.IsServer)
-                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
-                    }
-                    else
+                    if (sender != this)
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx, IntArgs = args };
                         ProcessMessage(msg);
@@ -356,12 +339,7 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender == this)
-                    {
-                        if (Settings.IsServer)
-                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
-                    }
-                    else
+                    if (sender != this)
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx, BoolArgs = args };
                         ProcessMessage(msg);
@@ -374,12 +352,7 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender == this)
-                    {
-                        if (Settings.IsServer)
-                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
-                    }
-                    else
+                    if (sender != this)
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx, DoubleArgs = args };
                         ProcessMessage(msg);
@@ -392,12 +365,7 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender == this)
-                    {
-                        if (Settings.IsServer)
-                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
-                    }
-                    else
+                    if (sender != this)
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx, StringArgs = args };
                         ProcessMessage(msg);
@@ -410,12 +378,7 @@ namespace Model_gRPC_Event_Bridge
         //    GatedEventBase.Subscribe(e, 
         //        (sender, @event, args) =>
         //        {
-        //            if (sender == this)
-        //            {
-        //                if (Settings.IsServer)
-        //                    SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
-        //            }
-        //            else
+        //            if (sender != this)
         //            {
         //                EventsMsg msg = new EventsMsg() { EventID = Idx, DigitalOutArgs = args };
         //                ProcessMessage(msg);
@@ -428,12 +391,7 @@ namespace Model_gRPC_Event_Bridge
         //    GatedEventBase.Subscribe(e, 
         //        (sender, @event, args) =>
         //        {
-        //            if (sender == this)
-        //            {
-        //                if (Settings.IsServer)
-        //                    SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
-        //            }
-        //            else
+        //            if (sender != this)
         //            {
         //                EventsMsg msg = new EventsMsg() { EventID = Idx, AnalogOutArgs = args };
         //                ProcessMessage(msg);
@@ -446,12 +404,7 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender == this)
-                    {
-                        if (Settings.IsServer)
-                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
-                    }
-                    else
+                    if (sender != this)
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx, IntBoolArgs = args };
                         ProcessMessage(msg);
@@ -464,12 +417,7 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender == this)
-                    {
-                        if (Settings.IsServer)
-                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
-                    }
-                    else
+                    if (sender != this)
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx, IntDoubleArgs = args };
                         ProcessMessage(msg);
@@ -482,12 +430,7 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender == this)
-                    {
-                        if (Settings.IsServer)
-                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
-                    }
-                    else
+                    if (sender != this)
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx, Int2String2Args = args };
                         ProcessMessage(msg);
@@ -500,12 +443,7 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender == this)
-                    {
-                        if (Settings.IsServer)
-                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
-                    }
-                    else
+                    if (sender != this)
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx, HseEventArgs = args };
                         ProcessMessage(msg);
@@ -518,12 +456,7 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender == this)
-                    {
-                        if (Settings.IsServer)
-                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
-                    }
-                    else
+                    if (sender != this)
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx,  IntIntArgs = args };
                         ProcessMessage(msg);
@@ -536,12 +469,7 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender == this)
-                    {
-                        if (Settings.IsServer)
-                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
-                    }
-                    else
+                    if (sender != this)
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx, DigitalStateArgs = args };
                         ProcessMessage(msg);
@@ -554,12 +482,7 @@ namespace Model_gRPC_Event_Bridge
         //    GatedEventBase.Subscribe(e, 
         //        (sender, @event, args) =>
         //        {
-        //            if (sender == this)
-        //            {
-        //                if (Settings.IsServer)
-        //                    SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
-        //            }
-        //            else
+        //            if (sender != this)
         //            {
         //                EventsMsg msg = new EventsMsg() { EventID = Idx, String2Args = args };
         //                ProcessMessage(msg);
@@ -572,12 +495,7 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender == this)
-                    {
-                        if (Settings.IsServer)
-                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
-                    }
-                    else
+                    if (sender != this)
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx, SafetyStatusArgs = args };
                         ProcessMessage(msg);
@@ -590,12 +508,7 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender == this)
-                    {
-                        if (Settings.IsServer)
-                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
-                    }
-                    else
+                    if (sender != this)
                     {
                         args.I = (int)args.PrinterState;
                         EventsMsg msg = new EventsMsg() { EventID = Idx, PrinterStateArgs = args };
@@ -609,12 +522,7 @@ namespace Model_gRPC_Event_Bridge
             GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
-                    if (sender == this)
-                    {
-                        if (Settings.IsServer)
-                            SendMessage(new EventsMsg() { EventID = -1, SequenceNo = args.SequenceNo });
-                    }
-                    else
+                    if (sender != this)
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx, MovementArgs = args };
                         ProcessMessage(msg);
