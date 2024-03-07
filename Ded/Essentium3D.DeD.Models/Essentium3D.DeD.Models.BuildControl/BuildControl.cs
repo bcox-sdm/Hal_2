@@ -340,7 +340,7 @@ namespace DeD.Model_BuildControl
             InMotion = Args.B;
         }
 
-        private double[] Position = new double[4];
+        private double[] Position = new double[9];
         private void PositionHandler(IDescribe Sender, GatedEventBase ThisEvent, IntDoubleArgs Args)
         {
             Position[Args.I] = Args.D;

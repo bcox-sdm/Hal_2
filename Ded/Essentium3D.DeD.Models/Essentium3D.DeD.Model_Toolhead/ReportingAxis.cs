@@ -77,9 +77,14 @@ namespace Essentium3D.DeD.Model_Toolhead
             CommonEvents.Processor.DoTask(Task);
         }
 
-        public void SetPositionLimits(bool HomeIsZero)
+        public void SetPositionLimitsAndHome(bool HomeIsZero)
         {
             SetPosition(HomeIsZero ? 0 : InitialConfiguration.HomePosition);
+            SetPositionLimits(InitialConfiguration.MinPositionLimit, InitialConfiguration.MaxPositionLimit);
+        }
+
+        public void SetPositionLimits()
+        {
             SetPositionLimits(InitialConfiguration.MinPositionLimit, InitialConfiguration.MaxPositionLimit);
         }
 

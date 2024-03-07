@@ -76,12 +76,12 @@ namespace DeD.Model_Toolhead
         /// <summary>
         /// Bed Axes
         /// </summary>
-        protected Axis Z2 { get; set; }
+        protected ReportingAxis Z2 { get; set; }
 
         /// <summary>
         /// Bed Axes
         /// </summary>
-        protected Axis Z3 { get; set; }
+        protected ReportingAxis Z3 { get; set; }
 
         /// <summary>
         /// Synchronized Z axes: Z2, Z3
@@ -217,8 +217,8 @@ namespace DeD.Model_Toolhead
             X0 = new ReportingAxis(ModelNames.AxisX, Settings.X0.Load($"{_axisFilePath}{FileNames.X}").Backup().Save().Cast(), ControllerName, Messenger101);
             Y0 = new ReportingAxis(ModelNames.AxisY, Settings.Y0.Load($"{_axisFilePath}{FileNames.Y}").Backup().Save().Cast(), ControllerName, Messenger101);
             Z1 = new ReportingAxis(ModelNames.AxisZ, Settings.Z1.Load($"{_axisFilePath}{FileNames.Z}").Backup().Save().Cast(), ControllerName, Messenger101);
-            Z2 = AxisFactory.Instance.Create($"{_axisFilePath}{FileNames.Z2}", Messenger101); //Z2 xml configuration file
-            Z3 = AxisFactory.Instance.Create($"{_axisFilePath}{FileNames.Z3}", Messenger101); //Z3 xml configuration file
+            Z2 = new ReportingAxis(ModelNames.AxisZ2, Settings.Z1.Load($"{_axisFilePath}{FileNames.Z2}").Backup().Save().Cast(), ControllerName, Messenger101);
+            Z3 = new ReportingAxis(ModelNames.AxisZ3, Settings.Z1.Load($"{_axisFilePath}{FileNames.Z3}").Backup().Save().Cast(), ControllerName, Messenger101);
             E0 = new ReportingExtruder(Settings.E0.Load($"{_axisFilePath}{FileNames.E}").Backup().Save().Cast(), ControllerName, Messenger101);
 
             Axes = new Axis[] { X0, Y0, Z1, E0, null, null, Z1, Z2, Z3 };
@@ -881,6 +881,18 @@ namespace DeD.Model_Toolhead
                 throw new Exception("Operation aborted");
         }
 
+        private void WaitForHoming(Axis axis)
+        {
+            var status = axis.HomingStat;
+            while (status >= 0 && status < HomingStatType.HomeSuccessful && !IsAborted)
+            {
+                Thread.Sleep(100);
+                status = axis.HomingStat;
+            }
+            if (IsAborted)
+                throw new Exception("Operation aborted");
+        }
+
         private double CouponLineSearch(Axis axis, double MaxDistance, Directions direction)
         {
             WaitForMotion(axis);                                    // If CouponLineSearch is called back to back, this will wait for the prior one to conclude
@@ -1147,20 +1159,12 @@ namespace DeD.Model_Toolhead
             {
                 bool CannotHomeNow = ((Args.I & (1 << (int)AxisID.X)) != 0 && X0.IsInMotion) ||
                                      ((Args.I & (1 << (int)AxisID.Y)) != 0 && Y0.IsInMotion) ||
-                                     ((Args.I & ((1 << (int)AxisID.Z) | (1 << (int)AxisID.Z1))) != 0 && Z1.IsInMotion) ||
-                                     ((Args.I & (1 << (int)AxisID.Z2)) != 0 && Z2.IsInMotion) ||
-                                     ((Args.I & (1 << (int)AxisID.Z3)) != 0 && Z3.IsInMotion);
+                                     ((Args.I & ((1 << (int)AxisID.Z) | (1 << (int)AxisID.Z1))) != 0 && Z1.IsInMotion);
                 if (CannotHomeNow)
                 {
                     var msg = $"Please wait for all motion to finish before homing";
                     ThisEvent.CancelEvent(this, Args);
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.AxisInMotionWhenHomeRequested, ModelNames.ToolHead0, msg));
-                }
-                else if (!IsSynchronized && (Args.I & (1 << (int)AxisID.Z)) != 0)
-                {
-                    string message = "Z axis must be synchronized before homing";
-                    ThisEvent.CancelEvent(this, Args);
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.ZAxisNotSynchronized, ModelNames.AxisZ, message));
                 }
                 else if (Homing)
                 {
@@ -1177,15 +1181,16 @@ namespace DeD.Model_Toolhead
 
         private void HomeHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
         {
+            Logger.WriteDebug($"HomeHandler, SequenceNo: {Args.SequenceNo}");
             Homing = true;
 
             if ((Args.I & (1 << (int)AxisID.X)) != 0)               // Start homing x
             {
                 X0.SetPositionLimits(-30E6, 30E6);                  // Let move far enough no matter what initial position is
                 X0.Home();
-                WaitForMotion(X0);
+                WaitForHoming(X0);
                 if (X0.IsHomeSuccessful)
-                    X0.SetPositionLimits(true);                     // Set home position to zero, config limits
+                    X0.SetPositionLimitsAndHome(true);                     // Set home position to zero, config limits
                 else
                 {
                     var msg = "X Axis homing unsuccessful";
@@ -1197,9 +1202,9 @@ namespace DeD.Model_Toolhead
             {
                 Y0.SetPositionLimits(-30E6, 30E6);                  // Let move far enough no matter what initial position is
                 Y0.Home();
-                WaitForMotion(Y0);
+                WaitForHoming(Y0);
                 if (Y0.IsHomeSuccessful)
-                    Y0.SetPositionLimits(true);
+                    Y0.SetPositionLimitsAndHome(true);
                 else
                 {
                     var msg = "Y Axis homing unsuccessful";
@@ -1210,23 +1215,20 @@ namespace DeD.Model_Toolhead
             if ((Args.I & ((1 << (int)AxisID.Z) | (1 << (int)AxisID.Z1) | (1 << (int)AxisID.Z2) | (1 << (int)AxisID.Z3))) != 0)
             {                                                       // Need to home one of the z axes
                 SyncAxes_Disable();
-                Z1.SetPositionLimits(-30E6, 30E6);                  // Let move far enough to hit limit switches no matter what the position is right now
-                Z2.SetPositionLimits(-30E6, 30E6);
-                Z3.SetPositionLimits(-30E6, 30E6);
 
                 if ((Args.I & (1 << (int)AxisID.Z)) != 0)
                 {
                     SyncAxes_SetOffsets(ToolheadSettings.Z2OffsetFromHome, ToolheadSettings.Z3OffsetFromHome);
                     SyncAxes_Home();                                // Will move to home, and use new offsets to move axes to correct position to level bed
-                    if (Z1.IsHomeSuccessful)
+                    if (Z1.IsHomeSuccessful && Z2.IsHomeSuccessful && Z3.IsHomeSuccessful)
                     {
-                        Z1.SetPositionLimits(false);                        // Set home position to config home position and limits
-                        Z2.SetPosition(Z1.Position);                        // Set position to same as Z1
+                        Z1.SetPositionLimitsAndHome(false);         // Set home position to config home position and limits
+                        Z2.SetPosition(Z1.Position);                // Set position to same as Z1
                         Z3.SetPosition(Z1.Position);
                     }
                     else
                     {
-                        var msg = "Z Axis homing unsuccessful";
+                        var msg = $"Z Axis homing unsuccessful, values: {Z1.HomingStat}, {Z2.HomingStat}, {Z3.HomingStat}";
                         RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.HomingUnsuccessful, ModelNames.AxisZ, msg));
                     }
                 }
@@ -1235,57 +1237,58 @@ namespace DeD.Model_Toolhead
                     if ((Args.I & (1 << (int)AxisID.Z1)) != 0)
                     {
                         Z1.Home();
-                        WaitForMotion(Z1);
+                        WaitForHoming(Z1);
                         if (Z1.IsHomeSuccessful)
                         {
-                            Z1.SetPositionLimits(false);                        // Set home position to config home position and limits
-                            Z2.SetPosition(Z1.Position);                        // Set position to same as Z1
+                            Z1.SetPositionLimitsAndHome(false);     // Set home position to config home position and limits
+                            Z2.SetPosition(Z1.Position);            // Set position to same as Z1
                             Z3.SetPosition(Z1.Position);
                         }
                         else
                         {
-                            var msg = "Z1 Axis homing unsuccessful";
+                            var msg = $"Z1 Axis homing unsuccessful: {Z1.HomingStat}";
                             RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.HomingUnsuccessful, ModelNames.AxisZ, msg));
                         }
                     }
                     else if ((Args.I & (1 << (int)AxisID.Z2)) != 0)
                     {
                         Z2.Home();
-                        WaitForMotion(Z2);
+                        WaitForHoming(Z2);
                         if (Z2.IsHomeSuccessful)
                         {
-                            Z2.SetPosition(Z1.Position);                        // Set position to same as Z1
+                            Z2.SetPosition(Z1.Position);            // Set position to same as Z1
                         }
                         else
                         {
-                            var msg = "Z2 Axis homing unsuccessful";
+                            var msg = $"Z2 Axis homing unsuccessful: {Z2.HomingStat}";
                             RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.HomingUnsuccessful, ModelNames.AxisZ2, msg));
                         }
                     }
                     else if ((Args.I & (1 << (int)AxisID.Z3)) != 0)
                     {
                         Z3.Home();
-                        WaitForMotion(Z3);
+                        WaitForHoming(Z3);
                         if (Z3.IsHomeSuccessful)
                         {
-                            Z3.SetPosition(Z1.Position);                        // Set position to same as Z1
+                            Z3.SetPosition(Z1.Position);            // Set position to same as Z1
                         }
                         else
                         {
-                            var msg = "Z3 Axis homing unsuccessful";
+                            var msg = $"Z3 Axis homing unsuccessful: {Z3.HomingStat}";
                             RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.HomingUnsuccessful, ModelNames.AxisZ3, msg));
                         }
                     }
                 }
             }
 
-            if (IsAborted)
+            if (!IsAborted)
             {
                 SyncAxes_Reset();
                 Thread.Sleep(250);                                  // Let axes settle
             }
 
             Homing = false;
+            Logger.WriteDebug($"HomeHandler end, SequenceNo: {Args.SequenceNo}");
         }
 
         #region Synchronize Axes Methods
@@ -1315,7 +1318,7 @@ namespace DeD.Model_Toolhead
         {
             Messenger101.SetRegister<bool>($"{Registers.Controller101.AXES_HOME_Z}", true);
                                                                     // Hardware home all Z axes
-            while (!IsAborted && Messenger101.GetRegister<bool>(Registers.Controller101.AXES_HOME_Z))
+            while (Messenger101.GetRegister<bool>(Registers.Controller101.AXES_HOME_Z) && !IsAborted)
             {
                 Thread.Sleep(200);
             }
@@ -1342,19 +1345,19 @@ namespace DeD.Model_Toolhead
             Logger.WriteDebug($"SyncAxes_Reset, Positions: {Z1.Position}, {Z2.Position}, {Z3.Position}, Aborted: {IsAborted}");
             if (IsAborted)
                 return;
-
             Messenger101.SetRegister<ON_OFF>($"{Registers.Controller101.AXES_RESET_Z}", ON_OFF.ON);
-            //TODO: Remove while loop
+
             Logger.WriteDebug($"Resetting Sync Axes...");
             Task task = Task.Run(() =>
             {
                 Thread.Sleep(1000);                                 // Sleep a bit to allow reset to occur
-                while (Z1.IsInMotion |
-                       Z1.MotionMode != MotionModeType.PTP |
-                       Z2.MotionMode != MotionModeType.ECAM_Dir |
-                       Z3.MotionMode != MotionModeType.ECAM_Dir |
-                       Messenger101.GetRegister<bool>(Registers.Controller101.AXES_RESET_Z) |
-                       !Messenger101.GetRegister<bool>(Registers.Controller101.AXES_SYNCHRONIZE_Z))
+                while (!IsAborted &&
+                       (Z1.IsInMotion |
+                        Z1.MotionMode != MotionModeType.PTP |
+                        Z2.MotionMode != MotionModeType.ECAM_Dir |
+                        Z3.MotionMode != MotionModeType.ECAM_Dir |
+                        Messenger101.GetRegister<bool>(Registers.Controller101.AXES_RESET_Z) |
+                        !Messenger101.GetRegister<bool>(Registers.Controller101.AXES_SYNCHRONIZE_Z)))
                 {
                     Logger.WriteDebug($"Sync, Z1Motion: {Z1.IsInMotion}, Z1,2,3 Motion Mode: {Z1.MotionMode}, {Z2.MotionMode}, {Z3.MotionMode}");
                     Logger.WriteDebug($"Sync, Reset Flag: {Messenger101.GetRegister<bool>(Registers.Controller101.AXES_RESET_Z)}, Sync Flag: {Messenger101.GetRegister<bool>(Registers.Controller101.AXES_SYNCHRONIZE_Z)}");
@@ -1383,16 +1386,8 @@ namespace DeD.Model_Toolhead
         /// <param name="z3Offset"> In User Units (mm) </param>
         public void SyncAxes_SetOffsets(double z2Offset, double z3Offset)
         {
-            //TODO: Replace for configuration files
             Messenger101.SetRegister<int>(Registers.Controller101.OFFSET_REFERENCE_Z2, Z2.ConvertToCounts(z2Offset));
             Messenger101.SetRegister<int>(Registers.Controller101.OFFSET_REFERENCE_Z3, Z3.ConvertToCounts(z3Offset));
-            Logger.WriteDebug($"Applying Sync Axes Offsets...");
-            while (SynchronizedAxes.Any(a => !a.IsInMotion | a.MotionMode != MotionModeType.ECAM_Dir))
-            {
-                Thread.Sleep(500);
-            }
-
-            Logger.WriteDebug($"Done Applying Sync Axes");
         }
 
         public void SyncAxes_Abort()
@@ -1409,7 +1404,13 @@ namespace DeD.Model_Toolhead
         {
             Task task = Task.Run(() =>
             {
-                while (IsSynchronized)
+                while ((Z1.IsInMotion |
+                        Z1.MotionMode != MotionModeType.PTP |
+                        Z2.MotionMode != MotionModeType.PTP |
+                        Z3.MotionMode != MotionModeType.PTP |
+                        Messenger101.GetRegister<bool>(Registers.Controller101.AXES_SYNCHRONIZE_Z)
+                       ) &&
+                       !IsAborted)
                 {
                     Thread.Sleep(100);
                 }
