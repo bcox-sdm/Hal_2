@@ -36,7 +36,6 @@ namespace Model_gRPC_Event_Bridge
 
             GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
             GatedEventBase.Subscribe(CommonEvents.BridgeInfo, BridgeInfoHandler);
-            GatedEventBase.Subscribe(CommonEvents.EventCancelled, EventCancelledHandler);
             GatedEventBase.Subscribe(CommonEvents.TerminateComplete, TerminateCompleteHandler);
         }
 
@@ -536,14 +535,6 @@ namespace Model_gRPC_Event_Bridge
         }
 
         #endregion Event Subscription Handling
-
-        private void EventCancelledHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
-        {
-            if (Args != null)
-            {
-                SendMessage(new EventsMsg() { EventID = -1, SequenceNo = Args.SequenceNo, BoolArgs = new BoolArgs() { B = true } });
-            }
-        }
 
         private bool Terminating = false;
         private void TerminateCompleteHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)

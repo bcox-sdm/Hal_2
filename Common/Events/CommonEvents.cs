@@ -43,7 +43,6 @@ namespace Common.Events
 
         // System Events
 
-        public static GatedEventWithArgs<BaseArgs>          EventCancelled;             // Sent when event cancelled  BaseArgs.SequenceNo contains SequenceNo of event cancelled
         public static GatedEvent                            GUIReady;                   // Sent by GUI when it is ready for operation
         public static GatedEventWithArgs<HseEventArgs>      HseEvent;
         public static GatedEventWithArgs<HseEventArgs>      TriagedEvent;

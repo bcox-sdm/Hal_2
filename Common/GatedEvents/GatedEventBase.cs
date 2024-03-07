@@ -226,8 +226,6 @@ namespace Common.GatedEvents
                     CancellingEvent = true;
                     WaitingForGate.Set();
                     CommonEvents.DebugLog(Requester, $"Event: {Describe()} cancelled");
-                    if (Args != null)                               // Will be null if we are cancelling an event sent by the gui that wasn't transmitted to the machine
-                        CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, CommonEvents.EventCancelled, Args));
                 }
                 else
                     CommonEvents.DebugLog(Requester, $"Can't cancel event {Describe()} if not processing");

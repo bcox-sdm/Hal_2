@@ -1181,7 +1181,7 @@ namespace DeD.Model_Toolhead
 
         private void HomeHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
         {
-            Logger.WriteDebug($"HomeHandler, SequenceNo: {Args.SequenceNo}");
+            Logger.WriteDebug($"HomeHandler");
             Homing = true;
 
             if ((Args.I & (1 << (int)AxisID.X)) != 0)               // Start homing x
@@ -1286,9 +1286,10 @@ namespace DeD.Model_Toolhead
                 SyncAxes_Reset();
                 Thread.Sleep(250);                                  // Let axes settle
             }
+            Logger.WriteDebug($"Exiting Home, Positions: {Z1.Position:F3}, {Z2.Position:F3}, {Z3.Position:F3}");
 
             Homing = false;
-            Logger.WriteDebug($"HomeHandler end, SequenceNo: {Args.SequenceNo}");
+            Logger.WriteDebug($"HomeHandler end");
         }
 
         #region Synchronize Axes Methods
