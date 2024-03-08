@@ -61,7 +61,7 @@ enum EventIDs {
 	StartMove = 55;
 	StartMoveRelative = 56;
     StartIndMove = 57;
-    StartIndMoveRelative = 58;
+    MoveRelativeInd = 58;
     WaitForMove = 59;
     NormalESpeed = 60;
     SlowESpeed = 61;

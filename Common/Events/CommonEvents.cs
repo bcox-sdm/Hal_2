@@ -23,8 +23,7 @@ namespace Common.Events
 
         public static GatedEventWithArgs<MovementArgs>      StartMove;                  // Received. Start to move an axis as specified, event will complete as soon as move started 
         public static GatedEventWithArgs<MovementArgs>      StartMoveRelative;          // Received. Start to move an axis relative to current position, event will complete as soon as move started 
-        public static GatedEventWithArgs<MovementArgs>      StartIndMove;               // Received. Start to move a linked axis independently as specified, event will complete as soon as move started 
-        public static GatedEventWithArgs<MovementArgs>      StartIndMoveRelative;       // Received. Start to move a linked axis independently relative to current position, event will complete as soon as move started 
+        public static GatedEventWithArgs<MovementArgs>      MoveRelativeInd;            // Received. Move unsynchronized Z axis relative to current position, event will block until move is complete
         public static GatedEventWithArgs<MovementArgs>      WaitForMove;                // Received. Wait for move to complete.  Event will block until move is complete
         public static GatedEventWithArgs<GantryMoveArgs>    GantryMove;                 // Received. Move multiple axes as specified, event will complete as soon as move started 
         public static GatedEventWithArgs<GantryMoveArgs>    WaitForGantryMove;          // Received. Wait for motion to complete

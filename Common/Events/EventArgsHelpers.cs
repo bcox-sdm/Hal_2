@@ -256,4 +256,30 @@ namespace Common.Events
             return ModelName;
         }
     }
+    public static class AttributeHelpers
+    {
+        public static string GetAttributesForEnum(Enum enumValue)
+        {
+            string[] fields = enumValue.ToString().Split(',');
+            StringBuilder Attributes = new StringBuilder();
+            foreach (string s in fields)
+            {
+                var field = enumValue.GetType().GetField(s.Trim());
+                if (field != null)
+                {
+                    if (Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute)) is DescriptionAttribute attribute)
+                    {
+                        if (Attributes.Length > 0)
+                            Attributes.Append(", ");
+                        Attributes.Append(attribute.Description);
+                    }
+                }
+                else
+                {
+                    Logger.WriteError($"Unrecognized {s} in enumValue: {enumValue}");
+                }
+            }
+            return Attributes.ToString();
+        }
+    }
 }

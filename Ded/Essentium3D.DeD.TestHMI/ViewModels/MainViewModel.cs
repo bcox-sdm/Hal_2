@@ -46,6 +46,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
             if (RunTask)                                     // Will be null if instantiated for unit tests
             {
+                GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
                 GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
                 GatedEventBase.Subscribe(CommonEvents.SelectTab, SelectTabHandler);
                 GatedEventBase.Subscribe(CommonEvents.DisplayStatusWindow, DisplayStatusWindowHandler);
@@ -180,6 +181,11 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             get => _PrinterState;
             set => SetProperty(ref _PrinterState, value);
+        }
+
+        private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            SelectedCouponIdx = (int)CouponTypes.Pipe;
         }
 
         private void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
@@ -367,7 +373,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         #region Setup Tab
 
-        private CouponTypes _SelectedCoupon = CouponTypes.Pipe;
+        private CouponTypes _SelectedCoupon = CouponTypes.Unknown;
         public int SelectedCouponIdx
         {
             get => (int)_SelectedCoupon - 1;
@@ -645,7 +651,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         public double[] JogDistanceSource { get; set; } = { 0.1, 1, 5, 10, 25, 50, 100 };
 
-        private double _JogDistance;
+        private double _JogDistance = 1;
         public double JogDistance
         {
             get => _JogDistance;
@@ -728,8 +734,6 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         #region Jogging Z
 
-        public double[] JogZDistanceSource { get; set; } = { 0.1, 1, 5, 10, 25, 50 };
-
         private void JogZPlusHandler(object obj)
         {
             EnableMovement = false;
@@ -752,54 +756,48 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             EnableMovement = false;
             var Args = new MovementArgs(AxisID.Z1, JogDistance, DefaultZSpeed);
-            CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartIndMoveRelative, Args,
-                                          new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args,
-                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete)))));
+            CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.MoveRelativeInd, Args,
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
         }
 
         private void JogZ1MinusHandler(object obj)
         {
             EnableMovement = false;
             var Args = new MovementArgs(AxisID.Z1, -JogDistance, DefaultZSpeed);
-            CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartIndMoveRelative, Args,
-                                          new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args,
-                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete)))));
+            CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.MoveRelativeInd, Args,
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
         }
 
         private void JogZ2PlusHandler(object obj)
         {
             EnableMovement = false;
             var Args = new MovementArgs(AxisID.Z2, JogDistance, DefaultZSpeed);
-            CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartIndMoveRelative, Args,
-                                          new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args,
-                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete)))));
+            CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.MoveRelativeInd, Args,
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
         }
 
         private void JogZ2MinusHandler(object obj)
         {
             EnableMovement = false;
             var Args = new MovementArgs(AxisID.Z2, -JogDistance, DefaultZSpeed);
-            CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartIndMoveRelative, Args,
-                                          new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args,
-                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete)))));
+            CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.MoveRelativeInd, Args,
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
         }
 
         private void JogZ3PlusHandler(object obj)
         {
             EnableMovement = false;
             var Args = new MovementArgs(AxisID.Z3, JogDistance, DefaultZSpeed);
-            CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartIndMoveRelative, Args,
-                                          new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args,
-                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete)))));
+            CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.MoveRelativeInd, Args,
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
         }
 
         private void JogZ3MinusHandler(object obj)
         {
             EnableMovement = false;
             var Args = new MovementArgs(AxisID.Z3, -JogDistance, DefaultZSpeed);
-            CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartIndMoveRelative, Args,
-                                          new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args,
-                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete)))));
+            CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.MoveRelativeInd, Args,
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
         }
 
         double DefaultZSpeed => UseNormalSpeed ? NormalZSpeed : SlowZSpeed;
@@ -903,7 +901,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         public double[] JogEDistanceSource { get; set; } = { 0.1, 1, 5 };
 
-        private double _JogEDistance;
+        private double _JogEDistance = 1;
         public double JogEDistance
         {
             get => _JogEDistance;

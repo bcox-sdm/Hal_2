@@ -42,6 +42,10 @@ namespace DeD.Model_Toolhead
         SetLimitBeforeSetOrigin = 1017,
         SetOriginBeforeMeasureCoupon = 1018,
         HomingUnsuccessful = 1019,
+        CannotSynchZAxes = 1020,
+        CannotUnSynchZAxes = 1021,
+        UnrecognizedAxisForUnsynchronizedMove = 1022,
+        UnrecognizedAxisForSynchronizedMove = 1023,
     }
 
     public class Toolhead : ModelBase
@@ -111,6 +115,9 @@ namespace DeD.Model_Toolhead
 
             CommonEvents.StartMoveRelative.RegisterEventGate(this, StartMoveGateHandler);
             GatedEventBase.Subscribe(CommonEvents.StartMoveRelative, StartMoveHandler);
+
+            CommonEvents.MoveRelativeInd.RegisterEventGate(this, MoveRelativeIndGateHandler);
+            GatedEventBase.Subscribe(CommonEvents.MoveRelativeInd, MoveRelativeIndHandler);
 
             GatedEventBase.Subscribe(CommonEvents.WaitForMove, WaitForMoveHandler);
 
@@ -251,33 +258,30 @@ namespace DeD.Model_Toolhead
             if (!HardwareInitializationComplete)
             {
                 var message = $"Controller must be initialized prior to moving any axis";
+                Logger.WriteDebug("StartMove" + message);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ControllerNotInitialized, ModelNames.ToolHead0, message));
                 ThisEvent.CancelEvent(this, Args);
             }
             else if (AxesIdx < 0 || AxesIdx >= Axes.Length)
             {
-                var message = $"StartMove, unrecognized axis: {Args.AxisID}";
+                var message = $"Unrecognized axis: {Args.AxisID}";
                 Logger.WriteDebug("StartMove" + message);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.UnrecognizedAxis, ModelNames.ToolHead0, message));
                 ThisEvent.CancelEvent(this, Args);
             }
-            else if (!IsSynchronized && Args.AxisID == AxisID.Z)
-            {
-                string message = "StartMove: Z axis not syncronized";
-                ThisEvent.CancelEvent(this, Args);
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.ZAxisNotSynchronized, ModelNames.AxisZ, message));
-            }
-            else if (IsSynchronized && (Args.AxisID == AxisID.Z1 || Args.AxisID == AxisID.Z2 || Args.AxisID == AxisID.Z3))
-            {
-                string message = "StartMove: Z axis syncronized on independent move";
-                ThisEvent.CancelEvent(this, Args);
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.ZAxisSynchronized, ModelNames.AxisZ, message));
-            }
             else if (Homing)
             {
-                string message = "StartMove: Can't start a move while homing in progress";
+                string message = "Can't start a move while homing in progress";
+                Logger.WriteDebug("StartMove" + message);
                 ThisEvent.CancelEvent(this, Args);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.ZAxisSynchronized, ModelNames.ToolHead0, message));
+            }
+            else if (Args.AxisID != AxisID.X && Args.AxisID != AxisID.Y && Args.AxisID != AxisID.E && Args.AxisID != AxisID.Z)
+            {
+                var message = $"Unrecognized axis for synchronized move: {Args.AxisID}";
+                Logger.WriteDebug("StartMove" + message);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.UnrecognizedAxisForSynchronizedMove, ModelNames.ToolHead0, message));
+                ThisEvent.CancelEvent(this, Args);
             }
             else
             {
@@ -326,10 +330,9 @@ namespace DeD.Model_Toolhead
                 case AxisID.Z:
                     if (!IsSynchronized)
                     {
-                        string message = $"StartMove: Z axis not syncronized.";
-                        ThisEvent.CancelEvent(this, Args);
-                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, message));
-                        return;
+                        Logger.WriteDebug("Z axis not synchronized on Z move request");
+                        if (!SyncAxes_Enable())
+                            return;
                     }
                     ThisAxis = Z1;
                     if (speed == 0)
@@ -343,6 +346,74 @@ namespace DeD.Model_Toolhead
                 ThisAxis.MoveRelative(Args.Position > 0 ? Directions.POSITIVE : Directions.NEGATIVE, Args.Position, speed);
             else
                 ThisAxis.MoveAbsolute(Args.IsPartCoordinates ? Args.Position + Toolhead0.Offsets[(int)Args.AxisID] : Args.Position, speed);
+        }
+
+        private void MoveRelativeIndGateHandler(IDescribe Sender, GatedEventBase ThisEvent, MovementArgs Args)
+        {
+            var AxesIdx = (int)Args.AxisID;
+            if (!HardwareInitializationComplete)
+            {
+                var message = $"Controller must be initialized prior to moving any axis";
+                Logger.WriteDebug("StartMove" + message);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ControllerNotInitialized, ModelNames.ToolHead0, message));
+                ThisEvent.CancelEvent(this, Args);
+            }
+            else if (AxesIdx < 0 || AxesIdx >= Axes.Length)
+            {
+                var message = $"Unrecognized axis: {Args.AxisID}";
+                Logger.WriteDebug("StartMove" + message);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.UnrecognizedAxis, ModelNames.ToolHead0, message));
+                ThisEvent.CancelEvent(this, Args);
+            }
+            else if (Args.AxisID != AxisID.Z1 && Args.AxisID != AxisID.Z2 && Args.AxisID != AxisID.Z3)
+            {
+                var message = $"Unrecognized axis for unsynchronized move: {Args.AxisID}";
+                Logger.WriteDebug("StartMove" + message);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.UnrecognizedAxisForUnsynchronizedMove, ModelNames.ToolHead0, message));
+                ThisEvent.CancelEvent(this, Args);
+            }
+            else if (Homing)
+            {
+                string message = "Can't start a move while homing in progress";
+                Logger.WriteDebug("StartMove" + message);
+                ThisEvent.CancelEvent(this, Args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.ZAxisSynchronized, ModelNames.ToolHead0, message));
+            }
+            else 
+            {
+                ThisEvent.ReleaseEvent(this);
+            }
+        }
+
+        private void MoveRelativeIndHandler(IDescribe Sender, GatedEventBase ThisEvent, MovementArgs Args)
+        {
+            if (IsSynchronized)
+            {
+                if (!SyncAxes_Disable())
+                    return;
+            }
+
+            double speed = Args.Speed == 0 ? ToolheadSettings.NormalZSpeed : Args.Speed;
+
+            Axis ThisAxis;
+            switch (Args.AxisID)
+            {
+                case AxisID.Z1:
+                    ThisAxis = Z1;
+                    break;
+                case AxisID.Z2:
+                    ThisAxis = Z2;
+                    break;
+                case AxisID.Z3:
+                    ThisAxis = Z3;
+                    break;
+                default:
+                    Logger.WriteDebug($"StartIndMoveHandler, unrecognized axis: {Args.AxisID}");
+                    return;
+            }
+            ThisAxis.MoveRelative(Args.Position > 0 ? Directions.POSITIVE : Directions.NEGATIVE, Args.Position, speed);
+            WaitForMoveHandler(Sender, ThisEvent, Args);
+            SyncAxes_Enable();
         }
 
         private void WaitForMoveHandler(IDescribe Sender, GatedEventBase ThisEvent, MovementArgs Args)
@@ -884,8 +955,9 @@ namespace DeD.Model_Toolhead
         private void WaitForHoming(Axis axis)
         {
             var status = axis.HomingStat;
-            while (status >= 0 && status < HomingStatType.HomeSuccessful && !IsAborted)
+            while ((int) status >= 0 && status < HomingStatType.HomeSuccessful && !IsAborted)
             {
+                Logger.WriteDebug($"WaitForHoming: {status}, flt: {axis.ConFlt}, motion: {axis.IsInMotion}");
                 Thread.Sleep(100);
                 status = axis.HomingStat;
             }
@@ -1193,7 +1265,7 @@ namespace DeD.Model_Toolhead
                     X0.SetPositionLimitsAndHome(true);                     // Set home position to zero, config limits
                 else
                 {
-                    var msg = "X Axis homing unsuccessful";
+                    var msg = $"X Axis homing unsuccessful, error: {AttributeHelpers.GetAttributesForEnum(X0.HomingStat)}";
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.HomingUnsuccessful, ModelNames.AxisX, msg));
                 }
             }
@@ -1207,7 +1279,7 @@ namespace DeD.Model_Toolhead
                     Y0.SetPositionLimitsAndHome(true);
                 else
                 {
-                    var msg = "Y Axis homing unsuccessful";
+                    var msg = $"Y Axis homing unsuccessful, error: {AttributeHelpers.GetAttributesForEnum(Y0.HomingStat)}";
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.HomingUnsuccessful, ModelNames.AxisY, msg));
                 }
             }
@@ -1228,9 +1300,11 @@ namespace DeD.Model_Toolhead
                     }
                     else
                     {
-                        var msg = $"Z Axis homing unsuccessful, values: {Z1.HomingStat}, {Z2.HomingStat}, {Z3.HomingStat}";
+                        var msg = $"Z Axis homing unsuccessful, values: {AttributeHelpers.GetAttributesForEnum(Z1.HomingStat)}, {AttributeHelpers.GetAttributesForEnum(Z2.HomingStat)}, {AttributeHelpers.GetAttributesForEnum(Z3.HomingStat)}";
                         RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.HomingUnsuccessful, ModelNames.AxisZ, msg));
                     }
+                    Z2.SetPosition(Z1.Position);                    // Set position to same as Z1
+                    Z3.SetPosition(Z1.Position);
                 }
                 else
                 {
@@ -1246,37 +1320,35 @@ namespace DeD.Model_Toolhead
                         }
                         else
                         {
-                            var msg = $"Z1 Axis homing unsuccessful: {Z1.HomingStat}";
+                            var msg = $"Z1 Axis homing unsuccessful: {AttributeHelpers.GetAttributesForEnum(Z1.HomingStat)}";
                             RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.HomingUnsuccessful, ModelNames.AxisZ, msg));
                         }
+                        Z2.SetPosition(Z1.Position);                // Set position to same as Z1
+                        Z3.SetPosition(Z1.Position);
                     }
                     else if ((Args.I & (1 << (int)AxisID.Z2)) != 0)
                     {
                         Z2.Home();
                         WaitForHoming(Z2);
-                        if (Z2.IsHomeSuccessful)
+                        if (!Z2.IsHomeSuccessful)
                         {
-                            Z2.SetPosition(Z1.Position);            // Set position to same as Z1
-                        }
-                        else
-                        {
-                            var msg = $"Z2 Axis homing unsuccessful: {Z2.HomingStat}";
+                            var msg = $"Z2 Axis homing unsuccessful: {AttributeHelpers.GetAttributesForEnum(Z2.HomingStat)}";
                             RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.HomingUnsuccessful, ModelNames.AxisZ2, msg));
                         }
+                        Z2.SetPosition(Z1.Position);                // Set position to same as Z1
                     }
                     else if ((Args.I & (1 << (int)AxisID.Z3)) != 0)
                     {
+                        Logger.WriteDebug($"MotionMode: {Z3.MotionMode}");
                         Z3.Home();
+                        Logger.WriteDebug("after home written");
                         WaitForHoming(Z3);
-                        if (Z3.IsHomeSuccessful)
+                        if (!Z3.IsHomeSuccessful)
                         {
-                            Z3.SetPosition(Z1.Position);            // Set position to same as Z1
-                        }
-                        else
-                        {
-                            var msg = $"Z3 Axis homing unsuccessful: {Z3.HomingStat}";
+                            var msg = $"Z3 Axis homing unsuccessful: {AttributeHelpers.GetAttributesForEnum(Z3.HomingStat)}";
                             RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.HomingUnsuccessful, ModelNames.AxisZ3, msg));
                         }
+                        Z3.SetPosition(Z1.Position);                // Set position to same as Z1
                     }
                 }
             }
@@ -1299,17 +1371,67 @@ namespace DeD.Model_Toolhead
             Recover();
         }
 
-        public void SyncAxes_Enable()
+        /// <summary>
+        /// Synchronize Z axes
+        /// </summary>
+        /// <returns>true if successful, false if error (reported)</returns>
+        public bool SyncAxes_Enable()
         {
             Messenger101.SetRegister<ON_OFF>($"{Registers.Controller101.AXES_SYNCHRONIZE_Z}", ON_OFF.ON);
             Logger.WriteDebug($"Enabling Sync Axes...");
+            int i = ToolheadSettings.TimeOut_Desync / 100 + 1;
+            while ((Z1.IsInMotion |
+                    Z1.MotionMode != MotionModeType.PTP |
+                    Z2.MotionMode != MotionModeType.ECAM_Dir |
+                    Z3.MotionMode != MotionModeType.ECAM_Dir |
+                    Messenger101.GetRegister<bool>(Registers.Controller101.AXES_RESET_Z) |
+                    !Messenger101.GetRegister<bool>(Registers.Controller101.AXES_SYNCHRONIZE_Z)
+                   ) &&
+                   !IsAborted && i > 0)
+            {
+                Thread.Sleep(100);
+                i--;
+            }
+
+            if (IsSynchronized)
+                return true;
+            else
+            {
+                string message = $"Cannot synchronize Z axes";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.CannotSynchZAxes, ModelNames.AxisZ, message));
+                return false;
+            }
         }
 
-        public void SyncAxes_Disable()
+        /// <summary>
+        /// Unsynchronize Z axes
+        /// </summary>
+        /// <returns>true if successful, false if error (reported)</returns>
+        public bool SyncAxes_Disable()
         {
             Messenger101.SetRegister<ON_OFF>($"{Registers.Controller101.AXES_SYNCHRONIZE_Z}", ON_OFF.OFF);
             Logger.WriteDebug($"Disabling Sync Axes...");
-            SyncAxes_WaitDeSync();
+
+            int i = ToolheadSettings.TimeOut_Desync / 100 + 1;
+            while ((Z1.IsInMotion |
+                    Z1.MotionMode != MotionModeType.PTP |
+                    Z2.MotionMode != MotionModeType.PTP |
+                    Z3.MotionMode != MotionModeType.PTP |
+                    Messenger101.GetRegister<bool>(Registers.Controller101.AXES_SYNCHRONIZE_Z)
+                   ) &&
+                   !IsAborted && i > 0)
+            {
+                Thread.Sleep(100);
+                i--;
+            }
+            if (!IsSynchronized)
+                return true;
+            else
+            {
+                string message = $"Cannot unsynchronize Z axes";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.CannotUnSynchZAxes, ModelNames.AxisZ, message));
+                return false;
+            }
         }
 
         /// <summary>
@@ -1396,33 +1518,6 @@ namespace DeD.Model_Toolhead
             if (Messenger101.GetRegister<bool>(Registers.Controller101.AXES_HOME_Z))
                 SynchronizedAxes.ForEach(a => a.Abort());
             Messenger101.SetRegister<ON_OFF>($"{Registers.Controller101.AXES_ABORT_Z}", ON_OFF.ON);
-        }
-
-        /// <summary>
-        /// Returns true if Timeout error
-        /// </summary>
-        internal bool SyncAxes_WaitDeSync()
-        {
-            Task task = Task.Run(() =>
-            {
-                while ((Z1.IsInMotion |
-                        Z1.MotionMode != MotionModeType.PTP |
-                        Z2.MotionMode != MotionModeType.PTP |
-                        Z3.MotionMode != MotionModeType.PTP |
-                        Messenger101.GetRegister<bool>(Registers.Controller101.AXES_SYNCHRONIZE_Z)
-                       ) &&
-                       !IsAborted)
-                {
-                    Thread.Sleep(100);
-                }
-            });
-            if (task.Wait(TimeSpan.FromMilliseconds((ToolheadSettings.TimeOut_Desync))))
-                return false;
-            else
-            {
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, "Timeout: SyncAxes Wait_Desync"));
-                return true;
-            }
         }
 
         #endregion Synchronize Axes Methods
