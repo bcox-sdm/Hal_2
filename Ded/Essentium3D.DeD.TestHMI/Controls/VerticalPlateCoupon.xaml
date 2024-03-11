@@ -31,12 +31,12 @@
             <StackPanel Orientation="Horizontal" Canvas.Top="0" Canvas.Left="460" HorizontalAlignment="Left" VerticalAlignment="Top">
                 <Button Content="Measure" Command="{Binding MeasureCoupon}"/>
                 <Label VerticalAlignment="Center" Margin="20,0,0,0" Content="Z:" />
-                <TextBox Text="{Binding PartHeight, Mode=OneWay, FallbackValue=000.000}" VerticalAlignment="Center" Width="50" Margin="5,0" BorderThickness="0"/>
+                <TextBox Text="{Binding PartHeight, Mode=OneWay, StringFormat=F3, FallbackValue=000.000}" VerticalAlignment="Center" Width="50" Margin="5,0" BorderThickness="0"/>
                 <Label VerticalAlignment="Center" Margin="20,0,0,0" Content="Variation:" />
                 <Grid ShowGridLines="True" Margin="5,0,0,0">
                     <Grid.RowDefinitions>
                         <RowDefinition />
-                        <RowDefinition Height="20"/>
+                        <RowDefinition Height="25"/>
                         <RowDefinition />
                     </Grid.RowDefinitions>
                     <Grid.ColumnDefinitions>
@@ -44,20 +44,20 @@
                         <ColumnDefinition />
                         <ColumnDefinition />
                     </Grid.ColumnDefinitions>
-                    <Label Content="{Binding PartHeightDiff[0], FallbackValue=0.000}" Grid.Row="0" Grid.Column="1" />
-                    <Label Content="{Binding PartHeightDiff[1], FallbackValue=0.000}" Grid.Row="1" Grid.Column="1" />
-                    <Label Content="{Binding PartHeightDiff[2], FallbackValue=0.000}" Grid.Row="2" Grid.Column="1" />
+                    <TextBox Text="{Binding PartHeightDiff[0], Mode=OneWay, StringFormat=F3, FallbackValue=0.000}" Grid.Row="0" Grid.Column="1" />
+                    <TextBox Text="{Binding PartHeightDiff[1], Mode=OneWay, StringFormat=F3, FallbackValue=0.000}" Grid.Row="1" Grid.Column="1" />
+                    <TextBox Text="{Binding PartHeightDiff[2], Mode=OneWay, StringFormat=F3, FallbackValue=0.000}" Grid.Row="2" Grid.Column="1" />
                 </Grid>
             </StackPanel>
             <TextBox Width="160" materialDesign:HintAssist.Hint="Working Distance (mm)" Style="{StaticResource MaterialDesignOutlinedTextBox}" 
                      Text="{Binding WorkingDistance, StringFormat=F3}" Canvas.Left="460" Canvas.Top="66"/>
             <StackPanel Orientation="Horizontal" Canvas.Left="460" Canvas.Top="131">
                 <Label VerticalContentAlignment="Center" Content="Head Height:" />
-                <Label Content="{Binding PrintheadHeight, FallbackValue=000.000}" VerticalAlignment="Top" Canvas.Left="549" Canvas.Top="126"/>
+                <TextBox Text="{Binding PrintheadHeight, Mode=OneWay, StringFormat=F3,FallbackValue=000.000}" VerticalAlignment="Top" Canvas.Left="549" Canvas.Top="126" BorderThickness="0"/>
             </StackPanel>
             <Label FontSize="16" Canvas.Left="479" Canvas.Top="185" HorizontalAlignment="Left" VerticalAlignment="Center" Content="Set Height" FontWeight="Bold"/>
-            <Button Canvas.Bottom="50" Canvas.Right="10" Content="MoveTo Origin" />
-            <Button Canvas.Bottom="10" Canvas.Right="10" Content="Dry Run" />
+            <Button Canvas.Bottom="50" Canvas.Right="10" Content="Move To Origin" Command="{Binding MoveToOrigin}"/>
+            <Button Canvas.Bottom="10" Canvas.Right="10" Content="Dry Run" Command="{Binding DryRun}"/>
         </Canvas>
     </StackPanel>
 </UserControl>

@@ -8,7 +8,6 @@ using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Models.Agito;
 using DeD.Model_Toolhead;
 using CommonApp.Events;
-using System.Configuration;
 
 namespace Essentium3D.DeD.Model_Toolhead
 {
@@ -75,6 +74,29 @@ namespace Essentium3D.DeD.Model_Toolhead
             }
 
             CommonEvents.Processor.DoTask(Task);
+
+            GatedEventBase.Subscribe(AppEvents.EStopPressed, EStopPressedHandler);
+        }
+
+        private bool EStopPressed = false;
+        private void EStopPressedHandler(IDescribe sender, GatedEventBase thisEvent, BoolArgs args)
+        {
+            if (EStopPressed != args.B)
+            {
+                EStopPressed = args.B;
+                if (EStopPressed)
+                {
+                    var errorReport = "Emergency Stop Pressed; All axes halted";
+                    var Args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.EStopPressed, ModelNames.ToolHead0, errorReport);
+                                                                    // Use toolhead model name here or we will get one error message for each axis
+                    CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, Args));
+                }
+                else
+                {
+                    var Args = new HseEventArgs(ErrorSeverity.ResolveError, (uint)ErrorCodes.EStopPressed, ModelNames.ToolHead0, "");
+                    CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, Args));
+                }
+            }
         }
 
         public void SetPositionLimitsAndHome(bool HomeIsZero)
@@ -95,17 +117,20 @@ namespace Essentium3D.DeD.Model_Toolhead
             {
                 string errorReport = null;
 
-                if (ConFlt.Value != Essentium3D.Agito.Domain.ConFlt.NO_FAULT)
-                    errorReport += AgitoErrorMapper.GetAgitoErrorDescription((int)ConFlt.Value) + "\n";
-                AxisErrorCodes error = AgitoErrorMapper.StatRegToHSEAxisErrors(StatReg.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1.Value);
-                if (error != AxisErrorCodes.NO_ERROR)
-                    errorReport += $"{error} \n";
-                if (errorReport != null)
+                if (!EStopPressed)
                 {
-                    errorReport = $"Axis {ID} Error Report:\n{errorReport}";
-                    var args = new HseEventArgs((error & AxisErrorCodes.CRITICAL_ERROR) != 0 ? ErrorSeverity.Critical : ErrorSeverity.NonCritical,
-                                                (uint)ErrorCodes.AxisError, ModelName, errorReport);
-                    CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, args));
+                    if (ConFlt.Value != Essentium3D.Agito.Domain.ConFlt.NO_FAULT)
+                        errorReport += AgitoErrorMapper.GetAgitoErrorDescription((int)ConFlt.Value) + "\n";
+                    AxisErrorCodes error = AgitoErrorMapper.StatRegToHSEAxisErrors(StatReg.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1.Value);
+                    if (error != AxisErrorCodes.NO_ERROR)
+                        errorReport += $"{error} \n";
+                    if (errorReport != null)
+                    {
+                        errorReport = $"Axis {ID} Error Report:\n{errorReport}";
+                        var args = new HseEventArgs((error & AxisErrorCodes.CRITICAL_ERROR) != 0 ? ErrorSeverity.Critical : ErrorSeverity.NonCritical,
+                                                    (uint)ErrorCodes.AxisError, ModelName, errorReport);
+                        CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, args));
+                    }
                 }
             }
         }

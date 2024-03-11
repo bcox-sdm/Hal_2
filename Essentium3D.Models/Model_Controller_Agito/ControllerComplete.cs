@@ -814,6 +814,7 @@ namespace Model_Controller_Agito
 
         public void Abort()
         {
+            var s = CNCA.InMotionId;
             if (CNCA.InMotionId != 0)
                 CNCA.Abort();
         }

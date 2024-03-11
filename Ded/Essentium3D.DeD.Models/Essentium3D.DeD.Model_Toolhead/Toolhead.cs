@@ -46,6 +46,11 @@ namespace DeD.Model_Toolhead
         CannotUnSynchZAxes = 1021,
         UnrecognizedAxisForUnsynchronizedMove = 1022,
         UnrecognizedAxisForSynchronizedMove = 1023,
+        EStopPressed = 1024,
+        SetOriginBeforeMovingToIt = 1025,
+        MeasurePartBeforeDryRun = 1026,
+        AxesNotReady = 1027,
+        AxesNotHomed = 1028,
     }
 
     public class Toolhead : ModelBase
@@ -151,6 +156,12 @@ namespace DeD.Model_Toolhead
 
             AppEvents.MeasureCoupon.RegisterEventGate(this, MeasureCouponGateHandler);
             GatedEventBase.Subscribe(AppEvents.MeasureCoupon, MeasureCouponHandler);
+
+            AppEvents.MoveToOrigin.RegisterEventGate(this, MoveToOriginGateHandler);
+            GatedEventBase.Subscribe(AppEvents.MoveToOrigin, MoveToOriginHandler);
+
+            AppEvents.DryRun.RegisterEventGate(this, DryRunGateHandler);
+            GatedEventBase.Subscribe(AppEvents.DryRun, DryRunHandler);
 
             GatedEventBase.Subscribe(AppEvents.WireInContact, WireInContactHandler);
 
@@ -836,17 +847,29 @@ namespace DeD.Model_Toolhead
                 ThisEvent.CancelEvent(this, Args);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.HomeFirst, ModelNames.ToolHead0, message));
             }
-            else if (X0.IsInMotion || Y0.IsInMotion)
+            else if (X0.IsInMotion || Y0.IsInMotion || Z1.IsInMotion)
             {
-                string message = "X, Y axes must not be in motion when locating coupon";
+                string message = "Axes must not be in motion before setting coupon limits";
                 ThisEvent.CancelEvent(this, Args);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.StopMotionBeforeLocatingCoupon, ModelNames.ToolHead0, message));
             }
             else if ((CouponStepsDone & IdentifyCouponSteps.CouponSelected) == 0)
             {
-                string message = "Please select coupon type prior to setting limits";
+                string message = "Please select coupon type prior to setting coupon limits";
                 ThisEvent.CancelEvent(this, Args);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.SelectCouponTypeFirst, ModelNames.ToolHead0, message));
+            }
+            else if (!X0.IsEnabled || !Y0.IsEnabled || !Z1.IsEnabled)
+            {
+                string message = "Axes are not ready";
+                ThisEvent.CancelEvent(this, Args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.AxesNotReady, ModelNames.ToolHead0, message));
+            }
+            else if (!X0.IsHomeSuccessful || !Y0.IsHomeSuccessful || !Z1.IsHomeSuccessful)
+            {
+                string message = "Axes must be homed prior to setting coupon limits";
+                ThisEvent.CancelEvent(this, Args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.AxesNotHomed, ModelNames.ToolHead0, message));
             }
             else
             {
@@ -967,7 +990,7 @@ namespace DeD.Model_Toolhead
             WaitForMotion(axis);                                    // If CouponLineSearch is called back to back, this will wait for the prior one to conclude
             var StartingPoint = axis.Position;
             Messenger101.SetRegister<bool>(Registers.Controller101.MOVE_XY_TO_TOUCH, true);
-            axis.MoveRelative(direction, MaxDistance, ToolheadSettings.SlowXYSpeed);
+            axis.MoveRelative(direction, MaxDistance, ToolheadSettings.SlowXYSpeed/5); // bdc
             WaitForTouch();
             var response = axis.Position;
             var tmp = axis.Position;
@@ -985,13 +1008,13 @@ namespace DeD.Model_Toolhead
             switch (SelectedCoupon)
             {
                 case CouponTypes.Pipe:
-                    ok = (CouponStepsDone & PipeStepsForSetOrigin) != PipeStepsForSetOrigin;
+                    ok = (CouponStepsDone & PipeStepsForSetOrigin) == PipeStepsForSetOrigin;
                     break;
                 case CouponTypes.PlateEdge:
-                    ok = (CouponStepsDone & PlateEdgeStepsForSetOrigin) != PlateEdgeStepsForSetOrigin;
+                    ok = (CouponStepsDone & PlateEdgeStepsForSetOrigin) == PlateEdgeStepsForSetOrigin;
                     break;
                 case CouponTypes.FlatPlate:
-                    ok = (CouponStepsDone & FlatPlateStepsForSetOrigin) != FlatPlateStepsForSetOrigin;
+                    ok = (CouponStepsDone & FlatPlateStepsForSetOrigin) == FlatPlateStepsForSetOrigin;
                     break;
                 default:
                     ok = false;                               // No origin selected
@@ -1029,11 +1052,15 @@ namespace DeD.Model_Toolhead
                         desired = -1;                               // No origin selected
                         break;
                 }
-                CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.OriginX, new DoubleArgs() { D = OriginX },
-                                               new TaskEvent<DoubleArgs>(this, AppEvents.OriginY, new DoubleArgs() { D = OriginY },
-                                               new TaskEvent<IntArgs>(this, AppEvents.SelectOrigin, new IntArgs() { I = desired }))));
-                CouponStepsDone |= IdentifyCouponSteps.SetOrigin;   // Mark step done
-                CouponStepsDone &= ~IdentifyCouponSteps.Measure;    // Don't really need to remeasure, but do need to do offset calculation that comes with it.
+                if (desired != -1)
+                {
+                    CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.OriginX, new DoubleArgs() { D = OriginX },
+                                                   new TaskEvent<DoubleArgs>(this, AppEvents.OriginY, new DoubleArgs() { D = OriginY },
+                                                   new TaskEvent<IntArgs>(this, AppEvents.SelectOrigin, new IntArgs() { I = desired }))));
+                    CouponStepsDone |= IdentifyCouponSteps.SetOrigin;
+                                                                    // Mark step done
+                    CouponStepsDone &= ~IdentifyCouponSteps.Measure;// Don't really need to remeasure, but do need to do offset calculation that comes with it.
+                }
             }
         }
 
@@ -1135,13 +1162,13 @@ namespace DeD.Model_Toolhead
             switch (SelectedCoupon)
             {
                 case CouponTypes.Pipe:
-                    ok = (CouponStepsDone & PipeStepsForMeasureCoupon) != PipeStepsForMeasureCoupon;
+                    ok = (CouponStepsDone & PipeStepsForMeasureCoupon) == PipeStepsForMeasureCoupon;
                     break;
                 case CouponTypes.PlateEdge:
-                    ok = (CouponStepsDone & PlateEdgeStepsForMeasureCoupon) != PlateEdgeStepsForMeasureCoupon;
+                    ok = (CouponStepsDone & PlateEdgeStepsForMeasureCoupon) == PlateEdgeStepsForMeasureCoupon;
                     break;
                 case CouponTypes.FlatPlate:
-                    ok = (CouponStepsDone & FlatPlateStepsForMeasureCoupon) != FlatPlateStepsForMeasureCoupon;
+                    ok = (CouponStepsDone & FlatPlateStepsForMeasureCoupon) == FlatPlateStepsForMeasureCoupon;
                     break;
                 default:
                     ok = false;
@@ -1199,6 +1226,45 @@ namespace DeD.Model_Toolhead
                     CouponStepsDone |= IdentifyCouponSteps.Measure; // Mark Measure step done
                 }
             }
+        }
+
+        private void MoveToOriginGateHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
+        {
+            if ((CouponStepsDone & IdentifyCouponSteps.SetOrigin) != 0)
+                thisEvent.ReleaseEvent(this);
+            else
+            {
+                var msg = $"Please set origin first";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.SetOriginBeforeMovingToIt, ModelNames.ToolHead0, msg));
+                thisEvent.CancelEvent(this, args);
+            }
+        }
+
+        private void MoveToOriginHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
+        {
+            var ArgsX = new MovementArgs(AxisID.X, OriginX);
+            var ArgsY = new MovementArgs(AxisID.Y, OriginY);
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, ArgsX,
+                                           new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, ArgsY,
+                                           new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, ArgsX,
+                                           new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, ArgsY)))));
+        }
+
+        private void DryRunGateHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
+        {
+            if ((CouponStepsDone & IdentifyCouponSteps.Measure) != 0)
+                thisEvent.ReleaseEvent(this);
+            else
+            {
+                var msg = $"Please measure part first";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.MeasurePartBeforeDryRun, ModelNames.ToolHead0, msg));
+                thisEvent.CancelEvent(this, args);
+            }
+        }
+
+        private void DryRunHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
+        {
+            // todo
         }
 
         private bool WireInContact;

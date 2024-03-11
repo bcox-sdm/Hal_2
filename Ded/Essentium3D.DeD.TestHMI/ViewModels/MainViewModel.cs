@@ -185,7 +185,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            SelectedCouponIdx = (int)CouponTypes.Pipe;
+            CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.CouponType, new IntArgs() { I = SelectedCoupon }));
         }
 
         private void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
@@ -373,7 +373,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         #region Setup Tab
 
-        private CouponTypes _SelectedCoupon = CouponTypes.Unknown;
+        private CouponTypes _SelectedCoupon = CouponTypes.Pipe;
         public int SelectedCouponIdx
         {
             get => (int)_SelectedCoupon - 1;
@@ -396,6 +396,8 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         public ICommand SetLimitButton3_Click { get; set; }
         public ICommand SetOrigin { get; set; }
         public ICommand MeasureCoupon { get; set; }
+        public ICommand MoveToOrigin { get; set; }
+        public ICommand DryRun { get; set; }
 
         private void InitSetupPage()
         {
@@ -404,6 +406,8 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             SetLimitButton3_Click = new DelegateCommand(SetLimitButton3_ClickHandler, (object o) => EnableMovement);
             SetOrigin = new DelegateCommand(SetOriginHandler, (object o) => EnableMovement);
             MeasureCoupon = new DelegateCommand(MeasureCouponHandler,  (object o) => EnableMovement);
+            MoveToOrigin = new DelegateCommand(MoveToOriginHandler,  (object o) => EnableMovement);
+            DryRun = new DelegateCommand(DryRunHandler,  (object o) => EnableMovement);
         }
 
         private void SetLimitButton1_ClickHandler(object obj)
@@ -517,6 +521,20 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             EnableMovement = false;
             CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasureCoupon, null,
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
+        }
+
+        private void MoveToOriginHandler(object obj)
+        {
+            EnableMovement = false;
+            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.MoveToOrigin, null,
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
+        }
+
+        private void DryRunHandler(object obj)
+        {
+            EnableMovement = false;
+            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.DryRun, null,
                                            new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
         }
 

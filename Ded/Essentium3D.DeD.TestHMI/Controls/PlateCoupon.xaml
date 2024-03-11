@@ -29,16 +29,16 @@
             <StackPanel Orientation="Horizontal" Canvas.Top="17" Canvas.Left="460" HorizontalAlignment="Center" VerticalAlignment="Top">
                 <Button Content="Measure" Command="{Binding MeasureCoupon}"/>
                 <Label VerticalAlignment="Center" Margin="20,0,0,0" Content="Z:" />
-                <TextBox Text="{Binding PartHeight, Mode=OneWay, FallbackValue=000.000}" VerticalAlignment="Center" Width="50" Margin="5,0" BorderThickness="0"/>
+                <TextBox Text="{Binding PartHeight, Mode=OneWay, StringFormat=F3, FallbackValue=000.000}" VerticalAlignment="Center" Width="50" Margin="5,0" BorderThickness="0"/>
             </StackPanel>
             <TextBox Width="130" materialDesign:HintAssist.Hint="Working Distance" Style="{StaticResource MaterialDesignOutlinedTextBox}" 
                      Text="{Binding WorkingDistance, StringFormat=F3}" Canvas.Left="460" Canvas.Top="66"/>
             <StackPanel Orientation="Horizontal" Canvas.Left="460" Canvas.Top="131">
                 <Label VerticalContentAlignment="Center" Content="Head Height:" />
-                <Label Content="{Binding PrintheadHeight, FallbackValue=000.000}" VerticalAlignment="Top" Canvas.Left="549" Canvas.Top="126"/>
+                <TextBox Text="{Binding PrintheadHeight, Mode=OneWay, StringFormat=F3, FallbackValue=000.000}" VerticalAlignment="Top" Canvas.Left="549" Canvas.Top="126" BorderThickness="0"/>
             </StackPanel>
             <Label FontSize="16" Canvas.Left="479" Canvas.Top="170" HorizontalAlignment="Left" VerticalAlignment="Center" Content="Set Height" FontWeight="Bold"/>
-            <Button Canvas.Bottom="50" Canvas.Right="10" Content="MoveTo Origin" />
+            <Button Canvas.Bottom="50" Canvas.Right="10" Content="Move To Origin" Command="{Binding MoveToOrigin}"/>
         </Canvas>
     </Grid>
 </UserControl>

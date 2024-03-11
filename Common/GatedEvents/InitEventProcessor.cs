@@ -71,7 +71,7 @@ namespace Common.GatedEvents
                                                                     // TerminateComplete event will fire after all other modules are finished with the Terminate event
                                                                     //    then DoTask will return
                 Thread thread = new Thread(() => CommonEvents.Processor.WaitUntilDone());
-                thread.Name = "Terminating";
+                thread.Name = "TerminateWaiting";
                 thread.Start();                                     // Wait for event queue to empty and processor threads to complete
                                                                     // Since this may be called from an event, use an new thread so all event processor threads can terminate
             }

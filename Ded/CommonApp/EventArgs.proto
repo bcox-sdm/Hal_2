@@ -57,7 +57,6 @@ enum EventIDs {
 	SelectOrigin = 52;
 	OriginX = 53;
 	OriginY = 54;
-
 	StartMove = 55;
 	StartMoveRelative = 56;
     StartIndMove = 57;
@@ -72,6 +71,8 @@ enum EventIDs {
 	MeasureCoupon = 66;
 	WorkingDistance = 67;
 	CouponHeight = 68;
+	MoveToOrigin = 69;
+	DryRun = 70;
 
 	ToolHeadRelayOn = 88;
 
