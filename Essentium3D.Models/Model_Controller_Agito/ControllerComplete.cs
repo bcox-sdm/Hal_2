@@ -3,12 +3,14 @@ using Common;
 using Common.Events;
 using Common.GatedEvents;
 using CommonNet6;
+using Device_Controller_Agito;
 using Device_Controller_Agito.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse.Models.Gcode;
 using Essentium3D.Internal.Domain.Enums;
 using Model_Controller_Agito.Settings;
@@ -70,6 +72,8 @@ namespace Model_Controller_Agito
         private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
             ConnectHandler(Sender, ThisEvent, Args);                // Now that the machine is set up, connect
+                                                         
+            CNCA.InvolvedAxes = ToolheadBase.InvolvedAxes;          //Initialize CNC Axes (not ideal modularity, but Agito system requires this info in some base controller routines to function)
         }
 
         private void PrinterStateGateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)

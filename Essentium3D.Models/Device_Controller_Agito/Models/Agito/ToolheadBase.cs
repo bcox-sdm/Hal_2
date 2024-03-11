@@ -5,9 +5,6 @@ using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Interfaces.Settings;
 using Essentium3D.Hse.Interfaces.ToolHeads;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace Essentium3D.Hse.Models.Agito
 {
@@ -25,6 +22,8 @@ namespace Essentium3D.Hse.Models.Agito
         public bool IsHoming => _x.IsHomeInProgress || _y.IsHomeInProgress || _z.IsHomeInProgress;
         public bool IsHomeSuccessful => _x.IsHomeSuccessful && _y.IsHomeSuccessful && _z.IsHomeSuccessful;
         public bool IsCommutating => _x.IsCommutating || _y.IsCommutating || _z.IsCommutating;
+
+        public static List<Axis> InvolvedAxes;
 
         public double G27_P0_1_Z { get; set; }
 
@@ -55,6 +54,8 @@ namespace Essentium3D.Hse.Models.Agito
             ID = settings.Id;
             MaxExtruderErrorMMDefault = settings.MaxExtruderErrorMMDefault;
             MaxExtruderErrorMMPrinting = settings.MaxExtruderErrorMMPrinting;
+
+            InvolvedAxes = new List<Axis> { _x, _y, _z };
         }
 
 

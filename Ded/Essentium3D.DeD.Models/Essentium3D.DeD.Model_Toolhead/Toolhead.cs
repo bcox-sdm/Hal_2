@@ -245,9 +245,6 @@ namespace DeD.Model_Toolhead
             E0.JamDetectionCounter = new Register(Registers.Controller101.JAM_DETECTION_COUNTER_E0);
             E0.SetRegisters();
 
-            //Initialize CNC Axes
-            //bdc CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z0 };
-
             ConversionUtilities.ConfigurePathUnitsConversion(X0.InitialConfiguration.UserUnitsDenominator / X0.InitialConfiguration.UserUnitsNumerator);
             ConversionUtilities.ConfigureVerticalUnitsConversion(Z1.InitialConfiguration.UserUnitsDenominator / Z1.InitialConfiguration.UserUnitsNumerator);
         }
