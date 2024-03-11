@@ -38,7 +38,7 @@ namespace Essentium3D.Hse240.Services
                         yellowLight.SetState(Support.Enumerations.DigitalState.Low);
                         greenLight.SetState(Support.Enumerations.DigitalState.Low);
                         break;
-                    case Internal.Domain.Enums.MainState.PREPARE_TO_PRINTING:
+                    case Internal.Domain.Enums.MainState.PREPARING_TO_PRINT:
                     case Internal.Domain.Enums.MainState.PRINTING:
                         redLight.SetState(Support.Enumerations.DigitalState.Low);
                         yellowLight.SetState(Support.Enumerations.DigitalState.Low);

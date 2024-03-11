@@ -121,8 +121,16 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         #endregion
 
+        private string _PrinterStateStr;
+        public string PrinterStateStr
+        {
+            get => _PrinterStateStr;
+            set => SetProperty(ref _PrinterStateStr, value);
+        }
+
         public void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
         {
+            PrinterStateStr = AttributeHelpers.GetAttributesForEnum(Args.PrinterState);
             if (Args.PrinterState == MainState.PAUSED)
             {
                 ShowCancelAndResume = Visibility.Visible;

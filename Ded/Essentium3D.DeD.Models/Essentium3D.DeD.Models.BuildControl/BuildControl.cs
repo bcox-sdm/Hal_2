@@ -44,6 +44,8 @@ namespace DeD.Model_BuildControl
             GatedEventBase.Subscribe(CommonEvents.IsPaused, IsPausedHandler);
             GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
             GatedEventBase.Subscribe(AppEvents.EStopPressed, EStopPressedHandler);
+
+            CommonEvents.Processor.AddTask(new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.INITIALIZING)));
         }
 
         private CncSettingsCommon CncSettings;
@@ -332,6 +334,7 @@ namespace DeD.Model_BuildControl
         private void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
         {
             PrinterState = Args.PrinterState;
+            Logger.WriteDebug($"BuildControl, PrinterState: {PrinterState}");
         }
 
         private bool InMotion = false;

@@ -78,7 +78,8 @@ namespace Model_Controller_Agito
 
         private void PrinterStateGateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
         {
-            if (!ConnectionSuccessful && Args.PrinterState != MainState.DISCONNECTED)
+            Logger.WriteDebug($"Controller Gate, PrinterState: {Args.PrinterState}");
+            if (!ConnectionSuccessful && (Args.PrinterState & (MainState.DISCONNECTED | MainState.INITIALIZING)) == 0)
             {
                 CommonEvents.PrinterState.CancelEvent(this, Args);
                 CommonEvents.Processor.AddTask(new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.DISCONNECTED)));

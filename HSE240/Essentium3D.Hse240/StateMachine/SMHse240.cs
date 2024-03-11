@@ -118,7 +118,7 @@ namespace Essentium3D.Hse240.StateMachine
                    .Permit(MainTrigger.SHUTDOWN, MainState.SHUTTING_DOWN)
                    .Permit(MainTrigger.JOG, MainState.JOGGING)
                    .Permit(MainTrigger.CALIBRATE, MainState.CALIBRATING)
-                   .Permit(MainTrigger.PRINT, MainState.PREPARE_TO_PRINTING)
+                   .Permit(MainTrigger.PRINT, MainState.PREPARING_TO_PRINT)
                    .Permit(MainTrigger.GO_TO_MAINTENANCE, MainState.MAINTENANCE)
                    .Permit(MainTrigger.GO_TO_RECOVERY, MainState.RECOVERING);
         }
@@ -133,7 +133,7 @@ namespace Essentium3D.Hse240.StateMachine
 
         private static void ConfigPreparePrinting(this StateMachine<MainState, MainTrigger> machine)
         {
-            machine.Configure(MainState.PREPARE_TO_PRINTING)
+            machine.Configure(MainState.PREPARING_TO_PRINT)
                    .Permit(MainTrigger.READY_TO_PRINT, MainState.PRINTING)
                    .Permit(MainTrigger.GO_TO_RECOVERY, MainState.RECOVERING);
         }

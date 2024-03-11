@@ -146,7 +146,7 @@ namespace Model_Controller_Agito
             }
         }
 
-        protected MainState PrinterState = MainState.INITIALIZING;
+        protected MainState PrinterState;
         private void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
         {
             PrinterState = Args.PrinterState;

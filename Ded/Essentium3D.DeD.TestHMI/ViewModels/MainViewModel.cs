@@ -192,7 +192,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             PrinterState = Args.PrinterState;
             Logger.WriteDebug($"New State: {PrinterState} VM");
-            PrinterStateStr = Args.PrinterState.ToString().Replace('_', ' ');
+            PrinterStateStr = AttributeHelpers.GetAttributesForEnum(Args.PrinterState);
         }
 
         private List<Notification> _Notifications;

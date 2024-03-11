@@ -1,14 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Text;
+﻿using System.ComponentModel;
 
 namespace Essentium3D.Hardware.Enums.Teknik
 {
     public enum MotorReadyState
     {
-
-
         [Description("The motor is not enabled")]
         MOTOR_DISABLED = 0,
         [Description("The motor is in the process of enabling")]
