@@ -5,6 +5,7 @@ using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models.Agito;
 
 namespace DeD.Model_Toolhead
@@ -69,6 +70,18 @@ namespace DeD.Model_Toolhead
             }
 
             CommonEvents.Processor.DoTask(Task);
+
+            GatedEventBase.Subscribe(CommonEvents.IOInitComplete, IOInitCompleteHandler);
+        }
+
+        private void IOInitCompleteHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
+        {
+            DownloadParameters(InitialConfiguration);               // Set drive parameters
+            Jerk = JerkType.No_Jerk;                                // Need this line because E axis can not operate with Jerk.
+            MaxPositionLimit = ConvertToUserUnits(Int32.MaxValue - 1);
+                                                                    // Set Extruders to max pos limits, the number 1 is to avoid rounding issues
+            MinPositionLimit = ConvertToUserUnits(Int32.MinValue + 1);
+                                                                    // Set Extruders to min pos limits, the number 1 is to avoid rounding issues
         }
 
         private void ErrorCheck()

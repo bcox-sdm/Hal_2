@@ -10,7 +10,6 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.DeD.Model_Toolhead;
 using Essentium3D.DeD.Model_Toolhead.Settings;
 using Essentium3D.Hse.Interfaces.ToolHeads;
-using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse.Models.Gcode;
 using Essentium3D.Internal.Domain.Enums;
@@ -170,6 +169,7 @@ namespace DeD.Model_Toolhead
             AppEvents.Home.RegisterEventGate(this, HomeGateHandler);
             GatedEventBase.Subscribe(AppEvents.Home, HomeHandler);
             GatedEventBase.Subscribe(AppEvents.RecoverAxes, RecoverAxesHandler);
+            GatedEventBase.Subscribe(AppEvents.EStopPressed, EStopPressedHandler);
             GatedEventBase.Subscribe(CommonEvents.Terminate, TerminateHandler);
         }
 
@@ -1510,17 +1510,38 @@ namespace DeD.Model_Toolhead
             }
         }
 
-        private bool RecoveryInProgress = false;
         public void Recover()
         {
-            RecoveryInProgress = true;
+            IsAborted = false;
             MainAxes.ForEach(a => a.Reset());
             MainAxes.ForEach(a => a.MotionMode = MotionModeType.PTP);
             SyncAxes_Reset();
             E0.Stop();
             E0.Enable();
-            IsAborted = false;
-            RecoveryInProgress = false;
+        }
+
+        private bool EStopPressed = false;
+        private void EStopPressedHandler(IDescribe sender, GatedEventBase thisEvent, BoolArgs args)
+        {
+            if (EStopPressed != args.B)
+            {
+                EStopPressed = args.B;
+                if (EStopPressed)
+                {
+                    var errorReport = "Emergency Stop Pressed; All axes halted";
+                    var Args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.EStopPressed, ModelNames.ToolHead0, errorReport);
+                                                                    // Use toolhead model name here or we will get one error message for each axis
+                    CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, Args));
+                }
+                else
+                {
+                    Thread.Sleep(2000);                             // Wait for power relay to trip
+                    var Args = new HseEventArgs(ErrorSeverity.ResolveError, (uint)ErrorCodes.EStopPressed, ModelNames.ToolHead0, "");
+                    CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, Args,
+                                                   new TaskEvent<BaseArgs>(this, AppEvents.RecoverAxes, null,
+                                                   new TaskEvent<BaseArgs>(this, AppEvents.RecoverAxesComplete, null))));
+                }
+            }
         }
 
         /// <summary>

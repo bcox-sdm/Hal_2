@@ -1,13 +1,13 @@
 ﻿using Common;
 using Common.Events;
 using Common.GatedEvents;
+using CommonApp.Events;
+using DeD.Model_Toolhead;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Models.Agito;
-using DeD.Model_Toolhead;
-using CommonApp.Events;
 
 namespace Essentium3D.DeD.Model_Toolhead
 {
@@ -76,27 +76,29 @@ namespace Essentium3D.DeD.Model_Toolhead
             CommonEvents.Processor.DoTask(Task);
 
             GatedEventBase.Subscribe(AppEvents.EStopPressed, EStopPressedHandler);
+            GatedEventBase.Subscribe(CommonEvents.IOInitComplete, IOInitCompleteHandler);
+        }
+
+        private void IOInitCompleteHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
+        {
+            DownloadParameters(InitialConfiguration);               // Set drive parameters
         }
 
         private bool EStopPressed = false;
+        private bool RecoveryInProgress = false;
         private void EStopPressedHandler(IDescribe sender, GatedEventBase thisEvent, BoolArgs args)
         {
             if (EStopPressed != args.B)
             {
                 EStopPressed = args.B;
                 if (EStopPressed)
-                {
-                    var errorReport = "Emergency Stop Pressed; All axes halted";
-                    var Args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.EStopPressed, ModelNames.ToolHead0, errorReport);
-                                                                    // Use toolhead model name here or we will get one error message for each axis
-                    CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, Args));
-                }
-                else
-                {
-                    var Args = new HseEventArgs(ErrorSeverity.ResolveError, (uint)ErrorCodes.EStopPressed, ModelNames.ToolHead0, "");
-                    CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, Args));
-                }
+                    RecoveryInProgress = true;                      // Don't display errors until recovery complete
             }
+        }
+
+        private void RecoverAxesCompleteHandler(IDescribe sender, GatedEventBase thisEvent, BoolArgs args)
+        {
+            RecoveryInProgress = false;
         }
 
         public void SetPositionLimitsAndHome(bool HomeIsZero)
@@ -117,7 +119,7 @@ namespace Essentium3D.DeD.Model_Toolhead
             {
                 string errorReport = null;
 
-                if (!EStopPressed)
+                if (!RecoveryInProgress)
                 {
                     if (ConFlt.Value != Essentium3D.Agito.Domain.ConFlt.NO_FAULT)
                         errorReport += AgitoErrorMapper.GetAgitoErrorDescription((int)ConFlt.Value) + "\n";

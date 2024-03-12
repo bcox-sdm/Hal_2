@@ -98,6 +98,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
             InitSetupPage();
             InitMovementControl();
+            InitRecoverPage();
         }
 
         private int _SelectedIndex = (int)Tabs.InitializingPage;
@@ -367,6 +368,20 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             get => _HseEventCritical;
             set => SetProperty(ref _HseEventCritical, value);
+        }
+
+        public ICommand Recover { get; set; }
+
+        private void InitRecoverPage()
+        {
+            Recover = new DelegateCommand(RecoverHandler, (object o) => EnableMovement);
+        }
+
+        private void RecoverHandler(Object obj)
+        {
+            EnableMovement = false;
+            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.RecoverAxes, null,
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
         }
 
         #endregion Recovery Tab

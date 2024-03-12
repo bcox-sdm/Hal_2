@@ -18,6 +18,7 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<IntArgs>           Home;                   // Received. I = mask (1 << AxisID) for axis or -1 for all
         public static GatedEventWithArgs<IntArgs>           HomingComplete;         // Received. I = mask (1 << AxisID) for axis or -1 for all
         public static GatedEvent                            RecoverAxes;            // Recover axes: reset and resynch
+        public static GatedEvent                            RecoverAxesComplete;    // Sent when recover Axes operation is complete
         public static GatedEventWithArgs<IntArgs>           CouponType;             // Select Coupon Type I = CouponType (see enum CouponTypes)
         public static GatedEventWithArgs<DoubleArgs>        SetLimitButton1;        // User pressed SetLimit button 1.  D = value for some coupon types
         public static GatedEventWithArgs<DoubleArgs>        SetLimitButton2;        // User pressed SetLimit button 2.  D = value for some coupon types
