@@ -16,6 +16,7 @@ using Essentium3D.Internal.Domain.Enums;
 
 using Axis = Essentium3D.Agito.Core.Axis;
 using System.Numerics;
+using System.ComponentModel;
 
 namespace DeD.Model_Toolhead
 {
@@ -610,7 +611,8 @@ namespace DeD.Model_Toolhead
                 }
                 else
                 {
-                    CalibrationMinZ = SaveZ - 2;                    // Only permit small movement past where it was last printing to avoid collisions.
+                    CalibrationMinZ = SaveZ - (Args.CheckHeightVariation ? 2 : 20);
+                                                                    // If Checking variation, only permit small movement past where it was last printing to avoid collisions
                     if (Args.SamplePoints.Count == 0)               // No printing on that layer, so no need to adjust offset
                         return;
 
@@ -953,29 +955,80 @@ namespace DeD.Model_Toolhead
                                                           IdentifyCouponSteps.SetLimit3 | IdentifyCouponSteps.SetLimit4;
 
         private Complex[] Coupon = new Complex[4];
+        private const double MeasureClearance = 3;
         private void SetLimitButton1Handler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             try
             {
+                if (!ExtendWire()) return;
                 switch (SelectedCoupon)
                 {
                     case CouponTypes.Pipe:                          // CouponX,Y assignments: 0 - 9:00, 1 - 6:00, 2 - 3:00, 3, 12:00
                         var XCenter = X0.Position;                  // Save approximate center as the user sees it
                         var YCenter = Y0.Position;
-                        Coupon[0] = new Complex(CouponLineSearch(X0, -X0.Position), YCenter);
-                        Coupon[2] = new Complex(CouponLineSearch(X0, 2 * (XCenter - Coupon[0].Real)), YCenter);
+                        // 9:00
+                        var inside = CouponLineSearch(X0, -X0.Position);
+                        RetractWire();
+                        X0.MoveRelative(Directions.NEGATIVE, Args.D + MeasureClearance, ToolheadSettings.NormalXYSpeed);
+                        ExtendWire();
+                        var outside = CouponLineSearch(X0, Args.D + 2 * MeasureClearance);
+                        Logger.WriteDebug($"9:00 {Coupon[0].Real: F3}, Wall: {inside - outside:F3}");
+
+                        X0.MoveAbsolute(XCenter, ToolheadSettings.NormalXYSpeed);
+                        WaitForMotion(X0);                          // Move to more exact center
+
+                        // 3:00
+                        inside = CouponLineSearch(X0, 2 * (XCenter - inside));
+                        RetractWire();
+                        X0.MoveRelative(Directions.POSITIVE, Args.D + MeasureClearance, ToolheadSettings.NormalXYSpeed);
+                        ExtendWire();
+                        outside = CouponLineSearch(X0, -(Args.D + 2 * MeasureClearance));
+                        Coupon[2] = new Complex((inside + outside) / 2, YCenter);
+                        Logger.WriteDebug($"3:00 {Coupon[2].Real: F3}, Wall: {inside - outside:F3}");
+
                         XCenter = (Coupon[0].Real + Coupon[2].Real) / 2;
                         X0.MoveAbsolute(XCenter, ToolheadSettings.NormalXYSpeed);
                         WaitForMotion(X0);                          // Move to more exact center
-                        Coupon[1] = new Complex(XCenter, CouponLineSearch(Y0, -Y0.Position));
-                        Coupon[3] = new Complex(XCenter, CouponLineSearch(Y0, 2 * (YCenter - Coupon[1].Imaginary)));
+
+                        // 6:00
+                        inside = CouponLineSearch(Y0, -Y0.Position);
+                        RetractWire();
+                        Y0.MoveRelative(Directions.NEGATIVE, Args.D + MeasureClearance, ToolheadSettings.NormalXYSpeed);
+                        ExtendWire();
+                        outside = CouponLineSearch(Y0, Args.D + 2 * MeasureClearance);
+                        Coupon[1] = new Complex(XCenter, (inside + outside) / 2);
+                        Logger.WriteDebug($"6:00 {Coupon[1].Imaginary: F3}, Wall: {inside - outside:F3}, Diameter: {(Coupon[2].Real - Coupon[0].Real):F3}");
+
+                        Y0.MoveAbsolute(YCenter, ToolheadSettings.NormalXYSpeed);
+                        WaitForMotion(Y0);                          // Move to more exact center, should be at exact center now in both x and y
+
+                        // 12:00
+                        inside = CouponLineSearch(Y0, Y0.Position);
+                        RetractWire();
+                        Y0.MoveRelative(Directions.POSITIVE, Args.D + MeasureClearance, ToolheadSettings.NormalXYSpeed);
+                        ExtendWire();
+                        outside = CouponLineSearch(Y0, -(Args.D + 2 * MeasureClearance));
+                        Coupon[3] = new Complex(XCenter, (inside + outside) / 2);
+                        Logger.WriteDebug($"12:00 {Coupon[3].Imaginary: F3}, Wall: {inside - outside:F3}");
                         YCenter = (Coupon[1].Imaginary + Coupon[3].Imaginary) / 2;
+                        Logger.WriteDebug($"Circle diameter: X: {Coupon[0].Real - Coupon[2].Real:F3}, Y: {Coupon[3].Imaginary - Coupon[1].Imaginary:F3}, Center: {XCenter:F3}, {YCenter:F3}");
+
+                        RetractWire();
                         Y0.MoveAbsolute(YCenter, ToolheadSettings.NormalXYSpeed);
                         WaitForMotion(Y0);                          // Move to more exact center, should be at exact center now in both x and y
                         break;
                     case CouponTypes.PlateEdge:
-                        Coupon[0] = new Complex(CouponLineSearch(X0, 20), Y0.Position);
-                        WaitForMotion(X0);                          // Wait for move to complete
+                        var start = X0.Position;
+                        ExtendWire();
+                        inside = CouponLineSearch(X0, 20);
+                        RetractWire();
+                        X0.MoveRelative(Directions.POSITIVE, Args.D + MeasureClearance, ToolheadSettings.NormalXYSpeed);
+                        ExtendWire();
+                        outside = CouponLineSearch(X0, -(Args.D + 2 * MeasureClearance));
+                        Coupon[0] = new Complex((inside + outside) / 2, Y0.Position);
+                        RetractWire();
+                        X0.MoveAbsolute(start, ToolheadSettings.NormalXYSpeed);
+                        WaitForMotion(X0);                          // Move back to original position
                         break;
                     case CouponTypes.FlatPlate:                     // Nothing to do for SetLimit point one for this type
                     default:
@@ -995,6 +1048,33 @@ namespace DeD.Model_Toolhead
             CouponStepsDone &= CouponStepsDone & SetLimitMask;     // Mask out later steps that need to be done/redone after this change.
         }
 
+        private const double SampleWireLength = 15;
+        private bool ExtendWire()
+        {
+            var Start = E0.Position;
+            var ArgsE = new MovementArgs(AxisID.E, SampleWireLength);
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, ArgsE,
+                                           new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, ArgsE)));
+            if (Math.Abs(E0.Position - Start - SampleWireLength) > 0.2)
+            {
+                throw new Exception("Wire not extended while locating coupon");
+            }
+            return true;
+        }
+
+        private bool RetractWire()
+        {
+            var Start = E0.Position;
+            var ArgsE = new MovementArgs(AxisID.E, -SampleWireLength);
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, ArgsE,
+                                           new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, ArgsE)));
+            if (Math.Abs(Start - E0.Position - SampleWireLength) > 0.2)
+            {
+                throw new Exception("Wire not retracted while locating coupon");
+            }
+            return true;
+        }
+
         private void SetLimitButton2Handler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             try
@@ -1002,8 +1082,17 @@ namespace DeD.Model_Toolhead
                 switch (SelectedCoupon)
                 {
                     case CouponTypes.PlateEdge:
-                        Coupon[1] = new Complex(CouponLineSearch(X0, 20), Y0.Position);
-                        WaitForMotion(X0);                          // Wait for move to complete
+                        var start = X0.Position;
+                        ExtendWire();
+                        var inside = CouponLineSearch(X0, 20);
+                        RetractWire();
+                        X0.MoveRelative(Directions.POSITIVE, Args.D + MeasureClearance, ToolheadSettings.NormalXYSpeed);
+                        ExtendWire();
+                        var outside = CouponLineSearch(X0, -(Args.D + 2 * MeasureClearance));
+                        Coupon[1] = new Complex((inside + outside) / 2, Y0.Position);
+                        RetractWire();
+                        X0.MoveAbsolute(start, ToolheadSettings.NormalXYSpeed);
+                        WaitForMotion(X0);                          // Move back to original position
                         break;
                     case CouponTypes.FlatPlate:                     // Nothing to do for SetLimit two for these types
                     case CouponTypes.Pipe:
@@ -1290,8 +1379,8 @@ namespace DeD.Model_Toolhead
                 for (int i = 0; i < n; i++)
                 {
                     double[] SamplePoint = new double[3];
-                    SamplePoint[0] = Coupon[i].Real;
-                    SamplePoint[1] = Coupon[i].Imaginary;
+                    SamplePoint[0] = Coupon[i].Real - Toolhead0.Offsets[0];
+                    SamplePoint[1] = Coupon[i].Imaginary - Toolhead0.Offsets[1];
                     SamplePoint[2] = Z1.Position;
                     SamplePoints.Add(SamplePoint);
                 }
