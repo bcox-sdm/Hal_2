@@ -1208,17 +1208,18 @@ namespace Essentium3D.DeD.Models
                 Controller101.SetRegister<int>(Registers.Controller101.Z_SEARCH_SPEED, Z0.ConvertToCounts(Args.D));
                 Controller101.SetRegister<bool>(Registers.Controller101.START_TOUCH_ROUTINE_T0, true);
 
-                Thread.Sleep(10);
+                Thread.Sleep(50);
                 int i = 0;
                 while (Controller101.GetRegister<bool>(Registers.Controller101.START_TOUCH_ROUTINE_T0) && !IsAborted)
                 {
                     Thread.Sleep(100);
-                    CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartReset));
+                    Logger.WriteDebug($"Z: {Z0.Position}");
+                    //CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartReset));
                     // The BLTouch sensor can get locked in a state.  This is a poor way to get around this
-                    if (i++ % 10 == 0)
-                        Logger.WriteDebug($"Sensor Value: {CurrentToolHead.TouchSensor.GetState()}");
+                    //if (i++ % 10 == 0)
+                    //Logger.WriteDebug($"Sensor Value: {CurrentToolHead.TouchSensor.GetState()}");
                 }
-                Logger.WriteDebug($"Sensor Value: {CurrentToolHead.TouchSensor.GetState()}");
+                //Logger.WriteDebug($"Sensor Value: {CurrentToolHead.TouchSensor.GetState()}");
                 valid = Controller101.GetRegister<bool>(Registers.Controller101.VALID_SAMPLE);
             }
 
