@@ -960,7 +960,6 @@ namespace DeD.Model_Toolhead
         {
             try
             {
-                if (!ExtendWire()) return;
                 switch (SelectedCoupon)
                 {
                     case CouponTypes.Pipe:                          // CouponX,Y assignments: 0 - 9:00, 1 - 6:00, 2 - 3:00, 3, 12:00
@@ -968,20 +967,17 @@ namespace DeD.Model_Toolhead
                         var YCenter = Y0.Position;
                         // 9:00
                         var inside = CouponLineSearch(X0, -X0.Position);
-                        RetractWire();
                         X0.MoveRelative(Directions.NEGATIVE, Args.D + MeasureClearance, ToolheadSettings.NormalXYSpeed);
-                        ExtendWire();
                         var outside = CouponLineSearch(X0, Args.D + 2 * MeasureClearance);
+                        Coupon[0] = new Complex((inside + outside) / 2, YCenter);
                         Logger.WriteDebug($"9:00 {Coupon[0].Real: F3}, Wall: {inside - outside:F3}");
 
                         X0.MoveAbsolute(XCenter, ToolheadSettings.NormalXYSpeed);
-                        WaitForMotion(X0);                          // Move to more exact center
+                        WaitForMotion(X0);                          // Move back to approx coupon center
 
                         // 3:00
                         inside = CouponLineSearch(X0, 2 * (XCenter - inside));
-                        RetractWire();
                         X0.MoveRelative(Directions.POSITIVE, Args.D + MeasureClearance, ToolheadSettings.NormalXYSpeed);
-                        ExtendWire();
                         outside = CouponLineSearch(X0, -(Args.D + 2 * MeasureClearance));
                         Coupon[2] = new Complex((inside + outside) / 2, YCenter);
                         Logger.WriteDebug($"3:00 {Coupon[2].Real: F3}, Wall: {inside - outside:F3}");
@@ -992,9 +988,7 @@ namespace DeD.Model_Toolhead
 
                         // 6:00
                         inside = CouponLineSearch(Y0, -Y0.Position);
-                        RetractWire();
                         Y0.MoveRelative(Directions.NEGATIVE, Args.D + MeasureClearance, ToolheadSettings.NormalXYSpeed);
-                        ExtendWire();
                         outside = CouponLineSearch(Y0, Args.D + 2 * MeasureClearance);
                         Coupon[1] = new Complex(XCenter, (inside + outside) / 2);
                         Logger.WriteDebug($"6:00 {Coupon[1].Imaginary: F3}, Wall: {inside - outside:F3}, Diameter: {(Coupon[2].Real - Coupon[0].Real):F3}");
@@ -1004,29 +998,22 @@ namespace DeD.Model_Toolhead
 
                         // 12:00
                         inside = CouponLineSearch(Y0, Y0.Position);
-                        RetractWire();
                         Y0.MoveRelative(Directions.POSITIVE, Args.D + MeasureClearance, ToolheadSettings.NormalXYSpeed);
-                        ExtendWire();
                         outside = CouponLineSearch(Y0, -(Args.D + 2 * MeasureClearance));
                         Coupon[3] = new Complex(XCenter, (inside + outside) / 2);
                         Logger.WriteDebug($"12:00 {Coupon[3].Imaginary: F3}, Wall: {inside - outside:F3}");
                         YCenter = (Coupon[1].Imaginary + Coupon[3].Imaginary) / 2;
                         Logger.WriteDebug($"Circle diameter: X: {Coupon[0].Real - Coupon[2].Real:F3}, Y: {Coupon[3].Imaginary - Coupon[1].Imaginary:F3}, Center: {XCenter:F3}, {YCenter:F3}");
 
-                        RetractWire();
                         Y0.MoveAbsolute(YCenter, ToolheadSettings.NormalXYSpeed);
                         WaitForMotion(Y0);                          // Move to more exact center, should be at exact center now in both x and y
                         break;
                     case CouponTypes.PlateEdge:
                         var start = X0.Position;
-                        ExtendWire();
                         inside = CouponLineSearch(X0, 20);
-                        RetractWire();
                         X0.MoveRelative(Directions.POSITIVE, Args.D + MeasureClearance, ToolheadSettings.NormalXYSpeed);
-                        ExtendWire();
                         outside = CouponLineSearch(X0, -(Args.D + 2 * MeasureClearance));
                         Coupon[0] = new Complex((inside + outside) / 2, Y0.Position);
-                        RetractWire();
                         X0.MoveAbsolute(start, ToolheadSettings.NormalXYSpeed);
                         WaitForMotion(X0);                          // Move back to original position
                         break;
@@ -1048,14 +1035,15 @@ namespace DeD.Model_Toolhead
             CouponStepsDone &= CouponStepsDone & SetLimitMask;     // Mask out later steps that need to be done/redone after this change.
         }
 
-        private const double SampleWireLength = 15;
+        private const double SampleWireLength = 8;
         private bool ExtendWire()
         {
-            var Start = E0.Position;
+            var start = E0.Position;
             var ArgsE = new MovementArgs(AxisID.E, SampleWireLength);
-            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, ArgsE,
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, ArgsE,
                                            new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, ArgsE)));
-            if (Math.Abs(E0.Position - Start - SampleWireLength) > 0.2)
+            var end = E0.Position;
+            if (Math.Abs(end - start - SampleWireLength) > 0.2)
             {
                 throw new Exception("Wire not extended while locating coupon");
             }
@@ -1064,11 +1052,12 @@ namespace DeD.Model_Toolhead
 
         private bool RetractWire()
         {
-            var Start = E0.Position;
+            var start = E0.Position;
             var ArgsE = new MovementArgs(AxisID.E, -SampleWireLength);
-            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, ArgsE,
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, ArgsE,
                                            new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, ArgsE)));
-            if (Math.Abs(Start - E0.Position - SampleWireLength) > 0.2)
+            var end = E0.Position;
+            if (Math.Abs(start - end - SampleWireLength) > 0.2)
             {
                 throw new Exception("Wire not retracted while locating coupon");
             }
@@ -1083,14 +1072,10 @@ namespace DeD.Model_Toolhead
                 {
                     case CouponTypes.PlateEdge:
                         var start = X0.Position;
-                        ExtendWire();
                         var inside = CouponLineSearch(X0, 20);
-                        RetractWire();
                         X0.MoveRelative(Directions.POSITIVE, Args.D + MeasureClearance, ToolheadSettings.NormalXYSpeed);
-                        ExtendWire();
                         var outside = CouponLineSearch(X0, -(Args.D + 2 * MeasureClearance));
                         Coupon[1] = new Complex((inside + outside) / 2, Y0.Position);
-                        RetractWire();
                         X0.MoveAbsolute(start, ToolheadSettings.NormalXYSpeed);
                         WaitForMotion(X0);                          // Move back to original position
                         break;
@@ -1154,7 +1139,7 @@ namespace DeD.Model_Toolhead
         /// <returns></returns>
         private double CouponLineSearch(Axis axis, double MaxDistance)
         {
-            WaitForMotion(axis);                                    // If CouponLineSearch is called back to back, this will wait for the prior one to conclude
+            ExtendWire();
             var StartingPoint = axis.Position;
             Messenger101.SetRegister<int>(Registers.Controller101.TOUCH_SPEED, axis.ConvertToCounts(ToolheadSettings.SlowXYSpeed)/10); // bdc
             Messenger101.SetRegister<int>(Registers.Controller101.MAX_XY_MOVEMENT_TO_TOUCH, axis.ConvertToCounts(MaxDistance));
@@ -1162,9 +1147,9 @@ namespace DeD.Model_Toolhead
             //axis.MoveRelative(direction, MaxDistance, ToolheadSettings.SlowXYSpeed/10); // bdc
             WaitForTouch();
             var response = axis.Position;
-            axis.MoveAbsolute(StartingPoint, ToolheadSettings.SlowXYSpeed);
-                                                                    // Note motion is started here, but calling routine may modify this once it has a better destination without waiting for this to complete
-            WaitForMotion(axis);                                    // If CouponLineSearch is called back to back, this will wait for the prior one to conclude
+            axis.MoveRelative(MaxDistance > 0 ? Directions.NEGATIVE : Directions.POSITIVE, 1, ToolheadSettings.SlowXYSpeed);
+            WaitForMotion(axis);                                    // Move back from touch slightly (reverse direction)
+            RetractWire();
             Logger.WriteDebug($"LineSearch Axis {((ReportingAxis) axis).Describe()}, Pos: {response}");
             return response;
         }
