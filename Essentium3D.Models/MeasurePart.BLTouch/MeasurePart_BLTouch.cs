@@ -123,12 +123,19 @@ namespace MeasurePart.BLTouch
                     var args = new MovementArgs(AxisID.Z, 2);       // Move just off the sensor
                     CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, args,
                                                   new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, args)));
-                                      
+
                     if (!IsAborted)
                     {
                         Logger.WriteDebug("Touching part surface slow");
+                        isBLTouchReady = IsBLTouchReady();
+
+                        if (!isBLTouchReady)
+                        {
+                            Logger.WriteError("BLTouch sensor not deploying");
+                        }
                         ZSearch(Settings.TouchSlowSpeed);
                         Sensor.StowPin();
+                        Sensor.AlarmReleaseStowPin();
                         if (!IsAborted && IsValidPartHeight)
                         {
                             CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.PartHeight, new DoubleArgs() { D = PartHeight + Settings.PartHeightSensorZOffset }));
@@ -175,12 +182,18 @@ namespace MeasurePart.BLTouch
 
         private bool IsBLTouchReady()
         {
+            Sensor.DeployTouch();
+            Thread.Sleep(10);
             Sensor.AlarmRelease();
             Thread.Sleep(10);
-            Sensor.DeployTouch();
             int trys = 5;
             while (!IsBLTouchExtended && trys-- > 0)
+            {
+                Sensor.DeployTouch();
+                Thread.Sleep(10);
+                Sensor.AlarmRelease();
                 Thread.Sleep(40);
+            }
 
             return IsBLTouchExtended;
         }
