@@ -3,7 +3,6 @@ using Common;
 using Common.Events;
 using Common.GatedEvents;
 using CommonNet6;
-using Device_Controller_Agito;
 using Device_Controller_Agito.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Core.Segments;
@@ -433,6 +432,7 @@ namespace Model_Controller_Agito
         {
             Logger.WriteError($"MessageErrorEvent_101: {error}");
             Logger.WriteError("-----------------------------");
+            RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) ErrorCodes.AgitoError, ModelNames.Controller0, error ));
         }
 
         #region CNC
@@ -810,13 +810,8 @@ namespace Model_Controller_Agito
         private bool IsAborted = false;
         private void IsAbortedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
-            IsAborted = Args.B;                                     // Note that this will both record an abort (which we could set below), but also record when set externally or reset
-        }
-
-        public void Abort()
-        {
-            var s = CNCA.InMotionId;
-            if (CNCA.InMotionId != 0)
+            IsAborted = Args.B;
+            if (IsAborted && CNCA.InMotionId != 0)
                 CNCA.Abort();
         }
 

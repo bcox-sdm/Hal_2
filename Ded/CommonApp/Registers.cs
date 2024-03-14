@@ -68,6 +68,7 @@
             public string ORIGINAL_MODE { get; }                          = "AGenData[535]";	//From file: controller101.CNC_Extruder.pup2
             public string TOUCH_SPEED { get; }                            = "AGenData[536]";	//From file: controller101.CNC_Extruder.pup2
             public string MOVE_XY_TO_TOUCH{ get; }                        = "AGenData[537]";	//From file: controller101.CNC_Extruder.pup2
+            public string MAX_XY_MOVEMENT_TO_TOUCH { get; }               = "AGenData[538]";	//From file: controller101.CNC_Extruder.pup2
             public string LAST_HEAD_ERR_MAP { get; }                      = "AGenData[951]";	//From file: controller101.routines.pup2
             public string TARGET_Z_OFFSET { get; }                        = "AGenData[952]";	//From file: controller101.routines.pup2
             public string CTE_OFFSET { get; }                             = "AGenData[953]";	//From file: controller101.routines.pup2

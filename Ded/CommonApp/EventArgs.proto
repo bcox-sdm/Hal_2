@@ -73,6 +73,7 @@ enum EventIDs {
 	CouponHeight = 68;
 	MoveToOrigin = 69;
 	DryRun = 70;
+	IsAborted = 71;
 
 	ToolHeadRelayOn = 88;
 

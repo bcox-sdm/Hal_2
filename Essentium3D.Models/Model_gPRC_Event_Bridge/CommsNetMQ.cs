@@ -23,7 +23,7 @@ namespace Device_Comms_NetMQ
 
         //public Dictionary<string, Type> MsgTypes { get; set; }
 
-        public const bool LogCommsNetMQTraffic = true;
+        public const bool LogCommsNetMQTraffic = false;
 
         public event Common.Events.ErrorEventHandler ErrorEvent;
 

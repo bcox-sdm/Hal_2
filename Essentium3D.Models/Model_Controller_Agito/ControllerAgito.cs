@@ -21,6 +21,7 @@ namespace Model_Controller_Agito
         UserProgramsNotRunning = 1008,
         ResetUserProgramTimeout = 1009,
         SegmentDownloadError = 1010,
+        AgitoError = 1011,
     }
 
     public class ControllerAgito : ModelBase
@@ -41,7 +42,6 @@ namespace Model_Controller_Agito
             GatedEventBase.Subscribe(CommonEvents.EnableDataLogging, EnableDataLoggingHandler);
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
             GatedEventBase.Subscribe(CommonEvents.Terminate, DisconnectHandler);
-            GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
         }
 
         public void CreateControllers()
@@ -131,18 +131,6 @@ namespace Model_Controller_Agito
             {
                 IsPaused = Args.B;
                 CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.IsPaused, Args));
-            }
-        }
-
-        private void IsAbortedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
-        {
-            if (Args.B)
-            {
-                foreach (var ThisController in Controllers)
-                {
-                    ThisController.Abort();
-                }
-                Logger.WriteInfo("Aborted");
             }
         }
 

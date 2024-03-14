@@ -47,6 +47,7 @@ namespace MeasurePart.BLTouch
             CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.PartHeightSensorXOffset, new DoubleArgs() { D = Settings.PartHeightSensorXOffset },
                                            new TaskEvent<DoubleArgs>(this, AppEvents.PartHeightSensorYOffset, new DoubleArgs() { D = Settings.PartHeightSensorYOffset },
                                            new TaskEvent<DoubleArgs>(this, AppEvents.PartHeightSensorZOffset, new DoubleArgs() { D = Settings.PartHeightSensorZOffset }))));
+            ConnectHandler(Sender, ThisEvent, Args);
         }
 
         private void ConnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
@@ -127,8 +128,15 @@ namespace MeasurePart.BLTouch
                     if (!IsAborted)
                     {
                         Logger.WriteDebug("Touching part surface slow");
+                        isBLTouchReady = IsBLTouchReady();
+
+                        if (!isBLTouchReady)
+                        {
+                            Logger.WriteError("BLTouch sensor not deploying");
+                        }
                         ZSearch(Settings.TouchSlowSpeed);
                         Sensor.StowPin();
+                        Sensor.AlarmReleaseStowPin();
                         if (!IsAborted && IsValidPartHeight)
                         {
                             CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.PartHeight, new DoubleArgs() { D = PartHeight + Settings.PartHeightSensorZOffset }));
@@ -175,14 +183,16 @@ namespace MeasurePart.BLTouch
 
         private bool IsBLTouchReady()
         {
+            Sensor.DeployTouch();
+            Thread.Sleep(10);
             Sensor.AlarmRelease();
             Thread.Sleep(10);
-            Sensor.DeployTouch();
             int trys = 5;
             while (!IsBLTouchExtended && trys-- > 0)
             {
-                Sensor.AlarmRelease();
                 Sensor.DeployTouch();
+                Thread.Sleep(10);
+                Sensor.AlarmRelease();
                 Thread.Sleep(40);
             }
 

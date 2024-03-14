@@ -113,6 +113,9 @@ namespace DeD.Model_Toolhead
 
             GatedEventBase.Subscribe(AgitoEvents.MessengerInfo, MessengerInfoHandler);
             GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
+            GatedEventBase.Subscribe(CommonEvents.SoftInitComplete, SoftInitCompleteHandler);
+            GatedEventBase.Subscribe(CommonEvents.IOInitComplete, IOInitCompleteHandler);
+            GatedEventBase.Subscribe(CommonEvents.SoftInitComplete, SoftInitCompleteHandler);
 
             CommonEvents.StartMove.RegisterEventGate(this, StartMoveGateHandler);
             GatedEventBase.Subscribe(CommonEvents.StartMove, StartMoveHandler);
@@ -130,7 +133,9 @@ namespace DeD.Model_Toolhead
 
             GatedEventBase.Subscribe(CommonEvents.WaitForGantryMove, WaitForGantryMoveHandler);
             GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
+            GatedEventBase.Subscribe(AppEvents.WorkingDistance, WorkingDistanceHandler);
             GatedEventBase.Subscribe(AppEvents.AdjustZOffset, AdjustZOffsetHandler);
+            GatedEventBase.Subscribe(AppEvents.TouchPart, TouchPartHandler);
             GatedEventBase.Subscribe(AppEvents.PartHeight, PartHeightHandler);
             GatedEventBase.Subscribe(AppEvents.PartHeightSensorXOffset, PartHeightSensorXOffsetHandler);
             GatedEventBase.Subscribe(AppEvents.PartHeightSensorYOffset, PartHeightSensorYOffsetHandler);
@@ -196,10 +201,7 @@ namespace DeD.Model_Toolhead
             }
             if (Messenger101.IsConnected)
             {
-                Messenger101.SetRegister<bool>(Registers.Controller101.MOVE_XY_TO_TOUCH, false);
-                Messenger101.SetRegister<bool>(Registers.Controller101.EXTRUDE_TO_TOUCH, false);
-                Recover();
-                CommonEvents.Processor.AddTask(new TaskEvent<IntDoubleArgs>(this, CommonEvents.Position, new IntDoubleArgs() { I = 1, D = 4.5 }));
+                SyncAxes_Disable();
             }
             else
             {
@@ -207,14 +209,33 @@ namespace DeD.Model_Toolhead
             }
         }
 
+        private void IOInitCompleteHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            if (Messenger101.IsConnected)
+            {
+                Messenger101.SetRegister<bool>(Registers.Controller101.MOVE_XY_TO_TOUCH, false);
+                Messenger101.SetRegister<bool>(Registers.Controller101.EXTRUDE_TO_TOUCH, false);
+            }
+            else
+            {
+                Logger.WriteDebug($"Messenger did not connect for {Describe()} Connect");
+            }
+            Logger.WriteDebug("Toolhead, IOInitCompleteDone");
+        }
+
+        private void SoftInitCompleteHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            Recover();
+        }
+
         private void Build()
         {
             CreateAxes();
             CreateCncAxes();
 
-            var T0 = new ToolheadBase(new List<Axis> { X0, Y0, Z1, E0 }, E0, ToolheadSettings);
+            Toolhead0 = new ToolheadBase(new List<Axis> { X0, Y0, Z1, E0 }, E0, ToolheadSettings);
 
-            GcodeSegmentStreamerBase.Toolheads = new List<IToolhead>() { T0 };
+            GcodeSegmentStreamerBase.Toolheads = new List<IToolhead>() { Toolhead0 };
                                                                     // Accomodate linked architecture of gcode processor
             CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.NormalXYSpeed, new DoubleArgs() { D = ToolheadSettings.NormalXYSpeed },
                                            new TaskEvent<DoubleArgs>(this, AppEvents.SlowXYSpeed, new DoubleArgs() { D = ToolheadSettings.SlowXYSpeed },
@@ -350,6 +371,7 @@ namespace DeD.Model_Toolhead
                     Logger.WriteDebug($"StartMoveHandler, unrecognized axis: {Args.AxisID}");
                     return;
             }
+            Logger.WriteDebug($"StartMove, axis: {Args.AxisID}, Position: {ThisAxis.Position}");
             if (ThisEvent == CommonEvents.StartMoveRelative)
                 ThisAxis.MoveRelative(Args.Position > 0 ? Directions.POSITIVE : Directions.NEGATIVE, Args.Position, speed);
             else
@@ -419,6 +441,7 @@ namespace DeD.Model_Toolhead
                     Logger.WriteDebug($"StartIndMoveHandler, unrecognized axis: {Args.AxisID}");
                     return;
             }
+            Logger.WriteDebug($"StartIndMove, axis: {Args.AxisID}, Position: {ThisAxis.Position}");
             ThisAxis.MoveRelative(Args.Position > 0 ? Directions.POSITIVE : Directions.NEGATIVE, Args.Position, speed);
             WaitForMoveHandler(Sender, ThisEvent, Args);
             SyncAxes_Enable();
@@ -435,6 +458,7 @@ namespace DeD.Model_Toolhead
                     ThisEvent.CancelEvent(this, Args);
                 }
             }
+            Logger.WriteDebug($"Move Complete, axis: {Args.AxisID}, Position: {axis.Position}");
         }
 
         private void GantryMoveGateHandler(IDescribe Sender, GatedEventBase ThisEvent, GantryMoveArgs Args)
@@ -542,8 +566,13 @@ namespace DeD.Model_Toolhead
         private void SendDataLoggingHeaderText()
         {
             var Desc = $"Conversions: X=[{X0.ConvertToCounts(1)} counts/mm], Y=[{Y0.ConvertToCounts(1)} counts/mm], Z=[{Z1.ConvertToCounts(1)} counts/mm], E=[{E0.ConvertToCounts(1)} counts/mm]\n" +
-                       $"Working Distance: {Toolhead0.Settings.ToolOffset:F3}";
+                       $"Working Distance: {ToolheadSettings.ToolOffset:F3}";
             CommonEvents.Processor.DoTask(new TaskEvent<IntStringArgs>(this, CommonEvents.DataLoggingHeaderText, new IntStringArgs(0, Desc)));
+        }
+
+        public void WorkingDistanceHandler(IDescribe sender, GatedEventBase thisEvent, DoubleArgs args)
+        {
+            ToolheadSettings.ToolOffset = args.D;
         }
 
         private double LastPartHeight = 0;
@@ -559,12 +588,9 @@ namespace DeD.Model_Toolhead
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.BlTouch, message));
                 return;
             }
-            if (Args.ToolOffset == double.MaxValue)
-                Args.ToolOffset = Toolhead0.Settings.ToolOffset;
 
             if (Toolhead0.IsInMotion)
                 throw new Exception("Still in motion at beginning");
-
 
             var SaveX = Toolhead0.X.Position;
             var SaveY = Toolhead0.Y.Position;
@@ -572,20 +598,20 @@ namespace DeD.Model_Toolhead
 
             try
             {
-                if (Args.MeasureAtCurrentLocation)
+                if (Args.SamplePoints == null)
                 {
                     double[] SamplePoint;
                     SamplePoint = new double[3];
-                    SamplePoint[0] = SaveX - Toolhead0.Offsets[0];// Make sample point current position relative to origin
+                    SamplePoint[0] = SaveX - Toolhead0.Offsets[0];  // Make sample point current position relative to origin
                     SamplePoint[1] = SaveY - Toolhead0.Offsets[1];
 
-                    CalibrationMinZ = SaveZ - 20;                       // Permit larger movement when requested by hand
+                    CalibrationMinZ = SaveZ - 20;                   // Permit larger movement when requested by hand
                     MeasureOneHeight(SamplePoint);
                 }
                 else
                 {
-                    CalibrationMinZ = SaveZ - 2;                        // Only permit small movement past where it was last printing to avoid collisions.
-                    if (Args.SamplePoints.Count == 0)                   // No printing on that layer, so no need to adjust offset
+                    CalibrationMinZ = SaveZ - 2;                    // Only permit small movement past where it was last printing to avoid collisions.
+                    if (Args.SamplePoints.Count == 0)               // No printing on that layer, so no need to adjust offset
                         return;
 
                     var SampleHeights = new List<double>();
@@ -594,12 +620,12 @@ namespace DeD.Model_Toolhead
                         MeasureOneHeight(Args.SamplePoints[i]);
                         SampleHeights.Add(PartHeight);
                         CommonEvents.Processor.AddTask(new TaskEvent<IntDoubleArgs>(this, AppEvents.CouponHeight, new IntDoubleArgs() { I = i, D = PartHeight }));
-                                                                        // Report height measured
+                                                                    // Report height measured
                     }
                     for (int i = Args.SamplePoints.Count; i < 4; i++)
                     {                        
                         CommonEvents.Processor.AddTask(new TaskEvent<IntDoubleArgs>(this, AppEvents.CouponHeight, new IntDoubleArgs() { I = i, D = 0 }));
-                                                                        // Zero heights not used
+                                                                    // Zero heights not used
                     }
 
                     PartHeight = SampleHeights.Average();
@@ -629,7 +655,7 @@ namespace DeD.Model_Toolhead
                 if (GetAxesFault() || PartHeight > 500 || PartHeight <= 0 || Double.IsNaN(PartHeight) || IsAborted)
                     throw new Exception("Error measuring part surface");
 
-                if (!Args.MeasureAtCurrentLocation && (Math.Abs(LastPartHeight - PartHeight) > 2))
+                if (Args.CheckHeightVariation && (Math.Abs(LastPartHeight - PartHeight) > 2))
                 {                                                   // If measurement fails, we might hit the head.  Don't proceed if we get something too off from last time
                     throw new Exception($"Current height, {PartHeight}, is too different from last height, {LastPartHeight}");
                 }
@@ -637,9 +663,8 @@ namespace DeD.Model_Toolhead
                 LastPartHeight = PartHeight;
 
                 // Set new z offset for each toolhead
-                Toolhead0.Settings.ToolOffset = Args.ToolOffset;
-                Toolhead0.Offsets[2] = PartHeight + Toolhead0.Settings.ToolOffset;
-                Logger.WriteInfo($"Setting initial offset: {Toolhead0.Offsets[2]:F3}, ToolOffset:{Toolhead0.Settings.ToolOffset}, PartHeight: {PartHeight}");
+                Toolhead0.Offsets[2] = PartHeight + ToolheadSettings.ToolOffset;
+                Logger.WriteInfo($"Setting initial offset: {Toolhead0.Offsets[2]:F3}, ToolOffset:{ToolheadSettings.ToolOffset}, PartHeight: {PartHeight}");
                 CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.PrintheadHeight, new DoubleArgs() { D = Toolhead0.Offsets[2] }));
                 SendDataLoggingHeaderText();                        // Send with new offset in case modified
 
@@ -663,6 +688,7 @@ namespace DeD.Model_Toolhead
                 CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartDone));
             }
         }
+
         private bool MeasureOneHeight(double[] SamplePoint)
         {
             if (IsAborted)
@@ -734,6 +760,52 @@ namespace DeD.Model_Toolhead
                    (StatusY != InTargetStatType.TARGET_REACHED && (axes & eMotionAxis.Y) != 0) ||
                    (StatusZ != InTargetStatType.TARGET_REACHED && (axes & eMotionAxis.Z) != 0) ||
                    GetAxesFault();
+        }
+
+        private void TouchPartHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            bool valid = false;                                     // Assume sample not valid
+            Logger.WriteDebug($"Starting Touch Routine, Speed: {Args.D:F3}");
+
+            if (!IsSynchronized)
+            {
+                ThisEvent.CancelEvent(this, Args);
+                string message = $"Start Touch Routine: Z axis not syncronized.";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, message));
+            }
+            else if (!IsAborted)
+            {
+                Z1.Enable();
+
+                Messenger101.SetRegister<int>(Registers.Controller101.Z_SEARCH_SPEED, Z1.ConvertToCounts(Args.D));
+                Messenger101.SetRegister<bool>(Registers.Controller101.START_TOUCH_ROUTINE_T0, true);
+
+                Thread.Sleep(50);
+                int i = 0;
+                while (Messenger101.GetRegister<bool>(Registers.Controller101.START_TOUCH_ROUTINE_T0) && !IsAborted)
+                {
+                    Thread.Sleep(100);
+                    Logger.WriteDebug($"Z1: {Z1.Position}");
+                    //CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartReset));
+                    // The BLTouch sensor can get locked in a state.  This is a poor way to get around this
+                    //if (i++ % 10 == 0)
+                    //    Logger.WriteDebug($"Sensor Value: {TouchSensor.GetState()}");
+                }
+                //Logger.WriteDebug($"Sensor Value: {CurrentToolHead.TouchSensor.GetState()}");
+                valid = Messenger101.GetRegister<bool>(Registers.Controller101.VALID_SAMPLE);
+            }
+
+            double result;
+            if (valid && !IsAborted)
+            {
+                result = Z1.ConvertToUserUnits(Messenger101.GetRegister<int>(Registers.Controller101.SAMPLE_T0));
+                                                                    // + CurrentToolHead.TriggerDistance;
+            }
+            else
+            {
+                result = double.MinValue;
+            }
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.TouchPartResult, new DoubleArgs() { D = result }));
         }
 
         private double PartHeight;
@@ -890,19 +962,19 @@ namespace DeD.Model_Toolhead
                     case CouponTypes.Pipe:                          // CouponX,Y assignments: 0 - 9:00, 1 - 6:00, 2 - 3:00, 3, 12:00
                         var XCenter = X0.Position;                  // Save approximate center as the user sees it
                         var YCenter = Y0.Position;
-                        Coupon[0] = new Complex(CouponLineSearch(X0, X0.Position, Directions.NEGATIVE), YCenter);
-                        Coupon[2] = new Complex(CouponLineSearch(X0, 2 * (XCenter - Coupon[0].Real), Directions.POSITIVE), YCenter);
+                        Coupon[0] = new Complex(CouponLineSearch(X0, -X0.Position), YCenter);
+                        Coupon[2] = new Complex(CouponLineSearch(X0, 2 * (XCenter - Coupon[0].Real)), YCenter);
                         XCenter = (Coupon[0].Real + Coupon[2].Real) / 2;
                         X0.MoveAbsolute(XCenter, ToolheadSettings.NormalXYSpeed);
                         WaitForMotion(X0);                          // Move to more exact center
-                        Coupon[1] = new Complex(XCenter, CouponLineSearch(Y0, Y0.Position, Directions.NEGATIVE));
-                        Coupon[3] = new Complex(XCenter, CouponLineSearch(Y0, 2 * (YCenter - Coupon[1].Imaginary), Directions.POSITIVE));
+                        Coupon[1] = new Complex(XCenter, CouponLineSearch(Y0, -Y0.Position));
+                        Coupon[3] = new Complex(XCenter, CouponLineSearch(Y0, 2 * (YCenter - Coupon[1].Imaginary)));
                         YCenter = (Coupon[1].Imaginary + Coupon[3].Imaginary) / 2;
                         Y0.MoveAbsolute(YCenter, ToolheadSettings.NormalXYSpeed);
                         WaitForMotion(Y0);                          // Move to more exact center, should be at exact center now in both x and y
                         break;
                     case CouponTypes.PlateEdge:
-                        Coupon[0] = new Complex(CouponLineSearch(X0, 20, Directions.POSITIVE), Y0.Position);
+                        Coupon[0] = new Complex(CouponLineSearch(X0, 20), Y0.Position);
                         WaitForMotion(X0);                          // Wait for move to complete
                         break;
                     case CouponTypes.FlatPlate:                     // Nothing to do for SetLimit point one for this type
@@ -930,7 +1002,7 @@ namespace DeD.Model_Toolhead
                 switch (SelectedCoupon)
                 {
                     case CouponTypes.PlateEdge:
-                        Coupon[1] = new Complex(CouponLineSearch(X0, 20, Directions.POSITIVE), Y0.Position);
+                        Coupon[1] = new Complex(CouponLineSearch(X0, 20), Y0.Position);
                         WaitForMotion(X0);                          // Wait for move to complete
                         break;
                     case CouponTypes.FlatPlate:                     // Nothing to do for SetLimit two for these types
@@ -954,7 +1026,7 @@ namespace DeD.Model_Toolhead
 
         private void WaitForTouch()
         {
-            while (Messenger101.GetRegister<bool>(Registers.Controller101.MOVE_XY_TO_TOUCH) && !IsAborted)
+            while (Messenger101.GetRegister<int>(Registers.Controller101.MOVE_XY_TO_TOUCH) != 0 && !IsAborted)
             {                                                       // Note that this is only for coordination.  The high speed test is done in the controller user program.
                 Thread.Sleep(100);
             }
@@ -985,17 +1057,26 @@ namespace DeD.Model_Toolhead
                 throw new Exception("Operation aborted");
         }
 
-        private double CouponLineSearch(Axis axis, double MaxDistance, Directions direction)
+        /// <summary>
+        /// Search for contact on the axis specified
+        /// </summary>
+        /// <param name="axis">Axis to move</param>
+        /// <param name="MaxDistance">Distance and maximum direction to move while looking for wire touch</param>
+        /// <returns></returns>
+        private double CouponLineSearch(Axis axis, double MaxDistance)
         {
             WaitForMotion(axis);                                    // If CouponLineSearch is called back to back, this will wait for the prior one to conclude
             var StartingPoint = axis.Position;
-            Messenger101.SetRegister<bool>(Registers.Controller101.MOVE_XY_TO_TOUCH, true);
-            axis.MoveRelative(direction, MaxDistance, ToolheadSettings.SlowXYSpeed/5); // bdc
+            Messenger101.SetRegister<int>(Registers.Controller101.TOUCH_SPEED, axis.ConvertToCounts(ToolheadSettings.SlowXYSpeed)/10); // bdc
+            Messenger101.SetRegister<int>(Registers.Controller101.MAX_XY_MOVEMENT_TO_TOUCH, axis.ConvertToCounts(MaxDistance));
+            Messenger101.SetRegister<int>(Registers.Controller101.MOVE_XY_TO_TOUCH, ((int)axis.PortId) + 1);
+            //axis.MoveRelative(direction, MaxDistance, ToolheadSettings.SlowXYSpeed/10); // bdc
             WaitForTouch();
             var response = axis.Position;
-            var tmp = axis.Position;
-            X0.MoveAbsolute(StartingPoint, ToolheadSettings.NormalXYSpeed);
+            axis.MoveAbsolute(StartingPoint, ToolheadSettings.SlowXYSpeed);
                                                                     // Note motion is started here, but calling routine may modify this once it has a better destination without waiting for this to complete
+            WaitForMotion(axis);                                    // If CouponLineSearch is called back to back, this will wait for the prior one to conclude
+            Logger.WriteDebug($"LineSearch Axis {((ReportingAxis) axis).Describe()}, Pos: {response}");
             return response;
         }
 
@@ -1219,7 +1300,7 @@ namespace DeD.Model_Toolhead
 
                 if (SamplePoints.Count != 0)                        // No printing on this layer, so no need to adjust offset
                 {
-                    CommonEvents.Processor.AddTask(new TaskEvent<AdjustZOffsetArgs>(this, AppEvents.AdjustZOffset, new AdjustZOffsetArgs(SamplePoints),
+                    CommonEvents.Processor.AddTask(new TaskEvent<AdjustZOffsetArgs>(this, AppEvents.AdjustZOffset, new AdjustZOffsetArgs(SamplePoints, false),
                                                    new TaskEvent<WaitForEventArgs>(this, CommonEvents.WaitForThisTaskToFinish, new WaitForEventArgs(StillMeasuring), null, true)));
                     StillMeasuring.WaitOne();                       // Wait for measurement process
 
@@ -1487,6 +1568,7 @@ namespace DeD.Model_Toolhead
                 Thread.Sleep(100);
                 i--;
             }
+            Logger.WriteDebug($"Disabling Sync Axes, Done");
             if (!IsSynchronized)
                 return true;
             else
