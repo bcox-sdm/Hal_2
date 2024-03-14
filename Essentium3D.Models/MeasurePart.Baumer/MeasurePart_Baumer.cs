@@ -94,7 +94,7 @@ namespace MeasurePart.BaumerOM20
 
         private const int Points = 40;
         private const double R = 0.75;                              // radius of measurment circle
-        private void MeasurePartHeightHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        private void MeasurePartHeightHandler(IDescribe Sender, GatedEventBase ThisEvent, IntDoubleArgs Args)
         {
             var Measurements = new List<double>();
             var LastX = 0.0;

@@ -1166,7 +1166,7 @@ namespace Essentium3D.DeD.Models
 
             WaitForMeasurement.Reset();
             CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartPrepare, new BaseArgs(),
-                                          new TaskEvent<DoubleArgs>(this, AppEvents.MeasurePartHeight, new DoubleArgs() { D = CurrentToolHead.Z.Position })));
+                                          new TaskEvent<IntDoubleArgs>(this, AppEvents.MeasurePartHeight, new IntDoubleArgs() { I = 0, D = CurrentToolHead.Z.Position })));
             if (!WaitForMeasurement.WaitOne(10000))             // Use Timeout, critical error will toggle IsAborted, which will trigger this AutoResetEvent 
             {
                 var Args = new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, "Measure part height did not complete on time");
@@ -1189,7 +1189,7 @@ namespace Essentium3D.DeD.Models
             ToolHeads[0].Offsets[1] = ToolHeads[0].Y.Position;
         }
 
-        private void TouchPartHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        private void TouchPartHandler(IDescribe Sender, GatedEventBase ThisEvent, IntDoubleArgs Args)
         {
             bool valid = false;                                     // Assume sample not valid
             Logger.WriteDebug($"Starting Touch Routine");
@@ -1204,6 +1204,12 @@ namespace Essentium3D.DeD.Models
             else if (!IsAborted)
             {
                 Z0.Enable();
+
+                if (Args.I != 0)
+                { 
+                    CalibrationMinZ = CurrentToolHead.Z.Position - Args.I;
+                                                                    // Set allowable excursion if requested
+                }
 
                 Controller101.SetRegister<int>(Registers.Controller101.Z_SEARCH_SPEED, Z0.ConvertToCounts(Args.D));
                 Controller101.SetRegister<bool>(Registers.Controller101.START_TOUCH_ROUTINE_T0, true);
@@ -1334,7 +1340,7 @@ namespace Essentium3D.DeD.Models
                 var prevRevPosLimit = z.MinPositionLimit;
                 (z as Axis).MinPositionLimit = -100;
                 WaitForMeasurement.Reset();
-                CommonEvents.Processor.DoTask(new TaskEvent<DoubleArgs>(this, AppEvents.MeasurePartHeight, new DoubleArgs() { D = z.Position }));
+                CommonEvents.Processor.DoTask(new TaskEvent<IntDoubleArgs>(this, AppEvents.MeasurePartHeight, new IntDoubleArgs() {I = 0, D = z.Position }));
                 if (!WaitForMeasurement.WaitOne(10000))             // Use Timeout, critical error will toggle IsAborted, which will trigger this AutoResetEvent 
                 {
                     var ErrorArgs = new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, "Measure part height did not complete on time");
@@ -1574,7 +1580,7 @@ namespace Essentium3D.DeD.Models
 
                     WaitForMeasurement.Reset();
                     CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartPrepare, new BaseArgs(),
-                                                  new TaskEvent<DoubleArgs>(this, AppEvents.MeasurePartHeight, new  DoubleArgs() { D = Z0.Position })));
+                                                  new TaskEvent<IntDoubleArgs>(this, AppEvents.MeasurePartHeight, new IntDoubleArgs() { I = 0, D = Z0.Position })));
                     if (!WaitForMeasurement.WaitOne(10000))             // Use Timeout, critical error will toggle IsAborted, which will trigger this AutoResetEvent 
                     {
                         var Args = new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, "Measure part height did not complete on time");

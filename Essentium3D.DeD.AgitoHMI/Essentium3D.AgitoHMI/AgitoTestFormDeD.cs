@@ -1632,7 +1632,7 @@ namespace Essentium3D.AgitoHMI
         private void btnMeasureHeight_Click(object sender, EventArgs e)
         {
             CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartPrepare, null,
-                                           new TaskEvent<DoubleArgs>(this, AppEvents.MeasurePartHeight, new DoubleArgs() { D = _product.CurrentToolHead.Z.Position })));
+                                           new TaskEvent<IntDoubleArgs>(this, AppEvents.MeasurePartHeight, new IntDoubleArgs() { I = 20, D = _product.CurrentToolHead.Z.Position })));
         }
 
         private void Form1_Closing(object sender, FormClosingEventArgs e)
