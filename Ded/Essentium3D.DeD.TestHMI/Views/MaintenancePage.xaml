@@ -221,9 +221,12 @@
                 <StackPanel Orientation="Vertical">
                     <GroupBox Header="Height Sensor Offsets">
                         <StackPanel Orientation="Horizontal">
-                            <TextBox materialDesign:HintAssist.Hint="X" Style="{StaticResource MaterialDesignOutlinedTextBox}" Margin="10" Width="75"/>
-                            <TextBox materialDesign:HintAssist.Hint="Y" Style="{StaticResource MaterialDesignOutlinedTextBox}" Margin="10" Width="75"/>
-                            <TextBox materialDesign:HintAssist.Hint="Z" Style="{StaticResource MaterialDesignOutlinedTextBox}" Margin="10" Width="75"/>
+                            <TextBox Text="{Binding PartHeightSensorXOffset, StringFormat=F3}" 
+                                     materialDesign:HintAssist.Hint="X" Style="{StaticResource MaterialDesignOutlinedTextBox}" Margin="10" Width="75"/>
+                            <TextBox Text="{Binding PartHeightSensorYOffset, StringFormat=F3}" 
+                                     materialDesign:HintAssist.Hint="Y" Style="{StaticResource MaterialDesignOutlinedTextBox}" Margin="10" Width="75"/>
+                            <TextBox Text="{Binding PartHeightSensorZOffset, StringFormat=F3}" 
+                                     materialDesign:HintAssist.Hint="Z" Style="{StaticResource MaterialDesignOutlinedTextBox}" Margin="10" Width="75"/>
                         </StackPanel>
                     </GroupBox>
                 </StackPanel>
