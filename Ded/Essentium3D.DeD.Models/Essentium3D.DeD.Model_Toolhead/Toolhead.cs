@@ -1040,7 +1040,8 @@ namespace DeD.Model_Toolhead
             {
                 if (!IsAborted)
                 {
-                    var msg = $"Exception finding coupon: {e}";
+                    var msg = $"Exception finding coupon: {e.Message}";
+                    Logger.WriteError($"Exception finding coupon: {e}");
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.CannotFindCoupon, ModelNames.ToolHead0, msg));
                 }
                 CouponStepsDone &= ~IdentifyCouponSteps.SetLimit1;
@@ -1156,7 +1157,7 @@ namespace DeD.Model_Toolhead
         {
             WaitForMotion(axis);                                    // If CouponLineSearch is called back to back, this will wait for the prior one to conclude
             var StartingPoint = axis.Position;
-            Messenger101.SetRegister<int>(Registers.Controller101.TOUCH_SPEED, axis.ConvertToCounts(ToolheadSettings.SlowXYSpeed)/10); // bdc
+            Messenger101.SetRegister<int>(Registers.Controller101.TOUCH_SPEED, axis.ConvertToCounts(ToolheadSettings.SlowXYSpeed)/5); // bdc
             Messenger101.SetRegister<int>(Registers.Controller101.MAX_XY_MOVEMENT_TO_TOUCH, axis.ConvertToCounts(MaxDistance));
             Messenger101.SetRegister<int>(Registers.Controller101.MOVE_XY_TO_TOUCH, ((int)axis.PortId) + 1);
             //axis.MoveRelative(direction, MaxDistance, ToolheadSettings.SlowXYSpeed/10); // bdc

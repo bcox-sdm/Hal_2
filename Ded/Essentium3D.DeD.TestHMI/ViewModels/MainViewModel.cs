@@ -64,6 +64,9 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(AppEvents.SlowZSpeed, SlowZSpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.NormalESpeed, NormalESpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.SlowESpeed, SlowESpeedHandler);
+                GatedEventBase.Subscribe(AppEvents.PartHeightSensorXOffset, PartHeightSensorXOffsetHandler);
+                GatedEventBase.Subscribe(AppEvents.PartHeightSensorYOffset, PartHeightSensorYOffsetHandler);
+                GatedEventBase.Subscribe(AppEvents.PartHeightSensorZOffset, PartHeightSensorZOffsetHandler);
                 GatedEventBase.Subscribe(CommonEvents.Position, PositionHandler);
                 GatedEventBase.Subscribe(CommonEvents.PositionError, PositionErrorHandler);
                 GatedEventBase.Subscribe(CommonEvents.Velocity, VelocityHandler);
@@ -1057,6 +1060,45 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 _LaserDuration = value;
                 NotifyPropertyChanged();
             }
+        }
+
+        private double _PartHeightSensorXOffset;
+        public double PartHeightSensorXOffset
+        {
+            get => _PartHeightSensorXOffset;
+            set => CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.PartHeightSensorXOffset, new DoubleArgs() { D = value }));
+        }
+
+        private void PartHeightSensorXOffsetHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            _PartHeightSensorXOffset = Args.D;
+            NotifyPropertyChanged(nameof(PartHeightSensorXOffset));
+        }
+
+        private double _PartHeightSensorYOffset;
+        public double PartHeightSensorYOffset
+        {
+            get => _PartHeightSensorYOffset;
+            set => CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.PartHeightSensorYOffset, new DoubleArgs() { D = value }));
+        }
+
+        private void PartHeightSensorYOffsetHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            _PartHeightSensorYOffset = Args.D;
+            NotifyPropertyChanged(nameof(PartHeightSensorYOffset));
+        }
+
+        private double _PartHeightSensorZOffset;
+        public double PartHeightSensorZOffset
+        {
+            get => _PartHeightSensorZOffset;
+            set => CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.PartHeightSensorZOffset, new DoubleArgs() { D = value }));
+        }
+
+        private void PartHeightSensorZOffsetHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            _PartHeightSensorZOffset = Args.D;
+            NotifyPropertyChanged(nameof(PartHeightSensorZOffset));
         }
 
         #endregion Maintenance Tab
