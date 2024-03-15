@@ -26,6 +26,6 @@ namespace CommonApp
             this.bitmap = bitmap;
         }
 
-        public override string Describe(string Preface = "") { return Preface + (IsLeftCamera ? "Left" : "Right") + " Blob"; }
+        public override string Describe() { return (IsLeftCamera ? "Left" : "Right") + " Blob"; }
     }
 }

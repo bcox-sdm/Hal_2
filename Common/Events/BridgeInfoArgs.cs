@@ -17,9 +17,9 @@ namespace Common.Events
             this.EventsEnum = EventsEnum;
         }
 
-        public override string Describe(string Preface = "")
+        public override string Describe()
         {
-            return $"{Preface}BridgeInfo: {Name}";
+            return $"BridgeInfo: {Name}";
         }
     }
 }

@@ -820,9 +820,9 @@ namespace Model_Controller_Agito
             CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, e));
         }
 
-        public string Describe(string Preface = "")
+        public string Describe()
         {
-            return Preface + Name;
+            return Name;
         }
     }
 }

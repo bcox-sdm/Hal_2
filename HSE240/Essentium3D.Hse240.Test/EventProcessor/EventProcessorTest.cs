@@ -289,9 +289,8 @@ namespace Essentium3D.Hse240.Test.EventProcessor
         /// <summary>
         /// return a string describing this model
         /// </summary>
-        /// <param name="Preface"></param>
         /// <returns></returns>
-        public string Describe(string Preface = "") { return $"{Preface} EventProcessorTest"; }
+        public string Describe() { return "EventProcessorTest"; }
 
         #endregion
 

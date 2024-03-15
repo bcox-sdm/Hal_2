@@ -30,7 +30,7 @@ namespace Essentium3D.Support.Models
 
         #region IDescribe
 
-        public override string Describe(string Preface = "")
+        public override string Describe()
         {
             return EventToSend.Name;
         }

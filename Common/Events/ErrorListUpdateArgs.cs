@@ -15,9 +15,9 @@ namespace Common.Events
             this.ErrorList = ErrorList;
         }
 
-        public override string Describe(string Preface="")
+        public override string Describe()
         {
-            string s = Preface + "ErrorListUpdateArgs: Sequence=" + Sequence + ", Args: " + ErrorList;
+            string s = "ErrorListUpdateArgs: Sequence=" + Sequence + ", Args: " + ErrorList;
             return s;
         }
     }

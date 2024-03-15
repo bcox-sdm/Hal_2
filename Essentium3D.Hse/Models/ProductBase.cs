@@ -28,7 +28,7 @@ namespace Essentium3D.Hse.Models
     {
         public abstract Dictionary<string, Version> GetVersions();
 
-        public virtual string Describe(string preface = "") { return $"{preface} ProductBase"; }
+        public virtual string Describe() { return "ProductBase"; }
 
     }
 }

@@ -217,7 +217,7 @@ namespace Essentium3D.Hse240.Models
 
         #region IDescribe
 
-        public string Describe(string Preface = "") { return ModelName.ToString(); }
+        public string Describe() { return ModelName.ToString(); }
 
         #endregion
 

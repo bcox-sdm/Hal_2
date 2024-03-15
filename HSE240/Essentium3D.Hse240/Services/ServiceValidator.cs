@@ -71,6 +71,6 @@ namespace Essentium3D.Hse240.Services
 
         public MainState GetCurrentState() => _stateMachine.State;
 
-        public string Describe(string Preface = "") { return Preface + GetType().Name; }
+        public string Describe() { return GetType().Name; }
     }
 }

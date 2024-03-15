@@ -23,9 +23,9 @@ namespace CommonApp
             this.MaxPower = MaxPower;
         }
 
-        public override string Describe(string Preface = "")
+        public override string Describe()
         {
-            return Preface + " LaserID: " + LaserID + ", ModelNumber: " + ModelNumber + ", SerialNumber: " + SerialNumber + ", MaxPower: " + MaxPower;
+            return " LaserID: " + LaserID + ", ModelNumber: " + ModelNumber + ", SerialNumber: " + SerialNumber + ", MaxPower: " + MaxPower;
         }
     }
 }

@@ -19,9 +19,9 @@ namespace Essentium3D.DeD.TestHMI.Views
             this.DataContext = ViewModelStorage.MainViewModel;
         }
 
-        public string Describe(string Preface)
+        public string Describe()
         {
-            return $"{Preface}SetupPage";
+            return "SetupPage";
         }
 
         private void ComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)

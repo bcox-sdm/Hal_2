@@ -28,7 +28,7 @@ namespace Essentium3D.Support.Models
 
         #region IDescribe
 
-        public string Describe(string Preface = "")
+        public string Describe()
         {
             if (Name == "")
             {

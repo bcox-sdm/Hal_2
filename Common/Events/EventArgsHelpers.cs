@@ -9,31 +9,31 @@ namespace Common.Events
 {
     public sealed partial class NullArgs : BaseArgs
     {
-        public override string Describe(string Preface = "") { return Preface + typeof(NullArgs).Name; }
+        public override string Describe() { return typeof(NullArgs).Name; }
     }
 
     public sealed partial class DoubleArgs : BaseArgs
     {
-        public override string Describe(string Preface = "") { return Preface + D; }
+        public override string Describe() { return D.ToString(); }
     }
     public sealed partial class BoolArgs : BaseArgs
     {
-        public override string Describe(string Preface = "") { return Preface + B; }
+        public override string Describe() { return B.ToString(); }
     }
 
     public sealed partial class IntArgs : BaseArgs
     {
-        public override string Describe(string Preface = "") { return Preface + I; }
+        public override string Describe() { return I.ToString(); }
     }
 
     public sealed partial class IntBoolArgs : BaseArgs
     {
-        public override string Describe(string Preface = "") { return $"{Preface} int: {I}, bool: {B}"; }
+        public override string Describe() { return $"I: {I}, {B}"; }
     }
 
     public sealed partial class DigitalStateArgs : BaseArgs
     {
-        public override string Describe(string Preface = "") { return Preface + State; }
+        public override string Describe() { return State.ToString(); }
     }
 
 
@@ -45,7 +45,7 @@ namespace Common.Events
     /// <param name="ChangeCompleted"> True if output change is completed, false for request to change</param>
     public sealed partial class DigitalOutArgs : BaseArgs
     {
-        public override string Describe(string Preface = "") { return $"{Preface} On: {On}, Change: {ChangeCompleted}"; }
+        public override string Describe() { return $"On: {On}, Change: {ChangeCompleted}"; }
     }
 
     /// <summary>
@@ -55,12 +55,12 @@ namespace Common.Events
     /// <param name="ChangeCompleted"> True if output change is completed, false for request to change</param>
     public sealed partial class AnalogOutArgs : BaseArgs
     {
-        public override string Describe(string Preface = "") { return $"{Preface} AnalogOutArgs: {D}, Change: {ChangeCompleted}"; }
+        public override string Describe() { return $"AnalogOutArgs: {D}, Change: {ChangeCompleted}"; }
     }
 
     public sealed partial class IntDoubleArgs : BaseArgs
     {
-        public override string Describe(string Preface = "") { return $"{Preface} IntDoubleArgs, int: {I}, double: {D}"; }
+        public override string Describe() { return $"I: {I}, D: {D}"; }
     }
 
     public sealed partial class Int2String2Args : BaseArgs
@@ -90,22 +90,22 @@ namespace Common.Events
             S2 = S2Build.ToString();
         }
 
-        public override string Describe(string Preface = "") { return $"{Preface} Int2String2Args, int: {I}, {I2}, s: {S}, s2: {S2}"; }
+        public override string Describe() { return $"I: {I}, I2: {I2}, s: {S}, s2: {S2}"; }
     }
 
     public sealed partial class IntIntArgs : BaseArgs
     {
-        public override string Describe(string Preface = "") { return $"{Preface} IntIntArgs, int: {I}, {I2}"; }
+        public override string Describe() { return $"IntInt: {I}, {I2}"; }
     }
 
     public sealed partial class StringArgs : BaseArgs
     {
-        public override string Describe(string Preface = "") { return $"{Preface} {S}"; }
+        public override string Describe() { return S; }
     }
 
     public sealed partial class String2Args : BaseArgs
     {
-        public override string Describe(string Preface = "") { return $"{Preface} {S}, {S2}"; }
+        public override string Describe() { return $"s: {S}, s2: {S2}"; }
     }
 
     public sealed partial class MovementArgs : BaseArgs
@@ -126,7 +126,7 @@ namespace Common.Events
             Speed = _Velocity;
         }
 
-        public override string Describe(string Preface = "") { return $"{Preface}Axis: {AxisID}, Position: {Position}, IsPartCoordinates: {IsPartCoordinates}, Speed: {Speed}"; }
+        public override string Describe() { return $"Axis: {AxisID}, Position: {Position}, IsPartCoordinates: {IsPartCoordinates}, Speed: {Speed}"; }
     }
 
     public sealed partial class HseEventArgs : BaseArgs
@@ -169,7 +169,7 @@ namespace Common.Events
             };
         }
 
-        public override string Describe(string Preface = "") { return $"{Preface} ErrorEventArgs: {Severity}, {Model}-{ErrorCode}: {Message}"; }
+        public override string Describe() { return $"HseEventArgs: {Severity}, {Model}-{ErrorCode}: {Message}"; }
     }
 
     public static class ModelNameConversions

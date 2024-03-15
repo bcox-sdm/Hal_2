@@ -136,9 +136,9 @@ namespace Model_Controller_Agito
             }
         }
 
-        public string Describe(string Preface = "")
+        public string Describe()
         {
-            return Preface + Settings.Name;
+            return Settings.Name;
         }
     }
 }

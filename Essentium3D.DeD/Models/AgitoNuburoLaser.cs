@@ -159,7 +159,7 @@ namespace Essentium3D.DeD.Models
 
         #region IDescribe
 
-        public string Describe(string Preface = "")
+        public string Describe()
         {
             return typeof(AgitoNuburoLaser).Name;
         }

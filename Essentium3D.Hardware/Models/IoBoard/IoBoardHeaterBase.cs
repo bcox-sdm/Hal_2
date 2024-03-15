@@ -105,7 +105,7 @@ namespace Essentium3D.Hardware.Models
         #region IDescribe
 
         private string Name = "";
-        public string Describe(string Preface = "")
+        public string Describe()
         {
             if (Name == "")
             {

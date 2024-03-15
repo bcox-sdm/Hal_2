@@ -16,9 +16,9 @@ namespace Common.Events
             this.Action = Action;
         }
 
-        public override string Describe(string Preface = "")
+        public override string Describe()
         {
-            return Preface + "MonitorAction";
+            return "MonitorAction";
         }
     }
 }

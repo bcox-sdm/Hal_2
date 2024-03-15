@@ -12,6 +12,6 @@ namespace CommonApp.Events
             this.PixelDepth = PixelDepth;
         }
 
-        public override string Describe(string Preface = "") { return $"{Preface}PixelDepth: {PixelDepth}"; }
+        public override string Describe() { return $"PixelDepth: {PixelDepth}"; }
     }
 }

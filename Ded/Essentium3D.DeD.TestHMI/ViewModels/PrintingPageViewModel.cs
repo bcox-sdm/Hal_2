@@ -174,7 +174,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             }
         }
 
-        public string Describe(string Preface) { return $"{Preface}PrintingPage"; }
+        public string Describe() { return "PrintingPage"; }
 
     }
 }

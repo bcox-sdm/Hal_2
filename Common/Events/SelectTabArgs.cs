@@ -23,9 +23,9 @@ namespace Common.Events
         }
 
         #endregion Constructor
-        public override string Describe(string Preface = "")
+        public override string Describe()
         {
-            return $"{Preface} SelectTabArgs: {TabToSelect}";
+            return $"SelectTabArgs: {TabToSelect}";
         }
     }
 }

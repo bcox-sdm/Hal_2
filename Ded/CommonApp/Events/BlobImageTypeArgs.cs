@@ -12,6 +12,6 @@ namespace CommonApp.Events
             this.ImageType = ImageType;
         }
 
-        public override string Describe(string Preface = "") { return $"{Preface}MVImageType: {ImageType}"; }
+        public override string Describe() { return $"MVImageType: {ImageType}"; }
     }
 }

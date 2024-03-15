@@ -26,15 +26,14 @@ namespace Common.Events
             //this.LowerPlatformEnable = LowerPlatformEnable;
         }
 
-        public override string Describe(string Preface = "")
+        public override string Describe()
         {
-            //return Preface + "JobId: " + JobId + ", StartingLayer: " + StartingLayer + ", RecoatBeforeScanningEnable: " + RecoatBeforeScanningEnable + ", LowerPlatformEnable: " + LowerPlatformEnable + ", DoubleScanCurrentLayerEnable: " + DoubleScanCurrentLayerEnable + ", DoubleScanNextLayerEnable: " + DoubleScanNextLayerEnable + ", VacuumBackfill: " + VacuumBackfill;
-            return Preface + "JobId: " + JobId + 
-                             ", StartingLayer: " + StartingLayer + 
-                             ", DoubleScanCurrentLayerEnable: " + DoubleScanCurrentLayerEnable + 
-                             ", DoubleScanNextLayerEnable: " + DoubleScanNextLayerEnable + 
-                             ", VacuumBackfill: " + VacuumBackfill + 
-                             ", BuildFolder: " + BuildName;
+            return "JobId: " + JobId + 
+                   ", StartingLayer: " + StartingLayer + 
+                   ", DoubleScanCurrentLayerEnable: " + DoubleScanCurrentLayerEnable + 
+                   ", DoubleScanNextLayerEnable: " + DoubleScanNextLayerEnable + 
+                   ", VacuumBackfill: " + VacuumBackfill + 
+                   ", BuildFolder: " + BuildName;
         }
     }
 }

@@ -501,7 +501,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         #region IDescribe
 
-        public string Describe(string Preface = "")
+        public string Describe()
         {
             return typeof(IOBoardViewModel).Name;
         }

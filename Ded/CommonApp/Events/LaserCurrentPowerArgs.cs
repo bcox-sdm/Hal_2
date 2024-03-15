@@ -14,6 +14,6 @@ namespace CommonApp
             this.CurrentPowerWatts = CurrentPowerWatts;
         }
 
-        public override string Describe(string Preface = "") { return Preface + " LaserId: " + LaserId + " CurrentPowerWatts: " + CurrentPowerWatts; }
+        public override string Describe() { return " LaserId: " + LaserId + " CurrentPowerWatts: " + CurrentPowerWatts; }
     }
 }

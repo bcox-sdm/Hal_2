@@ -9,9 +9,9 @@ namespace Essentium3D.Hse240.Services.EventProcessors
     {
         public InformationProcessor() { }
 
-        public string Describe(string Preface = "")
+        public string Describe()
         {
-            return $"{Preface}_InformationPRocessor";
+            return "_InformationPRocessor";
         }
 
         public async Task ProcessEvent(HseEventArgs args)

@@ -138,7 +138,7 @@ namespace Essentium3D.Hse240.Models
 
         #region IDescribe
 
-        public string Describe(string Preface = "") { return "Toolhead"; }
+        public string Describe() { return "Toolhead"; }
 
         #endregion
 

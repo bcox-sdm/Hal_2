@@ -17,9 +17,8 @@
         /// <summary>
         /// return a string describing this model
         /// </summary>
-        /// <param name="Preface"></param>
         /// <returns></returns>
-        public override string Describe(string Preface = "") { return $"{Preface} CallBackArgs"; }
+        public override string Describe() { return "CallBackArgs"; }
 
         #endregion
     }

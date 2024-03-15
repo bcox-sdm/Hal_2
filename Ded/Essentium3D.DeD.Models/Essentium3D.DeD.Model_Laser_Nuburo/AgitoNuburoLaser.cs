@@ -5,8 +5,6 @@ using CommonApp;
 using CommonApp.Events;
 using Device_Controller_Agito.Events;
 using Essentium3D.Agito.Core;
-using Essentium3D.Agito.ErrorHandler;
-using Google.Protobuf;
 
 namespace DeD.Model_Laser_Nuburo
 {
@@ -19,14 +17,14 @@ namespace DeD.Model_Laser_Nuburo
         LaserMustBeEnabledForPulse = 4003,
     }
 
-    public class AgitoNuburoLaser : ModelBase
+    public class AgitoNuburoLaser : ModelBase, IDescribe
     {
         public int GasValveOpenDelay => Settings.GasValveOpenDelay;
 
         private string ConfigFile;
         private LaserSettings Settings;
 
-        public AgitoNuburoLaser(string Name, string ConfigFile)
+        public AgitoNuburoLaser(string Name, string ConfigFile) : base(Name)
         {
             this.ConfigFile = ConfigFile;
             Settings = LaserSettings.Load(ConfigFile).Save();

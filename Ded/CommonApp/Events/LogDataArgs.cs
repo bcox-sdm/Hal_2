@@ -15,6 +15,6 @@ namespace CommonApp
             this.EventToLog = EventToLog;
         }
 
-        public override string Describe(string Preface = "") { return Preface + " Event: " + EventToLog.Name; }
+        public override string Describe() { return "Event: " + EventToLog.Name; }
     }
 }

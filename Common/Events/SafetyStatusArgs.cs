@@ -5,6 +5,6 @@ namespace Common.Events
 
     public partial class SafetyStatusArgs : BaseArgs
     {
-        public override string Describe(string Preface = "") { return Preface + "SafetyStatus: " + SafetyStatus; }
+        public override string Describe() { return $"SafetyStatus: {SafetyStatus}"; }
     }
 }

@@ -148,7 +148,7 @@ namespace Common.GatedEvents
                     try
                     {
                         if (CurrentTask.LogThis)
-                            Logger.WriteDebug($"DoWork ({ThreadNumber}, {TaskList.Count}), Event: {CurrentTask.Describe()}");
+                            Logger.WriteDebug($"{CurrentTask.Describe()}, DoWork ({ThreadNumber}, {TaskList.Count})");
 
                         if (CurrentTask.Stopwatch != null)          // Continuation tasks do not wait in queue after first task completes, so don't count them
                         {
@@ -228,7 +228,7 @@ namespace Common.GatedEvents
                     MaximumInQueue = NumberInQueue;
 
                 if (Task.LogThis)
-                    CommonEvents.DebugLog(Task.Sender, "Adding Task: " + Task.Describe());
+                    CommonEvents.DebugLog(Task.Sender, $"{Task.Describe()}, Adding Task");
 
                 if (TaskList.Add(Task) && AllowToProcess)
                 {
@@ -327,7 +327,7 @@ namespace Common.GatedEvents
             Logger.WriteDebug("Shutdown Done");
         }
 
-        public String Describe(string Preface = "") { return "Processor"; }
+        public String Describe() { return "Processor"; }
 
         public void Dispose()
         {

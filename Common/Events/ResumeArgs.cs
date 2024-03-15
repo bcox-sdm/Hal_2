@@ -29,9 +29,9 @@ namespace Common.Events
             //this.LowerPlatformEnable = LowerPlatformEnable;
         }
 
-        public override string Describe(string Preface = "")
+        public override string Describe()
         {
-            return Preface + "ResumeType: Param=" + Param + ", DoubleScanCurrentLayerEnable: " + DoubleScanCurrentLayerEnable + ", DoubleScanNextLayerEnable: " + DoubleScanNextLayerEnable + ", VacuumBackfill: " + VacuumBackfill; ;
+            return "ResumeType: Param=" + Param + ", DoubleScanCurrentLayerEnable: " + DoubleScanCurrentLayerEnable + ", DoubleScanNextLayerEnable: " + DoubleScanNextLayerEnable + ", VacuumBackfill: " + VacuumBackfill; ;
         }
     }
 }

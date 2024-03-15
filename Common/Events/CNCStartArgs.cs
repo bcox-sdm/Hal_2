@@ -16,6 +16,6 @@ namespace Common.Events
             PrintInfo = printInfo;
         }
 
-        public override string Describe(string preface = "") { return $"{preface}CNCStartArgs"; }
+        public override string Describe() { return "CNCStartArgs"; }
     }
 }

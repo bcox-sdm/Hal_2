@@ -410,9 +410,9 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
             _dispatcherTimer.Stop();
         }
 
-        public string Describe(string Preface = "")
+        public string Describe()
         {
-            return Preface + "Smart Feeder HMI";
+            return "Smart Feeder HMI";
         }
 
         #endregion Constructor

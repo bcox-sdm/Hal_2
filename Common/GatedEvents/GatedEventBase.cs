@@ -12,7 +12,7 @@ namespace Common.GatedEvents
     /// </summary>
     public interface IDescribe
     {
-        String Describe(string Preface = "");
+        string Describe();
     }
 
     /* ********************************************************************************************
@@ -194,7 +194,7 @@ namespace Common.GatedEvents
         /// <param name="Requester"></param>
         public void ReleaseEvent(IDescribe _obj)
         {
-            CommonEvents.DebugLog(_obj, "Gate release: " + Describe());
+            CommonEvents.DebugLog(_obj, $"{Describe()}, Gate release by {_obj.Describe()}");
             foreach (ControlListEntry Entry in ControlList)
             {
                 if (Entry.obj == _obj)
@@ -225,10 +225,10 @@ namespace Common.GatedEvents
                 {
                     CancellingEvent = true;
                     WaitingForGate.Set();
-                    CommonEvents.DebugLog(Requester, $"Event: {Describe()} cancelled");
+                    CommonEvents.DebugLog(Requester, $"{Describe()} cancelled by {Requester.Describe()}");
                 }
                 else
-                    CommonEvents.DebugLog(Requester, $"Can't cancel event {Describe()} if not processing");
+                    CommonEvents.DebugLog(Requester, $"{Describe()} not processing, can't cancel event for {Requester.Describe()}");
             }
         }
 
@@ -293,9 +293,8 @@ namespace Common.GatedEvents
         /// <summary>
         /// return a string describing this model
         /// </summary>
-        /// <param name="Preface"></param>
         /// <returns></returns>
-        public string Describe(string Preface = "") { return $"{Preface}{Name}"; }
+        public string Describe() { return Name; }
 
         #endregion
 

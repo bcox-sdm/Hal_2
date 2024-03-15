@@ -3056,7 +3056,7 @@ namespace Essentium3D.AgitoHMI
 
         #region IDescribe
 
-        public string Describe(string Preface = "") { return "AgitoTestFormHse240"; }
+        public string Describe() { return "AgitoTestFormHse240"; }
 
         #endregion
 

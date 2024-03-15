@@ -745,7 +745,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         #region IDescribe
 
-        public string Describe(string Preface = "") { return "TestHMI"; }
+        public string Describe() { return "TestHMI"; }
 
         #endregion
 

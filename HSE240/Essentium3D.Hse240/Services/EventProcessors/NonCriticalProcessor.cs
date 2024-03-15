@@ -58,9 +58,9 @@ namespace Essentium3D.Hse240.Services.EventProcessors
         }
 
 
-        public string Describe(string Preface = "")
+        public string Describe()
         {
-            return $"{Preface}_NonCriticalProcessor";
+            return "_NonCriticalProcessor";
         }
 
         private List<uint> ExcludeGoToPauseOnPrinting { get; set; } = new List<uint>() {

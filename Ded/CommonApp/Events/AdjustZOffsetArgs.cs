@@ -20,6 +20,6 @@ namespace CommonApp.Events
             CheckHeightVariation = checkHeightVariation;
         }
 
-        public override string Describe(string Preface = "") { return $"{Preface}Sample Points: {SamplePoints.Count}"; }
+        public override string Describe() { return $"Sample Points: {SamplePoints.Count}"; }
     }
 }

@@ -485,11 +485,10 @@ namespace Essentium3D.SmartFeeder.Models
         /// <summary>
         /// Returns the module description
         /// </summary>
-        /// <param name="Preface"></param>
         /// <returns></returns>
-        public string Describe(string Preface = "")
+        public string Describe()
         {
-            return Preface + " Clear Core Smart Feeder";
+            return "Clear Core Smart Feeder";
         }
         /// <summary>
         /// Connects to Filament Feed

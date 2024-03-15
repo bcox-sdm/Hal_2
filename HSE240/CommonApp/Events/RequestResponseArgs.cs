@@ -13,9 +13,9 @@ namespace CommonApp.Events
             this.Error = Error;
         }
 
-        public override string Describe(string Preface = "")
+        public override string Describe()
         {
-            return Preface + " RequestId: " + RequestId + ", Error: " + Error;
+            return "RequestId: " + RequestId + ", Error: " + Error;
         }
     }
 }

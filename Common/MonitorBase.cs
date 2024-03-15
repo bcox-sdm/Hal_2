@@ -19,9 +19,9 @@ namespace Common
             Message = message;
         }
 
-        public virtual string Describe(string Preface = "")
+        public virtual string Describe()
         {
-            return Preface + Message;
+            return Message;
         }
     }
 }

@@ -17,9 +17,9 @@ namespace Common.Events
             this.Settings = Settings;
         }
 
-        public override string Describe(string Preface = "")
+        public override string Describe()
         {
-            return Preface + "MessengerInfoArgs";
+            return "MessengerInfoArgs";
         }
     }
 }

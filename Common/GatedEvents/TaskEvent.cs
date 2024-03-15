@@ -16,21 +16,20 @@ namespace Common.GatedEvents
         /// <summary>
         /// Create a Event to be handled by the Task Handler
         /// </summary>
-        /// <param name="Obj">Specify the sender of the event</param>
-        /// <param name="Event">Event to which clients have already subscribed</param>
-        /// <param name="Args">Arguments specific to this event</param>
-        /// <param name="TaskToRunWhenDone">Task to process after this task is done, guaranteed sequential</param>
-        /// <param name="AlwaysProcess">Always process this task, even if preceeding, linked task is cancelled</param>
-        /// <param name="LogThis">Log Event, defaults to true</param>
-        public TaskEvent(IDescribe Sender, GatedEventWithArgs<TArgs> Event, TArgs Args = null, TaskEventBase TaskToRunWhenDone = null, bool AlwaysProcess = false)
+        /// <param name="sender">Specify the sender of the event</param>
+        /// <param name="event">Event to which clients have already subscribed</param>
+        /// <param name="args">Arguments specific to this event</param>
+        /// <param name="taskToRunWhenDone">Task to process after this task is done, guaranteed sequential</param>
+        /// <param name="alwaysProcess">Always process this task, even if preceeding, linked task is cancelled</param>
+        /// <param name="logThis">Log Event, defaults to true</param>
+        public TaskEvent(IDescribe sender, GatedEventWithArgs<TArgs> @event, TArgs args = null, TaskEventBase taskToRunWhenDone = null, bool alwaysProcess = false, bool logThis = true)
         {
-            this.Sender = Sender;
-            this.Event = Event;
-            this.Args = Args;
-            this.TaskToRunWhenDone = TaskToRunWhenDone;
-            this.AlwaysProcess = AlwaysProcess;
-            if (!CommonEvents.IsDebugLogging)
-                LogThis = false;
+            Sender = sender;
+            Event = @event;
+            Args = args;
+            TaskToRunWhenDone = taskToRunWhenDone;
+            AlwaysProcess = alwaysProcess;
+            LogThis = CommonEvents.IsDebugLogging ? logThis : false;
         }
 
         /// <summary>
@@ -52,15 +51,15 @@ namespace Common.GatedEvents
             Event.EndProcessing();
         }
 
-        public override string Describe(string Preface = "")                 // use to dump record of events processed to a log file
+        public override string Describe()                 // use to dump record of events processed to a log file
         {
             if (Args == null)
             {
-                return Preface + Event.Describe(Sender.Describe() + ": ");
+                return $"{Event.Describe()}, Sender: {Sender.Describe()}";
             }
             else
             {
-                return Preface + Args.Describe(Event.Describe(Sender.Describe()+": ") + ' ');
+                return $"{Event.Describe()}, Sender: {Sender.Describe()}, Args: {Args.Describe()}";
             }
         }
     }

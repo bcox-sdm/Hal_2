@@ -24,7 +24,7 @@ namespace Common.Events
             return Describe();
         }
 
-        public override string Describe(string Preface = "") { return Preface + ModuleName + " " + EventDesc + " " + ActionDesc; }
+        public override string Describe() { return $"{EventDesc}, Sender: {ModuleName}, {ActionDesc}"; }
     }
 
     public class EventArgsException : Exception

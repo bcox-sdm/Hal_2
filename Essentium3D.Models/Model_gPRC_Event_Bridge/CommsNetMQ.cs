@@ -141,7 +141,7 @@ namespace Device_Comms_NetMQ
                             else
                             {
                                 if (LogCommsNetMQTraffic)
-                                    CommonEvents.DebugLog(Model, "NetMQ Rcv Msg" + Msg.ToString());
+                                    CommonEvents.DebugLog(Model, $"{Model.Describe()} NetMQ Rcv Msg {Msg.ToString()}");
                                 Process(Msg);
                                 ReadyToTransmit = true;
                             }

@@ -57,9 +57,9 @@ namespace Essentium3D.DeD.TestHMI.Views
             CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.ResumePrint));
         }
 
-        public string Describe(string Preface)
+        public string Describe()
         {
-            return $"{Preface}PrintingPage";
+            return "PrintingPage";
         }
     }
 }

@@ -19,9 +19,8 @@ namespace Common.Events
         /// <summary>
         /// return a string describing this model
         /// </summary>
-        /// <param name="Preface"></param>
         /// <returns></returns>
-        public override string Describe(string Preface = "") { return $"{Preface} WaitForEventArgs"; }
+        public override string Describe() { return "WaitForEventArgs"; }
 
         #endregion
     }

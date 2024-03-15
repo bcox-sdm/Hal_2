@@ -12,6 +12,6 @@ namespace CommonApp.Events
             this.ShutterMode = ShutterMode;
         }
 
-        public override string Describe(string Preface = "") { return $"{Preface}ShutterMode: {ShutterMode}"; }
+        public override string Describe() { return $"ShutterMode: {ShutterMode}"; }
     }
 }

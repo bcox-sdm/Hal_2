@@ -85,7 +85,7 @@ namespace Essentium3D.WeldView.Test
 
         #region IDescribe
 
-        public string Describe(string Preface = "") { return "WeldViewTest"; }
+        public string Describe() { return "WeldViewTest"; }
 
         #endregion
     }

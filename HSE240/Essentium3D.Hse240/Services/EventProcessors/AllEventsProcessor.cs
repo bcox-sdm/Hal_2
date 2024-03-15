@@ -148,9 +148,9 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             #endregion 
         }
 
-        public string Describe(string Preface = "")
+        public string Describe()
         {
-            return $"{Preface}_CriticalEventProcessor_Triage";
+            return "_CriticalEventProcessor_Triage";
         }
     }
 }

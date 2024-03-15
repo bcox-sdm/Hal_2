@@ -12,6 +12,6 @@ namespace CommonApp.Events
             this.TriggerMode = TriggerMode;
         }
 
-        public override string Describe(string Preface = "") { return $"{Preface}TriggerMode: {TriggerMode}"; }
+        public override string Describe() { return $"TriggerMode: {TriggerMode}"; }
     }
 }

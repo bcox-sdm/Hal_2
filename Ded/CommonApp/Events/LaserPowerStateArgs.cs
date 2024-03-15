@@ -16,7 +16,7 @@ namespace CommonApp
             this.ChangeCompleted = ChangeCompleted;
         }
 
-        public override string Describe(string Preface = "") { return Preface + " LaserId: " + LaserId + " PowerOn: " + PowerOn + " ChangeCompleted: " + ChangeCompleted; }
+        public override string Describe() { return "LaserId: " + LaserId + " PowerOn: " + PowerOn + " ChangeCompleted: " + ChangeCompleted; }
     }
 
 }

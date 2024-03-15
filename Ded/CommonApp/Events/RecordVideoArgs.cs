@@ -13,6 +13,6 @@ namespace CommonApp.Events
             RecordingOn = recordingOn;
         }
 
-        public override string Describe(string Preface = "") { return $"{Preface}Automatic: {Automatic}, RecordingOn: {RecordingOn}"; }
+        public override string Describe() { return $"Automatic: {Automatic}, RecordingOn: {RecordingOn}"; }
     }
 }

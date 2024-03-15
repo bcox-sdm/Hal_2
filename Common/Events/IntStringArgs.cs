@@ -9,6 +9,6 @@
             this.i = i;
             this.s = s;
         }
-        public override string Describe(string preface = "") { return $"{preface}BaseArgs, i:{i}, s:{s}"; }
+        public override string Describe() { return $"i:{i}, s:{s}"; }
     }
 }

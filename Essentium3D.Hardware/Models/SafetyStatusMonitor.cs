@@ -122,7 +122,7 @@ namespace Essentium3D.Hardware.Models
 
         #region IDescribe
 
-        public override string Describe(string Preface = "")
+        public override string Describe()
         {
             return typeof(SafetyStatus).Name;
         }

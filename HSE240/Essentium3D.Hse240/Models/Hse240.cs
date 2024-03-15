@@ -951,7 +951,8 @@ namespace Essentium3D.Hse240.Models
         #endregion Private
 
         #region Event Bridge
-        public new string Describe(string Preface = "") { return Preface + typeof(Hse240).Name; }
+        public new string Describe() { return typeof(Hse240).Name; }
+
         #endregion Event Bridge
 
         #region Machine Methods

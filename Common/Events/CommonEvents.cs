@@ -280,7 +280,7 @@ namespace Common.Events
                 Processor.AddTask(new TaskEvent<EventUpdateArgs>(Sender, EventUpdate, new EventUpdateArgs(Sender.Describe(), ActionDesc)) { LogThis = false });
 
             if (IsDebugLogging)
-                Logger.WriteDebug($"Sender: {Sender.Describe()}, {ActionDesc}");
+                Logger.WriteDebug(ActionDesc);
         }
     }
 }

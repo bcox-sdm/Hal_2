@@ -10,7 +10,7 @@ namespace Common.GatedEvents
         private string Name;
         #region IDescribe
 
-        public string Describe(string Preface = "") { return Preface + Name; }
+        public string Describe() { return Name; }
 
         #endregion
 

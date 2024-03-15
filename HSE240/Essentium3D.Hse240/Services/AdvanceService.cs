@@ -48,9 +48,9 @@ namespace Essentium3D.Hse240.Services
             _repositoryPrinterModel= repositoryPrinterModel;
         }
 
-        public string Describe(string Preface = "")
+        public string Describe()
         {
-            return $"{Preface}_Advance Service";
+            return "_Advance Service";
         }
 
         #region Jog

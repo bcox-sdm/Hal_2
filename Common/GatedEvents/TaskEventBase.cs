@@ -31,7 +31,7 @@ namespace Common.GatedEvents
 
         public abstract void EndProcessing();
 
-        public abstract string Describe(string Preface = "");
+        public abstract string Describe();
     }
 }
 

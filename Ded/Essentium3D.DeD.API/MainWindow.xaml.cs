@@ -108,7 +108,7 @@ namespace Essentium3D.DeD.API
             thread.Start();                                         // Wait for event queue to empty and processor threads to complete
         }
 
-        public string Describe(string Preface = "")					// Describes this model for use in a log file
+        public string Describe()					// Describes this model for use in a log file
         {
             return "DeDAPI";
         }

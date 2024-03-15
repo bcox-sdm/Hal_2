@@ -168,7 +168,7 @@ namespace Essentium3D.Hse240.Models
 
         #region IDescribe
 
-        public string Describe(string Preface = "")
+        public string Describe()
         {
             return typeof(Hse240ControllerAlarms).Name;
         }

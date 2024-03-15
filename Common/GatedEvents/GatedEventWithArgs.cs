@@ -45,7 +45,7 @@ namespace Common.GatedEvents
             {
                 CloseGates();
                 if (LogThis)
-                    CommonEvents.DebugLog(Sender, "Gate request: " + Describe() + ((Args != null) ? ", Args: " + Args.Describe() : "") + ", Gate List: " + GateList);
+                    CommonEvents.DebugLog(Sender, $"{Describe()}, sender: {Sender.Describe()}, Gate request, List: {GateList}");
 
                 ProcessSubscribers(GateSubscribers, Sender, Args, LogThis);
 
@@ -53,6 +53,7 @@ namespace Common.GatedEvents
                 while (!(GateOpen || TerminateFlag || CancellingEvent))
                 {
                     //bdcHadToWait = true;
+                    Logger.WriteDebug($"Event {Describe()} Gates: {GateList}");
                     //bdcCommonEvents.Processor.AddTask(new TaskEvent(obj, CommonEvents.GateUpdate, new EventUpdateArgs(obj.Describe(), "Gates: " + GateList, "Event: " + Describe())) { LogThis = false });
                     WaitingForGate.WaitOne();                       // Suspend calling thread until gate is cleared or terminate is called and gate is released
                 }
@@ -70,12 +71,12 @@ namespace Common.GatedEvents
             if (Subscribers.Count <= 0)                             // No need to do anything if no subscribers
             {
                 if (LogThis)
-                    CommonEvents.DebugLog(Sender, "No subscribers for Task: " + Describe());
+                    CommonEvents.DebugLog(Sender, $"{Describe()}, Sender: {Sender.Describe()}, No subscribers for Task");
             }
             else
             {
                 if (LogThis)
-                    CommonEvents.DebugLog(Sender, $"Processing Event: {Describe()}" + ((Args != null) ? ", Args: " + Args.Describe() : ""));
+                    CommonEvents.DebugLog(Sender, $"{Describe()}, Sender: {Sender.Describe()}" + ((Args != null) ? ", Args: " + Args.Describe() : ""));
 
                 if (ProcessOnUIThread)                              // Make this happen on the UI thread now that the gate checking and waiting is over
                 {
@@ -95,7 +96,7 @@ namespace Common.GatedEvents
 
         private void ProcessSubscribers(List<GatedEventHandler<TArgs>> Subscribers, IDescribe Sender, TArgs Args, bool LogThis)
         {
-            var s = $"Processing: {Describe()}";
+            var s = Describe();
             if (LogThis)
                 Logger.WriteDebug($"{s}, Subscribers: {Subscribers.Count}");
             var IgnoredExceptions = new ConcurrentQueue<Exception>();
@@ -108,11 +109,11 @@ namespace Common.GatedEvents
                         IDescribe SubscriberDescriptor = d.Target as IDescribe;
                         if (SubscriberDescriptor != null)
                         {
-                            Logger.WriteDebug($"Subscriber: {SubscriberDescriptor.Describe()}, {s}");
+                            Logger.WriteDebug($"{s}, Subscriber: {SubscriberDescriptor.Describe()}, Processing");
                         }
                         else
                         {
-                            Logger.WriteDebug($"Subscriber: (not describable), {s}");
+                            Logger.WriteDebug($"{s}, Subscriber: (not describable), Processing");
                         }
                     }
 

@@ -1623,9 +1623,8 @@ namespace Essentium3D.AgitoHMI
         /// <summary>
         /// return a string describing this model
         /// </summary>
-        /// <param name="Preface"></param>
         /// <returns></returns>
-        public string Describe(string Preface = "") { return $"{Preface}{typeof(AgitoTestFormDeD).Name}"; }
+        public string Describe() { return typeof(AgitoTestFormDeD).Name; }
 
         #endregion
 

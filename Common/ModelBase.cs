@@ -18,7 +18,7 @@ namespace Common
             Name = _Name;
         }
 
-        public string Describe(string Preface="")					// Describes this model for use in a log file
+        public string Describe()					// Describes this model for use in a log file
         {
             return Name;
         }

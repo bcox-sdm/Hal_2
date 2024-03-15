@@ -18,6 +18,6 @@ namespace CommonApp.Events
             Left = (int)Math.Ceiling(left / 2.0) * 2;               // Rounding up to the nearest multiple of 2 due to SDK requirements when handling 12-bit depths
         }
 
-        public override string Describe(string Preface = "") { return Preface + $"AOI: T: {Top}, R: {Right}, B: {Bottom}, L: {Left}"; }
+        public override string Describe() { return $"AOI: T: {Top}, R: {Right}, B: {Bottom}, L: {Left}"; }
     }
 }

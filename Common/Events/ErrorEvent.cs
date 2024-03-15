@@ -27,9 +27,9 @@ namespace Common.Events
             this.Description = Description;
         }
 
-        public override string Describe(string Preface="")
+        public override string Describe()
         {
-            return Preface + "ErrorEvent: State="+State+", location: "+Model+"-"+Device+", Desc: "+Code+"-"+Description;
+            return "ErrorEvent: State="+State+", location: "+Model+"-"+Device+", Desc: "+Code+"-"+Description;
         }
     }
 }

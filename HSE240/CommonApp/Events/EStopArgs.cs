@@ -27,6 +27,6 @@ namespace CommonApp.Events
             this.EStopsPressed = EStopsPressed;
         }
 
-        public override string Describe(string Preface = "") { return Preface + " EStops Pressed: " + EStopsPressed; }
+        public override string Describe() { return "EStops Pressed: " + EStopsPressed; }
     }
 }

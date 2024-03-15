@@ -23,7 +23,7 @@ namespace Essentium3D.DeD.TestHMI.Views
             CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, CommonEvents.SoftInit));
         }
 
-        public string Describe(string Preface = "")					// Describes this model for use in a log file
+        public string Describe()					// Describes this model for use in a log file
         {
             return "InitializingPage";
         }

@@ -16,6 +16,6 @@ namespace CommonApp
             this.ThisDoubleMethod = DoubleMethod;
         }
 
-        public override string Describe(string Preface = "") { return Preface + "DoubleMethodArgs"; }
+        public override string Describe() { return "DoubleMethodArgs"; }
     }
 }

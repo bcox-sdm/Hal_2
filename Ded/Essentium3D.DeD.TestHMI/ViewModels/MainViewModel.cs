@@ -1233,7 +1233,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         #region IDescribe
 
-        public string Describe(string Preface = "") { return "MainViewModel"; }
+        public string Describe() { return "MainViewModel"; }
 
         #endregion
 

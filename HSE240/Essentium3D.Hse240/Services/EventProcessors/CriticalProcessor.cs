@@ -54,9 +54,9 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             _recoveryErrorMessageService = recoveryErrorMessageService;
         }
 
-        public string Describe(string Preface = "")
+        public string Describe()
         {
-            return $"{Preface}_CriticalProcessor";
+            return "_CriticalProcessor";
         }
 
         public async Task ProcessEvent(HseEventArgs args)

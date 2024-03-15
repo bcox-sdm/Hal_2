@@ -138,9 +138,9 @@ namespace Essentium3D.SmartFeeder.Models
 
         }
 
-        public string Describe(string Preface = "")
+        public string Describe()
         {
-            return $"{Preface} _CanisterStateMachine";
+            return "_CanisterStateMachine";
         } 
     }
 }

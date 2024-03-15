@@ -10,6 +10,6 @@ namespace Common.Events
             return true;
         }
 
-        public virtual string Describe(string preface = "") { return this.GetType().Name;  }
+        public virtual string Describe() { return this.GetType().Name;  }
     }
 }

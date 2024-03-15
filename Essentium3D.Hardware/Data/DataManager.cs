@@ -180,7 +180,7 @@ namespace Essentium3D.Hardware.Data
 
         #region IDescribe
 
-        public string Describe(string Preface = "")
+        public string Describe()
         {
             return typeof(DataManager).Name;
         }

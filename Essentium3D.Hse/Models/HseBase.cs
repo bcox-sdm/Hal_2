@@ -514,7 +514,7 @@ namespace Essentium3D.Hse.Models
 
         #region IDescribe
 
-        public string Describe(string Preface = "")
+        public string Describe()
         {
             return GetType().ToString();
         }

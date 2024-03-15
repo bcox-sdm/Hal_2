@@ -1103,7 +1103,7 @@ namespace Essentium3D.Hse240.Services
             var swap = _hseBase as IFilamentFeeder;
             swap.InitializeCanisters();
         }
-        public string Describe(string Preface = "")
+        public string Describe()
         {
             return "MaintenanceServiceHandler";
         }

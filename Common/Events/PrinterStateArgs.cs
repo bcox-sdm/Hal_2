@@ -12,6 +12,6 @@ namespace Common.Events
             this.PrinterState = PrinterState;
         }
 
-        public override string Describe(string Preface = "") { return $"{Preface}PrinterState: {PrinterState}, Completed:{Completed}"; }
+        public override string Describe() { return $"PrinterState: {PrinterState}, Completed:{Completed}"; }
     }
 }
