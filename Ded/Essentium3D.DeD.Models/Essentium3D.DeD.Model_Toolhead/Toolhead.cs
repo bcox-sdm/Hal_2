@@ -1210,6 +1210,9 @@ namespace DeD.Model_Toolhead
                 }
                 if (desired != -1)
                 {
+                    Toolhead0.Offsets[0] = OriginX;
+                    Toolhead0.Offsets[1] = OriginY;
+
                     CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.OriginX, new DoubleArgs() { D = OriginX },
                                                    new TaskEvent<DoubleArgs>(this, AppEvents.OriginY, new DoubleArgs() { D = OriginY },
                                                    new TaskEvent<IntArgs>(this, AppEvents.SelectOrigin, new IntArgs() { I = desired }))));
@@ -1227,6 +1230,7 @@ namespace DeD.Model_Toolhead
         /// <param name="desired"></param>
         private void ComputeOriginPipe(ref int desired)
         {
+            Logger.WriteDebug($"ComputeOriginPipe, 0: {Coupon[0]}, 1: {Coupon[1]}, 2: {Coupon[2]}, 0: {Coupon[3]}");
             if (desired != 0)                                       // Only one button allowed
                 desired = -1;                                       // No origin selected
             else if (Coupon[0] == Coupon[1] || Coupon[1] == Coupon[2] || Coupon[0] == Coupon[2])
@@ -1256,6 +1260,7 @@ namespace DeD.Model_Toolhead
                     Coupon[3] = center + radius * Complex.ImaginaryOne; 
                     OriginX = center.Real;
                     OriginY = center.Imaginary;
+                    Logger.WriteDebug($"ComputeOriginPipe, 0: {Coupon[0]}, 1: {Coupon[1]}, 2: {Coupon[2]}, 0: {Coupon[3]}");
                 }
             }
         }
