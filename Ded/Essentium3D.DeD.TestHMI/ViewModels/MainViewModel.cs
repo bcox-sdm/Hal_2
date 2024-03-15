@@ -577,20 +577,28 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         private void PrintheadHeightHandler(IDescribe sender, GatedEventBase thisEvent, DoubleArgs Args)
         {
             PrintheadHeight = Args.D;
-            double sum = CouponHeights.Sum();
-            int n = 4;
-            for (int i = n - 1; i > 0; i--)
+            if (PrintheadHeight == 0)
             {
-                if (CouponHeights[i] != 0)
-                {
-                    break;
-                }
-                n--;
+                for(int i = 0; i < PartHeightDiff.Length; i++)
+                    PartHeightDiff[i] = 0;
             }
-            double average = sum / n;
-            for (int i = 0; i < n; i++)
+            else
             {
-                PartHeightDiff[i] = CouponHeights[i] - average;
+                double sum = CouponHeights.Sum();
+                int n = 4;
+                for (int i = n - 1; i > 0; i--)
+                {
+                    if (CouponHeights[i] != 0)
+                    {
+                        break;
+                    }
+                    n--;
+                }
+                double average = sum / n;
+                for (int i = 0; i < n; i++)
+                {
+                    PartHeightDiff[i] = CouponHeights[i] - average;
+                }
             }
             NotifyPropertyChanged(nameof(PartHeightDiff));
         }
