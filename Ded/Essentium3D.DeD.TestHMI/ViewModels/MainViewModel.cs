@@ -481,10 +481,21 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             if (int.TryParse((string)obj, out int desired))
             {
-                CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.SelectOrigin, new IntArgs() { I = desired }));
+                EnableMovement = false;
+                CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.SelectOrigin, new IntArgs() { I = desired },
+                                               new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
             }
         }
 
+        /// <summary>
+        /// Records which orgin was selected
+        /// 
+        /// Note if operation is not successful, a -1 will be send back here and it will unselect all origin options
+        /// 
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="thisEvent"></param>
+        /// <param name="Args"></param>
         private void SelectOriginHandler(IDescribe sender, GatedEventBase thisEvent, IntArgs Args)
         {
             if (sender != this)
@@ -579,15 +590,20 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         }
 
         public double[] PartHeightDiff { get; set; } = new double[4];
+        /// <summary>
+        /// Record PartheadHeight used, compute variation in measurment points from CouponHeights previously sent
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="thisEvent"></param>
+        /// <param name="Args"></param>
         private void PrintheadHeightHandler(IDescribe sender, GatedEventBase thisEvent, DoubleArgs Args)
         {
             PrintheadHeight = Args.D;
-            if (PrintheadHeight == 0)
-            {
-                for(int i = 0; i < PartHeightDiff.Length; i++)
-                    PartHeightDiff[i] = 0;
-            }
-            else
+
+            for(int i = 0; i < PartHeightDiff.Length; i++)
+                PartHeightDiff[i] = 0;
+
+            if (PrintheadHeight != 0)                               // Compute variation in measurements from coupon heights previously sent
             {
                 double sum = CouponHeights.Sum();
                 int n = 4;
@@ -599,10 +615,13 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                     }
                     n--;
                 }
-                double average = sum / n;
-                for (int i = 0; i < n; i++)
+                if (n > 0)
                 {
-                    PartHeightDiff[i] = CouponHeights[i] - average;
+                    double average = sum / n;
+                    for (int i = 0; i < n; i++)
+                    {
+                        PartHeightDiff[i] = CouponHeights[i] - average;
+                    }
                 }
             }
             NotifyPropertyChanged(nameof(PartHeightDiff));
@@ -1321,7 +1340,6 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             set => SetProperty(ref _ConfigItems, value);
         }
         #endregion About Tab
-
 
         private void MovementTaskComplete(object obj)
         {

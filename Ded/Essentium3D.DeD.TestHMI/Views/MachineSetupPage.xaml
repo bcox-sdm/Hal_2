@@ -20,7 +20,7 @@
                                        Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
                                        Kind="Checklist" />
         </DockPanel>
-        <StackPanel >
+        <StackPanel IsEnabled="{Binding EnableMovement}">
             <GroupBox Header="Print Origin" Background="White" Margin="0">
                 <StackPanel >
                     <Canvas Height="270" >
