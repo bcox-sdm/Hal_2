@@ -5,6 +5,7 @@ using CommonApp;
 using CommonApp.Events;
 using Device_Controller_Agito.Events;
 using Essentium3D.Agito.Core;
+using System.Web.Services.Description;
 
 namespace DeD.Model_Laser_Nuburo
 {
@@ -15,6 +16,7 @@ namespace DeD.Model_Laser_Nuburo
         LaserError = 4001,
         LaserWarning = 4002,
         LaserMustBeEnabledForPulse = 4003,
+        EnableLaserBeforeTestFire = 4004, 
     }
 
     public class AgitoNuburoLaser : ModelBase, IDescribe
@@ -34,6 +36,9 @@ namespace DeD.Model_Laser_Nuburo
             GatedEventBase.Subscribe(AppEvents.LaserError, LaserErrorHandler);
             GatedEventBase.Subscribe(AppEvents.LaserWarning, LaserWarningHandler);
 
+            AppEvents.LaserTestFire.RegisterEventGate(this, LaserTestFireGateHandler);
+            GatedEventBase.Subscribe(AppEvents.LaserTestFire, LaserTestFireHandler);
+
             AppEvents.LaserPulse.RegisterEventGate(this, LaserPulseGateHandler);
         }
 
@@ -41,6 +46,10 @@ namespace DeD.Model_Laser_Nuburo
         private void MessengerInfoHandler(IDescribe Sender, GatedEventBase ThisEvent, MessengerInfoArgs Args)
         {
             Messenger101 = Args.Messengers[0];
+
+            var maxLaserPower = Settings.PowerCalYIntercept * Settings.MaxVoltage + Settings.PowerCalYIntercept;
+            Logger.WriteInfo($"MaxLaserPower: {maxLaserPower}");
+            CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.MaxLaserPower, new IntArgs() { I = (int)Math.Round(maxLaserPower) }));
         }
 
         /// <summary>
@@ -76,13 +85,13 @@ namespace DeD.Model_Laser_Nuburo
             Messenger101.SetRegister<int>(Registers.Controller101.LASER_MODE, (int) NewMode);
         }
 
-        private bool IsEnabled = false;
+        private bool LaserEnabled = false;
         private void LaserEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
-            IsEnabled = Args.State == eDigitalState.True;
+            LaserEnabled = Args.State == eDigitalState.True;
             if (!Args.Completed)
             {
-                if (IsEnabled)                                      // Enable laser
+                if (LaserEnabled)                                   // Enabling laser
                 {
                     SetLaserMode(LaserMode.MANUAL_CONTROL);         // Assume manual control.  If a gcode file is run, it will put it into another mode
                                                                     // Manual mode will allow the user to set powers, etc. without interference with the firmware,
@@ -91,7 +100,7 @@ namespace DeD.Model_Laser_Nuburo
                     Messenger101.SetRegister<bool>(Registers.Controller101.LASER_ENABLE, true);
                     Task.Delay(Settings.EnableDelay).Wait();
                 }
-                else                                                // Disable laser
+                else                                                // Disabling laser
                 {
                     SetLaserMode(LaserMode.DISABLED);
                     CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserPulse, new DigitalStateArgs() { State = eDigitalState.False }));
@@ -101,6 +110,16 @@ namespace DeD.Model_Laser_Nuburo
                 }
             }
         }
+
+        public void StartLaser()
+        {
+            if (LaserEnabled)
+            {
+                Messenger101.SetRegister<bool>(Registers.Controller101.LASER_PULSE, true);
+            }
+        }
+
+        public void StopLaser() => Messenger101.SetRegister<bool>(Registers.Controller101.LASER_PULSE, false);
 
         private void LaserErrorHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
@@ -116,13 +135,40 @@ namespace DeD.Model_Laser_Nuburo
 
         private int PowerToMilliVolts(int power)
         {
-            double alpha = (double)power/100.0;
-            return (int)((alpha * Settings.MaxVoltage*1000) + (alpha - 1.0) * Settings.MinVoltage*1000);
+            var voltage = (power - Settings.PowerCalYIntercept)/ Settings.PowerCalSlope;
+            if (voltage < 0) voltage = 0;
+            if (voltage > Settings.MaxVoltage) voltage = Settings.MaxVoltage;
+
+            return (int)(Math.Round(voltage * 10));
+        }
+
+        private void LaserTestFireGateHandler(IDescribe sender, GatedEventBase thisEvent, IntIntArgs args)
+        {
+            if (!LaserEnabled)
+            {
+                var msg = "Please enable laser before test firing";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)ErrorCodes.EnableLaserBeforeTestFire, ModelNames.LaserNuburo, msg));
+                thisEvent.CancelEvent(this, args);
+            }
+            else
+                thisEvent.ReleaseEvent(this);
+        }
+
+        private void LaserTestFireHandler(IDescribe Sender, GatedEventBase ThisEvent, IntIntArgs Args)
+        {
+            SetPower(Args.I);
+            CommonEvents.Processor.DoTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs() { State = eDigitalState.True }));
+            Thread.Sleep(Settings.GasValveOpenDelay);
+            StartLaser();
+            Task.Delay(Args.I2);
+            StopLaser();
+            Thread.Sleep(1000);
+            CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs() { State = eDigitalState.False }));
         }
 
         private void LaserPulseGateHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
-            if (!Args.Completed && Args.State == eDigitalState.True && !IsEnabled)
+            if (!Args.Completed && Args.State == eDigitalState.True && !LaserEnabled)
             {
                 AppEvents.LaserPulse.CancelEvent(this, Args);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)ErrorCodes.LaserMustBeEnabledForPulse, 

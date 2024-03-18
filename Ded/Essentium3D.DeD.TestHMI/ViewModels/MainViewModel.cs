@@ -1,6 +1,7 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
 using CommonApp;
+using CommonApp.Events;
 using Essentium3D.Agito.Domain;
 using Essentium3D.DeD.TestHMI.Views;
 using Essentium3D.DesktopApps.Domain;
@@ -14,7 +15,7 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using CommonApp.Events;
+using System.Windows.Threading;
 
 using Logger = Common.Logger;
 
@@ -64,6 +65,9 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(AppEvents.SlowZSpeed, SlowZSpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.NormalESpeed, NormalESpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.SlowESpeed, SlowESpeedHandler);
+                GatedEventBase.Subscribe(AppEvents.MaxLaserPower, MaxLaserPowerHandler);
+                GatedEventBase.Subscribe(AppEvents.LaserEnable, LaserEnableHandler);
+                GatedEventBase.Subscribe(AppEvents.LaserAiming, LaserAimingHandler);
                 GatedEventBase.Subscribe(AppEvents.PartHeightSensorXOffset, PartHeightSensorXOffsetHandler);
                 GatedEventBase.Subscribe(AppEvents.PartHeightSensorYOffset, PartHeightSensorYOffsetHandler);
                 GatedEventBase.Subscribe(AppEvents.PartHeightSensorZOffset, PartHeightSensorZOffsetHandler);
@@ -102,6 +106,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             InitSetupPage();
             InitMovementControl();
             InitRecoverPage();
+            InitMaintenanceTab();
         }
 
         private int _SelectedIndex = (int)Tabs.InitializingPage;
@@ -384,7 +389,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             EnableMovement = false;
             CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.RecoverAxes, null,
-                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 
         #endregion Recovery Tab
@@ -433,7 +438,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             EnableMovement = false;
             OriginSelected = -1;
             CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.SetLimitButton1, new DoubleArgs() { D = SetLimitValue() },
-                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 
         private void SetLimitButton2_ClickHandler(object obj)
@@ -441,7 +446,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             EnableMovement = false;
             OriginSelected = -1;
             CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.SetLimitButton2, new DoubleArgs() { D = SetLimitValue() },
-                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 
         private void SetLimitButton3_ClickHandler(object obj)
@@ -449,7 +454,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             EnableMovement = false;
             OriginSelected = -1;
             CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.SetLimitButton3, new DoubleArgs() { D = SetLimitValue() },
-                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 
         private double SetLimitValue()
@@ -539,21 +544,21 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             EnableMovement = false;
             CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasureCoupon, null,
-                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 
         private void MoveToOriginHandler(object obj)
         {
             EnableMovement = false;
             CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.MoveToOrigin, null,
-                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 
         private void DryRunHandler(object obj)
         {
             EnableMovement = false;
             CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.DryRun, null,
-                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 
         private double[] CouponHeights = new double[4];
@@ -708,7 +713,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             var Args = new MovementArgs(AxisID.X, JogDistance, DefaultXYSpeed);
             CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
                                            new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args,
-                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete)))));
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true))));
         }
 
         private void JogXMinusHandler(object obj)
@@ -717,7 +722,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             var Args = new MovementArgs(AxisID.X, -JogDistance, DefaultXYSpeed);
             CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
                                           new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args,
-                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete)))));
+                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true))));
         }
 
         private void JogYPlusHandler(object obj)
@@ -726,8 +731,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             var Args = new MovementArgs(AxisID.Y, JogDistance, DefaultXYSpeed);
             CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
                                            new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args,
-                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete)))));
-            EnableMovement = true;
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true))));
         }
 
         private void JogYMinusHandler(object obj)
@@ -736,7 +740,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             var Args = new MovementArgs(AxisID.Y, -JogDistance, DefaultXYSpeed);
             CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
                                            new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args,
-                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete)))));
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true))));
         }
 
         double DefaultXYSpeed => UseNormalSpeed ? NormalXYSpeed : SlowXYSpeed;
@@ -784,7 +788,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             var Args = new MovementArgs(AxisID.Z, JogDistance, DefaultZSpeed);
             CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
                                            new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args,
-                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete)))));
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true))));
         }
 
         private void JogZMinusHandler(object obj)
@@ -793,7 +797,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             var Args = new MovementArgs(AxisID.Z, -JogDistance, DefaultZSpeed);
             CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
                                            new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args,
-                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete)))));
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true))));
         }
 
         private void JogZ1PlusHandler(object obj)
@@ -801,7 +805,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             EnableMovement = false;
             var Args = new MovementArgs(AxisID.Z1, JogDistance, DefaultZSpeed);
             CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.MoveRelativeInd, Args,
-                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 
         private void JogZ1MinusHandler(object obj)
@@ -809,7 +813,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             EnableMovement = false;
             var Args = new MovementArgs(AxisID.Z1, -JogDistance, DefaultZSpeed);
             CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.MoveRelativeInd, Args,
-                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 
         private void JogZ2PlusHandler(object obj)
@@ -817,7 +821,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             EnableMovement = false;
             var Args = new MovementArgs(AxisID.Z2, JogDistance, DefaultZSpeed);
             CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.MoveRelativeInd, Args,
-                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 
         private void JogZ2MinusHandler(object obj)
@@ -825,7 +829,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             EnableMovement = false;
             var Args = new MovementArgs(AxisID.Z2, -JogDistance, DefaultZSpeed);
             CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.MoveRelativeInd, Args,
-                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 
         private void JogZ3PlusHandler(object obj)
@@ -833,7 +837,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             EnableMovement = false;
             var Args = new MovementArgs(AxisID.Z3, JogDistance, DefaultZSpeed);
             CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.MoveRelativeInd, Args,
-                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 
         private void JogZ3MinusHandler(object obj)
@@ -841,7 +845,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             EnableMovement = false;
             var Args = new MovementArgs(AxisID.Z3, -JogDistance, DefaultZSpeed);
             CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.MoveRelativeInd, Args,
-                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 
         double DefaultZSpeed => UseNormalSpeed ? NormalZSpeed : SlowZSpeed;
@@ -880,49 +884,49 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             EnableMovement = false;
             CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.Home, new IntArgs() { I = -1 },
-                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
+                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 
         private void HomeXHandler(object obj)
         {
             EnableMovement = false;
             CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.Home, new IntArgs() { I = (1 << (int)AxisID.X) },
-                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
+                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 
         private void HomeYHandler(object obj)
         {
             EnableMovement = false;
             CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.Home, new IntArgs() { I = (1 << (int)AxisID.Y) },
-                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
+                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 
         private void HomeZHandler(object obj)
         {
             EnableMovement = false;
             CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.Home, new IntArgs() { I = (1 << (int)AxisID.Z) },
-                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
+                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 
         private void HomeZ1Handler(object obj)
         {
             EnableMovement = false;
             CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.Home, new IntArgs() { I = (1 << (int)AxisID.Z1) },
-                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
+                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 
         private void HomeZ2Handler(object obj)
         {
             EnableMovement = false;
             CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.Home, new IntArgs() { I = (1 << (int)AxisID.Z2) },
-                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
+                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 
         private void HomeZ3Handler(object obj)
         {
             EnableMovement = false;
             CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.Home, new IntArgs() { I = (1 << (int)AxisID.Z3) },
-                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete))));
+                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 
         #endregion Homing
@@ -958,7 +962,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             var Args = new MovementArgs(AxisID.E, JogEDistance, DefaultESpeed);
             CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
                                           new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args,
-                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete)))));
+                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true))));
         }
 
         private void RetractHandler(object obj)
@@ -967,7 +971,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             var Args = new MovementArgs(AxisID.E, -JogEDistance, DefaultESpeed);
             CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
                                           new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args,
-                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete)))));
+                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true))));
         }
 
         private bool _UseNormalESpeed = true;
@@ -1042,7 +1046,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                                           new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, ArgsX,
                                           new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, ArgsY,
                                           new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, ArgsZ,
-                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete)))))))));
+                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true))))))));
         }
 
         private void TransferCoordsToAbsoluteHandler(object obj)
@@ -1059,15 +1063,100 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         #region Maintenance Tab
 
+        public ICommand TestFire { get; set; }
+
+        private void InitMaintenanceTab()
+        {
+            TestFire = new DelegateCommand(TestFireHandler, (object o) => EnableMovement);
+        }
+
+        private int _MaxLaserPower;
+        private int MaxLaserPower
+        {
+            get => _MaxLaserPower;
+            set => SetProperty(ref _MaxLaserPower, value);
+        }
+
+        private void MaxLaserPowerHandler(IDescribe sender, GatedEventBase thisEvent, IntArgs args)
+        {
+            MaxLaserPower = args.I;
+        }
+
+        private void TestFireHandler(object obj)
+        {
+            EnableMovement = false;
+            CommonEvents.Processor.AddTask(new TaskEvent<IntIntArgs>(this, AppEvents.LaserTestFire, new IntIntArgs() { I = LaserWatts, I2 = LaserDuration }, 
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
+        }
+
+        private bool _LaserEnabled = false;
+        public bool LaserEnabled
+        {
+            get => _LaserEnabled;
+            set
+            {
+                if (value != _LaserEnabled)
+                {
+                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnable,
+                                                                                   new DigitalStateArgs() { State = (value ? eDigitalState.True : eDigitalState.False) }));
+                }
+            }
+        }
+
+        private void LaserEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            if (Args.Completed)
+            {
+                Dispatcher.CurrentDispatcher.Invoke(() =>           // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
+                {
+                    _LaserEnabled = Args.State == eDigitalState.True;
+                    NotifyPropertyChanged(nameof(LaserEnabled));
+                    if (!LaserEnabled)
+                    {
+                        LaserWatts = 0;
+                    }
+                });
+            }
+        }
+
+        private bool _LaserAiming = false;
+        public bool LaserAiming
+        {
+            get => _LaserAiming;
+            set
+            {
+                if (value != _LaserAiming)
+                {
+                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserAiming,
+                                                                                   new DigitalStateArgs() { State = (value ? eDigitalState.True : eDigitalState.False) }));
+                }
+            }
+        }
+
+        private void LaserAimingHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            if (Args.Completed)
+            {
+                Dispatcher.CurrentDispatcher.Invoke(() =>           // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
+                {
+                    _LaserAiming = Args.State == eDigitalState.True;
+                    NotifyPropertyChanged(nameof(LaserAiming));
+                });
+            }
+        }
+
+        private int _LaserWatts = 0;
+        public int LaserWatts 
+        { 
+            get => _LaserWatts;
+            set =>  SetProperty(ref _LaserWatts, value); 
+        }
+
         private int _LaserDuration = 0;
         public int LaserDuration 
         { 
-            get { return _LaserDuration; }
-            set
-            {
-                _LaserDuration = value;
-                NotifyPropertyChanged();
-            }
+            get => _LaserDuration;
+            set =>  SetProperty(ref _LaserDuration, value); 
         }
 
         private double _PartHeightSensorXOffset;

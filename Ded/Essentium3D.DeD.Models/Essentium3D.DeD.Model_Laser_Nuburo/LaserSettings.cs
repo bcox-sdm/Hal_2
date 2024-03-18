@@ -7,6 +7,8 @@ namespace DeD.Model_Laser_Nuburo
         public int MinVoltage { get; set; } = 0;
 
         public int MaxVoltage { get; set; } = 10;
+        public double PowerCalSlope { get; set; }
+        public double PowerCalYIntercept { get; set; }
 
         public int PowerAOut{ get; set; } = 1;
 

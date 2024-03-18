@@ -75,7 +75,7 @@
                     <RowDefinition />
                     <RowDefinition />
                 </Grid.RowDefinitions>
-                <Button Grid.Row="0" Width="55" Height="35" Command="{Binding JogZMinus }" VerticalAlignment="Bottom">
+                <Button Grid.Row="0" Width="55" Height="35" Command="{Binding JogZMinus}" VerticalAlignment="Bottom">
                     <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowUpThick" />
                 </Button>
                 <Label Content="Z" Grid.Row="1" Grid.Column="1" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalContentAlignment="Center"/>

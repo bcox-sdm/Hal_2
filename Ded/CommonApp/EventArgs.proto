@@ -75,6 +75,8 @@ enum EventIDs {
 	DryRun = 70;
 	IsAborted = 71;
 	PrintheadHeight = 72;
+	LaserTestFire = 73;
+	MaxLaserPower = 74;
 
 	ToolHeadRelayOn = 88;
 
