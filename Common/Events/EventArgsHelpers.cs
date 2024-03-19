@@ -33,6 +33,11 @@ namespace Common.Events
 
     public sealed partial class DigitalStateArgs : BaseArgs
     {
+        public DigitalStateArgs(bool asserted) : base()
+        {
+            State = asserted ? eDigitalState.True : eDigitalState.False;
+        }
+
         public override string Describe() { return State.ToString(); }
     }
 

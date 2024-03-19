@@ -75,10 +75,10 @@ namespace Essentium3D.DeD.Models
             _IOPort.Messenger.SetRegister<int>(Registers.Controller101.LASER_MODE, (int) NewMode);
         }
 
-        public override void Disable() => CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs() { State = eDigitalState.False }));
+        public override void Disable() => CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs(false)));
                                                                     // Include for compatibility with ILaser
 
-        public override void Enable() => CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs() { State = eDigitalState.True }));
+        public override void Enable() => CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs(true)));
                                                                     // Include for compatibility with ILaser
 
         private void LaserEnabledHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
@@ -131,10 +131,10 @@ namespace Essentium3D.DeD.Models
             return (int)((alpha * MaxVoltage*1000) + (alpha - 1.0) * MinVoltage*1000);
         }
 
-        public override void StartAiming() => CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserAimingOn, new DigitalStateArgs() { State = eDigitalState.True }));
+        public override void StartAiming() => CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserAimingOn, new DigitalStateArgs(true)));
                                                                     // Include for compatibility with ILaser
 
-        public override void StopAiming() => CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserAimingOn, new DigitalStateArgs() { State = eDigitalState.True }));
+        public override void StopAiming() => CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserAimingOn, new DigitalStateArgs(true)));
                                                                     // Include for compatibility with ILaser
 
         public override void StartLaser()

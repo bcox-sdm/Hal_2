@@ -1116,8 +1116,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             {
                 if (value != _LaserEnabled)
                 {
-                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled,
-                                                                                   new DigitalStateArgs() { State = (value ? eDigitalState.True : eDigitalState.False) }));
+                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs(value)));
                 }
             }
         }
@@ -1146,8 +1145,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             {
                 if (value != _LaserAimingOn)
                 {
-                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserAimingOn,
-                                                                                   new DigitalStateArgs() { State = (value ? eDigitalState.True : eDigitalState.False) }));
+                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserAimingOn, new DigitalStateArgs(value)));
                 }
             }
         }

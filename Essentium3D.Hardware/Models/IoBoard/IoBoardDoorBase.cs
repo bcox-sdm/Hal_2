@@ -85,7 +85,7 @@ namespace Essentium3D.Hardware.Models
                         _device.SetDoorPinState(IOBoard.IOBoardLib.Enums.DoorState.HIGH);
 
                         if (LastState != DigitalState.High)
-                            CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.True }));
+                            CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, EventToSend, new DigitalStateArgs(true)));
 
                         break;
                     }
@@ -94,7 +94,7 @@ namespace Essentium3D.Hardware.Models
                         _device.SetDoorPinState(IOBoard.IOBoardLib.Enums.DoorState.LOW);
 
                         if (LastState != DigitalState.Low)
-                            CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.False }));
+                            CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, EventToSend, new DigitalStateArgs(false)));
                         break;
                     }
                 default:

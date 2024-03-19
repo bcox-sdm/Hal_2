@@ -178,8 +178,8 @@ namespace Essentium3D.AgitoHMI
                     Logger.WriteError($"Critical Error: {args.Describe()}");
                     _product.AbortAll();
 
-                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs() { State = eDigitalState.False },
-                                                   new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserAimingOn, new DigitalStateArgs() { State = eDigitalState.False })));
+                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs(false),
+                                                   new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserAimingOn, new DigitalStateArgs(false))));
 
                     cbArgonValve.Invoke((MethodInvoker)delegate ()
                     {
@@ -327,8 +327,8 @@ namespace Essentium3D.AgitoHMI
 
                 Essentium3D.Hse.Models.HseBase.DisableEvents |= HseEvents.EXTRUDER_CURRENT_SATURATION;
 
-                CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs() { State = eDigitalState.False },
-                                               new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserAimingOn, new DigitalStateArgs() { State = eDigitalState.False })));
+                CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs(false),
+                                               new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserAimingOn, new DigitalStateArgs(false))));
                                                                     // These actions really should be taken care of in the laser model, but it doesn't have its own communications and there is no Connect event at present to notify it
                 _product.Laser.GasValveOpen = false;
                 cbArgonValve.Checked = false;
@@ -1388,7 +1388,7 @@ namespace Essentium3D.AgitoHMI
                 cbEnableLaser.Checked = false;
             }
             CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, 
-                                                                           new DigitalStateArgs() { State = cbEnableLaser.Checked ? eDigitalState.True : eDigitalState.False }));
+                                                                           new DigitalStateArgs(cbEnableLaser.Checked)));
         }
 
         private void LaserEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
@@ -1445,7 +1445,7 @@ namespace Essentium3D.AgitoHMI
         private void cbLaserAiming_CheckedChanged(object sender, EventArgs e)
         {
             CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserAimingOn, 
-                                                                           new DigitalStateArgs() { State = cbLaserAiming.Checked ? eDigitalState.True : eDigitalState.False }));  
+                                                                           new DigitalStateArgs(cbLaserAiming.Checked)));  
         }
 
         private void LaserAimingHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
