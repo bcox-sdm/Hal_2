@@ -21,6 +21,9 @@ namespace DeD.Model_Laser_Nuburo
         ResolveLaserErrorBeforeEnable = 4006,
         ResolveLaserWarningBeforeTestFire = 4007,
         ResolveLaserErrorBeforeTestFire = 4008,
+        LaserTurnedOff = 4009,
+        LaserNotTurningOn = 4010,
+        LaserNotTurningOff = 4011,
     }
 
     public class AgitoNuburoLaser : ModelBase, IDescribe
@@ -44,6 +47,7 @@ namespace DeD.Model_Laser_Nuburo
             GatedEventBase.Subscribe(AppEvents.LaserAimingOn, LaserAimingOnHandler);
             GatedEventBase.Subscribe(AppEvents.LaserError, LaserErrorHandler);
             GatedEventBase.Subscribe(AppEvents.LaserWarning, LaserWarningHandler);
+            GatedEventBase.Subscribe(AppEvents.LaserStatus, LaserStatusHandler);
 
             AppEvents.LaserTestFire.RegisterEventGate(this, LaserTestFireGateHandler);
             GatedEventBase.Subscribe(AppEvents.LaserTestFire, LaserTestFireHandler);
@@ -125,6 +129,7 @@ namespace DeD.Model_Laser_Nuburo
                 thisEvent.ReleaseEvent(this);
         }
 
+        private AutoResetEvent LaserOnEvent = new AutoResetEvent(false);
         private void LaserEnabledHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
             LaserEnabled = Args.State == eDigitalState.True;
@@ -137,7 +142,14 @@ namespace DeD.Model_Laser_Nuburo
                                                                     // which sets the power for normal welding in all other control modes
                     CommonEvents.Processor.DoTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserPulse, new DigitalStateArgs() { State = eDigitalState.False }));
                     Messenger101.SetRegister<bool>(Registers.Controller101.LASER_ENABLE, true);
-                    Task.Delay(Settings.EnableDelay).Wait();
+                    if (!WaitForLaserToRespond(true, Settings.EnableDelay))
+                    {
+                        ThisEvent.CancelEvent(this, Args);
+                        var msg = "Laser not turning on in allowed time, check laser key switch";
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.LaserNotTurningOn, ModelNames.LaserNuburo, msg));
+                        CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs() { State = eDigitalState.False }));
+                        return;
+                    }
                 }
                 else                                                // Disabling laser
                 {
@@ -146,10 +158,30 @@ namespace DeD.Model_Laser_Nuburo
                     Messenger101.SetRegister<bool>(Registers.Controller101.LASER_ENABLE, false);
                     SetPower(0);
                     Task.Delay(Settings.DisableDelay).Wait();
+                    if (!WaitForLaserToRespond(false, Settings.DisableDelay))
+                    {
+                        var msg = "Laser not turning off in allowed time";
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.LaserNotTurningOff, ModelNames.LaserNuburo, msg));
+                        ThisEvent.CancelEvent(this, Args);
+                        return;
+                    }
                 }
                 Args.Completed = true;                              // Echo successful set
                 CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, Args));
             }
+        }
+
+        private bool WaitForLaserToRespond(bool desiredState, int allowedDelay)
+        {
+            LaserOnEvent.Reset();
+            int trys = 3;
+            while (LaserStatusOn != desiredState && trys > 0)
+            {
+                LaserOnEvent.WaitOne(allowedDelay);
+                trys--;
+            }
+
+            return (LaserStatusOn == desiredState);
         }
 
         public void StartLaser()
@@ -197,6 +229,23 @@ namespace DeD.Model_Laser_Nuburo
             return (int)(Math.Round(voltage * 1000));
         }
 
+        private bool LaserStatusOn = false;
+        private void LaserStatusHandler(IDescribe sender, GatedEventBase thisEvent, BoolArgs args)
+        {
+            LaserStatusOn = args.B;
+            LaserOnEvent.Set();
+
+            if (!LaserStatusOn)
+            {
+                if (LaserEnabled)                                   // Laser must have been turned off at the key, because it wasn't turned off by the user
+                {
+                    var msg = "Laser turned off";
+                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs() { State = eDigitalState.False },
+                                                   new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.Information, (uint)ErrorCodes.LaserTurnedOff, ModelNames.LaserNuburo, msg))));
+                }
+            }
+        }
+
         private void LaserTestFireGateHandler(IDescribe sender, GatedEventBase thisEvent, IntIntArgs args)
         {
             if (!LaserEnabled)
@@ -223,17 +272,14 @@ namespace DeD.Model_Laser_Nuburo
 
         private void LaserTestFireHandler(IDescribe Sender, GatedEventBase ThisEvent, IntIntArgs Args)
         {
-            Task.Run(() =>                                          // Allow gui thread to return immediately
-            {
-                SetPower(Args.I);
-                CommonEvents.Processor.DoTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs() { State = eDigitalState.True }));
-                Thread.Sleep(Settings.GasValveOpenDelay);
-                StartLaser();
-                Task.Delay(Args.I2);
-                StopLaser();
-                Thread.Sleep(1000);
-                CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs() { State = eDigitalState.False }));
-            });
+            SetPower(Args.I);
+            CommonEvents.Processor.DoTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs() { State = eDigitalState.True }));
+            Thread.Sleep(Settings.GasValveOpenDelay);
+            StartLaser();
+            Task.Delay(Args.I2);
+            StopLaser();
+            Thread.Sleep(1000);
+            CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs() { State = eDigitalState.False }));
         }
 
         private void LaserPulseGateHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
