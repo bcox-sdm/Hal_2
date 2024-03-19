@@ -17,7 +17,6 @@
         <SolidColorBrush x:Key="ActiveColor">ForestGreen</SolidColorBrush>
         <src:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
         <cd:BooleanToVisibilityConverter x:Key="BoleanToVisibilitate"/>
-        <src:BoolToColorConverter x:Key="BoolToColor" />
         <src:ValueConverterGroup x:Key="InvertAndVisibilitate">
             <src:InverseBooleanConverter/>
             <cd:BooleanToVisibilityConverter/>
@@ -195,11 +194,11 @@
                             <StackPanel Grid.Row="0" Grid.Column="0">
                                 <StackPanel Orientation="Horizontal" Grid.Row="0" Grid.Column="0">
                                     <Label Content="Enable Laser" FontSize="14" VerticalAlignment="Center" Width="100"/>
-                                    <ToggleButton Margin="10,0"/>
+                                    <ToggleButton IsChecked="{Binding LaserEnabled}" Margin="10,0"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Grid.Row="0" Grid.Column="1">
                                     <Label Content="Enable Aiming" FontSize="14" VerticalAlignment="Center" Width="100"/>
-                                    <ToggleButton  Margin="10,0"/>
+                                    <ToggleButton IsChecked="{Binding LaserAimingOn}" Margin="10,0"/>
                                 </StackPanel>
                             </StackPanel>
                             <Button Content="Test Fire" Command="{Binding TestFire}" 

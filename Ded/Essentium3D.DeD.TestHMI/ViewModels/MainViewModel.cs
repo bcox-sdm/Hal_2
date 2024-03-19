@@ -66,8 +66,8 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(AppEvents.NormalESpeed, NormalESpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.SlowESpeed, SlowESpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.MaxLaserPower, MaxLaserPowerHandler);
-                GatedEventBase.Subscribe(AppEvents.LaserEnable, LaserEnableHandler);
-                GatedEventBase.Subscribe(AppEvents.LaserAiming, LaserAimingHandler);
+                GatedEventBase.Subscribe(AppEvents.LaserEnabled, LaserEnableHandler);
+                GatedEventBase.Subscribe(AppEvents.LaserAimingOn, LaserAimingHandler);
                 GatedEventBase.Subscribe(AppEvents.PartHeightSensorXOffset, PartHeightSensorXOffsetHandler);
                 GatedEventBase.Subscribe(AppEvents.PartHeightSensorYOffset, PartHeightSensorYOffsetHandler);
                 GatedEventBase.Subscribe(AppEvents.PartHeightSensorZOffset, PartHeightSensorZOffsetHandler);
@@ -1090,7 +1090,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         }
 
         private int _MaxLaserPower;
-        private int MaxLaserPower
+        public int MaxLaserPower
         {
             get => _MaxLaserPower;
             set => SetProperty(ref _MaxLaserPower, value);
@@ -1116,7 +1116,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             {
                 if (value != _LaserEnabled)
                 {
-                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnable,
+                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled,
                                                                                    new DigitalStateArgs() { State = (value ? eDigitalState.True : eDigitalState.False) }));
                 }
             }
@@ -1138,15 +1138,15 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             }
         }
 
-        private bool _LaserAiming = false;
-        public bool LaserAiming
+        private bool _LaserAimingOn = false;
+        public bool LaserAimingOn
         {
-            get => _LaserAiming;
+            get => _LaserAimingOn;
             set
             {
-                if (value != _LaserAiming)
+                if (value != _LaserAimingOn)
                 {
-                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserAiming,
+                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserAimingOn,
                                                                                    new DigitalStateArgs() { State = (value ? eDigitalState.True : eDigitalState.False) }));
                 }
             }
@@ -1158,8 +1158,8 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             {
                 Dispatcher.CurrentDispatcher.Invoke(() =>           // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
                 {
-                    _LaserAiming = Args.State == eDigitalState.True;
-                    NotifyPropertyChanged(nameof(LaserAiming));
+                    _LaserAimingOn = Args.State == eDigitalState.True;
+                    NotifyPropertyChanged(nameof(LaserAimingOn));
                 });
             }
         }

@@ -16,7 +16,11 @@ namespace DeD.Model_Laser_Nuburo
         LaserError = 4001,
         LaserWarning = 4002,
         LaserMustBeEnabledForPulse = 4003,
-        EnableLaserBeforeTestFire = 4004, 
+        EnableLaserBeforeTestFire = 4004,
+        ResolveLaserWarningBeforeEnable = 4005,
+        ResolveLaserErrorBeforeEnable = 4006,
+        ResolveLaserWarningBeforeTestFire = 4007,
+        ResolveLaserErrorBeforeTestFire = 4008,
     }
 
     public class AgitoNuburoLaser : ModelBase, IDescribe
@@ -32,7 +36,12 @@ namespace DeD.Model_Laser_Nuburo
             Settings = LaserSettings.Load(ConfigFile).Save();
 
             GatedEventBase.Subscribe(AgitoEvents.MessengerInfo, MessengerInfoHandler);
-            GatedEventBase.Subscribe(AppEvents.LaserEnable, LaserEnableHandler);
+            GatedEventBase.Subscribe(CommonEvents.IOInitComplete, IOInitCompleteHandler);
+
+            AppEvents.LaserEnabled.RegisterEventGate(this, LaserEnabledGateHandler);
+            GatedEventBase.Subscribe(AppEvents.LaserEnabled, LaserEnabledHandler);
+
+            GatedEventBase.Subscribe(AppEvents.LaserAimingOn, LaserAimingOnHandler);
             GatedEventBase.Subscribe(AppEvents.LaserError, LaserErrorHandler);
             GatedEventBase.Subscribe(AppEvents.LaserWarning, LaserWarningHandler);
 
@@ -40,6 +49,8 @@ namespace DeD.Model_Laser_Nuburo
             GatedEventBase.Subscribe(AppEvents.LaserTestFire, LaserTestFireHandler);
 
             AppEvents.LaserPulse.RegisterEventGate(this, LaserPulseGateHandler);
+            GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
+            GatedEventBase.Subscribe(AppEvents.EStopPressed, EStopPressedHandler);
         }
 
         private Messenger Messenger101;
@@ -47,7 +58,7 @@ namespace DeD.Model_Laser_Nuburo
         {
             Messenger101 = Args.Messengers[0];
 
-            var maxLaserPower = Settings.PowerCalYIntercept * Settings.MaxVoltage + Settings.PowerCalYIntercept;
+            var maxLaserPower = Settings.PowerCalSlope * Settings.MaxVoltage + Settings.PowerCalYIntercept;
             Logger.WriteInfo($"MaxLaserPower: {maxLaserPower}");
             CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.MaxLaserPower, new IntArgs() { I = (int)Math.Round(maxLaserPower) }));
         }
@@ -85,8 +96,36 @@ namespace DeD.Model_Laser_Nuburo
             Messenger101.SetRegister<int>(Registers.Controller101.LASER_MODE, (int) NewMode);
         }
 
+        private void IOInitCompleteHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
+        {
+            CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserPulse, new DigitalStateArgs() { State = eDigitalState.False },
+                                           new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs() { State = eDigitalState.False },
+                                           new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserAimingOn, new DigitalStateArgs() { State = eDigitalState.False }, 
+                                           new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs() { State = eDigitalState.False })))));
+        }
+
         private bool LaserEnabled = false;
-        private void LaserEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        private void LaserEnabledGateHandler(IDescribe sender, GatedEventBase thisEvent, DigitalStateArgs args)
+        {
+            if (args.State == eDigitalState.False)                  // Always release event if turning off
+                thisEvent.ReleaseEvent(this);
+            else if (LaserWarning)
+            {
+                var msg = $"Laser warning in effect, please resolve before enabling laser";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)ErrorCodes.ResolveLaserWarningBeforeEnable, ModelNames.LaserNuburo, msg));
+                thisEvent.CancelEvent(this, args);
+            }
+            else if (LaserError)
+            {
+                var msg = $"Laser error in effect, please resolve before enabling laser";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)ErrorCodes.ResolveLaserErrorBeforeEnable, ModelNames.LaserNuburo, msg));
+                thisEvent.CancelEvent(this, args);
+            }
+            else
+                thisEvent.ReleaseEvent(this);
+        }
+
+        private void LaserEnabledHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
             LaserEnabled = Args.State == eDigitalState.True;
             if (!Args.Completed)
@@ -108,6 +147,8 @@ namespace DeD.Model_Laser_Nuburo
                     SetPower(0);
                     Task.Delay(Settings.DisableDelay).Wait();
                 }
+                Args.Completed = true;                              // Echo successful set
+                CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, Args));
             }
         }
 
@@ -121,14 +162,28 @@ namespace DeD.Model_Laser_Nuburo
 
         public void StopLaser() => Messenger101.SetRegister<bool>(Registers.Controller101.LASER_PULSE, false);
 
-        private void LaserErrorHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        private void LaserAimingOnHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
-            RaiseHseEvent(new HseEventArgs(Args.B ? ErrorSeverity.Critical : ErrorSeverity.ResolveError, (uint)ErrorCodes.LaserError, ModelNames.LaserNuburo, "LaserError"));
+            if (!Args.Completed)
+            {
+                Messenger101.SetRegister<bool>(Registers.Controller101.LASER_AIM, Args.State == eDigitalState.True);
+                Args.Completed = true;                              // Echo successful set
+                CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserAimingOn, Args));
+            }
         }
 
+        private bool LaserError = false;
+        private void LaserErrorHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            LaserError = Args.B;
+            RaiseHseEvent(new HseEventArgs(Args.B ? ErrorSeverity.Critical : ErrorSeverity.ResolveError, (uint)ErrorCodes.LaserError, ModelNames.LaserNuburo, "Laser error in effect"));
+        }
+
+        private bool LaserWarning = false;
         private void LaserWarningHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
-            RaiseHseEvent(new HseEventArgs(Args.B ? ErrorSeverity.NonCritical : ErrorSeverity.ResolveError, (uint)ErrorCodes.LaserWarning, ModelNames.LaserNuburo, "LaserWarning"));
+            LaserWarning = Args.B;
+            RaiseHseEvent(new HseEventArgs(Args.B ? ErrorSeverity.NonCritical : ErrorSeverity.ResolveError, (uint)ErrorCodes.LaserWarning, ModelNames.LaserNuburo, "Laser warning in effect"));
         }
 
         public void SetPower(int power) => Messenger101.SetRegister<int>(Registers.Controller101.LASER_POWER, PowerToMilliVolts(power));
@@ -139,7 +194,7 @@ namespace DeD.Model_Laser_Nuburo
             if (voltage < 0) voltage = 0;
             if (voltage > Settings.MaxVoltage) voltage = Settings.MaxVoltage;
 
-            return (int)(Math.Round(voltage * 10));
+            return (int)(Math.Round(voltage * 1000));
         }
 
         private void LaserTestFireGateHandler(IDescribe sender, GatedEventBase thisEvent, IntIntArgs args)
@@ -150,20 +205,35 @@ namespace DeD.Model_Laser_Nuburo
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)ErrorCodes.EnableLaserBeforeTestFire, ModelNames.LaserNuburo, msg));
                 thisEvent.CancelEvent(this, args);
             }
+            else if (LaserWarning)
+            {
+                var msg = $"Laser warning in effect, please resolve before firing laser";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)ErrorCodes.ResolveLaserWarningBeforeTestFire, ModelNames.LaserNuburo, msg));
+                thisEvent.CancelEvent(this, args);
+            }
+            else if (LaserError)
+            {
+                var msg = $"Laser error in effect, please resolve before firing laser";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)ErrorCodes.ResolveLaserErrorBeforeTestFire, ModelNames.LaserNuburo, msg));
+                thisEvent.CancelEvent(this, args);
+            }
             else
                 thisEvent.ReleaseEvent(this);
         }
 
         private void LaserTestFireHandler(IDescribe Sender, GatedEventBase ThisEvent, IntIntArgs Args)
         {
-            SetPower(Args.I);
-            CommonEvents.Processor.DoTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs() { State = eDigitalState.True }));
-            Thread.Sleep(Settings.GasValveOpenDelay);
-            StartLaser();
-            Task.Delay(Args.I2);
-            StopLaser();
-            Thread.Sleep(1000);
-            CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs() { State = eDigitalState.False }));
+            Task.Run(() =>                                          // Allow gui thread to return immediately
+            {
+                SetPower(Args.I);
+                CommonEvents.Processor.DoTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs() { State = eDigitalState.True }));
+                Thread.Sleep(Settings.GasValveOpenDelay);
+                StartLaser();
+                Task.Delay(Args.I2);
+                StopLaser();
+                Thread.Sleep(1000);
+                CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs() { State = eDigitalState.False }));
+            });
         }
 
         private void LaserPulseGateHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
@@ -179,7 +249,27 @@ namespace DeD.Model_Laser_Nuburo
                 AppEvents.LaserPulse.ReleaseEvent(this);
             }
         }
-        
+
+        private bool IsAborted = false;
+        private void IsAbortedHandler(IDescribe sender, GatedEventBase thisEvent, BoolArgs args)
+        {
+            IsAborted = args.B;
+            if (IsAborted)
+            {
+                if (LaserEnabled)
+                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs() { State = eDigitalState.False }));
+            }
+        }
+
+        private void EStopPressedHandler(IDescribe sender, GatedEventBase thisEvent, BoolArgs args)
+        {
+            if (args.B)
+            {
+                if (LaserEnabled)
+                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs() { State = eDigitalState.False }));
+            }
+        }
+
         public void SaveMeltPoolConstants(double desiredArea, double correctionFactor)
         {
             Settings.DesiredArea = desiredArea;

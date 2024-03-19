@@ -43,9 +43,9 @@ namespace CommonApp.Events
                                                                                     // I = number of layers in the file, S2, I2 not used
 
         // Laser Events
-        public static GatedEventWithArgs<DigitalStateArgs>  LaserEnable;            // True if laser enabled (must be present to lase)
+        public static GatedEventWithArgs<DigitalStateArgs>  LaserEnabled;            // True if laser enabled (must be present to lase)
         public static GatedEventWithArgs<DigitalStateArgs>  LaserPulse;             // True if laser pulse enabled (must be present to use analog power input to lase at high power)
-        public static GatedEventWithArgs<DigitalStateArgs>  LaserAiming;            // True if aiming laser enabled
+        public static GatedEventWithArgs<DigitalStateArgs>  LaserAimingOn;            // True if aiming laser enabled
         public static GatedEventWithArgs<IntIntArgs>        LaserTestFire;          // Fire laser manually at I watts for I2 milliseconds
         public static GatedEventWithArgs<IntArgs>           MaxLaserPower;          // Maximum laser power this machine can deliver (rounded to nearest watt)
 

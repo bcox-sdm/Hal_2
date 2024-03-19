@@ -11,8 +11,8 @@ enum EventIDs {
 	UnknownEvent = 0;
 	Position = 1;
 	Velocity = 2;
-	LaserEnable = 3;
-	LaserAiming = 4;
+	LaserAimingOn = 3;
+	LaserEnabled = 4;
 	BLTouchDepressed = 5;
 	EStopPressed = 6;
 	ArgonValveOpen = 7;
