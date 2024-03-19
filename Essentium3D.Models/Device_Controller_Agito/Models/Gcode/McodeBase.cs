@@ -13,6 +13,8 @@ namespace Essentium3D.Hse.Models.Gcode
     {
         #region Members
 
+        public bool DryRunMode => GcodeBase.DryRunMode;
+
         #endregion
 
         #region Properties

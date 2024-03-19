@@ -100,7 +100,7 @@ namespace Essentium3D.DeD.Models
                     }
                 }
 
-                if (node.Arguments.ContainsKey('E'))
+                if (node.Arguments.ContainsKey('E') && !DryRunMode)
                 {
                     if (node.IsOnlyEMove)  //Only E motion || node.IsOnlyEMove
                     {

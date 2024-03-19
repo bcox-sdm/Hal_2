@@ -18,14 +18,12 @@ namespace Essentium3D.DeD.Models
         {
             var cs = conversionState as DedConversionState;
 
-            //If mode is different from Direct Mode, ignore this Mcode
-            if (cs.LaserMode == Enumerations.LaserMode.DISABLED)
-                return new List<CNCSegment>();
-
-
-            
             List<CNCSegment> result = new List<CNCSegment>();
 
+            //If mode is different from Direct Mode, ignore this Mcode
+            if (cs.LaserMode == Enumerations.LaserMode.DISABLED || DryRunMode)
+                return result;
+            
             Register lp = new Register(Registers.Controller101.LASER_PULSE);
 
             T9WriteToArray laserOn = new T9WriteToArray(lp.ArrayType, lp.Index, 0, lp.PortId);

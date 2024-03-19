@@ -28,7 +28,7 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<DoubleArgs>        OriginY;                // Sent. Origin Y coordinate
         public static GatedEvent                            MeasureCoupon;          // Measure Coupon Height as appropriate for coupon type
         public static GatedEvent                            MoveToOrigin;           // Move to Current Origin
-        public static GatedEvent                            DryRun;                 // Move the head around the first layer without feeding wire or turning on laser
+        public static GatedEventWithArgs<IntArgs>           DryRun;                 // Move the head around the layer specified without feeding wire and turning on only the aiming laser
         public static GatedEventWithArgs<DoubleArgs>        WorkingDistance;        // Received. Current working distance
         public static GatedEventWithArgs<IntDoubleArgs>     CouponHeight;           // Measured heights for coupon type I = Point number, D = Height at that point
 

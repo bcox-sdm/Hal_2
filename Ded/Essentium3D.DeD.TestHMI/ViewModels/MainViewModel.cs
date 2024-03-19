@@ -568,7 +568,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         private void DryRunHandler(object obj)
         {
             EnableMovement = false;
-            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.DryRun, null,
+            CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.DryRun, new IntArgs() { I = 1 },
                                            new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 

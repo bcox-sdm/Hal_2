@@ -20,10 +20,8 @@ namespace Essentium3D.DeD.Models
             var cs = conversionState as DedConversionState;
 
             //If mode is different from Direct Mode, ignore this Mcode
-            if (cs.LaserMode == Enumerations.LaserMode.DISABLED)
+            if (cs.LaserMode == Enumerations.LaserMode.DISABLED || DryRunMode)
                 return new List<CNCSegment>();
-
-
             
             List<CNCSegment> result = new List<CNCSegment>();
 

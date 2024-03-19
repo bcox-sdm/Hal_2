@@ -21,16 +21,20 @@ namespace Essentium3D.DeD.Models
         {
             var cs = conversionState as Essentium3D.DeD.Models.DedConversionState;
 
+            List<CNCSegment> result = new List<CNCSegment>();
+
             //If mode is different from Direct Mode, ignore this Mcode
             //if (cs.LaserMode != Enumerations.LaserMode.DIRECT_MODE)
-            //    return new List<CNCSegment>();
+            //    return result;
+
+            if (DryRunMode)
+                return result;
 
             // Check for S parameters, default to Disabled
             LaserMode laserMode = LaserMode.DISABLED;
             if (node.Arguments.ContainsKey('S'))
                 laserMode = (LaserMode)node.Arguments['S'].Value;
             
-            List<CNCSegment> result = new List<CNCSegment>();
 
             Register lmReg = new Register(Registers.Controller101.LASER_MODE);
 

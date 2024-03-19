@@ -55,7 +55,7 @@ namespace Essentium3D.Hse.Models
                     if (isZadded)
                         axis.Add(new AxisMove() { Port = zAxis.PortId, TargetPosition = zAxis.ConvertToCounts(node.Z) });
                 }
-                if (node.Arguments.ContainsKey('E'))
+                if (node.Arguments.ContainsKey('E') && !DryRunMode)
                 {
                     var targetPosition = eAxis.ConvertToCounts(node.E);
                     var writePosition = CNCSegmentTypes.Get_T9_WriteToUserArray(registerExtTarget.ArrayType, registerExtTarget.Index, targetPosition, registerExtTarget.PortId);

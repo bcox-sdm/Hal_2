@@ -1480,7 +1480,7 @@ namespace DeD.Model_Toolhead
                                            new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, ArgsY)))));
         }
 
-        private void DryRunGateHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
+        private void DryRunGateHandler(IDescribe sender, GatedEventBase thisEvent, IntArgs args)
         {
             if ((CouponStepsDone & IdentifyCouponSteps.Measure) != 0)
                 thisEvent.ReleaseEvent(this);
@@ -1492,7 +1492,7 @@ namespace DeD.Model_Toolhead
             }
         }
 
-        private void DryRunHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
+        private void DryRunHandler(IDescribe sender, GatedEventBase thisEvent, IntArgs args)
         {
             // todo
         }
