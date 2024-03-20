@@ -16,7 +16,7 @@ namespace Essentium3D.DeD.TestHMI.Views
         public PrintingPage()
         {
             InitializeComponent();
-            this.DataContext = ViewModelStorage.MainViewModel.PrintingPageVM;
+            this.DataContext = ViewModelStorage.MainViewModel;
         }
 
         private void btnSelectFile_Click(object sender, EventArgs e)

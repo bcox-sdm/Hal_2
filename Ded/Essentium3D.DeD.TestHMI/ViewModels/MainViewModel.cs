@@ -65,6 +65,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(AppEvents.SlowZSpeed, SlowZSpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.NormalESpeed, NormalESpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.SlowESpeed, SlowESpeedHandler);
+                GatedEventBase.Subscribe(AppEvents.SelectFileResponse, SelectFileResponseHandler);
                 GatedEventBase.Subscribe(AppEvents.MaxLaserPower, MaxLaserPowerHandler);
                 GatedEventBase.Subscribe(AppEvents.LaserEnabled, LaserEnableHandler);
                 GatedEventBase.Subscribe(AppEvents.LaserAimingOn, LaserAimingHandler);
@@ -202,6 +203,39 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             PrinterState = Args.PrinterState;
             Logger.WriteDebug($"New State: {PrinterState} VM");
             PrinterStateStr = AttributeHelpers.GetAttributesForEnum(Args.PrinterState);
+
+            if (Args.PrinterState == MainState.PAUSED)
+            {
+                ShowCancelAndResume = Visibility.Visible;
+            }
+            else
+            {
+                ShowCancelAndResume = Visibility.Collapsed;
+            }
+
+            if (Args.PrinterState == MainState.PRINTING)
+            {
+                ShowPause = Visibility.Visible;
+            }
+            else
+            {
+                ShowPause = Visibility.Collapsed;
+            }
+
+            if (Args.PrinterState == MainState.PRINTING || Args.PrinterState == MainState.PAUSED || Args.PrinterState == MainState.PAUSING)
+            {
+                ShowPauseSecction = Visibility.Visible;
+                ShowPrintProgress = Visibility.Visible;
+                ShowPrintingTime = Visibility.Visible;
+                ShowFileProgress = Visibility.Visible;
+            }
+            else
+            {
+                ShowPauseSecction = Visibility.Collapsed;
+                ShowFileProgress = Visibility.Collapsed;
+            }
+
+            BeginPrintEnabled = Args.PrinterState == MainState.STANDBY;
         }
 
         private List<Notification> _Notifications;
@@ -1079,6 +1113,89 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
 
         #endregion Movement Control
+
+        #region Printer Tab
+
+        private Visibility _ShowPrintProgress = Visibility.Collapsed;
+        public Visibility ShowPrintProgress
+        {
+            get => _ShowPrintProgress;
+            set => SetProperty(ref _ShowPrintProgress, value);
+        }
+
+        private Visibility _ShowPause = Visibility.Collapsed;
+        public Visibility ShowPause
+        {
+            get => _ShowPause;
+            set => SetProperty(ref _ShowPause, value);
+        }
+
+        private Visibility _ShowCancelAndResume = Visibility.Collapsed;
+        public Visibility ShowCancelAndResume
+        {
+            get => _ShowCancelAndResume;
+            set => SetProperty(ref _ShowCancelAndResume, value);
+        }
+        private Visibility _ShowPauseSecction = Visibility.Collapsed;
+        public Visibility ShowPauseSecction
+        {
+            get => _ShowPauseSecction;
+            set => SetProperty(ref _ShowPauseSecction, value);
+        }
+
+        private Visibility _ShowPrintingTime = Visibility.Visible;
+        public Visibility ShowPrintingTime
+        {
+            get => _ShowPrintingTime;
+            set => SetProperty(ref _ShowPrintingTime, value);
+        }
+
+        private Visibility _ShowFileProgress = Visibility.Visible;
+        public Visibility ShowFileProgress
+        {
+            get => _ShowFileProgress;
+            set => SetProperty(ref _ShowFileProgress, value);
+        }
+
+
+        private bool _BeginPrintEnabled;
+        public bool BeginPrintEnabled
+        {
+            get => _BeginPrintEnabled;
+            set => SetProperty(ref _BeginPrintEnabled, value);
+        }
+
+        private double? _CurrentLine;
+        public double? CurrentLine
+        {
+            get => _CurrentLine;
+            set => SetProperty(ref _CurrentLine, value);
+        }
+
+        private double? _TotalLines;
+        public double? TotalLines
+        {
+            get => _TotalLines;
+            set => SetProperty(ref _TotalLines, value);
+        }
+
+        private string _SelectedFile;
+        public string SelectedFile
+        {
+            get => _SelectedFile;
+            set => SetProperty(ref _SelectedFile, value);
+        }
+
+        public void SelectFileResponseHandler(IDescribe Sender, GatedEventBase ThisEvent, Int2String2Args Args)
+        {
+            if (Args.S != "")
+            {
+                SelectedFile = Args.S;
+                TotalLines = Args.I;
+            }
+        }
+
+        #endregion Printer Tab
 
         #region Maintenance Tab
 

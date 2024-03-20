@@ -58,7 +58,6 @@
             </StackPanel>
             <Label FontSize="16" Canvas.Left="479" Canvas.Top="185" HorizontalAlignment="Left" VerticalAlignment="Center" Content="Set Height" FontWeight="Bold"/>
             <Button Content="Move To Origin" Canvas.Bottom="50" Canvas.Right="10" Command="{Binding MoveToOrigin}"/>
-            <Button Content="Dry Run" Canvas.Bottom="10" Canvas.Right="10" Command="{Binding DryRun}"/>
         </Canvas>
     </StackPanel>
 </UserControl>
