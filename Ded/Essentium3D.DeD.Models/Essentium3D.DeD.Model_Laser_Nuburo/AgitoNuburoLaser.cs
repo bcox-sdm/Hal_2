@@ -5,7 +5,6 @@ using CommonApp;
 using CommonApp.Events;
 using Device_Controller_Agito.Events;
 using Essentium3D.Agito.Core;
-using System.Web.Services.Description;
 
 namespace DeD.Model_Laser_Nuburo
 {

@@ -72,7 +72,8 @@ namespace Model_Controller_Agito
         {
             ConnectHandler(Sender, ThisEvent, Args);                // Now that the machine is set up, connect
                                                          
-            CNCA.InvolvedAxes = ToolheadBase.InvolvedAxes;          //Initialize CNC Axes (not ideal modularity, but Agito system requires this info in some base controller routines to function)
+            CNCA.InvolvedAxes = ToolheadBase.InvolvedAxes;          // Initialize CNC Axes (not ideal modularity, but Agito system requires this info in some base controller routines to function)
+            AxesList = ToolheadBase.AxesList;                       // Initialize axes list as required by Agito routines. (not ideal modularity, but Agito system requires this info in some base controller routines to function)
         }
 
         private void PrinterStateGateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)

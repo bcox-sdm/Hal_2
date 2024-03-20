@@ -24,6 +24,7 @@ namespace Essentium3D.Hse.Models.Agito
         public bool IsCommutating => _x.IsCommutating || _y.IsCommutating || _z.IsCommutating;
 
         public static List<Axis> InvolvedAxes;
+        public static List<Axis> AxesList;
 
         public double G27_P0_1_Z { get; set; }
 
@@ -56,6 +57,7 @@ namespace Essentium3D.Hse.Models.Agito
             MaxExtruderErrorMMPrinting = settings.MaxExtruderErrorMMPrinting;
 
             InvolvedAxes = new List<Axis> { _x, _y, _z };
+            AxesList = new List<Axis> { _x, _y, _z, _extruder };
         }
 
 

@@ -32,7 +32,7 @@ enum EventIDs {
 	TriagedEvent = 21;
 	HseEvent = 22;
 	FindBed = 23;
-	AgitoStepMode = 24;
+
 	BuildVolumeDoorOpen = 25;
 	AgitoFeedrateOverride = 26;
 	GUIReady = 27;

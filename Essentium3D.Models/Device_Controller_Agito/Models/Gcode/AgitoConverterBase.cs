@@ -27,11 +27,20 @@ namespace Essentium3D.Hse.Models.Gcode
             Codes = codes;                  // Change AgitoConverterBase descendants to add to the dictionary as per that machine.  Eliminate this constructor BDC
         }
 
-        public AgitoConverterBase(List<IToolhead> toolHeads)
+        public AgitoConverterBase(List<IToolhead> toolHeads, GnodeFactory gnodeFactory)
         {
             ToolHeads = toolHeads;
 
             CreateGCodes();
+
+            gnodeFactory.InitializeMachineState();
+
+            foreach (var th in toolHeads)
+            {
+                gnodeFactory.CreateGnode($"T{th.ID}");
+                gnodeFactory.CreateGnode($"M205 X{th.X.JumpVelocity} Y{th.Y.JumpVelocity} Z{th.Z.JumpVelocity}");
+                gnodeFactory.CreateGnode($"G92 X{th.X.Position} Y{th.Y.Position} Z{th.Z.Position}");
+            }
         }
 
         public virtual void CreateGCodes()

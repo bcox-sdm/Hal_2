@@ -1,4 +1,5 @@
 ﻿using CommonNet6.Settings;
+using Essentium3D.Gnode;
 using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models.Gcode;
 
@@ -6,7 +7,7 @@ namespace Essentium3D.DeD.Models
 {
     public class DeDAgitoConverter : AgitoConverterBase
     {
-        public DeDAgitoConverter(List<IToolhead> toolHeads, CncSettingsCommon cncParameters) : base(toolHeads)
+        public DeDAgitoConverter(List<IToolhead> toolHeads, CncSettingsCommon cncParameters, GnodeFactory gnodeFactory) : base(toolHeads, gnodeFactory)
         {
             _conversionState = new DedConversionState(cncParameters, toolHeads)
             {

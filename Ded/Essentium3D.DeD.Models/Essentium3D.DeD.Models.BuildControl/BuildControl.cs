@@ -5,6 +5,7 @@ using CommonApp;
 using CommonApp.Events;
 using CommonNet6.Settings;
 using Device_Controller_Agito.Events;
+using Essentium3D.Agito.Core;
 using Essentium3D.DeD.Models.GCode;
 using Essentium3D.Hse.Models.Gcode;
 using Essentium3D.Internal.Domain.Enums;
@@ -41,6 +42,7 @@ namespace DeD.Model_BuildControl
             GatedEventBase.Subscribe(AppEvents.Print, PrintHandler);
             GatedEventBase.Subscribe(AppEvents.DryRun, DryRunHandler);
             GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
+            GatedEventBase.Subscribe(CommonEvents.EnableDataLogging, EnableDataLoggingHandler);
             GatedEventBase.Subscribe(CommonEvents.InMotion, InMotionHandler);
             GatedEventBase.Subscribe(CommonEvents.Position, PositionHandler);
             GatedEventBase.Subscribe(AppEvents.ArgonValveOpen, ArgonValveOpenHandler);
@@ -53,10 +55,12 @@ namespace DeD.Model_BuildControl
             CommonEvents.Processor.AddTask(new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.INITIALIZING)));
         }
 
+        private Messenger Messenger101;
         private CncSettingsCommon CncSettings;
         private void MessengerInfoHandler(IDescribe Sender, GatedEventBase ThisEvent, MessengerInfoArgs Args)
         {
             CncSettings = Args.Settings;
+            Messenger101 = Args.Messengers[0];
         }
 
         public void SoftInitCompleteHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
@@ -76,6 +80,7 @@ namespace DeD.Model_BuildControl
                 AppEvents.SelectFile.ReleaseEvent(this);
         }
 
+        private string FileName;
         private int CurrentLayer;
         private void PrintHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
         {
@@ -108,7 +113,8 @@ namespace DeD.Model_BuildControl
 
                     while (CurrentLayer <= LayerCount)
                     {
-                        string FileToProcess = Path.Combine(FileDirectory, LayerFileName(CurrentLayer));
+                        FileName = LayerFileName(CurrentLayer);
+                        string FileToProcess = Path.Combine(FileDirectory, FileName);
 
                         if (IsAborted)
                             break;
@@ -189,7 +195,8 @@ namespace DeD.Model_BuildControl
                 {
                     GcodeBase.DryRunMode = true;                    // Do not advance wire or turn on laser
 
-                    string FileToProcess = Path.Combine(FileDirectory, LayerFileName(args.I));
+                    FileName = LayerFileName(args.I);
+                    string FileToProcess = Path.Combine(FileDirectory, FileName);
 
                     AutoResetEvent StillPrinting = new AutoResetEvent(false);
                     GcodeSegmentStreamer PrintInfo = null;
@@ -221,27 +228,29 @@ namespace DeD.Model_BuildControl
         private List<string> FirstTrace;
         private List<string> BeforeTrace;
         private List<string> AfterTrace;
-
+        private string ConfigFolder;
         private void ReadSpecialCommands(int layer)
         {
-            if (layer == 1)
-            {
-                string filename = Path.Combine(FilePaths.CONFIG_BASE_PATH, $"Commands before first trace.gcode");
-                FirstTrace = new List<string>();
-                if (File.Exists(filename))
-                {
-                    StreamReader In = new StreamReader(filename);
-                    while (!In.EndOfStream)
-                    {
-                        FirstTrace.Add(In.ReadLine());
-                    }
-                    In.Close();
-                }
-            }
-
             if (!BeforeCommandsDone)
             {
-                string filename = Path.Combine(FilePaths.CONFIG_BASE_PATH, $"Layer {layer} commands before each trace.gcode");
+                string filename;
+                ConfigFolder = Path.GetDirectoryName(Settings.File);
+                if (layer == 1)
+                {
+                    filename = Path.Combine(ConfigFolder, $"Commands before first trace.gcode");
+                    FirstTrace = new List<string>();
+                    if (File.Exists(filename))
+                    {
+                        StreamReader In = new StreamReader(filename);
+                        while (!In.EndOfStream)
+                        {
+                            FirstTrace.Add(In.ReadLine());
+                        }
+                        In.Close();
+                    }
+                }
+
+                filename = Path.Combine(ConfigFolder, $"Layer {layer} commands before each trace.gcode");
                 if (File.Exists(filename))
                 {
                     BeforeTrace = new List<string>();
@@ -256,11 +265,12 @@ namespace DeD.Model_BuildControl
                 {
                     BeforeCommandsDone = true;
                 }
+
             }
 
             if (!AfterCommandsDone)
             {
-                string filename = Path.Combine(FilePaths.CONFIG_BASE_PATH, $"Layer {layer} commands after each trace.gcode");
+                string filename = Path.Combine(ConfigFolder, $"Layer {layer} commands after each trace.gcode");
                 if (File.Exists(filename))
                 {
                     AfterTrace = new List<string>();
@@ -400,6 +410,20 @@ namespace DeD.Model_BuildControl
         {
             PrinterState = Args.PrinterState;
             Logger.WriteDebug($"BuildControl, PrinterState: {PrinterState}");
+        }
+
+        private void EnableDataLoggingHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            if (Args.B)
+            {
+                string VideoInformationFile = Path.Combine(FileDirectory, "VideoRecordingInfo.json");
+                var Settings = LayerVideoSettings.Load(VideoInformationFile);
+                Settings.FileName = Path.Combine(FileDirectory, $"{FileName}.avi");
+                Settings.Save();                                        // Save file name for video recording
+
+                Messenger101.SetRegister<bool>(Registers.Controller101.VIDEO_RECORDING_ON, true);
+                Thread.Sleep(2000);                                      // Allow time for video recording to start
+            }
         }
 
         private bool InMotion = false;

@@ -16,7 +16,7 @@ namespace Essentium3D.DeD.Models.GCode
         public GcodeSegmentStreamer(string gcodeFileName, CncSettingsCommon cncParameters, bool attachToPrint = false)
                                    : base(gcodeFileName, cncParameters, attachToPrint)
         {
-            _converter = new DeDAgitoConverter(Toolheads, cncParameters);
+            _converter = new DeDAgitoConverter(Toolheads, cncParameters, _gnodeFactory);
 
             Recipes[0] = new SamplingRecipe((Gnode.Gnode Candidate, Gnode.Gnode Existing) => { return Candidate.X > Existing.X; });    // 3:00 position
             Recipes[1] = new SamplingRecipe((Gnode.Gnode Candidate, Gnode.Gnode Existing) => { return Candidate.Y > Existing.Y; });    // 12:00

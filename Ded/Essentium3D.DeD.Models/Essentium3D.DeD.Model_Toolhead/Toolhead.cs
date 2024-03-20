@@ -166,7 +166,6 @@ namespace DeD.Model_Toolhead
             GatedEventBase.Subscribe(AppEvents.MoveToOrigin, MoveToOriginHandler);
 
             AppEvents.DryRun.RegisterEventGate(this, DryRunGateHandler);
-            GatedEventBase.Subscribe(AppEvents.DryRun, DryRunHandler);
 
             GatedEventBase.Subscribe(AppEvents.WireInContact, WireInContactHandler);
 
@@ -904,7 +903,7 @@ namespace DeD.Model_Toolhead
                 if (((value & IdentifyCouponSteps.CouponSelected) != (_CouponStepsDone & IdentifyCouponSteps.CouponSelected)) ||
                     ((value & IdentifyCouponSteps.SetLimit1) == 0 && (_CouponStepsDone & IdentifyCouponSteps.SetLimit1) != 0) ||
                     ((value & IdentifyCouponSteps.SetLimit2) == 0 && (_CouponStepsDone & IdentifyCouponSteps.SetLimit2) != 0) ||
-                    ((value & IdentifyCouponSteps.SetOrigin) != (_CouponStepsDone & IdentifyCouponSteps.SetOrigin)))
+                    ((value & IdentifyCouponSteps.SetOrigin) == 0 && (_CouponStepsDone & IdentifyCouponSteps.SetOrigin) != 0))
                 {
                     OriginX = 0;
                     OriginY = 0;
@@ -914,7 +913,8 @@ namespace DeD.Model_Toolhead
                                                    new TaskEvent<IntDoubleArgs>(this, AppEvents.CouponHeight, new IntDoubleArgs() { I = 3, D = 0 },
                                                    new TaskEvent<DoubleArgs>(this, AppEvents.PrintheadHeight, new DoubleArgs() { D = 0 }))))));
                 }
-                else if ((value & IdentifyCouponSteps.Measure) == 0 && (_CouponStepsDone & IdentifyCouponSteps.Measure) != 0)
+                else if (((value & IdentifyCouponSteps.Measure) == 0 && (_CouponStepsDone & IdentifyCouponSteps.Measure) != 0) ||
+                         ((value & IdentifyCouponSteps.SetOrigin) != (_CouponStepsDone & IdentifyCouponSteps.SetOrigin)))
                 {
                     CommonEvents.Processor.AddTask(new TaskEvent<IntDoubleArgs>(this, AppEvents.CouponHeight, new IntDoubleArgs() { I = 0, D = 0 },
                                                    new TaskEvent<IntDoubleArgs>(this, AppEvents.CouponHeight, new IntDoubleArgs() { I = 1, D = 0 },
@@ -1490,11 +1490,6 @@ namespace DeD.Model_Toolhead
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.MeasurePartBeforeDryRun, ModelNames.ToolHead0, msg));
                 thisEvent.CancelEvent(this, args);
             }
-        }
-
-        private void DryRunHandler(IDescribe sender, GatedEventBase thisEvent, IntArgs args)
-        {
-            // todo
         }
 
         private bool WireInContact;

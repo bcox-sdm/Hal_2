@@ -18,7 +18,7 @@ namespace Essentium3D.Hse.Models.Gcode
         private FileStream _innerdebugStream { get; }
         protected List<CNCSegment> _segmentBuffer;
         private Dictionary<int, Gnode.Gnode> _gnodeBuffer { get; }
-        private readonly GnodeFactory _gnodeFactory;
+        protected readonly GnodeFactory _gnodeFactory;
         private readonly CncSettingsCommon _cncParameters;
         public static List<IToolhead> Toolheads;                    // This is static so that the Toolhead model may assign it without publishing to all models.  Kind of kludgy, but minimizes the linkage between models
                                                                     // may find a better way in the future.
@@ -48,14 +48,7 @@ namespace Essentium3D.Hse.Models.Gcode
             _segmentToGcodeLine.Add(0);
 
             _gnodeFactory = new GnodeFactory(); //Similar to a GnodeFactory 
-            _gnodeFactory.InitializeMachineState();
-            //TODO: Need to find a way to initialize specific parameters of the machine state
-            foreach (var th in Toolheads)
-            {
-                _gnodeFactory.CreateGnode($"T{th.ID}");
-                _gnodeFactory.CreateGnode($"M205 X{th.X.JumpVelocity} Y{th.Y.JumpVelocity} Z{th.Z.JumpVelocity}");
-                _gnodeFactory.CreateGnode($"G92 X{th.X.Position} Y{th.Y.Position} Z{th.Z.Position}");
-            }
+
             _gnodeBuffer = new Dictionary<int, Gnode.Gnode>();
 
             _innerfileStream = new FileStream(FileName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
