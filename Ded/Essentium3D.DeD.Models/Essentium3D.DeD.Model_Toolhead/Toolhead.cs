@@ -22,17 +22,17 @@ namespace DeD.Model_Toolhead
     public enum ErrorCodes
     {
         PlaceHolder = 1000,
-        IncompatibleController = 1001,
+        MustHomeBeforeAbsoluteMove = 1001,
         UnrecognizedAxis = 1002,
         ZAxisNotSynchronized = 1003,
         ZAxisSynchronized = 1004,
         AxisError = 1005,
-        CurrentHoming = 1006,
+        HomeBeforeMeasuringCoupon = 1006,
         AxisInMotionWhenHomeRequested = 1007,
         ControllerNotInitialized = 1008,
         AlreadyMovingToTouch = 1009,
         WireAlreadyTouching = 1010,
-        HomeFirst = 1011,
+        StopMotionBeforeMeasuringCoupon = 1011,
         StopMotionBeforeLocatingCoupon = 1012,
         CannotFindCoupon = 1013,
         CirclePointsCollinear = 1014,
@@ -50,9 +50,6 @@ namespace DeD.Model_Toolhead
         MeasurePartBeforeDryRun = 1026,
         AxesNotReady = 1027,
         AxesNotHomed = 1028,
-        MustHomeBeforeAbsoluteMove = 1029,
-        HomeBeforeMeasuringCoupon = 1030,
-        StopMotionBeforeMeasuringCoupon = 1031,
     }
 
     public class Toolhead : ModelBase
