@@ -65,7 +65,7 @@
                     <Label Grid.Row="9" Content="Motion Ended" />
                     <Label Grid.Row="10" Content="Limits/I²T Limits" />
                     <Label Grid.Row="11" Content="Warnings/Saturations" />
-                    <Label Grid.Row="12" Content="HomingStat" />
+                    <Label Grid.Row="12" Content="Homing Status" />
                 </Grid>
                 <local:AxisView DataContext="{Binding Axes[0]}" Grid.Column="1" />
                 <local:AxisView DataContext="{Binding Axes[1]}" Grid.Column="2" />

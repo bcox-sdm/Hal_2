@@ -13,10 +13,9 @@ using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse.Models.Gcode;
 using Essentium3D.Internal.Domain.Enums;
+using System.Numerics;
 
 using Axis = Essentium3D.Agito.Core.Axis;
-using System.Numerics;
-using System.ComponentModel;
 
 namespace DeD.Model_Toolhead
 {
@@ -51,6 +50,9 @@ namespace DeD.Model_Toolhead
         MeasurePartBeforeDryRun = 1026,
         AxesNotReady = 1027,
         AxesNotHomed = 1028,
+        MustHomeBeforeAbsoluteMove = 1029,
+        HomeBeforeMeasuringCoupon = 1030,
+        StopMotionBeforeMeasuringCoupon = 1031,
     }
 
     public class Toolhead : ModelBase
@@ -261,7 +263,7 @@ namespace DeD.Model_Toolhead
             E0 = new ReportingExtruder(Settings.E0.Load($"{_axisFilePath}{FileNames.E}").Backup().Save().Cast(), ControllerName, Messenger101);
 
             Axes = new Axis[] { X0, Y0, Z1, E0, null, null, Z1, Z2, Z3 };
-            // Axes list must correspond to AxisID assignments
+                                                                    // Axes list must correspond to AxisID assignments
             MainAxes = new List<AgitoMainAxis>() { X0, Y0, Z1 };
             SynchronizedAxes = new List<Axis> { Z2, Z3 };
         }
@@ -300,16 +302,29 @@ namespace DeD.Model_Toolhead
             }
             else if (Homing)
             {
-                string message = "Can't start a move while homing in progress";
+                string message = "Please wait for homing on axis {Args.AxisID} to complete before starting a move";
                 Logger.WriteDebug("StartMove" + message);
                 ThisEvent.CancelEvent(this, Args);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.ZAxisSynchronized, ModelNames.ToolHead0, message));
+            }
+            else if (!(Axes[AxesIdx].IsHomeSuccessful) && ThisEvent != CommonEvents.StartMoveRelative)
+            {
+                string message = $"Please home axis {Args.AxisID} before doing an absolute move";
+                Logger.WriteDebug("StartMove" + message);
+                ThisEvent.CancelEvent(this, Args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.MustHomeBeforeAbsoluteMove, ModelNames.ToolHead0, message));
             }
             else if (Args.AxisID != AxisID.X && Args.AxisID != AxisID.Y && Args.AxisID != AxisID.E && Args.AxisID != AxisID.Z)
             {
                 var message = $"Unrecognized axis for synchronized move: {Args.AxisID}";
                 Logger.WriteDebug("StartMove" + message);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.UnrecognizedAxisForSynchronizedMove, ModelNames.ToolHead0, message));
+                ThisEvent.CancelEvent(this, Args);
+            }
+            else if (Args.AxisID == AxisID.Z && !IsSynchronized)
+            {
+                string message = "StartMove: Z axis not syncronized.";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ZAxisNotSynchronized, ModelNames.AxisZ, message));
                 ThisEvent.CancelEvent(this, Args);
             }
             else
@@ -958,11 +973,11 @@ namespace DeD.Model_Toolhead
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ControllerNotInitialized, ModelNames.ToolHead0, message));
                 ThisEvent.CancelEvent(this, Args);
             }
-            else if (Homing || !X0.IsHomeSuccessful || !Y0.IsHomeSuccessful)
+            else if (!X0.IsEnabled || !Y0.IsEnabled || !Z1.IsEnabled || E0.IsEnabled)
             {
-                string message = "Please make sure X, Y axes are homed prior to locating coupon";
+                string message = "x,y,z and extruder axes must be ready";
                 ThisEvent.CancelEvent(this, Args);
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.HomeFirst, ModelNames.ToolHead0, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.AxesNotReady, ModelNames.ToolHead0, message));
             }
             else if (X0.IsInMotion || Y0.IsInMotion || Z1.IsInMotion)
             {
@@ -970,23 +985,17 @@ namespace DeD.Model_Toolhead
                 ThisEvent.CancelEvent(this, Args);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.StopMotionBeforeLocatingCoupon, ModelNames.ToolHead0, message));
             }
-            else if ((CouponStepsDone & IdentifyCouponSteps.CouponSelected) == 0)
+            else if (Homing || !X0.IsHomeSuccessful || !Y0.IsHomeSuccessful || !Z1.IsHomeSuccessful)
             {
-                string message = "Please select coupon type prior to setting coupon limits";
-                ThisEvent.CancelEvent(this, Args);
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.SelectCouponTypeFirst, ModelNames.ToolHead0, message));
-            }
-            else if (!X0.IsEnabled || !Y0.IsEnabled || !Z1.IsEnabled)
-            {
-                string message = "Axes are not ready";
-                ThisEvent.CancelEvent(this, Args);
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.AxesNotReady, ModelNames.ToolHead0, message));
-            }
-            else if (!X0.IsHomeSuccessful || !Y0.IsHomeSuccessful || !Z1.IsHomeSuccessful)
-            {
-                string message = "Axes must be homed prior to setting coupon limits";
+                string message = "Please make sure X, Y, Z axes are homed prior to locating coupon";
                 ThisEvent.CancelEvent(this, Args);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.AxesNotHomed, ModelNames.ToolHead0, message));
+            }
+            else if ((CouponStepsDone & IdentifyCouponSteps.CouponSelected) == 0)
+            {
+                string message = "Please select coupon type prior to locating coupon";
+                ThisEvent.CancelEvent(this, Args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.SelectCouponTypeFirst, ModelNames.ToolHead0, message));
             }
             else
             {
@@ -1385,7 +1394,7 @@ namespace DeD.Model_Toolhead
         private const IdentifyCouponSteps PipeStepsForMeasureCoupon = PipeStepsForSetOrigin | IdentifyCouponSteps.SetOrigin;
         private const IdentifyCouponSteps PlateEdgeStepsForMeasureCoupon = PlateEdgeStepsForSetOrigin | IdentifyCouponSteps.SetOrigin;
         private const IdentifyCouponSteps FlatPlateStepsForMeasureCoupon = FlatPlateStepsForSetOrigin | IdentifyCouponSteps.SetOrigin;
-        private void MeasureCouponGateHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs Args)
+        private void MeasureCouponGateHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
         {
             bool ok;
             switch (SelectedCoupon)
@@ -1403,13 +1412,51 @@ namespace DeD.Model_Toolhead
                     ok = false;
                     break;
             }
-            if (ok)
-                thisEvent.ReleaseEvent(this);
-            else
+            if (!ok)
             {
                 var msg = $"Please set origin before measuring coupon height";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.SetOriginBeforeMeasureCoupon, ModelNames.ToolHead0, msg));
-                thisEvent.CancelEvent(this, Args);
+                thisEvent.CancelEvent(this, args);
+            }
+            else if (!HardwareInitializationComplete)
+            {
+                var message = $"Controller must be initialized prior to moving any axis";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ControllerNotInitialized, ModelNames.ToolHead0, message));
+                thisEvent.CancelEvent(this, args);
+            }
+            else if (WireInContact)
+            {
+                var msg = "Please resposition head so that wire is not touching coupon and retry";
+                thisEvent.CancelEvent(this, args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.WireAlreadyTouching, ModelNames.ToolHead0, msg));
+            }
+            else if (!X0.IsEnabled || !Y0.IsEnabled || !Z1.IsEnabled)
+            {
+                string message = "x,y and z axes must be ready";
+                thisEvent.CancelEvent(this, args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.AxesNotReady, ModelNames.ToolHead0, message));
+            }
+            else if (X0.IsInMotion || Y0.IsInMotion || Z1.IsInMotion)
+            {
+                string message = "Axes must not be in motion when setting measuring coupon";
+                thisEvent.CancelEvent(this, args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.StopMotionBeforeMeasuringCoupon, ModelNames.ToolHead0, message));
+            }
+            else if (Homing || !X0.IsHomeSuccessful || !Y0.IsHomeSuccessful || !Z1.IsHomeSuccessful)
+            {
+                string message = "Please make sure X, Y, Z axes are homed prior to measuring coupon";
+                thisEvent.CancelEvent(this, args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.HomeBeforeMeasuringCoupon, ModelNames.ToolHead0, message));
+            }
+            else if (!IsSynchronized)
+            {
+                string message = "Z axis must be syncronized to measure coupon";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ZAxisNotSynchronized, ModelNames.AxisZ, message));
+                thisEvent.CancelEvent(this, args);
+            }
+            else
+            {
+                thisEvent.ReleaseEvent(this);
             }
         }
 
