@@ -190,6 +190,7 @@ namespace MeasurePart.BLTouch
             int trys = 5;
             while (!IsBLTouchExtended && trys-- > 0)
             {
+                Logger.WriteDebug($"IsBLTouchReady, trys: {trys}");
                 Sensor.DeployTouch();
                 Thread.Sleep(10);
                 Sensor.AlarmRelease();

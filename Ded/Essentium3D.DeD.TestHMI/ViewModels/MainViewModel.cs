@@ -59,6 +59,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(AppEvents.CouponHeight, CouponHeightHandler);
                 GatedEventBase.Subscribe(AppEvents.PrintheadHeight, PrintheadHeightHandler);
                 GatedEventBase.Subscribe(AppEvents.WorkingDistance, WorkingDistanceHandler);
+                GatedEventBase.Subscribe(AppEvents.CurrentLayer, CurrentLayerHandler);
                 GatedEventBase.Subscribe(AppEvents.NormalXYSpeed, NormalXYSpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.SlowXYSpeed, SlowXYSpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.NormalZSpeed, NormalZSpeedHandler);
@@ -1165,18 +1166,23 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             set => SetProperty(ref _BeginPrintEnabled, value);
         }
 
-        private double? _CurrentLine;
-        public double? CurrentLine
+        private double? _CurrentLayer;
+        public double? CurrentLayer
         {
-            get => _CurrentLine;
-            set => SetProperty(ref _CurrentLine, value);
+            get => _CurrentLayer;
+            set => SetProperty(ref _CurrentLayer, value);
         }
 
-        private double? _TotalLines;
-        public double? TotalLines
+        private void CurrentLayerHandler(IDescribe sender, GatedEventBase thisEvent, IntArgs args)
         {
-            get => _TotalLines;
-            set => SetProperty(ref _TotalLines, value);
+            CurrentLayer = args.I;
+        }
+
+        private double? _TotalLayers;
+        public double? TotalLayers
+        {
+            get => _TotalLayers;
+            set => SetProperty(ref _TotalLayers, value);
         }
 
         private string _SelectedFile;
@@ -1191,7 +1197,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             if (Args.S != "")
             {
                 SelectedFile = Args.S;
-                TotalLines = Args.I;
+                TotalLayers = Args.I;
             }
         }
 

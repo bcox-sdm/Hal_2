@@ -16,6 +16,10 @@ namespace Essentium3D.Hse.Models
         {
             var toolHeads = conversionState.ToolHeads;
             List<CNCSegment> result = new List<CNCSegment>();
+
+            if (DryRunMode)
+                return result;
+
             int msTime = 0;
             if (node.Arguments.ContainsKey('S') && node.Arguments['S'] != null) //Check Seconds Command
             {

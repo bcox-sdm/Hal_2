@@ -125,7 +125,8 @@ namespace DeD.Model_BuildControl
                         TaskEventBase Task = new TaskEvent<StringArgs>(this, CommonEvents.FileBeingPrinted, new StringArgs() { S = Path.GetFileNameWithoutExtension(FileToProcess) },
                                              new TaskEvent<BoolArgs>(this, AgitoEvents.AgitoStepMode, new BoolArgs() { B = false },
                                              new TaskEvent<BoolArgs>(this, CommonEvents.EnableDataLogging, new BoolArgs() { B = true },
-                                             new TaskEvent<IntArgs>(this, CommonEvents.ActiveToolhead, new IntArgs() { I = 0 }))));
+                                             new TaskEvent<IntArgs>(this, CommonEvents.ActiveToolhead, new IntArgs() { I = 0 },
+                                             new TaskEvent<IntArgs>(this, AppEvents.CurrentLayer, new IntArgs() { I = CurrentLayer })))));
 
                         if (IsPaused)
                         {

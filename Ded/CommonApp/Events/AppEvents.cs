@@ -41,6 +41,7 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<StringArgs>        SelectFile;             // S = complete path of build file selected
         public static GatedEventWithArgs<Int2String2Args>   SelectFileResponse;     // S = complete path of build file selected or "" if error with file,
                                                                                     // I = number of layers in the file, S2, I2 not used
+        public static GatedEventWithArgs<IntArgs>           CurrentLayer;           // I = Current layer
 
         // Laser Events
         public static GatedEventWithArgs<DigitalStateArgs>  LaserEnabled;            // True if laser enabled (must be present to lase)

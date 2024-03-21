@@ -77,6 +77,7 @@ enum EventIDs {
 	PrintheadHeight = 72;
 	LaserTestFire = 73;
 	MaxLaserPower = 74;
+	CurrentLayer = 75;
 
 	ToolHeadRelayOn = 88;
 

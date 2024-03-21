@@ -1,18 +1,12 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Core.Segments;
-using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Gnode;
 using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse.Models.Gcode;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace Essentium3D.DeD.Models
 {

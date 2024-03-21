@@ -16,17 +16,17 @@ namespace Essentium3D.DeD.Models
         {
             var cs = conversionState as Essentium3D.DeD.Models.DedConversionState;
 
+            List<CNCSegment> result = new List<CNCSegment>();
+
             //If mode is different from Direct Mode, ignore this Mcode
             if (cs.LaserMode != Enumerations.LaserMode.DIRECT_MODE || DryRunMode)
-                return new List<CNCSegment>();
+                return result;
 
             // Check for S parameters, default to 0 for safety
             double power = 0;
             if (node.Arguments.ContainsKey('S'))
                 power = node.Arguments['S'].Value;
             
-            List<CNCSegment> result = new List<CNCSegment>();
-
             Register lp = new Register(Registers.Controller101.LASER_POWER);
 
             T9WriteToArray setLaserPower = new T9WriteToArray(lp.ArrayType, lp.Index, (int)(power * DEDAuxiliaryConstants.VOLTS_TO_MILLIVOTS), lp.PortId);

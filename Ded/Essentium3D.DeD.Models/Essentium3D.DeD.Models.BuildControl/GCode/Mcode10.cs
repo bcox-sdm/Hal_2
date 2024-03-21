@@ -19,12 +19,12 @@ namespace Essentium3D.DeD.Models
             var toolHeads = conversionState.ToolHeads;
             var cs = conversionState as DedConversionState;
 
-            //If mode is different from Direct Mode, ignore this Mcode
-            if (cs.LaserMode == Enumerations.LaserMode.DISABLED || DryRunMode)
-                return new List<CNCSegment>();
-            
             List<CNCSegment> result = new List<CNCSegment>();
 
+            //If mode is different from Direct Mode, ignore this Mcode
+            if (cs.LaserMode == Enumerations.LaserMode.DISABLED || DryRunMode)
+                return result;
+            
             Register reg = new Register(Registers.Controller101.LASER_ARGON);
 
             T9WriteToArray argonOn = new T9WriteToArray(reg.ArrayType, reg.Index, 1, reg.PortId);

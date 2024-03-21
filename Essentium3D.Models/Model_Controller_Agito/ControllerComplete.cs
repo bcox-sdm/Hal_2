@@ -57,8 +57,6 @@ namespace Model_Controller_Agito
             GatedEventBase.Subscribe(AgitoEvents.StartCNC, StartCNCHandler);
             GatedEventBase.Subscribe(AgitoEvents.AgitoStepMode, AgitoStepModeHandler);
             GatedEventBase.Subscribe(AgitoEvents.AgitoFeedrateOverride, AgitoFeedRateOverrideHandler);
-
-            AgitoEvents.WaitForCNC.RegisterEventGate(this, WaitForCNCGateHandler);
             GatedEventBase.Subscribe(AgitoEvents.WaitForCNC, WaitForCNCHandler);
         }
 
@@ -439,12 +437,6 @@ namespace Model_Controller_Agito
 
         #region CNC
 
-        public void WaitForCNCGateHandler(IDescribe Sender, GatedEventBase ThisEvent, WaitForEventArgs Args)
-        {
-            if (!IsCnCRunning)
-                ThisEvent.ReleaseEvent(this);
-        }
-
         protected int TotalLines = 0;
         string fileToProcess;
         protected GcodeSegmentStreamerBase gcodeSegmentStreamer;
@@ -459,6 +451,7 @@ namespace Model_Controller_Agito
             {
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ImproperPrintInfo, ModelNames.Controller0, 
                                                  "Print information sent not compatible with this controller"));
+                ThisEvent.CancelEvent(this, Args);
             }
             else
             {

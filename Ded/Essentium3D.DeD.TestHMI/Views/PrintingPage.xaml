@@ -45,8 +45,8 @@
 
             <TextBlock Grid.Row="0" Grid.Column="0" Margin="150 0 0 0" Text="{Binding StartPrintTime}" Visibility="{Binding ShowPrintingTime}"/>
             <TextBlock Grid.Row="0" Grid.Column="1" Margin="150 0 0 0" Text="{Binding ElapsedPrintTime, StringFormat=hh\\:mm\\:ss}" Visibility="{Binding ShowPrintingTime}"/>
-            <TextBlock Grid.Row="1" Grid.Column="0" Margin="150 0 0 0" Text="{Binding CurrentLine}" Visibility="{Binding ShowFileProgress}"/>
-            <TextBlock Grid.Row="1" Grid.Column="1" Margin="150 0 0 0" Text="{Binding TotalLines}" Visibility="{Binding ShowFileProgress}"/>
+            <TextBlock Grid.Row="1" Grid.Column="0" Margin="150 0 0 0" Text="{Binding CurrentLayer}" Visibility="{Binding ShowFileProgress}"/>
+            <TextBlock Grid.Row="1" Grid.Column="1" Margin="150 0 0 0" Text="{Binding TotalLayers}" Visibility="{Binding ShowFileProgress}"/>
             <ProgressBar Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Value="{Binding Percentage}" Visibility="{Binding ShowFileProgress}"/>
 
         </Grid>
