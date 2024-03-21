@@ -89,7 +89,7 @@ namespace Common.Events
                 }
                 else
                 {
-                    Logger.WriteError($"Unrecognized {s} in enumValue: {enumValue}");
+                    Logger.WriteError($"Unrecognized {s} in enumValue: {enumValue} for type {enumValue.GetType().Name}");
                 }
             }
             S2 = S2Build.ToString();
@@ -281,7 +281,7 @@ namespace Common.Events
                 }
                 else
                 {
-                    Logger.WriteError($"Unrecognized {s} in enumValue: {enumValue}");
+                    Logger.WriteError($"Unrecognized {s} in enumValue: {enumValue} for type {enumValue.GetType().Name}");
                 }
             }
             return Attributes.ToString();

@@ -59,6 +59,7 @@ namespace Model_Controller_Agito
             GatedEventBase.Subscribe(AgitoEvents.AgitoFeedrateOverride, AgitoFeedRateOverrideHandler);
 
             AgitoEvents.WaitForCNC.RegisterEventGate(this, WaitForCNCGateHandler);
+            GatedEventBase.Subscribe(AgitoEvents.WaitForCNC, WaitForCNCHandler);
         }
 
         public static ControllerComplete Create(ControllerSettings controllerSettings)

@@ -1082,7 +1082,7 @@ namespace DeD.Model_Toolhead
         private bool ExtendWire()
         {
             var start = E0.Position;
-            var ArgsE = new MovementArgs(AxisID.E, SampleWireLength);
+            var ArgsE = new MovementArgs(AxisID.E, SampleWireLength, ToolheadSettings.NormalESpeed);
             CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, ArgsE,
                                            new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, ArgsE)));
             var end = E0.Position;
@@ -1097,7 +1097,7 @@ namespace DeD.Model_Toolhead
         private bool RetractWire()
         {
             var start = E0.Position;
-            var ArgsE = new MovementArgs(AxisID.E, -SampleWireLength);
+            var ArgsE = new MovementArgs(AxisID.E, -SampleWireLength, ToolheadSettings.NormalESpeed);
             CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, ArgsE,
                                            new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, ArgsE)));
             var end = E0.Position;
@@ -1189,7 +1189,6 @@ namespace DeD.Model_Toolhead
             Messenger101.SetRegister<int>(Registers.Controller101.TOUCH_SPEED, axis.ConvertToCounts(ToolheadSettings.SlowXYSpeed)/2); // bdc
             Messenger101.SetRegister<int>(Registers.Controller101.MAX_XY_MOVEMENT_TO_TOUCH, axis.ConvertToCounts(MaxDistance));
             Messenger101.SetRegister<int>(Registers.Controller101.MOVE_XY_TO_TOUCH, ((int)axis.PortId) + 1);
-            //axis.MoveRelative(direction, MaxDistance, ToolheadSettings.SlowXYSpeed/10); // bdc
             WaitForTouch();
             var response = axis.Position;
             axis.MoveRelative(MaxDistance > 0 ? Directions.NEGATIVE : Directions.POSITIVE, 1, ToolheadSettings.SlowXYSpeed);
