@@ -13,6 +13,7 @@ using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse.Models.Gcode;
 using Essentium3D.Internal.Domain.Enums;
+using MathNet.Numerics.LinearAlgebra.Factorization;
 using System.Numerics;
 
 using Axis = Essentium3D.Agito.Core.Axis;
@@ -1058,10 +1059,10 @@ namespace DeD.Model_Toolhead
                         break;
                     case CouponTypes.PlateEdge:
                         var start = X0.Position;
-                        inside = CouponLineSearch(X0, 20);
+                        var left = CouponLineSearch(X0, 20);
                         X0.MoveRelative(Directions.POSITIVE, Args.D + MeasureClearance, ToolheadSettings.NormalXYSpeed);
-                        outside = CouponLineSearch(X0, -(Args.D + 2 * MeasureClearance));
-                        Coupon[0] = new Complex((inside + outside) / 2, Y0.Position);
+                        var right = CouponLineSearch(X0, -(Args.D + 2 * MeasureClearance));
+                        Coupon[0] = new Complex((left + right) / 2, Y0.Position);
                         X0.MoveAbsolute(start, ToolheadSettings.NormalXYSpeed);
                         WaitForMotion(X0);                          // Move back to original position
                         break;
@@ -1123,10 +1124,10 @@ namespace DeD.Model_Toolhead
                 {
                     case CouponTypes.PlateEdge:
                         var start = X0.Position;
-                        var inside = CouponLineSearch(X0, 20);
+                        var left = CouponLineSearch(X0, 20);
                         X0.MoveRelative(Directions.POSITIVE, Args.D + MeasureClearance, ToolheadSettings.NormalXYSpeed);
-                        var outside = CouponLineSearch(X0, -(Args.D + 2 * MeasureClearance));
-                        Coupon[1] = new Complex((inside + outside) / 2, Y0.Position);
+                        var right = CouponLineSearch(X0, -(Args.D + 2 * MeasureClearance));
+                        Coupon[1] = new Complex((left + right) / 2, Y0.Position);
                         X0.MoveAbsolute(start, ToolheadSettings.NormalXYSpeed);
                         WaitForMotion(X0);                          // Move back to original position
                         break;
@@ -1151,12 +1152,16 @@ namespace DeD.Model_Toolhead
 
         private void WaitForTouch()
         {
-            while (Messenger101.GetRegister<int>(Registers.Controller101.MOVE_XY_TO_TOUCH) != 0 && !IsAborted)
+            while (Messenger101.GetRegister<int>(Registers.Controller101.MOVE_XY_TO_TOUCH) > 0 && !IsAborted)
             {                                                       // Note that this is only for coordination.  The high speed test is done in the controller user program.
                 Thread.Sleep(100);
             }
             if (IsAborted)
                 throw new Exception("Operation aborted");
+            if (Messenger101.GetRegister<int>(Registers.Controller101.MOVE_XY_TO_TOUCH) < 0)
+            {
+                throw new Exception("Wire didn't contact coupon");
+            }
         }
 
         private void WaitForMotion(Axis axis)
@@ -1341,13 +1346,16 @@ namespace DeD.Model_Toolhead
 
         private void ComputeOriginPlateEdge(ref int desired)
         {
+            Coupon[2] = (Coupon[0] + Coupon[1])/ 2;                 // Sample at halfway point between front and back also
             switch(desired)
             {
-                case 0:
-                case 1:
-                    Coupon[2] = (Coupon[0] + Coupon[1])/ 2;         // Sample at halfway point between front and back also
-                    OriginX = Coupon[1].Real;
-                    OriginY = Coupon[1].Imaginary;
+                case 0:                                             // Origin at front
+                    OriginX = Coupon[0].Real;
+                    OriginY = Coupon[0].Imaginary;
+                    break;
+                case 1:                                             // Origin at center
+                    OriginX = Coupon[2].Real;                   
+                    OriginY = Coupon[2].Imaginary;
                     break;
                 default:
                     desired = -1;
