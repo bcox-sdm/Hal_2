@@ -470,10 +470,7 @@ namespace DeD.Model_BuildControl
         private void EStopPressedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             EStopPressed = Args.B;
-            if (EStopPressed)
-            {
-                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.IsAborted, new BoolArgs() { B = true }));
-            }
+            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.IsAborted, new BoolArgs() { B = EStopPressed }));
         }
 
         protected override void Dispose(bool IsDisposing)

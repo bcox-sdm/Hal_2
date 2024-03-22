@@ -9,7 +9,7 @@ namespace MeasurePart.BLTouch
     public enum ErrorCodes
     {
         PlaceHolder = 12000,
-        ErrorMeasuringPart = 12001,
+        TouchSensorNotDeploying = 12001,
     }
 
     public class MeasurePart_BLTouch : ModelBase
@@ -113,7 +113,9 @@ namespace MeasurePart.BLTouch
 
             if (!isBLTouchReady)
             {
-                Logger.WriteError("BLTouch sensor not deploying");
+                var msg = "BLTouch sensor not deploying";
+                Logger.WriteError(msg);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.TouchSensorNotDeploying, ModelNames.BlTouch, msg));
             }
             else if (!IsAborted)
             {
@@ -146,9 +148,8 @@ namespace MeasurePart.BLTouch
                 }
             }
             IsValidPartHeight = false;
-            CommonEvents.Processor.AddTask(HseEventArgs.Task(this,
-                                                         new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR,
-                                                                          ModelNames.BlTouch, "Error Measuring Part Height")));
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.PartHeight, new DoubleArgs() { D = 0 }));
+                                                                    // Notify unsuccessful part height measurement
         }
 
         private void TouchPartResultHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)

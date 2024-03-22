@@ -13,7 +13,6 @@ using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse.Models.Gcode;
 using Essentium3D.Internal.Domain.Enums;
-using MathNet.Numerics.LinearAlgebra.Factorization;
 using System.Numerics;
 
 using Axis = Essentium3D.Agito.Core.Axis;
@@ -51,6 +50,7 @@ namespace DeD.Model_Toolhead
         MeasurePartBeforeDryRun = 1026,
         AxesNotReady = 1027,
         AxesNotHomed = 1028,
+        AxisAlreadyInMotion = 1029,
     }
 
     public class Toolhead : ModelBase
@@ -213,7 +213,7 @@ namespace DeD.Model_Toolhead
         {
             if (Messenger101.IsConnected)
             {
-                Messenger101.SetRegister<bool>(Registers.Controller101.MOVE_XY_TO_TOUCH, false);
+                Messenger101.SetRegister<int>(Registers.Controller101.MOVE_XY_TO_TOUCH, 0);
                 Messenger101.SetRegister<bool>(Registers.Controller101.EXTRUDE_TO_TOUCH, false);
             }
             else
@@ -319,33 +319,24 @@ namespace DeD.Model_Toolhead
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.UnrecognizedAxisForSynchronizedMove, ModelNames.ToolHead0, message));
                 ThisEvent.CancelEvent(this, Args);
             }
+            else if (Axes[AxesIdx].IsInMotion || Homing)
+            {
+                var message = $"Axis {Args.AxisID} is already in motion";
+                Logger.WriteDebug("StartMove" + message);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.AxisAlreadyInMotion, ModelNames.ToolHead0, message));
+                ThisEvent.CancelEvent(this, Args);
+            }
             else if (Args.AxisID == AxisID.Z && !IsSynchronized)
             {
-                string message = "StartMove: Z axis not syncronized.";
+                var message = "Z axis not syncronized";
+                Logger.WriteDebug("StartMove" + message);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ZAxisNotSynchronized, ModelNames.AxisZ, message));
                 ThisEvent.CancelEvent(this, Args);
             }
             else
             {
-                WaitForMotionGate(ThisEvent, Axes[AxesIdx], Args);
+                ThisEvent.ReleaseEvent(this);
             }
-        }
-
-        private void WaitForMotionGate(GatedEventBase ThisEvent, Axis axis, BaseArgs Args)
-        {
-            do
-            {
-                if (axis.IsInMotion || Homing)
-                {
-                    Thread.Sleep(10);
-                }
-                else
-                {
-                    ThisEvent.ReleaseEvent(this);
-                    return;
-                }
-            } while (!IsAborted);
-            ThisEvent.CancelEvent(this, Args);
         }
 
         private void StartMoveHandler(IDescribe Sender, GatedEventBase ThisEvent, MovementArgs Args)
@@ -384,7 +375,7 @@ namespace DeD.Model_Toolhead
                     Logger.WriteDebug($"StartMoveHandler, unrecognized axis: {Args.AxisID}");
                     return;
             }
-            Logger.WriteDebug($"StartMove, axis: {Args.AxisID}, Position: {ThisAxis.Position}");
+            Logger.WriteDebug($"StartMove, axis: {Args.AxisID}, Position: {ThisAxis.Position}, Speed:{speed}");
             if (ThisEvent == CommonEvents.StartMoveRelative)
                 ThisAxis.MoveRelative(Args.Position > 0 ? Directions.POSITIVE : Directions.NEGATIVE, Args.Position, speed);
             else
@@ -465,7 +456,8 @@ namespace DeD.Model_Toolhead
             Axis axis = Axes[(int)Args.AxisID];
             while (axis.IsInMotion)
             {
-                Thread.Sleep(10);
+                Logger.WriteDebug("Waiting for Move");
+                Thread.Sleep(50);
                 if (IsAborted)
                 {
                     ThisEvent.CancelEvent(this, Args);
@@ -953,7 +945,7 @@ namespace DeD.Model_Toolhead
 
         private void SetLimitButtonGateHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
-            if (Messenger101.GetRegister<bool>(Registers.Controller101.MOVE_XY_TO_TOUCH))
+            if (Messenger101.GetRegister<int>(Registers.Controller101.MOVE_XY_TO_TOUCH) > 0)
             {
                 var msg = "Please wait until current coupon search is complete";
                 ThisEvent.CancelEvent(this, Args);
@@ -971,12 +963,20 @@ namespace DeD.Model_Toolhead
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ControllerNotInitialized, ModelNames.ToolHead0, message));
                 ThisEvent.CancelEvent(this, Args);
             }
-            else if (!X0.IsEnabled || !Y0.IsEnabled || !Z1.IsEnabled || E0.IsEnabled)
-            {
-                string message = "x,y,z and extruder axes must be ready";
-                ThisEvent.CancelEvent(this, Args);
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.AxesNotReady, ModelNames.ToolHead0, message));
-            }
+            //else if (!X0.IsEnabled || !Y0.IsEnabled || !Z1.IsEnabled || E0.IsEnabled)
+            //{
+            //    string message = "x,y,z and extruder axes must be ready";
+            //    var u = Messenger101.GetParameter<bool>("MotorOn", X0.PortIdChar);
+            //    var s = X0.IsEnabled;
+            //    s = Y0.IsEnabled;
+            //    s = Z1.IsEnabled;
+            //    s = E0.IsEnabled;
+            //    var t = X0.IsHomeSuccessful;
+            //    t = Y0.IsHomeSuccessful;
+            //    t = Z1.IsHomeSuccessful;
+            //    ThisEvent.CancelEvent(this, Args);
+            //    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.AxesNotReady, ModelNames.ToolHead0, message));
+            //}
             else if (X0.IsInMotion || Y0.IsInMotion || Z1.IsInMotion)
             {
                 string message = "Axes must not be in motion before setting coupon limits";
@@ -1106,7 +1106,7 @@ namespace DeD.Model_Toolhead
             var start = E0.Position;
             var ArgsE = new MovementArgs(AxisID.E, -SampleWireLength, ToolheadSettings.NormalESpeed);
             CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, ArgsE,
-                                           new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, ArgsE)));
+                                          new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, ArgsE)));
             var end = E0.Position;
             if (Math.Abs(start - end - SampleWireLength) > 0.5)
             {

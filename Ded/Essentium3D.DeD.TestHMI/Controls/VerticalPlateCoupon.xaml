@@ -18,14 +18,14 @@
             <Button Content="1" Command="{Binding SetLimitButton1_Click}" Canvas.Left="59" Canvas.Top="102" HorizontalAlignment="Center" VerticalAlignment="Top"/>
             <Button Content="2" Command="{Binding SetLimitButton2_Click}" Canvas.Top="43" Canvas.Left="60" HorizontalAlignment="Center" VerticalAlignment="Top"/>
             <Rectangle Width="10" Height="100" Fill="#81d4fa" Canvas.Left="124" Canvas.Top="38" HorizontalAlignment="Left" VerticalAlignment="Top" />
-            <Button Canvas.Left="114" Canvas.Top="43" HorizontalAlignment="Center" VerticalAlignment="Top" />
             <Button Canvas.Left="114" Canvas.Top="102" HorizontalAlignment="Center" VerticalAlignment="Top" />
+            <Button Canvas.Left="114" Canvas.Top="43" HorizontalAlignment="Center" VerticalAlignment="Top" />
             <Label Content="Set Limits" DockPanel.Dock="Bottom" Canvas.Left="88" Canvas.Top="185" FontSize="16" FontWeight="Bold"/>
             <Rectangle Width="100" Height="80" Fill="#81d4fa" Canvas.Left="285" Canvas.Top="43" HorizontalAlignment="Left" VerticalAlignment="Center" />
             <Button Background ="{Binding OriginSelected, Converter={StaticResource IntToYellowBlueConverter}, ConverterParameter=0}" 
-                    Command="{Binding SetOrigin}" CommandParameter="0" Canvas.Left="320" Canvas.Top="67" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                    Command="{Binding SetOrigin}" CommandParameter="0" Canvas.Left="320" Canvas.Top="105" HorizontalAlignment="Left" VerticalAlignment="Center" />
             <Button Background ="{Binding OriginSelected, Converter={StaticResource IntToYellowBlueConverter}, ConverterParameter=1}" 
-                    Command="{Binding SetOrigin}" CommandParameter="1" Canvas.Left="320" Canvas.Top="105" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                    Command="{Binding SetOrigin}" CommandParameter="1" Canvas.Left="320" Canvas.Top="67" HorizontalAlignment="Left" VerticalAlignment="Center" />
             <Label Content="{Binding OriginStr, FallbackValue=000.000- 000.000}" Canvas.Left="280" Canvas.Top="148" Width="110" HorizontalContentAlignment="Center" />
             <Label Content="Set Origin" Canvas.Left="292" Canvas.Top="185" FontSize="16" FontWeight="Bold" HorizontalAlignment="Left" VerticalAlignment="Center"/>
             <StackPanel Orientation="Horizontal" Canvas.Top="-15" Canvas.Left="460" HorizontalAlignment="Left" VerticalAlignment="Top">
@@ -56,7 +56,7 @@
                 <TextBox Text="{Binding PrintheadHeight, Mode=OneWay, StringFormat=F3,FallbackValue=000.000}" VerticalAlignment="Top" Canvas.Left="549" Canvas.Top="126" BorderThickness="0"/>
             </StackPanel>
             <Label FontSize="16" Canvas.Left="479" Canvas.Top="185" HorizontalAlignment="Left" VerticalAlignment="Center" Content="Set Height" FontWeight="Bold"/>
-            <Button Canvas.Bottom="50" Canvas.Right="10" Content="Move To Origin" Command="{Binding MoveToOrigin}"/>
+            <Button Canvas.Bottom="50" Canvas.Right="10" Content="Move To Origin" Command="{Binding MoveToOrigin}" CommandParameter="0" />
         </Canvas>
     </StackPanel>
 </UserControl>
