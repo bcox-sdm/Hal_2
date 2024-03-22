@@ -202,7 +202,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         private void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
         {
             PrinterState = Args.PrinterState;
-            Logger.WriteDebug($"New State: {PrinterState} VM");
+            Logger.WriteDebug($"Printer State: {PrinterState}");
             PrinterStateStr = AttributeHelpers.GetAttributesForEnum(Args.PrinterState);
 
             if (Args.PrinterState == MainState.PAUSED)

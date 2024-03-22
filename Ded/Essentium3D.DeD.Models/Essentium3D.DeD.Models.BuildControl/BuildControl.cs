@@ -84,142 +84,138 @@ namespace DeD.Model_BuildControl
         private int CurrentLayer;
         private void PrintHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
         {
-            Task.Run(() =>
+            var ArgonValveAlreadyOpen = ArgonValveOpen;
+            CommonEvents.Processor.DoTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs(true),
+                                          new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.PRINTING),
+                                          new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs(true)))));
+            if (!LaserStatus)
             {
-                var ArgonValveAlreadyOpen = ArgonValveOpen;
-                CommonEvents.Processor.DoTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs(true),
-                                                  new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.PRINTING),
-                                                  new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs(true)))));
-                if (!LaserStatus)
-                {
-                    // Error previously reported, just exit
-                }
-                else if (PrinterState != MainState.PRINTING)        // Check that the state transition was allowed
-                {
-                    var msg = "Could not enter Printing state";
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.CouldNotEnterPrintingState, ModelNames.BuildControl, msg));
-                    thisEvent.CancelEvent(this, args);
-                    CommonEvents.Processor.DoTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs(false)));
-                                                                    // Disable laser again
-                }
-                else
-                {
-                    if (!ArgonValveAlreadyOpen)
-                        Thread.Sleep(Settings.GasValveOpenDelay);   // Allow flow to start before starting a print
-
-                    GcodeBase.DryRunMode = false;
-
-                    CurrentLayer = 1;
-
-                    while (CurrentLayer <= LayerCount)
-                    {
-                        FileName = LayerFileName(CurrentLayer);
-                        string FileToProcess = Path.Combine(FileDirectory, FileName);
-
-                        if (IsAborted)
-                            break;
-
-                        AutoResetEvent StillPrinting = new AutoResetEvent(false);
-                        GcodeSegmentStreamer PrintInfo = null;
-
-                        TaskEventBase Task = new TaskEvent<StringArgs>(this, CommonEvents.FileBeingPrinted, new StringArgs() { S = Path.GetFileNameWithoutExtension(FileToProcess) },
-                                             new TaskEvent<BoolArgs>(this, AgitoEvents.AgitoStepMode, new BoolArgs() { B = false },
-                                             new TaskEvent<BoolArgs>(this, CommonEvents.EnableDataLogging, new BoolArgs() { B = true },
-                                             new TaskEvent<IntArgs>(this, CommonEvents.ActiveToolhead, new IntArgs() { I = 0 },
-                                             new TaskEvent<IntArgs>(this, AppEvents.CurrentLayer, new IntArgs() { I = CurrentLayer })))));
-
-                        if (IsPaused)
-                        {
-                            Task.AddAsLastTask(new TaskEvent<BaseArgs>(this, AgitoEvents.RestartCNC, null,
-                                                   new TaskEvent<WaitForEventArgs>(this, AgitoEvents.WaitForCNC, new WaitForEventArgs(StillPrinting), null, true)));
-                        }
-                        else
-                        {
-                            PrintInfo = new GcodeSegmentStreamer(FileToProcess, CncSettings);
-                            Task.AddAsLastTask(new TaskEvent<CNCStartArgs>(this, AgitoEvents.StartCNC, new CNCStartArgs(PrintInfo),
-                                                   new TaskEvent<WaitForEventArgs>(this, AgitoEvents.WaitForCNC, new WaitForEventArgs(StillPrinting), null, true)));
-                        }
-
-                        CommonEvents.Processor.AddTask(Task);
-
-                        StillPrinting.WaitOne();                    // Wait for layer to print
-
-                        if (CurrentLayer != LayerCount && !IsAborted)
-                        {
-                            if (PrintInfo != null)
-                            {
-                                var SamplePoints = PrintInfo.SamplingPoint();
-                                if (SamplePoints.Count != 0)        // No printing on this layer, so no need to adjust offset
-                                {
-                                    CommonEvents.Processor.AddTask(new TaskEvent<AdjustZOffsetArgs>(this, AppEvents.AdjustZOffset, new AdjustZOffsetArgs(SamplePoints),
-                                                                       new TaskEvent<WaitForEventArgs>(this, CommonEvents.WaitForThisTaskToFinish, new WaitForEventArgs(StillPrinting), null, true)));
-                                    StillPrinting.WaitOne();        // Wait for adustment process
-                                }
-                            }
-                        }
-
-                        CurrentLayer++;
-
-                        // Put things in here that need to happen on exiting a print.
-                        CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.EnableDataLogging, new BoolArgs() { B = false }));
-                    }
-
-                    if (ArgonValveOpen)
-                    {
-                        Thread.Sleep(2000);                         // Arbitrary wait time for cooling before turning off argon flow
-
-                        CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs(false)));
-                    }
-
-                }
-            });
-        }
-
-        private void DryRunHandler(IDescribe sender, GatedEventBase thisEvent, IntArgs args)
-        {
-            Task.Run(() =>
+                // Error previously reported, just exit
+            }
+            else if (PrinterState != MainState.PRINTING)        // Check that the state transition was allowed
             {
-                CommonEvents.Processor.DoTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs(false),
-                                              new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserAimingOn, new DigitalStateArgs(true),
-                                              new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.PRINTING)))));
-                if (LaserStatus || !LaserAimingOn)
-                { 
-                    // Error already reported, just exit
-                }
-                else if (PrinterState != MainState.PRINTING)        // Check that the state transition was allowed
-                {
-                    var msg = "Could not enter Printing state";
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.CouldNotEnterPrintingState, ModelNames.BuildControl, msg));
-                    thisEvent.CancelEvent(this, args);
-                }
-                else
-                {
-                    GcodeBase.DryRunMode = true;                    // Do not advance wire or turn on laser
+                var msg = "Could not enter Printing state";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.CouldNotEnterPrintingState, ModelNames.BuildControl, msg));
+                thisEvent.CancelEvent(this, args);
+                CommonEvents.Processor.DoTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs(false)));
+                // Disable laser again
+            }
+            else
+            {
+                if (!ArgonValveAlreadyOpen)
+                    Thread.Sleep(Settings.GasValveOpenDelay);   // Allow flow to start before starting a print
 
-                    FileName = LayerFileName(args.I);
+                GcodeBase.DryRunMode = false;
+
+                CurrentLayer = 1;
+
+                while (CurrentLayer <= LayerCount)
+                {
+                    FileName = LayerFileName(CurrentLayer);
                     string FileToProcess = Path.Combine(FileDirectory, FileName);
+
+                    if (IsAborted)
+                        break;
 
                     AutoResetEvent StillPrinting = new AutoResetEvent(false);
                     GcodeSegmentStreamer PrintInfo = null;
-                    PrintInfo = new GcodeSegmentStreamer(FileToProcess, CncSettings);
 
                     TaskEventBase Task = new TaskEvent<StringArgs>(this, CommonEvents.FileBeingPrinted, new StringArgs() { S = Path.GetFileNameWithoutExtension(FileToProcess) },
                                          new TaskEvent<BoolArgs>(this, AgitoEvents.AgitoStepMode, new BoolArgs() { B = false },
                                          new TaskEvent<BoolArgs>(this, CommonEvents.EnableDataLogging, new BoolArgs() { B = true },
                                          new TaskEvent<IntArgs>(this, CommonEvents.ActiveToolhead, new IntArgs() { I = 0 },
-                                         new TaskEvent<CNCStartArgs>(this, AgitoEvents.StartCNC, new CNCStartArgs(PrintInfo),
-                                         new TaskEvent<WaitForEventArgs>(this, AgitoEvents.WaitForCNC, new WaitForEventArgs(StillPrinting), null, true))))));
+                                         new TaskEvent<IntArgs>(this, AppEvents.CurrentLayer, new IntArgs() { I = CurrentLayer })))));
+
+                    if (IsPaused)
+                    {
+                        Task.AddAsLastTask(new TaskEvent<BaseArgs>(this, AgitoEvents.RestartCNC, null,
+                                               new TaskEvent<WaitForEventArgs>(this, AgitoEvents.WaitForCNC, new WaitForEventArgs(StillPrinting), null, true)));
+                    }
+                    else
+                    {
+                        PrintInfo = new GcodeSegmentStreamer(FileToProcess, CncSettings);
+                        Task.AddAsLastTask(new TaskEvent<CNCStartArgs>(this, AgitoEvents.StartCNC, new CNCStartArgs(PrintInfo),
+                                               new TaskEvent<WaitForEventArgs>(this, AgitoEvents.WaitForCNC, new WaitForEventArgs(StillPrinting), null, true)));
+                    }
 
                     CommonEvents.Processor.AddTask(Task);
 
-                    StillPrinting.WaitOne();                        // Wait for layer to print
+                    StillPrinting.WaitOne();                    // Wait for layer to print
+
+                    if (CurrentLayer != LayerCount && !IsAborted)
+                    {
+                        if (PrintInfo != null)
+                        {
+                            var SamplePoints = PrintInfo.SamplingPoint();
+                            if (SamplePoints.Count != 0)        // No printing on this layer, so no need to adjust offset
+                            {
+                                CommonEvents.Processor.AddTask(new TaskEvent<AdjustZOffsetArgs>(this, AppEvents.AdjustZOffset, new AdjustZOffsetArgs(SamplePoints),
+                                                                   new TaskEvent<WaitForEventArgs>(this, CommonEvents.WaitForThisTaskToFinish, new WaitForEventArgs(StillPrinting), null, true)));
+                                StillPrinting.WaitOne();        // Wait for adustment process
+                            }
+                        }
+                    }
+
+                    CurrentLayer++;
 
                     // Put things in here that need to happen on exiting a print.
                     CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.EnableDataLogging, new BoolArgs() { B = false }));
-
-                    GcodeBase.DryRunMode = false;                   // turn off special mode
                 }
-            });
+
+                if (ArgonValveOpen)
+                {
+                    Thread.Sleep(2000);                         // Arbitrary wait time for cooling before turning off argon flow
+                }
+            }
+            CommonEvents.Processor.DoTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs(false),
+                                          new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.STANDBY),
+                                          new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs(false)))));
+        }
+
+        private void DryRunHandler(IDescribe sender, GatedEventBase thisEvent, IntArgs args)
+        {
+            CommonEvents.Processor.DoTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs(false),
+                                          new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserAimingOn, new DigitalStateArgs(true),
+                                          new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.PRINTING)))));
+            if (LaserStatus || !LaserAimingOn)
+            {
+                // Error already reported, just exit
+            }
+            else if (PrinterState != MainState.PRINTING)        // Check that the state transition was allowed
+            {
+                var msg = "Could not enter Printing state";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.CouldNotEnterPrintingState, ModelNames.BuildControl, msg));
+                thisEvent.CancelEvent(this, args);
+            }
+            else
+            {
+                GcodeBase.DryRunMode = true;                    // Do not advance wire or turn on laser
+
+                FileName = LayerFileName(args.I);
+                string FileToProcess = Path.Combine(FileDirectory, FileName);
+
+                AutoResetEvent StillPrinting = new AutoResetEvent(false);
+                GcodeSegmentStreamer PrintInfo = null;
+                PrintInfo = new GcodeSegmentStreamer(FileToProcess, CncSettings);
+
+                TaskEventBase Task = new TaskEvent<StringArgs>(this, CommonEvents.FileBeingPrinted, new StringArgs() { S = Path.GetFileNameWithoutExtension(FileToProcess) },
+                                     new TaskEvent<BoolArgs>(this, AgitoEvents.AgitoStepMode, new BoolArgs() { B = false },
+                                     new TaskEvent<BoolArgs>(this, CommonEvents.EnableDataLogging, new BoolArgs() { B = true },
+                                     new TaskEvent<IntArgs>(this, CommonEvents.ActiveToolhead, new IntArgs() { I = 0 },
+                                     new TaskEvent<CNCStartArgs>(this, AgitoEvents.StartCNC, new CNCStartArgs(PrintInfo),
+                                     new TaskEvent<WaitForEventArgs>(this, AgitoEvents.WaitForCNC, new WaitForEventArgs(StillPrinting), null, true))))));
+
+                CommonEvents.Processor.AddTask(Task);
+
+                StillPrinting.WaitOne();                        // Wait for layer to print
+
+                // Put things in here that need to happen on exiting a print.
+                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.EnableDataLogging, new BoolArgs() { B = false }));
+
+                GcodeBase.DryRunMode = false;                   // turn off special mode
+            }
+            CommonEvents.Processor.DoTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserAimingOn, new DigitalStateArgs(false),
+                                          new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.STANDBY))));
         }
 
         public string LayerFileName(int layer) { return $"{FileSourceNoExtension}, Layer {layer}.gcode"; }
