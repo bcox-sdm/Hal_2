@@ -51,6 +51,7 @@ namespace DeD.Model_Toolhead
         AxesNotReady = 1027,
         AxesNotHomed = 1028,
         AxisAlreadyInMotion = 1029,
+        MustBeConnected = 1030,
     }
 
     public class Toolhead : ModelBase
@@ -287,49 +288,56 @@ namespace DeD.Model_Toolhead
             if (!HardwareInitializationComplete)
             {
                 var message = $"Controller must be initialized prior to moving any axis";
-                Logger.WriteDebug("StartMove" + message);
+                Logger.WriteDebug("StartMove, " + message);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ControllerNotInitialized, ModelNames.ToolHead0, message));
                 ThisEvent.CancelEvent(this, Args);
+            }
+            else if (!Messenger101.IsConnected)
+            {
+                string message = "Must be connected to the controller before moving axes";
+                Logger.WriteDebug("StartMove, " + message);
+                ThisEvent.CancelEvent(this, Args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MustBeConnected, ModelNames.ToolHead0, message));
             }
             else if (AxesIdx < 0 || AxesIdx >= Axes.Length)
             {
                 var message = $"Unrecognized axis: {Args.AxisID}";
-                Logger.WriteDebug("StartMove" + message);
+                Logger.WriteDebug("StartMove, " + message);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.UnrecognizedAxis, ModelNames.ToolHead0, message));
                 ThisEvent.CancelEvent(this, Args);
             }
             else if (Homing)
             {
                 string message = "Please wait for homing on axis {Args.AxisID} to complete before starting a move";
-                Logger.WriteDebug("StartMove" + message);
+                Logger.WriteDebug("StartMove, " + message);
                 ThisEvent.CancelEvent(this, Args);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.ZAxisSynchronized, ModelNames.ToolHead0, message));
             }
             else if (!(Axes[AxesIdx].IsHomeSuccessful) && ThisEvent != CommonEvents.StartMoveRelative)
             {
                 string message = $"Please home axis {Args.AxisID} before doing an absolute move";
-                Logger.WriteDebug("StartMove" + message);
+                Logger.WriteDebug("StartMove, " + message);
                 ThisEvent.CancelEvent(this, Args);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.MustHomeBeforeAbsoluteMove, ModelNames.ToolHead0, message));
             }
             else if (Args.AxisID != AxisID.X && Args.AxisID != AxisID.Y && Args.AxisID != AxisID.E && Args.AxisID != AxisID.Z)
             {
                 var message = $"Unrecognized axis for synchronized move: {Args.AxisID}";
-                Logger.WriteDebug("StartMove" + message);
+                Logger.WriteDebug("StartMove, " + message);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.UnrecognizedAxisForSynchronizedMove, ModelNames.ToolHead0, message));
                 ThisEvent.CancelEvent(this, Args);
             }
             else if (Axes[AxesIdx].IsInMotion || Homing)
             {
                 var message = $"Axis {Args.AxisID} is already in motion";
-                Logger.WriteDebug("StartMove" + message);
+                Logger.WriteDebug("StartMove, " + message);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.AxisAlreadyInMotion, ModelNames.ToolHead0, message));
                 ThisEvent.CancelEvent(this, Args);
             }
             else if (Args.AxisID == AxisID.Z && !IsSynchronized)
             {
                 var message = "Z axis not syncronized";
-                Logger.WriteDebug("StartMove" + message);
+                Logger.WriteDebug("StartMove, " + message);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ZAxisNotSynchronized, ModelNames.AxisZ, message));
                 ThisEvent.CancelEvent(this, Args);
             }
@@ -391,6 +399,13 @@ namespace DeD.Model_Toolhead
                 Logger.WriteDebug("StartMove" + message);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ControllerNotInitialized, ModelNames.ToolHead0, message));
                 ThisEvent.CancelEvent(this, Args);
+            }
+            else if (!Messenger101.IsConnected)
+            {
+                string message = "Must be connected to the controller before moving axes";
+                Logger.WriteDebug("StartMove, " + message);
+                ThisEvent.CancelEvent(this, Args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MustBeConnected, ModelNames.ToolHead0, message));
             }
             else if (AxesIdx < 0 || AxesIdx >= Axes.Length)
             {
@@ -468,7 +483,14 @@ namespace DeD.Model_Toolhead
 
         private void GantryMoveGateHandler(IDescribe Sender, GatedEventBase ThisEvent, GantryMoveArgs Args)
         {
-            if (Args.args[(int)AxisID.Z] != null && !IsSynchronized)
+            if (!Messenger101.IsConnected)
+            {
+                string message = "Must be connected to the controller before moving axes";
+                Logger.WriteDebug("StartMove, " + message);
+                ThisEvent.CancelEvent(this, Args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MustBeConnected, ModelNames.ToolHead0, message));
+            }
+            else if (Args.args[(int)AxisID.Z] != null && !IsSynchronized)
             {
                 string message = "StartMove: Z axis not syncronized.";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ZAxisNotSynchronized, ModelNames.AxisZ, message));
@@ -945,7 +967,14 @@ namespace DeD.Model_Toolhead
 
         private void SetLimitButtonGateHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
-            if (Messenger101.GetRegister<int>(Registers.Controller101.MOVE_XY_TO_TOUCH) > 0)
+            if (!Messenger101.IsConnected)
+            {
+                string message = "Must be connected to the controller before moving axes";
+                Logger.WriteDebug("StartMove, " + message);
+                ThisEvent.CancelEvent(this, Args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MustBeConnected, ModelNames.ToolHead0, message));
+            }
+            else if (Messenger101.GetRegister<int>(Registers.Controller101.MOVE_XY_TO_TOUCH) > 0)
             {
                 var msg = "Please wait until current coupon search is complete";
                 ThisEvent.CancelEvent(this, Args);
@@ -1503,7 +1532,14 @@ namespace DeD.Model_Toolhead
 
         private void MoveToOriginGateHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
         {
-            if ((CouponStepsDone & IdentifyCouponSteps.SetOrigin) != 0)
+            if (!Messenger101.IsConnected)
+            {
+                string message = "Must be connected to the controller before moving axes";
+                Logger.WriteDebug("StartMove, " + message);
+                thisEvent.CancelEvent(this, args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MustBeConnected, ModelNames.ToolHead0, message));
+            }
+            else if ((CouponStepsDone & IdentifyCouponSteps.SetOrigin) != 0)
                 thisEvent.ReleaseEvent(this);
             else
             {
@@ -1525,7 +1561,14 @@ namespace DeD.Model_Toolhead
 
         private void DryRunGateHandler(IDescribe sender, GatedEventBase thisEvent, IntArgs args)
         {
-            if ((CouponStepsDone & IdentifyCouponSteps.Measure) != 0)
+            if (!Messenger101.IsConnected)
+            {
+                string message = "Must be connected to the controller before moving axes";
+                Logger.WriteDebug("StartMove, " + message);
+                thisEvent.CancelEvent(this, args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MustBeConnected, ModelNames.ToolHead0, message));
+            }
+            else if ((CouponStepsDone & IdentifyCouponSteps.Measure) != 0)
                 thisEvent.ReleaseEvent(this);
             else
             {
@@ -1557,6 +1600,13 @@ namespace DeD.Model_Toolhead
                 var message = $"Controller must be initialized prior to homing any axis";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ControllerNotInitialized, ModelNames.ToolHead0, message));
                 ThisEvent.CancelEvent(this, Args);
+            }
+            else if (!Messenger101.IsConnected)
+            {
+                string message = "Must be connected to the controller before moving axes";
+                Logger.WriteDebug("StartMove, " + message);
+                ThisEvent.CancelEvent(this, Args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MustBeConnected, ModelNames.ToolHead0, message));
             }
             else
             {

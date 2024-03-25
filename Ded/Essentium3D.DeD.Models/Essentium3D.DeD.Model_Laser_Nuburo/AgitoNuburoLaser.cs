@@ -23,6 +23,7 @@ namespace DeD.Model_Laser_Nuburo
         LaserTurnedOff = 4009,
         LaserNotTurningOn = 4010,
         LaserNotTurningOff = 4011,
+        MustBeConnected = 4012,
     }
 
     public class AgitoNuburoLaser : ModelBase, IDescribe
@@ -110,7 +111,14 @@ namespace DeD.Model_Laser_Nuburo
         private bool LaserEnabled = false;
         private void LaserEnabledGateHandler(IDescribe sender, GatedEventBase thisEvent, DigitalStateArgs args)
         {
-            if (args.State == eDigitalState.False)                  // Always release event if turning off
+            if (!Messenger101.IsConnected)
+            {
+                string message = "Must be connected to the controller before enabling/disabling laser";
+                Logger.WriteDebug("StartMove, " + message);
+                thisEvent.CancelEvent(this, args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MustBeConnected, ModelNames.ToolHead0, message));
+            }
+            else if (args.State == eDigitalState.False)                  // Always release event if turning off
                 thisEvent.ReleaseEvent(this);
             else if (LaserWarning)
             {
@@ -281,15 +289,22 @@ namespace DeD.Model_Laser_Nuburo
             CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs(false)));
         }
 
-        private void LaserPulseGateHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        private void LaserPulseGateHandler(IDescribe sender, GatedEventBase thisEvent, DigitalStateArgs args)
         {
-            if (!Args.Completed && Args.State == eDigitalState.True && !LaserEnabled)
+            if (!Messenger101.IsConnected)
             {
-                AppEvents.LaserPulse.CancelEvent(this, Args);
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)ErrorCodes.LaserMustBeEnabledForPulse, 
-                                                 ModelNames.LaserNuburo, "Laser must be enabled before it can be pulsed"));
+                string message = "Must be connected to the controller before powering laser";
+                Logger.WriteDebug("StartMove, " + message);
+                thisEvent.CancelEvent(this, args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MustBeConnected, ModelNames.ToolHead0, message));
             }
-            else
+            else if ((!args.Completed  || !LaserEnabled) && args.State == eDigitalState.True)
+            {
+                AppEvents.LaserPulse.CancelEvent(this, args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)ErrorCodes.LaserMustBeEnabledForPulse, 
+                                                 ModelNames.LaserNuburo, "Laser must be enabled before it can be powered"));
+            }
+            else 
             {
                 AppEvents.LaserPulse.ReleaseEvent(this);
             }
