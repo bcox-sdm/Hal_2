@@ -963,20 +963,12 @@ namespace DeD.Model_Toolhead
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ControllerNotInitialized, ModelNames.ToolHead0, message));
                 ThisEvent.CancelEvent(this, Args);
             }
-            //else if (!X0.IsEnabled || !Y0.IsEnabled || !Z1.IsEnabled || E0.IsEnabled)
-            //{
-            //    string message = "x,y,z and extruder axes must be ready";
-            //    var u = Messenger101.GetParameter<bool>("MotorOn", X0.PortIdChar);
-            //    var s = X0.IsEnabled;
-            //    s = Y0.IsEnabled;
-            //    s = Z1.IsEnabled;
-            //    s = E0.IsEnabled;
-            //    var t = X0.IsHomeSuccessful;
-            //    t = Y0.IsHomeSuccessful;
-            //    t = Z1.IsHomeSuccessful;
-            //    ThisEvent.CancelEvent(this, Args);
-            //    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.AxesNotReady, ModelNames.ToolHead0, message));
-            //}
+            else if (!X0.IsEnabled || !Y0.IsEnabled || !Z1.IsEnabled || !E0.IsEnabled)
+            {
+                string message = "x,y,z and extruder axes must be ready";
+                ThisEvent.CancelEvent(this, Args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.AxesNotReady, ModelNames.ToolHead0, message));
+            }
             else if (X0.IsInMotion || Y0.IsInMotion || Z1.IsInMotion)
             {
                 string message = "Axes must not be in motion before setting coupon limits";
