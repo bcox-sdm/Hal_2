@@ -1,16 +1,46 @@
 ﻿<UserControl x:Class="Essentium3D.DeD.TestHMI.UserControls.Movement"
-      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-      xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
-      xmlns:viewModels="clr-namespace:Essentium3D.DeD.TestHMI.ViewModels"
-      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-      xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes" 
-      xmlns:local="clr-namespace:Essentium3D.DeD.TestHMI.UserControls" 
-      xmlns:src="clr-namespace:Essentium3D.DeD.TestHMI.Converters" 
-      xmlns:cd="http://schemas.microsoft.com/netfx/2009/xaml/presentation"
-             mc:Ignorable="d" 
-             d:DesignHeight="500" d:DesignWidth="800">
+            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+            xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+            xmlns:viewModels="clr-namespace:Essentium3D.DeD.TestHMI.ViewModels"
+            xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+            xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes" 
+            xmlns:local="clr-namespace:Essentium3D.DeD.TestHMI.UserControls" 
+            xmlns:src="clr-namespace:Essentium3D.DeD.TestHMI.Converters" 
+            xmlns:cd="http://schemas.microsoft.com/netfx/2009/xaml/presentation"
+            xmlns:converters="clr-namespace:Essentium3D.DeD.TestHMI.Converters"
+            mc:Ignorable="d" 
+            d:DesignHeight="500" d:DesignWidth="800">
+    <UserControl.Resources>
+        <converters:IntToYellowBlueConverter x:Key="IntToYellowBlueConverter" />
+        <converters:InverseBooleanConverter x:Key="NotConverter" />
+        <Style x:Key="XYButtonSelectedStyle" TargetType="Button">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding XYSelected}" Value="True">
+                    <Setter Property="Foreground" Value="Black" />
+                    <Setter Property="Background" Value="Yellow"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding XYSelected}" Value="False">
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="Background" Value="#ff2B6DB6"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="XYButtonNotSelectedStyle" TargetType="Button">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding XYSelected}" Value="False">
+                    <Setter Property="Foreground" Value="Black" />
+                    <Setter Property="Background" Value="Yellow"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding XYSelected}" Value="True">
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="Background" Value="#ff2B6DB6"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+    
     <Grid Margin="0,0,0,-25" IsEnabled="{Binding EnableMovement}">
         <Grid.RowDefinitions >
             <RowDefinition Height="10"></RowDefinition>
@@ -47,19 +77,25 @@
                     <ColumnDefinition />
                     <ColumnDefinition />
                 </Grid.ColumnDefinitions>
-                <Button Grid.Row="0" Grid.Column="1" Width="55" Height="35" Command="{Binding JogYPlus}">
-                    <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowUpThick" />
+                <Button Command="{Binding JogYPlus}" Grid.Row="0" Grid.Column="1" Width="55" Height="35">
+                    <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowUpThick" 
+                    IsEnabled="{Binding XYSelected}" />
                 </Button>
-                <Button Grid.Row="1" Grid.Column="0" Width="55" Height="35" Command="{Binding JogXMinus}">
-                    <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowLeftThick" />
+                <Button Command="{Binding JogXMinus}" Grid.Row="1" Grid.Column="0" Width="55" Height="35">
+                    <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowLeftThick"  
+                    IsEnabled="{Binding XYSelected}" />
                 </Button>
-                <Button Grid.Row="1" Grid.Column="2" Width="55" Height="35" Command="{Binding JogXPlus}" >
-                    <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowRightThick" />
+                <Button Command="{Binding JogXPlus}" Grid.Row="1" Grid.Column="2" Width="55" Height="35" >
+                    <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowRightThick"  
+                    IsEnabled="{Binding XYSelected}" />
                 </Button>
-                <Button Grid.Row="2" Grid.Column="1" Width="55" Height="35" Command="{Binding JogYMinus}">
-                    <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowDownThick" />
+                <Button Command="{Binding JogYMinus}" Grid.Row="2" Grid.Column="1" Width="55" Height="35">
+                    <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowDownThick"  
+                    IsEnabled="{Binding XYSelected}" />
                 </Button>
-                <Label Content="X, Y" Grid.Row="1" Grid.Column="1" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalContentAlignment="Center" />
+                <Button Content="X, Y" Grid.Row="1" Grid.Column="1" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalContentAlignment="Center" 
+                        Style="{StaticResource XYButtonSelectedStyle}" Height="35" Margin="4,0,4,0"
+                        Command="{Binding SelectXYToggle}" />
             </Grid>
 
             <ListBox Grid.Row="1" Grid.Column="1" Margin="20,0" VerticalAlignment="Center"
@@ -75,13 +111,17 @@
                     <RowDefinition />
                     <RowDefinition />
                 </Grid.RowDefinitions>
-                <Button Grid.Row="0" Width="55" Height="35" Command="{Binding JogZMinus}" VerticalAlignment="Bottom">
-                    <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowUpThick" />
+                <Button Command="{Binding JogZMinus}" Grid.Row="0" Width="55" Height="35" VerticalAlignment="Bottom">
+                    <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowUpThick"  
+                    IsEnabled="{Binding XYSelected, Converter={StaticResource NotConverter}}" />
                 </Button>
-                <Label Content="Z" Grid.Row="1" Grid.Column="1" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalContentAlignment="Center"/>
+                <Button Content="Z" Grid.Row="1" Grid.Column="1" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalContentAlignment="Center" 
+                        Style="{StaticResource XYButtonNotSelectedStyle}" Height="35" 
+                        Command="{Binding SelectXYToggle}"/>
 
-                <Button Grid.Row="2" Width="55" Height="35" Command="{Binding JogZPlus}" VerticalAlignment="Top">
-                    <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowDownThick" />
+                <Button Command="{Binding JogZPlus}" Grid.Row="2" Width="55" Height="35" VerticalAlignment="Top">
+                    <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowDownThick"  
+                    IsEnabled="{Binding XYSelected, Converter={StaticResource NotConverter}}" />
                 </Button>
             </Grid>
 
