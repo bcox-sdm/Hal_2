@@ -70,7 +70,7 @@ enum EventIDs {
 	CouponType = 65;
 	MeasureCoupon = 66;
 	WorkingDistance = 67;
-	CouponHeight = 68;
+	HeightDiff = 68;
 	MoveToOrigin = 69;
 	DryRun = 70;
 	IsAborted = 71;

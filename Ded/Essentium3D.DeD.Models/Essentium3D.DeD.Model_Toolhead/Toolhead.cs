@@ -653,16 +653,18 @@ namespace DeD.Model_Toolhead
                     {
                         MeasureOneHeight(Args.SamplePoints[i]);
                         SampleHeights.Add(PartHeight);
-                        Task = new TaskEvent<IntDoubleArgs>(this, AppEvents.CouponHeight, new IntDoubleArgs() { I = i, D = PartHeight }, Task);
-                                                                    // Report height measured
+                    }
+
+                    PartHeight = SampleHeights.Average();           // Average of all points
+                    for (int i=0; i < Args.SamplePoints.Count; i++)
+                    {
+                        Task = new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = i, D = SampleHeights[i] - PartHeight }, Task);
                     }
                     for (int i = Args.SamplePoints.Count; i < 4; i++)
                     {                        
-                        Task = new TaskEvent<IntDoubleArgs>(this, AppEvents.CouponHeight, new IntDoubleArgs() { I = i, D = 0 }, Task);
+                        Task = new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = i, D = 0 }, Task);
                                                                     // Zero heights not used
                     }
-
-                    PartHeight = SampleHeights.Average();
                     if (SampleHeights.Count > 2)
                     {
                         double SelectedValue = SampleHeights[0];
@@ -701,7 +703,6 @@ namespace DeD.Model_Toolhead
 
                 Logger.WriteInfo($"Setting initial offset: {Toolhead0.Offsets[2]:F3}, ToolOffset:{ToolheadSettings.ToolOffset}, PartHeight: {PartHeight}");
                 Task.AddAsLastTask(new TaskEvent<DoubleArgs>(this, AppEvents.PrintheadHeight, new DoubleArgs() { D = Toolhead0.Offsets[2] }));
-                                                                    // Must send CouponHeights prior to sending PrintheadHeight
                 CommonEvents.Processor.AddTask(Task);
 
                 SendDataLoggingHeaderText();                        // Send with new offset in case modified
@@ -934,19 +935,19 @@ namespace DeD.Model_Toolhead
                 {
                     OriginX = 0;
                     OriginY = 0;
-                    CommonEvents.Processor.AddTask(new TaskEvent<IntDoubleArgs>(this, AppEvents.CouponHeight, new IntDoubleArgs() { I = 0, D = 0 },
-                                                   new TaskEvent<IntDoubleArgs>(this, AppEvents.CouponHeight, new IntDoubleArgs() { I = 1, D = 0 },
-                                                   new TaskEvent<IntDoubleArgs>(this, AppEvents.CouponHeight, new IntDoubleArgs() { I = 2, D = 0 },
-                                                   new TaskEvent<IntDoubleArgs>(this, AppEvents.CouponHeight, new IntDoubleArgs() { I = 3, D = 0 },
+                    CommonEvents.Processor.AddTask(new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = 0, D = 0 },
+                                                   new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = 1, D = 0 },
+                                                   new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = 2, D = 0 },
+                                                   new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = 3, D = 0 },
                                                    new TaskEvent<DoubleArgs>(this, AppEvents.PrintheadHeight, new DoubleArgs() { D = 0 }))))));
                 }
                 else if (((value & IdentifyCouponSteps.Measure) == 0 && (_CouponStepsDone & IdentifyCouponSteps.Measure) != 0) ||
                          ((value & IdentifyCouponSteps.SetOrigin) != (_CouponStepsDone & IdentifyCouponSteps.SetOrigin)))
                 {
-                    CommonEvents.Processor.AddTask(new TaskEvent<IntDoubleArgs>(this, AppEvents.CouponHeight, new IntDoubleArgs() { I = 0, D = 0 },
-                                                   new TaskEvent<IntDoubleArgs>(this, AppEvents.CouponHeight, new IntDoubleArgs() { I = 1, D = 0 },
-                                                   new TaskEvent<IntDoubleArgs>(this, AppEvents.CouponHeight, new IntDoubleArgs() { I = 2, D = 0 },
-                                                   new TaskEvent<IntDoubleArgs>(this, AppEvents.CouponHeight, new IntDoubleArgs() { I = 3, D = 0 },
+                    CommonEvents.Processor.AddTask(new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = 0, D = 0 },
+                                                   new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = 1, D = 0 },
+                                                   new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = 2, D = 0 },
+                                                   new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = 3, D = 0 },
                                                    new TaskEvent<DoubleArgs>(this, AppEvents.PrintheadHeight, new DoubleArgs() { D = 0 }))))));
                 }
 
@@ -1107,7 +1108,7 @@ namespace DeD.Model_Toolhead
         }
 
         private const double SampleWireLength = 8;
-        private bool ExtendWire()
+        private void ExtendWire()
         {
             var start = E0.Position;
             var ArgsE = new MovementArgs(AxisID.E, SampleWireLength, ToolheadSettings.NormalESpeed);
@@ -1119,10 +1120,9 @@ namespace DeD.Model_Toolhead
                 Logger.WriteDebug($"Extend wire, start: {start}, end: {end}, fault: {E0.ConFlt}");
                 throw new Exception("Wire not extending while locating coupon");
             }
-            return true;
         }
 
-        private bool RetractWire()
+        private void RetractWire()
         {
             var start = E0.Position;
             var ArgsE = new MovementArgs(AxisID.E, -SampleWireLength, ToolheadSettings.NormalESpeed);
@@ -1134,7 +1134,6 @@ namespace DeD.Model_Toolhead
                 Logger.WriteDebug($"Retract wire, start: {start}, end: {end}, fault: {E0.ConFlt}");
                 throw new Exception("Wire not retracting while locating coupon");
             }
-            return true;
         }
 
         private void SetLimitButton2Handler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
@@ -1163,7 +1162,7 @@ namespace DeD.Model_Toolhead
             {
                 if (!IsAborted)
                 {
-                    var msg = $"Exception finding coupon: {e}";
+                    var msg = $"Exception finding coupon: {e.Message}";
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.CannotFindCoupon, ModelNames.ToolHead0, msg));
                 }
                 CouponStepsDone &= ~IdentifyCouponSteps.SetLimit2;
@@ -1171,7 +1170,7 @@ namespace DeD.Model_Toolhead
             CouponStepsDone &= CouponStepsDone & SetLimitMask;     // Mask out later steps that need to be done/redone after this change.
         }
 
-        private void WaitForTouch()
+        private bool WaitForTouch()
         {
             while (Messenger101.GetRegister<int>(Registers.Controller101.MOVE_XY_TO_TOUCH) > 0 && !IsAborted)
             {                                                       // Note that this is only for coordination.  The high speed test is done in the controller user program.
@@ -1179,10 +1178,7 @@ namespace DeD.Model_Toolhead
             }
             if (IsAborted)
                 throw new Exception("Operation aborted");
-            if (Messenger101.GetRegister<int>(Registers.Controller101.MOVE_XY_TO_TOUCH) < 0)
-            {
-                throw new Exception("Wire didn't contact coupon");
-            }
+            return (Messenger101.GetRegister<int>(Registers.Controller101.MOVE_XY_TO_TOUCH) == 0);
         }
 
         private void WaitForMotion(Axis axis)
@@ -1221,13 +1217,21 @@ namespace DeD.Model_Toolhead
             Messenger101.SetRegister<int>(Registers.Controller101.TOUCH_SPEED, axis.ConvertToCounts(ToolheadSettings.SlowXYSpeed)/2); // bdc
             Messenger101.SetRegister<int>(Registers.Controller101.MAX_XY_MOVEMENT_TO_TOUCH, axis.ConvertToCounts(MaxDistance));
             Messenger101.SetRegister<int>(Registers.Controller101.MOVE_XY_TO_TOUCH, ((int)axis.PortId) + 1);
-            WaitForTouch();
-            var response = axis.Position;
-            axis.MoveRelative(MaxDistance > 0 ? Directions.NEGATIVE : Directions.POSITIVE, 1, ToolheadSettings.SlowXYSpeed);
-            WaitForMotion(axis);                                    // Move back from touch slightly (reverse direction)
-            RetractWire();
-            Logger.WriteDebug($"LineSearch Axis {((ReportingAxis) axis).Describe()}, Pos: {response}");
-            return response;
+
+            if (WaitForTouch())
+            {
+                var response = axis.Position;
+                axis.MoveRelative(MaxDistance > 0 ? Directions.NEGATIVE : Directions.POSITIVE, 1, ToolheadSettings.SlowXYSpeed);
+                WaitForMotion(axis);                                    // Move back from touch slightly (reverse direction)
+                Logger.WriteDebug($"LineSearch Axis {((ReportingAxis)axis).Describe()}, Pos: {response}");
+                RetractWire();
+                return response;
+            }
+            else
+            {
+                RetractWire();
+                throw new Exception("Wire didn't contact coupon");
+            }
         }
 
         private const IdentifyCouponSteps PipeStepsForSetOrigin = IdentifyCouponSteps.CouponSelected | IdentifyCouponSteps.SetLimit1;
@@ -1519,10 +1523,11 @@ namespace DeD.Model_Toolhead
 
                 AutoResetEvent StillMeasuring = new AutoResetEvent(false);
 
-                if (SamplePoints.Count != 0)                        // No printing on this layer, so no need to adjust offset
+                if (SamplePoints.Count != 0)                        // Measure if sample points to do (no error so far)
                 {
                     CommonEvents.Processor.AddTask(new TaskEvent<AdjustZOffsetArgs>(this, AppEvents.AdjustZOffset, new AdjustZOffsetArgs(SamplePoints, false),
-                                                   new TaskEvent<WaitForEventArgs>(this, CommonEvents.WaitForThisTaskToFinish, new WaitForEventArgs(StillMeasuring), null, true)));
+                                                   new TaskEvent<BaseArgs>(this, AppEvents.MoveToOrigin, null,
+                                                   new TaskEvent<WaitForEventArgs>(this, CommonEvents.WaitForThisTaskToFinish, new WaitForEventArgs(StillMeasuring), null, true))));
                     StillMeasuring.WaitOne();                       // Wait for measurement process
 
                     CouponStepsDone |= IdentifyCouponSteps.Measure; // Mark Measure step done
@@ -1568,14 +1573,14 @@ namespace DeD.Model_Toolhead
                 thisEvent.CancelEvent(this, args);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MustBeConnected, ModelNames.ToolHead0, message));
             }
-            else if ((CouponStepsDone & IdentifyCouponSteps.Measure) != 0)
-                thisEvent.ReleaseEvent(this);
-            else
+            else if ((CouponStepsDone & IdentifyCouponSteps.Measure) == 0)
             {
                 var msg = $"Please measure part first";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.MeasurePartBeforeDryRun, ModelNames.ToolHead0, msg));
                 thisEvent.CancelEvent(this, args);
             }
+            else
+                thisEvent.ReleaseEvent(this);
         }
 
         private bool WireInContact;

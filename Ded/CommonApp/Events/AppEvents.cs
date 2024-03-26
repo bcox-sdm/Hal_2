@@ -30,7 +30,7 @@ namespace CommonApp.Events
         public static GatedEvent                            MoveToOrigin;           // Move to Current Origin
         public static GatedEventWithArgs<IntArgs>           DryRun;                 // Move the head around the layer specified without feeding wire and turning on only the aiming laser
         public static GatedEventWithArgs<DoubleArgs>        WorkingDistance;        // Received. Current working distance
-        public static GatedEventWithArgs<IntDoubleArgs>     CouponHeight;           // Measured heights for coupon type I = Point number, D = Height at that point
+        public static GatedEventWithArgs<IntDoubleArgs>     HeightDiff;           // Measured heights for coupon type I = Point number, D = Height at that point
 
         // BuildControl Events
 
@@ -44,9 +44,9 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<IntArgs>           CurrentLayer;           // I = Current layer
 
         // Laser Events
-        public static GatedEventWithArgs<DigitalStateArgs>  LaserEnabled;            // True if laser enabled (must be present to lase)
+        public static GatedEventWithArgs<DigitalStateArgs>  LaserEnabled;           // True if laser enabled (must be present to lase)
         public static GatedEventWithArgs<DigitalStateArgs>  LaserPulse;             // True if laser pulse enabled (must be present to use analog power input to lase at high power)
-        public static GatedEventWithArgs<DigitalStateArgs>  LaserAimingOn;            // True if aiming laser enabled
+        public static GatedEventWithArgs<DigitalStateArgs>  LaserAimingOn;          // True if aiming laser enabled
         public static GatedEventWithArgs<IntIntArgs>        LaserTestFire;          // Fire laser manually at I watts for I2 milliseconds
         public static GatedEventWithArgs<IntArgs>           MaxLaserPower;          // Maximum laser power this machine can deliver (rounded to nearest watt)
 

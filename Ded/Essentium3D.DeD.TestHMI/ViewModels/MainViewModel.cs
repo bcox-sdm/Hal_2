@@ -56,7 +56,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(AppEvents.SelectOrigin, SelectOriginHandler);
                 GatedEventBase.Subscribe(AppEvents.OriginX, OriginXHandler);
                 GatedEventBase.Subscribe(AppEvents.OriginY, OriginYHandler);
-                GatedEventBase.Subscribe(AppEvents.CouponHeight, CouponHeightHandler);
+                GatedEventBase.Subscribe(AppEvents.HeightDiff, HeightDiffHandler);
                 GatedEventBase.Subscribe(AppEvents.PrintheadHeight, PrintheadHeightHandler);
                 GatedEventBase.Subscribe(AppEvents.WorkingDistance, WorkingDistanceHandler);
                 GatedEventBase.Subscribe(AppEvents.CurrentLayer, CurrentLayerHandler);
@@ -607,10 +607,11 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                                            new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 
-        private double[] CouponHeights = new double[4];
-        private void CouponHeightHandler(IDescribe Sender, GatedEventBase ThisEvent, IntDoubleArgs Args)
+        public double[] PartHeightDiff { get; set; } = new double[4];
+        private void HeightDiffHandler(IDescribe Sender, GatedEventBase ThisEvent, IntDoubleArgs Args)
         {
-            CouponHeights[Args.I] = Args.D;
+            PartHeightDiff[Args.I] = Args.D;
+            NotifyPropertyChanged(nameof(PartHeightDiff));
         }
 
         public double _PrintheadHeight;
@@ -624,9 +625,8 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             }
         }
 
-        public double[] PartHeightDiff { get; set; } = new double[4];
         /// <summary>
-        /// Record PartheadHeight used, compute variation in measurment points from CouponHeights previously sent
+        /// Record PartheadHeight used, compute variation in measurment points from HeightDiffs previously sent
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="thisEvent"></param>
@@ -634,32 +634,6 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         private void PrintheadHeightHandler(IDescribe sender, GatedEventBase thisEvent, DoubleArgs Args)
         {
             PrintheadHeight = Args.D;
-
-            for(int i = 0; i < PartHeightDiff.Length; i++)
-                PartHeightDiff[i] = 0;
-
-            if (PrintheadHeight != 0)                               // Compute variation in measurements from coupon heights previously sent
-            {
-                double sum = CouponHeights.Sum();
-                int n = 4;
-                for (int i = n - 1; i > 0; i--)
-                {
-                    if (CouponHeights[i] != 0)
-                    {
-                        break;
-                    }
-                    n--;
-                }
-                if (n > 0)
-                {
-                    double average = sum / n;
-                    for (int i = 0; i < n; i++)
-                    {
-                        PartHeightDiff[i] = CouponHeights[i] - average;
-                    }
-                }
-            }
-            NotifyPropertyChanged(nameof(PartHeightDiff));
         }
 
         public double _WorkingDistance;

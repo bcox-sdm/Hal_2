@@ -24,6 +24,8 @@ namespace DeD.Model_Laser_Nuburo
         LaserNotTurningOn = 4010,
         LaserNotTurningOff = 4011,
         MustBeConnected = 4012,
+        ResolveLaserWarningBeforeAimingLaserEnable = 4013,
+        ResolveLaserErrorBeforeAimingLaserEnable = 4014,
     }
 
     public class AgitoNuburoLaser : ModelBase, IDescribe
@@ -44,7 +46,7 @@ namespace DeD.Model_Laser_Nuburo
             AppEvents.LaserEnabled.RegisterEventGate(this, LaserEnabledGateHandler);
             GatedEventBase.Subscribe(AppEvents.LaserEnabled, LaserEnabledHandler);
 
-            GatedEventBase.Subscribe(AppEvents.LaserAimingOn, LaserAimingOnHandler);
+            AppEvents.LaserAimingOn.RegisterEventGate(this, LaserAimingOnGateHandler);
             GatedEventBase.Subscribe(AppEvents.LaserError, LaserErrorHandler);
             GatedEventBase.Subscribe(AppEvents.LaserWarning, LaserWarningHandler);
             GatedEventBase.Subscribe(AppEvents.LaserStatus, LaserStatusHandler);
@@ -137,6 +139,16 @@ namespace DeD.Model_Laser_Nuburo
         }
 
         private AutoResetEvent LaserOnEvent = new AutoResetEvent(false);
+
+        /// <summary>
+        /// Miscellaneous actions required when laser enable status changes
+        /// 
+        /// Note that event will also be subscribed to by the Controller, which will turn on the laser enable output.
+        /// 
+        /// </summary>
+        /// <param name="Sender"></param>
+        /// <param name="ThisEvent"></param>
+        /// <param name="Args"></param>
         private void LaserEnabledHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
             LaserEnabled = Args.State == eDigitalState.True;
@@ -148,7 +160,6 @@ namespace DeD.Model_Laser_Nuburo
                                                                     // Manual mode will allow the user to set powers, etc. without interference with the firmware,
                                                                     // which sets the power for normal welding in all other control modes
                     CommonEvents.Processor.DoTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserPulse, new DigitalStateArgs(false)));
-                    Messenger101.SetRegister<bool>(Registers.Controller101.LASER_ENABLE, true);
                     if (!WaitForLaserToRespond(true, Settings.EnableDelay))
                     {
                         ThisEvent.CancelEvent(this, Args);
@@ -162,7 +173,6 @@ namespace DeD.Model_Laser_Nuburo
                 {
                     SetLaserMode(LaserMode.DISABLED);
                     CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserPulse, new DigitalStateArgs(false)));
-                    Messenger101.SetRegister<bool>(Registers.Controller101.LASER_ENABLE, false);
                     SetPower(0);
                     Task.Delay(Settings.DisableDelay).Wait();
                     if (!WaitForLaserToRespond(false, Settings.DisableDelay))
@@ -173,8 +183,6 @@ namespace DeD.Model_Laser_Nuburo
                         return;
                     }
                 }
-                Args.Completed = true;                              // Echo successful set
-                CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, Args));
             }
         }
 
@@ -201,14 +209,31 @@ namespace DeD.Model_Laser_Nuburo
 
         public void StopLaser() => Messenger101.SetRegister<bool>(Registers.Controller101.LASER_PULSE, false);
 
-        private void LaserAimingOnHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        private void LaserAimingOnGateHandler(IDescribe sender, GatedEventBase thisEvent, DigitalStateArgs args)
         {
-            if (!Args.Completed)
+            if (!Messenger101.IsConnected)
             {
-                Messenger101.SetRegister<bool>(Registers.Controller101.LASER_AIM, Args.State == eDigitalState.True);
-                Args.Completed = true;                              // Echo successful set
-                CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserAimingOn, Args));
+                string message = "Must be connected to the controller before operations involving the laser";
+                Logger.WriteDebug("StartMove, " + message);
+                thisEvent.CancelEvent(this, args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MustBeConnected, ModelNames.ToolHead0, message));
             }
+            else if (args.State == eDigitalState.False)                  // Always release event if turning off
+                thisEvent.ReleaseEvent(this);
+            else if (LaserWarning)
+            {
+                var msg = $"Laser warning in effect, please resolve before enabling aiming laser";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)ErrorCodes.ResolveLaserWarningBeforeAimingLaserEnable, ModelNames.LaserNuburo, msg));
+                thisEvent.CancelEvent(this, args);
+            }
+            else if (LaserError)
+            {
+                var msg = $"Laser error in effect, please resolve before enabling aiming laser";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)ErrorCodes.ResolveLaserErrorBeforeAimingLaserEnable, ModelNames.LaserNuburo, msg));
+                thisEvent.CancelEvent(this, args);
+            }
+            else
+                thisEvent.ReleaseEvent(this);
         }
 
         private bool LaserError = false;
