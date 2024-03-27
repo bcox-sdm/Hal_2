@@ -18,8 +18,6 @@
             <Button Content="1" Command="{Binding SetLimitButton1_Click}" Canvas.Left="59" Canvas.Top="102" HorizontalAlignment="Center" VerticalAlignment="Top"/>
             <Button Content="2" Command="{Binding SetLimitButton2_Click}" Canvas.Top="43" Canvas.Left="60" HorizontalAlignment="Center" VerticalAlignment="Top"/>
             <Rectangle Width="10" Height="100" Fill="#81d4fa" Canvas.Left="124" Canvas.Top="38" HorizontalAlignment="Left" VerticalAlignment="Top" />
-            <Button Canvas.Left="114" Canvas.Top="102" HorizontalAlignment="Center" VerticalAlignment="Top" />
-            <Button Canvas.Left="114" Canvas.Top="43" HorizontalAlignment="Center" VerticalAlignment="Top" />
             <Label Content="Set Limits" DockPanel.Dock="Bottom" Canvas.Left="88" Canvas.Top="185" FontSize="16" FontWeight="Bold"/>
             <Rectangle Width="100" Height="80" Fill="#81d4fa" Canvas.Left="285" Canvas.Top="43" HorizontalAlignment="Left" VerticalAlignment="Center" />
             <Button Background ="{Binding OriginSelected, Converter={StaticResource IntToYellowBlueConverter}, ConverterParameter=0}" 

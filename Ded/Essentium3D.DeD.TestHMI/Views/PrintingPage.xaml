@@ -20,7 +20,11 @@
         </DockPanel>
         <StackPanel Grid.Row="1">
             <Button Content="Select File" Click="btnSelectFile_Click" Margin="20,0,0,0" Height="35" Width="140" FontSize="20" HorizontalAlignment="Left"/>
-            <Label Content="{Binding SelectedFile, FallbackValue=Not Selected}" Margin="20,8,0,0" Height="35" FontSize="17" VerticalContentAlignment="Center" />
+            <Label Margin="20,8,0,0" Height="35" FontSize="17" VerticalContentAlignment="Center" >
+                <Label.Content>
+                    <AccessText TextWrapping="Wrap" Text="{Binding SelectedFile, FallbackValue=Not Selected}"/>
+                </Label.Content>
+            </Label>
             <StackPanel Orientation="Horizontal">
                 <Button Content="Begin Print" Click="Print_Click" IsEnabled="{Binding BeginPrintEnabled}" Width="140" Height="35" Margin="20,10,0,0" FontSize="20" HorizontalAlignment="Left"/>
                 <Button Content="Dry Run" Command="{Binding DryRun}" IsEnabled="{Binding BeginPrintEnabled}" Width="140" Height="35" Margin="20,10,0,0" FontSize="20" />
