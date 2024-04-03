@@ -9,25 +9,22 @@
       Title="PrintingPage">
 
     <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="67"/>
-            <RowDefinition Height="130"/>
-            <RowDefinition/>
-        </Grid.RowDefinitions>
-        <DockPanel Grid.Row="0">
-            <Label Content="{Binding PrinterStateStr}" FontSize="40" />
-            <materialDesign:PackIcon Width="48" Height="48" Margin="0,10,10,0" HorizontalAlignment="Right"  Kind="Printer3dNozzle" />
-        </DockPanel>
-        <StackPanel Grid.Row="1">
-            <Button Content="Select File" Click="btnSelectFile_Click" Margin="20,0,0,0" Height="35" Width="140" FontSize="20" HorizontalAlignment="Left"/>
-            <Label Margin="20,8,0,0" Height="35" FontSize="17" VerticalContentAlignment="Center" >
-                <Label.Content>
-                    <AccessText TextWrapping="Wrap" Text="{Binding SelectedFile, FallbackValue=Not Selected}"/>
-                </Label.Content>
-            </Label>
-            <StackPanel Orientation="Horizontal">
-                <Button Content="Begin Print" Click="Print_Click" IsEnabled="{Binding BeginPrintEnabled}" Width="140" Height="35" Margin="20,10,0,0" FontSize="20" HorizontalAlignment="Left"/>
-                <Button Content="Dry Run" Command="{Binding DryRun}" IsEnabled="{Binding BeginPrintEnabled}" Width="140" Height="35" Margin="20,10,0,0" FontSize="20" />
+        <StackPanel>
+            <DockPanel >
+                <Label Content="{Binding PrinterStateStr}" FontSize="40" />
+                <materialDesign:PackIcon Width="48" Height="48" Margin="0,10,10,0" HorizontalAlignment="Right"  Kind="Printer3dNozzle" />
+            </DockPanel>
+            <StackPanel >
+                <Button Content="Select File" Click="btnSelectFile_Click" Margin="20,0,0,0" Height="35" Width="140" FontSize="20" HorizontalAlignment="Left"/>
+                <Label Margin="20,8,0,0" FontSize="17" VerticalContentAlignment="Center" >
+                    <Label.Content>
+                        <AccessText TextWrapping="Wrap" Text="{Binding SelectedFile, FallbackValue=Not Selected}" />
+                    </Label.Content>
+                </Label>
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="Begin Print" Click="Print_Click" IsEnabled="{Binding BeginPrintEnabled}" Width="140" Height="35" Margin="20,10,0,0" FontSize="20" HorizontalAlignment="Left"/>
+                    <Button Content="Dry Run" Command="{Binding DryRun}" IsEnabled="{Binding BeginPrintEnabled}" Width="140" Height="35" Margin="20,10,0,0" FontSize="20" />
+                </StackPanel>
             </StackPanel>
         </StackPanel>
         <Grid Visibility="{Binding ShowPrintProgress}" Grid.Row="2">

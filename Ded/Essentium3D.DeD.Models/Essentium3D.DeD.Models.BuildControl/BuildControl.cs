@@ -36,11 +36,14 @@ namespace DeD.Model_BuildControl
 
             GatedEventBase.Subscribe(AgitoEvents.MessengerInfo, MessengerInfoHandler);
             GatedEventBase.Subscribe(CommonEvents.SoftInitComplete, SoftInitCompleteHandler);
-            AppEvents.SelectFile.RegisterEventGate(this, SelectFileGateHandler);
             GatedEventBase.Subscribe(AppEvents.SelectFile, SelectFileHandler);
+
             AppEvents.Print.RegisterEventGate(this, PrintGateHandler);
             GatedEventBase.Subscribe(AppEvents.Print, PrintHandler);
+
+            AppEvents.DryRun.RegisterEventGate(this, PrintGateHandler);
             GatedEventBase.Subscribe(AppEvents.DryRun, DryRunHandler);
+
             GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
             GatedEventBase.Subscribe(CommonEvents.EnableDataLogging, EnableDataLoggingHandler);
             GatedEventBase.Subscribe(CommonEvents.InMotion, InMotionHandler);
@@ -68,16 +71,16 @@ namespace DeD.Model_BuildControl
             CommonEvents.Processor.AddTask(new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.STANDBY)));
         }
 
-        public void PrintGateHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        public void PrintGateHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
         {
             if (PrinterState != MainState.STANDBY)
             {
-                var msg = "The printer must be idle before you can print";
+                var msg = "The printer must be idle before you can print or do a dry run";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.MustBeIdleToPrint, ModelNames.BuildControl, msg));
-                AppEvents.SelectFile.CancelEvent(this, Args);
+                thisEvent.CancelEvent(this, args);
             }
-            else 
-                AppEvents.SelectFile.ReleaseEvent(this);
+            else
+                thisEvent.ReleaseEvent(this);
         }
 
         private string FileName;
@@ -283,18 +286,6 @@ namespace DeD.Model_BuildControl
                     AfterCommandsDone = true;
                 }
             }
-        }
-
-        public void SelectFileGateHandler(IDescribe Sender, GatedEventBase ThisEvent, StringArgs Args)
-        {
-            if (PrinterState != MainState.STANDBY)
-            {
-                AppEvents.SelectFile.CancelEvent(this, Args);
-                var msg = "The printer must be idle before you can select a file to print";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.MustBeIdleToSelectFile, ModelNames.BuildControl, msg));
-            }
-            else
-                AppEvents.SelectFile.ReleaseEvent(this);
         }
 
         private int LayerCount;
