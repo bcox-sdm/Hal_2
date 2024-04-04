@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Google.Protobuf" Version="3.22.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Common\Common.csproj" />
+    <ProjectReference Include="..\..\Ded\CommonApp\CommonApp.csproj" />
+    <ProjectReference Include="..\Device_Modbus\Device_Modbus.csproj" />
+    <ProjectReference Include="..\Interface_Modbus\Interface_Modbus.csproj" />
+  </ItemGroup>
+
+</Project>

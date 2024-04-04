@@ -1,11 +1,9 @@
 ﻿using Common;
 using Common.Events;
-using MeasurePart.BaumerOM20;
 using MeasurePart.BaumerOm20.Settings;
 using NModbus;
 using NModbus.Serial;
 using System.IO.Ports;
-using NModbus.Extensions.Enron;
 
 namespace Modbus
 {
