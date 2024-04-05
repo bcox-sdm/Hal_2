@@ -29,7 +29,7 @@ enum EventIDs {
 	MotionReason = 18;
 	MotorOn = 19;
 	MotionStatus = 20;
-	TriagedEvent = 21;
+	OxygenPercent = 21;
 	HseEvent = 22;
 	FindBed = 23;
 

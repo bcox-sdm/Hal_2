@@ -58,7 +58,6 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<BoolArgs>          LaserError;             // True if estop pressed
         public static GatedEventWithArgs<BoolArgs>          LaserStatus;            // True if estop pressed
 
-
         // Outputs
         public static GatedEventWithArgs<DigitalStateArgs>  ArgonValveOpen;         // True if valve open
 
@@ -109,5 +108,8 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<DoubleArgs>        DesiredDiameter;        // Desired melt pool diameter, mm
         public static GatedEventWithArgs<DoubleArgs>        CorrectionFactor;       // Proportional control constant, V/mm^2
 
+        // Oxygen Sensor Events
+
+        public static GatedEventWithArgs<DoubleArgs>        OxygenPercent;          // Current oxygen level in percent
     }
 }

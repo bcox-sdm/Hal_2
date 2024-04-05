@@ -6,7 +6,7 @@ using Essentium3D.Internal.Domain.Enums;
 using Interface_Modbus;
 using System.Diagnostics;
 
-namespace Device_ModbusSensor
+namespace Device_Modbus_Sensor
 {
     public enum ErrorCodes
     {
@@ -22,12 +22,12 @@ namespace Device_ModbusSensor
         private IModbus Sensor;
         private ModbusSensorSettings Settings;
         private ModelNames ModelName;
-        private GatedEventWithArgs<DoubleArgs> EventToSend;
+        public bool IsConnected => Sensor != null ? Sensor.IsConnected : false;
 
-        public ModbusSensor(ModelNames Name, string ConfigFile) : base(Name.ToString())
+        public ModbusSensor(ModelNames modelName, string configFile) : base(modelName.ToString())
         {
-            ModelName = Name;
-            Settings = ModbusSensorSettings.Load(ConfigFile);
+            ModelName = modelName;
+            Settings = ModbusSensorSettings.Load(configFile);
 
             GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
             GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);
@@ -35,15 +35,24 @@ namespace Device_ModbusSensor
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
             GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
             GatedEventBase.Subscribe(CommonEvents.Terminate, TerminateHandler);
-
-            EventToSend = GatedEventBase.FindEvent(Settings.EventToSend) as GatedEventWithArgs<DoubleArgs>;
-            if (EventToSend == null)
-                throw new Exception($"EventToSend specified for sensor {ModelName} not found");
         }
 
         private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
             ConnectHandler(Sender, ThisEvent, Args);
+            if (IsConnected)
+                InitSensor();
+        }
+
+        /// <summary>
+        /// Initialize sensor as appropriate for a particular sensor
+        /// 
+        /// Override in descendant
+        /// 
+        /// </summary>
+        /// <returns></returns>
+        protected virtual void InitSensor()
+        {
         }
 
         private Timer MonitorTimer;
@@ -63,6 +72,9 @@ namespace Device_ModbusSensor
 
         /// <summary>
         /// Measure sample and return result
+        /// 
+        /// Override in descendant
+        /// 
         /// </summary>
         /// <returns></returns>
         protected virtual double MeasureSample()    
@@ -76,7 +88,6 @@ namespace Device_ModbusSensor
         private void Monitor(object? obj)
         {
             LastValue = MeasureSample();
-            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, EventToSend, new DoubleArgs() { D = LastValue }));
 
             if (LastValue >= Settings.ShutDownHighLevel)
             {
@@ -89,12 +100,12 @@ namespace Device_ModbusSensor
                 var TimeLeft = Settings.ShutdownTime - TimeAboveLevel.ElapsedMilliseconds;
                 if (TimeLeft > 0)
                 {
-                    var msg = $"{Settings.MeasuredQuantity} level, {LastValue:F3} {Settings.MeasurementUnits} above shutdown level of {Settings.ShutDownHighLevel} {Settings.MeasurementUnits}. Shutting down in {TimeLeft / 1000.0:F1} seconds.";
+                    var msg = $"{Settings.MeasuredQuantity} level, {LastValue:F3} {Settings.MeasurementUnits}, is above shutdown level of {Settings.ShutDownHighLevel} {Settings.MeasurementUnits}. Shutting down in {TimeLeft / 1000.0:F1} seconds.";
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.ShutdownLevel, ModelName, msg));
                 }
                 else
                 {
-                    var msg = $"{Settings.MeasuredQuantity} level, {LastValue:F3} {Settings.MeasurementUnits} above shutdown level of {Settings.ShutDownHighLevel} {Settings.MeasurementUnits}, shutting down";
+                    var msg = $"{Settings.MeasuredQuantity} level, {LastValue:F3} {Settings.MeasurementUnits}, is above shutdown level of {Settings.ShutDownHighLevel} {Settings.MeasurementUnits}, shutting down";
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ShutdownLevel, ModelName, msg));
                 }
             }
@@ -108,7 +119,7 @@ namespace Device_ModbusSensor
                 else if (StatusLevel == eStatusLevel.Shutdown)
                 {
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.ResolveError, (uint)ErrorCodes.ShutdownLevel, ModelName, ""));
-                    var msg = $"{Settings.MeasuredQuantity} level, {LastValue:F3} {Settings.MeasurementUnits} above warning level of {Settings.WarningHighLevel} {Settings.MeasurementUnits}";
+                    var msg = $"{Settings.MeasuredQuantity} level, {LastValue:F3} {Settings.MeasurementUnits}, is above warning level of {Settings.WarningHighLevel} {Settings.MeasurementUnits}";
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.WarningLevel, ModelName, msg));
                 }
                 StatusLevel = eStatusLevel.Warning;
@@ -116,12 +127,12 @@ namespace Device_ModbusSensor
                 var TimeLeft = Settings.WarningTime - TimeAboveLevel.ElapsedMilliseconds;
                 if (TimeLeft <= 0)
                 {
-                    var msg = $"{Settings.MeasuredQuantity} level, {LastValue:F3} {Settings.MeasurementUnits} above warning level of {Settings.WarningHighLevel} {Settings.MeasurementUnits}";
+                    var msg = $"{Settings.MeasuredQuantity} level, {LastValue:F3} {Settings.MeasurementUnits}, is above warning level of {Settings.WarningHighLevel} {Settings.MeasurementUnits}";
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.WarningLevel, ModelName, msg));
                 }
                 else
                 {
-                    Logger.WriteDebug($"{Settings.MeasuredQuantity} level, {LastValue:F3} {Settings.MeasurementUnits} above warning level of {Settings.WarningHighLevel} {Settings.MeasurementUnits}");
+                    Logger.WriteDebug($"{Settings.MeasuredQuantity} level, {LastValue:F3} {Settings.MeasurementUnits}, is above warning level of {Settings.WarningHighLevel} {Settings.MeasurementUnits}");
                 }
             }
             else                                                    // At or back to normal level                        

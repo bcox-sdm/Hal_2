@@ -19,6 +19,8 @@ namespace Device_Modbus
 
         ModbusSettings Settings;
 
+        public bool IsConnected => serialPort != null ? serialPort.IsOpen : false;
+
         // constructor
         public Modbus(ErrorCallbackDelegate callback, ModbusSettings settings)
         {

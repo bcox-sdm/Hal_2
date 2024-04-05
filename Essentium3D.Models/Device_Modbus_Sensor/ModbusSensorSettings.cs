@@ -1,14 +1,13 @@
 ﻿using Common.Config;
 using Interface_Modbus;
 
-namespace Device_ModbusSensor
+namespace Device_Modbus_Sensor
 {
     public class ModbusSensorSettings : HseSerializableSettings<ModbusSensorSettings>
     {
         public ModbusSettings ModBus { get; set; }
-        public string EventToSend { get; set; } = "Oxygenppm";          // String name of event to send with current sensor value when sampled
-        public string MeasuredQuantity { get; set; } = "Oxygen";        // Name of quantity being measured, e.g. DewPoint, Oxygen, etc.
-        public string MeasurementUnits { get; set; } = "ppm";           // Units of measurment, e.g. C, %, etc.
+        public string MeasuredQuantity { get; set; } = "Oxygen";        // Human understandable name of quantity being measured, e.g. Dew Point, Oxygen, etc.
+        public string MeasurementUnits { get; set; } = "%";             // Units of measurment, e.g. C, %, ppm, etc.
 
         public int Interval { get; set; } = 1000;                       // Sampling interval (milliseconds) 
 
