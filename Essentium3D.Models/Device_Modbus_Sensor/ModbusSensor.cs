@@ -15,7 +15,7 @@ namespace Device_Modbus_Sensor
         ShutdownLevel = 12002,
     }
 
-    public class ModbusSensor : ModelBase
+    public abstract class ModbusSensor : ModelBase
     {
         private enum eStatusLevel { Normal, Warning, Shutdown };
 
@@ -24,17 +24,20 @@ namespace Device_Modbus_Sensor
         private ModelNames ModelName;
         public bool IsConnected => Sensor != null ? Sensor.IsConnected : false;
 
-        public ModbusSensor(ModelNames modelName, string configFile) : base(modelName.ToString())
+        public ModbusSensor(ModelNames modelName) : base(modelName.ToString())
         {
             ModelName = modelName;
-            Settings = ModbusSensorSettings.Load(configFile);
 
             GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
             GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);
             GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
-            GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
             GatedEventBase.Subscribe(CommonEvents.Terminate, TerminateHandler);
+        }
+
+        protected void InitModbusSettings(ModbusSensorSettings modbusSettings)
+        {
+            Settings = modbusSettings;
         }
 
         private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
@@ -47,13 +50,9 @@ namespace Device_Modbus_Sensor
         /// <summary>
         /// Initialize sensor as appropriate for a particular sensor
         /// 
-        /// Override in descendant
-        /// 
         /// </summary>
         /// <returns></returns>
-        protected virtual void InitSensor()
-        {
-        }
+        protected abstract void InitSensor();
 
         private Timer MonitorTimer;
 
@@ -71,16 +70,11 @@ namespace Device_Modbus_Sensor
         }
 
         /// <summary>
-        /// Measure sample and return result
-        /// 
-        /// Override in descendant
+        /// Measure sample and return result, also send events as necessary to inform other models of the new value
         /// 
         /// </summary>
         /// <returns></returns>
-        protected virtual double MeasureSample()    
-        {
-            return 0;
-        }
+        protected abstract double MeasureSample();   
 
         private double LastValue;
         private eStatusLevel StatusLevel = eStatusLevel.Normal;
@@ -89,7 +83,27 @@ namespace Device_Modbus_Sensor
         {
             LastValue = MeasureSample();
 
-            if (LastValue >= Settings.ShutDownHighLevel)
+            if ((State & (MainState.PRINTING | MainState.PREPARING_TO_PRINT | MainState.RESUMING | MainState.POSTPRINTING)) == 0 ||
+                LastValue < Settings.WarningHighLevel)              // At or back to normal level or just not checking (only check levels if actually doing something)
+            {
+                switch (StatusLevel)
+                {
+                    case eStatusLevel.Warning:
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.ResolveError, (uint)ErrorCodes.WarningLevel, ModelName, ""));
+                        StatusLevel = eStatusLevel.Normal;
+                        TimeAboveLevel.Stop();
+                        break;
+                    case eStatusLevel.Shutdown:
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.ResolveError, (uint)ErrorCodes.ShutdownLevel, ModelName, ""));
+                        StatusLevel = eStatusLevel.Normal;
+                        TimeAboveLevel.Stop();
+                        break;
+                    case eStatusLevel.Normal:
+                    default:
+                        break;
+                }
+            }
+            else if (LastValue >= Settings.ShutDownHighLevel)
             {
                 if (StatusLevel != eStatusLevel.Shutdown)
                 {
@@ -109,12 +123,13 @@ namespace Device_Modbus_Sensor
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ShutdownLevel, ModelName, msg));
                 }
             }
-            else if (LastValue >= Settings.WarningHighLevel)
+            else 
             {
                 if (StatusLevel == eStatusLevel.Normal)
                 {
                     TimeAboveLevel.Reset();
                     TimeAboveLevel.Start();
+                    Logger.WriteDebug($"{Settings.MeasuredQuantity} level, {LastValue:F3} {Settings.MeasurementUnits}, is above warning level of {Settings.WarningHighLevel} {Settings.MeasurementUnits}");
                 }
                 else if (StatusLevel == eStatusLevel.Shutdown)
                 {
@@ -130,29 +145,6 @@ namespace Device_Modbus_Sensor
                     var msg = $"{Settings.MeasuredQuantity} level, {LastValue:F3} {Settings.MeasurementUnits}, is above warning level of {Settings.WarningHighLevel} {Settings.MeasurementUnits}";
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.WarningLevel, ModelName, msg));
                 }
-                else
-                {
-                    Logger.WriteDebug($"{Settings.MeasuredQuantity} level, {LastValue:F3} {Settings.MeasurementUnits}, is above warning level of {Settings.WarningHighLevel} {Settings.MeasurementUnits}");
-                }
-            }
-            else                                                    // At or back to normal level                        
-            {
-                switch (StatusLevel)
-                {
-                    case eStatusLevel.Warning:
-                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.ResolveError, (uint)ErrorCodes.WarningLevel, ModelName, ""));
-                        StatusLevel = eStatusLevel.Normal;
-                        TimeAboveLevel.Stop();
-                        break;
-                    case eStatusLevel.Shutdown:
-                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.ResolveError, (uint)ErrorCodes.ShutdownLevel, ModelName, ""));
-                        StatusLevel = eStatusLevel.Normal;
-                        TimeAboveLevel.Stop();
-                        break;
-                    case eStatusLevel.Normal:
-                    default:
-                        break;
-                }
             }
         }
 
@@ -167,16 +159,9 @@ namespace Device_Modbus_Sensor
             Dispose();
         }
 
-        private bool IsAborted;
-        private void IsAbortedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
-        {
-            IsAborted = Args.B;
-        }
-
-        private bool Terminating = false;
         private void TerminateHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            Terminating = true;
+            Dispose();
         }
 
         protected override void Dispose(bool Disposing)

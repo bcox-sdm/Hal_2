@@ -7,8 +7,12 @@ namespace Model_Oxygen_NtronSTX01
 {
     public class OxygenNtronSTX01 : ModbusSensor
     {
-        public OxygenNtronSTX01(ModelNames modelName, string configFile) : base(modelName, configFile)
+        private OxygenNtronSTX01Settings Settings;
+
+        public OxygenNtronSTX01(ModelNames modelName, string configFile) : base(modelName)
         {
+            Settings = OxygenNtronSTX01Settings.Load(configFile);
+            InitModbusSettings(Settings.SensorSettings);
         }
 
         protected override void InitSensor()
