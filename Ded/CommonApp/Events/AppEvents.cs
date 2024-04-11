@@ -52,14 +52,25 @@ namespace CommonApp.Events
 
         // Inputs
         public static GatedEventWithArgs<BoolArgs>          BLTouchDepressed;       // True if depressed, false if extended
-        public static GatedEventWithArgs<BoolArgs>          EStopPressed;           // True if estop pressed
-        public static GatedEventWithArgs<BoolArgs>          WireInContact;          // True if estop pressed
-        public static GatedEventWithArgs<BoolArgs>          LaserWarning;           // True if estop pressed
-        public static GatedEventWithArgs<BoolArgs>          LaserError;             // True if estop pressed
-        public static GatedEventWithArgs<BoolArgs>          LaserStatus;            // True if estop pressed
+        public static GatedEventWithArgs<BoolArgs>          EStopPressed;           // True if the emergency button is pressed
+        public static GatedEventWithArgs<BoolArgs>          WireInContact;          // True if wire is contacting the substrate
+        public static GatedEventWithArgs<BoolArgs>          LaserWarning;           // True if laser is reporting a warning
+        public static GatedEventWithArgs<BoolArgs>          LaserError;             // True if laser is reporting an error
+        public static GatedEventWithArgs<BoolArgs>          LaserStatus;            // True if laser is emitting
+        public static GatedEventWithArgs<BoolArgs>          InnerAnteDoorOpen;   // True if condition is asserted
+        public static GatedEventWithArgs<BoolArgs>          OuterAnteDoorOpen;   // True if condition is asserted
+        public static GatedEventWithArgs<BoolArgs>          GlovePortOpen;          // True if condition is asserted
+        public static GatedEventWithArgs<BoolArgs>          MainDoorOpen;           // True if condition is asserted
+        public static GatedEventWithArgs<BoolArgs>          SystemUnsafe;           // True if safety relay is not in a normal condition
 
         // Outputs
         public static GatedEventWithArgs<DigitalStateArgs>  ArgonValveOpen;         // True if valve open
+        public static GatedEventWithArgs<DigitalStateArgs>  InnerAnteDoorLockRelease;
+                                                                                    // True if door is unlocked
+        public static GatedEventWithArgs<DigitalStateArgs>  OuterAnteDoorLockRelease;
+                                                                                    // True if door is unlocked
+        public static GatedEventWithArgs<DigitalStateArgs>  MainDoorLockRelease;    // True if door is unlocked
+        public static GatedEventWithArgs<DigitalStateArgs>  GasSamplingOn;          // True if gas sampling pump is on
 
         // MeasurePart events
         
@@ -110,6 +121,6 @@ namespace CommonApp.Events
 
         // Oxygen Sensor Events
 
-        public static GatedEventWithArgs<DoubleArgs>        OxygenPercent;          // Current oxygen level in percent
+        public static GatedEventWithArgs<DoubleArgs>        OxygenPPM;          // Current oxygen level in percent
     }
 }

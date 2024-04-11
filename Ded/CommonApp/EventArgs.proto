@@ -29,7 +29,7 @@ enum EventIDs {
 	MotionReason = 18;
 	MotorOn = 19;
 	MotionStatus = 20;
-	OxygenPercent = 21;
+	OxygenPpm = 21;
 	HseEvent = 22;
 	FindBed = 23;
 
@@ -59,7 +59,6 @@ enum EventIDs {
 	OriginY = 54;
 	StartMove = 55;
 	StartMoveRelative = 56;
-    StartIndMove = 57;
     MoveRelativeInd = 58;
     WaitForMove = 59;
     NormalESpeed = 60;
@@ -79,6 +78,17 @@ enum EventIDs {
 	MaxLaserPower = 74;
 	CurrentLayer = 75;
 
+	InnerAnteDoorOpen = 76;
+	OuterAnteDoorOpen = 77;
+	GlovePortOpen = 78;
+	MainDoorOpen = 79;
+	SystemUnsafe = 80;
+	InnerAnteDoorLockRelease = 81;
+	OuterAnteDoorLockRelease = 82;
+	MainDoorLockRelease = 83;
+	GasSamplingOn = 84;
+
+
 	ToolHeadRelayOn = 88;
 
 	//89 unused
@@ -91,7 +101,7 @@ enum EventIDs {
 	//93 unused
 	//94 unused
 
-	ZOffset = 95;
+	//95 unused
 
 	CanisterStatus= 96;
 	

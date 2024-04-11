@@ -254,7 +254,7 @@ namespace DeD.Model_Laser_Nuburo
 
         private int PowerToMilliVolts(int power)
         {
-            var voltage = (power - Settings.PowerCalYIntercept)/ Settings.PowerCalSlope;
+            var voltage = (power <= 0 ? 0 : (power - Settings.PowerCalYIntercept)/ Settings.PowerCalSlope);
             if (voltage < 0) voltage = 0;
             if (voltage > Settings.MaxVoltage) voltage = Settings.MaxVoltage;
 

@@ -23,7 +23,7 @@ namespace Model_Oxygen_NtronSTX01
         {
             double LastValue = 0;   // BDC todo read sample here
 
-            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.OxygenPercent, new DoubleArgs() { D = LastValue }));
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.OxygenPPM, new DoubleArgs() { D = LastValue }));
             return LastValue;
         }
     }
