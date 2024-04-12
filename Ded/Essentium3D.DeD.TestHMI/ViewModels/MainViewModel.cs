@@ -85,6 +85,19 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(CommonEvents.MotionStatus, MotionStatusHandler);
                 GatedEventBase.Subscribe(AppEvents.EStopPressed, EStopPressedHandler);
                 GatedEventBase.Subscribe(AppEvents.WireInContact, WireInContactHandler);
+                GatedEventBase.Subscribe(AppEvents.LaserWarning, LaserWarningHandler);
+                GatedEventBase.Subscribe(AppEvents.LaserError, LaserErrorHandler);
+                GatedEventBase.Subscribe(AppEvents.LaserStatus, LaserStatusHandler);
+                GatedEventBase.Subscribe(AppEvents.InnerAnteDoorOpen, InnerAnteDoorOpenHandler);
+                GatedEventBase.Subscribe(AppEvents.OuterAnteDoorOpen, OuterAnteDoorOpenHandler);
+                GatedEventBase.Subscribe(AppEvents.GlovePortOpen, GlovePortOpenHandler);
+                GatedEventBase.Subscribe(AppEvents.MainDoorOpen, MainDoorOpenHandler);
+                GatedEventBase.Subscribe(AppEvents.SystemUnsafe, SystemUnsafeHandler);
+                GatedEventBase.Subscribe(AppEvents.ArgonValveOpen, ArgonValveOpenHandler);
+                GatedEventBase.Subscribe(AppEvents.InnerAnteDoorLockRelease, InnerAnteDoorLockReleaseHandler);
+                GatedEventBase.Subscribe(AppEvents.OuterAnteDoorLockRelease, OuterAnteDoorLockReleaseHandler);
+                GatedEventBase.Subscribe(AppEvents.MainDoorLockRelease, MainDoorLockReleaseHandler);
+                GatedEventBase.Subscribe(AppEvents.GasSamplingOn, GasSamplingOnHandler);
             }
 
             //CreateMenuItems();
@@ -1468,6 +1481,177 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             WireInContact = Args.B;
             NotifyPropertyChanged(nameof(WireInContact));
+        }
+
+        public bool LaserWarning { get; set; }
+        private void LaserWarningHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            LaserWarning = Args.B;
+            NotifyPropertyChanged(nameof(LaserWarning));
+        }
+
+        public bool LaserError { get; set; }
+        private void LaserErrorHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            LaserError = Args.B;
+            NotifyPropertyChanged(nameof(LaserError));
+        }
+
+        public bool LaserStatus { get; set; }
+        private void LaserStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            LaserStatus = Args.B;
+            NotifyPropertyChanged(nameof(LaserStatus));
+        }
+
+        public bool InnerAnteDoorOpen { get; set; }
+        private void InnerAnteDoorOpenHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            InnerAnteDoorOpen = Args.B;
+            NotifyPropertyChanged(nameof(InnerAnteDoorOpen));
+        }
+
+        public bool OuterAnteDoorOpen { get; set; }
+        private void OuterAnteDoorOpenHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            OuterAnteDoorOpen = Args.B;
+            NotifyPropertyChanged(nameof(OuterAnteDoorOpen));
+        }
+
+        public bool GlovePortOpen { get; set; }
+        private void GlovePortOpenHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            GlovePortOpen = Args.B;
+            NotifyPropertyChanged(nameof(GlovePortOpen));
+        }
+
+        public bool MainDoorOpen { get; set; }
+        private void MainDoorOpenHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            MainDoorOpen = Args.B;
+            NotifyPropertyChanged(nameof(MainDoorOpen));
+        }
+
+        public bool SystemUnsafe { get; set; }
+        private void SystemUnsafeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            SystemUnsafe = Args.B;
+            NotifyPropertyChanged(nameof(SystemUnsafe));
+        }
+
+        public bool _ArgonValveOpen;
+        public bool ArgonValveOpen
+        {
+            get => _ArgonValveOpen;
+            set
+            {
+                if (ArgonValveOpen != value)
+                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs(value)));
+            }
+        }
+
+        private void ArgonValveOpenHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            if (Args.Completed)
+            {
+                Dispatcher.CurrentDispatcher.Invoke(() =>           // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
+                {
+                    _ArgonValveOpen = Args.State == eDigitalState.True;
+                    NotifyPropertyChanged(nameof(ArgonValveOpen));
+                });
+            }
+        }
+
+        public bool _GasSamplingOn;
+        public bool GasSamplingOn
+        {
+            get => _GasSamplingOn;
+            set
+            {
+                if (GasSamplingOn != value)
+                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.GasSamplingOn, new DigitalStateArgs(value)));
+            }
+        }
+       
+        private void GasSamplingOnHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            if (Args.Completed)
+            {
+                Dispatcher.CurrentDispatcher.Invoke(() =>           // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
+                {
+                    _GasSamplingOn = Args.State == eDigitalState.True;
+                    NotifyPropertyChanged(nameof(GasSamplingOn));
+                });
+            }
+        }
+
+        public bool _InnerAnteDoorLockRelease;
+        public bool InnerAnteDoorLockRelease
+        {
+            get => _InnerAnteDoorLockRelease;
+            set
+            {
+                if (InnerAnteDoorLockRelease != value)
+                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.InnerAnteDoorLockRelease, new DigitalStateArgs(value)));
+            }
+        }
+       
+        private void InnerAnteDoorLockReleaseHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            if (Args.Completed)
+            {
+                Dispatcher.CurrentDispatcher.Invoke(() =>           // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
+                {
+                    _InnerAnteDoorLockRelease = Args.State == eDigitalState.True;
+                    NotifyPropertyChanged(nameof(InnerAnteDoorLockRelease));
+                });
+            }
+        }
+
+        public bool _OuterAnteDoorLockRelease;
+        public bool OuterAnteDoorLockRelease
+        {
+            get => _OuterAnteDoorLockRelease;
+            set
+            {
+                if (OuterAnteDoorLockRelease != value)
+                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.OuterAnteDoorLockRelease, new DigitalStateArgs(value)));
+            }
+        }
+       
+        private void OuterAnteDoorLockReleaseHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            if (Args.Completed)
+            {
+                Dispatcher.CurrentDispatcher.Invoke(() =>           // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
+                {
+                    _OuterAnteDoorLockRelease = Args.State == eDigitalState.True;
+                    NotifyPropertyChanged(nameof(OuterAnteDoorLockRelease));
+                });
+            }
+        }
+
+        public bool _MainDoorLockRelease;
+        public bool MainDoorLockRelease
+        {
+            get => _MainDoorLockRelease;
+            set
+            {
+                if (MainDoorLockRelease != value)
+                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.MainDoorLockRelease, new DigitalStateArgs(value)));
+            }
+        }
+       
+        private void MainDoorLockReleaseHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            if (Args.Completed)
+            {
+                Dispatcher.CurrentDispatcher.Invoke(() =>           // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
+                {
+                    _MainDoorLockRelease = Args.State == eDigitalState.True;
+                    NotifyPropertyChanged(nameof(MainDoorLockRelease));
+                });
+            }
         }
 
         #endregion Status Popup

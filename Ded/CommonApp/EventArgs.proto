@@ -34,7 +34,7 @@ enum EventIDs {
 	FindBed = 23;
 
 	BuildVolumeDoorOpen = 25;
-	AgitoFeedrateOverride = 26;
+	//26 not used
 	GUIReady = 27;
     RedBuildVolumeLightOn = 34;
     GreenBuildVolumeLightOn = 35;
