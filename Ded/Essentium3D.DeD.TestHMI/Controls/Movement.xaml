@@ -10,11 +10,17 @@
             xmlns:src="clr-namespace:Essentium3D.DeD.TestHMI.Converters" 
             xmlns:cd="http://schemas.microsoft.com/netfx/2009/xaml/presentation"
             xmlns:converters="clr-namespace:Essentium3D.DeD.TestHMI.Converters"
+            xmlns:controls="clr-namespace:Essentium3D.DeD.TestHMI.UserControls"
             mc:Ignorable="d" 
             d:DesignHeight="500" d:DesignWidth="800">
     <UserControl.Resources>
         <converters:IntToYellowBlueConverter x:Key="IntToYellowBlueConverter" />
         <converters:InverseBooleanConverter x:Key="NotConverter" />
+        <cd:BooleanToVisibilityConverter x:Key="BooleanToVisibilitate"/>
+        <converters:ValueConverterGroup x:Key="InvertAndVisibilitate">
+            <converters:InverseBooleanConverter/>
+            <cd:BooleanToVisibilityConverter/>
+        </converters:ValueConverterGroup>
         <Style x:Key="XYButtonSelectedStyle" TargetType="Button">
             <Style.Triggers>
                 <DataTrigger Binding="{Binding XYSelected}" Value="True">
@@ -39,18 +45,105 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
+        <Style TargetType="controls:LedControl">
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="BorderBrush" Value="Black"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="controls:LedControl">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+
+                            <Grid Background="Transparent" Name="grd"
+                            Margin="{TemplateBinding Padding}"
+                            VerticalAlignment="Stretch" 
+                            Width="{Binding Path=ActualHeight, Mode=OneWay, RelativeSource={RelativeSource Self}}">
+
+                                <Ellipse x:Name="LedBorder" 
+                                    Fill="{TemplateBinding Background}"
+                                    Stroke="{TemplateBinding BorderBrush}"
+                                    StrokeThickness="2"
+                                    Stretch="Uniform"/>
+
+                                <Ellipse x:Name="CenterGlow" Stretch="Uniform">
+                                    <Ellipse.Fill>
+                                        <RadialGradientBrush>
+                                            <GradientStop Color="White" Offset="-0.25"/>
+                                            <GradientStop Color="Transparent" Offset="0.91"/>
+                                        </RadialGradientBrush>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+
+                                <Ellipse x:Name="CornerLight" Stretch="Uniform" Margin="2">
+                                    <Ellipse.Fill>
+                                        <RadialGradientBrush Center="0.15 0.15" RadiusX="0.5" RadiusY="0.5">
+                                            <GradientStop Color="White" Offset="0"/>
+                                            <GradientStop Color="Transparent" Offset="1"/>
+                                        </RadialGradientBrush>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                            </Grid>
+
+                            <ContentPresenter x:Name="content" Grid.Column="1" Margin="4,0,0,0"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            RecognizesAccessKey="True"/>
+
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="true">
+                                <Setter TargetName="LedBorder" Property="Fill" Value="{Binding Path=OnColor, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                <Setter TargetName="content" Property="TextElement.Foreground" Value="{Binding Path=OnColor, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            </Trigger>
+
+                            <Trigger Property="IsChecked" Value="false">
+                                <Setter TargetName="LedBorder" Property="Fill" Value="{Binding Path=OffColor, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            </Trigger>
+
+                            <Trigger Property="IsEnabled" Value="false">
+                                <Setter TargetName="CenterGlow" Property="Fill">
+                                    <Setter.Value>
+                                        <RadialGradientBrush Opacity="1">
+                                            <GradientStop Color="Transparent" Offset="-0.5" />
+                                            <GradientStop Color="#888" Offset="1" />
+                                        </RadialGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter TargetName="content" Property="TextElement.Foreground" Value="#888"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
     
     <Grid Margin="0,0,0,-25" IsEnabled="{Binding EnableMovement}">
         <Grid.RowDefinitions >
+            <RowDefinition Height="25"/>
             <RowDefinition Height="10"></RowDefinition>
             <RowDefinition Height="210"></RowDefinition>
             <RowDefinition Height="60"></RowDefinition>
             <RowDefinition Height="110"></RowDefinition>
         </Grid.RowDefinitions>
 
+        <StackPanel Orientation="Horizontal" Grid.Row="0" >
+            <Label Content="Safety Status:" FontSize="12" FontWeight="Medium" BorderBrush="Black" BorderThickness="1"/>
+            <controls:LedControl IsChecked="{Binding SystemUnsafe, Mode=OneWay}" Content="Ready To Operate" OnColor="Red" OffColor="Green" Height="20" Margin="10,0"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Visibility="{Binding SystemUnsafe, Converter={StaticResource BooleanToVisibilitate}}">
+                <controls:LedControl IsChecked="{Binding MainDoorOpen, Mode=OneWay}" Content="Main Door" Height="20" Margin="10,0"/>
+                <controls:LedControl IsChecked="{Binding InnerAnteDoorOpen, Mode=OneWay}" Content="Inner Airlock" Height="20" Margin="10,0"/>
+                <controls:LedControl IsChecked="{Binding OuterAnteDoorOpen, Mode=OneWay}" Content="Outer Airlock" OnColor="Red" OffColor="Green" Height="20" Margin="10,0" />
+                <controls:LedControl IsChecked="{Binding GlovePortOpen, Mode=OneWay}" Content="Glove Cover" OnColor="Red" OffColor="Green" Height="20" Margin="10,0" />
+            </StackPanel>
+        </StackPanel>
+
         <!-- Labels -->
-        <Canvas Grid.Row="0" Margin="0,-10,0,0" >
+        <Canvas Grid.Row="1" >
             <Rectangle Width="130" Height="2" Fill="Black" Canvas.Left="4" HorizontalAlignment="Left" 
                        Canvas.Top="10" VerticalAlignment="Center"></Rectangle>
             <Label Canvas.Left="137" Canvas.Top="0">Relative Motion</Label>
@@ -64,7 +157,7 @@
         </Canvas>
 
         <!-- Movement -->
-        <StackPanel Grid.Row="1" Orientation="Horizontal">
+        <StackPanel Grid.Row="2" Orientation="Horizontal">
             <!-- Jog XY -->
             <Grid Grid.Row="1" Grid.Column="0" Margin="20" >
                 <Grid.RowDefinitions>
@@ -186,7 +279,7 @@
         </StackPanel>
 
         <!-- Home -->
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center">
             <Button Width="105" Height="35" Margin="40,0" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeAll}">
                 <StackPanel Orientation="Horizontal">
                     <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
@@ -214,7 +307,7 @@
         </StackPanel>
 
         <!-- Extruder -->
-        <StackPanel Grid.Row="3" HorizontalAlignment="Center">
+        <StackPanel Grid.Row="4" HorizontalAlignment="Center">
             <StackPanel Orientation="Horizontal" >
                 <ListBox Grid.Row="0" Grid.Column="1" Margin="20,0" VerticalAlignment="Center"
                          SelectedValue="{Binding JogEDistance}"  

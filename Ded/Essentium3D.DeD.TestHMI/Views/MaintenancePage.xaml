@@ -16,7 +16,7 @@
     <Page.Resources>
         <SolidColorBrush x:Key="ActiveColor">ForestGreen</SolidColorBrush>
         <src:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
-        <cd:BooleanToVisibilityConverter x:Key="BoleanToVisibilitate"/>
+        <cd:BooleanToVisibilityConverter x:Key="BooleanToVisibilitate"/>
         <src:ValueConverterGroup x:Key="InvertAndVisibilitate">
             <src:InverseBooleanConverter/>
             <cd:BooleanToVisibilityConverter/>

@@ -8,11 +8,95 @@
       xmlns:local="clr-namespace:Essentium3D.DeD.TestHMI.Views" 
       xmlns:i="http://schemas.microsoft.com/xaml/behaviors" 
       xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
-      xmlns:controls="clr-namespace:Essentium3D.DeD.TestHMI.UserControls"
+      xmlns:controls="clr-namespace:Essentium3D.DeD.TestHMI.UserControls" 
+      xmlns:converters="clr-namespace:Essentium3D.DeD.TestHMI.Converters"
+      xmlns:cd="http://schemas.microsoft.com/netfx/2009/xaml/presentation"
       mc:Ignorable="d" 
       FontFamily="{StaticResource Roboto}"
       Title="MachineSetupPage">
+    <Page.Resources>
+        <converters:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
+        <cd:BooleanToVisibilityConverter x:Key="BooleanToVisibilitate"/>
+        <converters:ValueConverterGroup x:Key="InvertAndVisibilitate">
+            <converters:InverseBooleanConverter/>
+            <cd:BooleanToVisibilityConverter/>
+        </converters:ValueConverterGroup>
+        <Style TargetType="controls:LedControl">
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="BorderBrush" Value="Black"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="controls:LedControl">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
 
+                            <Grid Background="Transparent" Name="grd"
+                            Margin="{TemplateBinding Padding}"
+                            VerticalAlignment="Stretch" 
+                            Width="{Binding Path=ActualHeight, Mode=OneWay, RelativeSource={RelativeSource Self}}">
+
+                                <Ellipse x:Name="LedBorder" 
+                                    Fill="{TemplateBinding Background}"
+                                    Stroke="{TemplateBinding BorderBrush}"
+                                    StrokeThickness="2"
+                                    Stretch="Uniform"/>
+
+                                <Ellipse x:Name="CenterGlow" Stretch="Uniform">
+                                    <Ellipse.Fill>
+                                        <RadialGradientBrush>
+                                            <GradientStop Color="White" Offset="-0.25"/>
+                                            <GradientStop Color="Transparent" Offset="0.91"/>
+                                        </RadialGradientBrush>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+
+                                <Ellipse x:Name="CornerLight" Stretch="Uniform" Margin="2">
+                                    <Ellipse.Fill>
+                                        <RadialGradientBrush Center="0.15 0.15" RadiusX="0.5" RadiusY="0.5">
+                                            <GradientStop Color="White" Offset="0"/>
+                                            <GradientStop Color="Transparent" Offset="1"/>
+                                        </RadialGradientBrush>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                            </Grid>
+
+                            <ContentPresenter x:Name="content" Grid.Column="1" Margin="4,0,0,0"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            RecognizesAccessKey="True"/>
+
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="true">
+                                <Setter TargetName="LedBorder" Property="Fill" Value="{Binding Path=OnColor, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                <Setter TargetName="content" Property="TextElement.Foreground" Value="{Binding Path=OnColor, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            </Trigger>
+
+                            <Trigger Property="IsChecked" Value="false">
+                                <Setter TargetName="LedBorder" Property="Fill" Value="{Binding Path=OffColor, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            </Trigger>
+
+                            <Trigger Property="IsEnabled" Value="false">
+                                <Setter TargetName="CenterGlow" Property="Fill">
+                                    <Setter.Value>
+                                        <RadialGradientBrush Opacity="1">
+                                            <GradientStop Color="Transparent" Offset="-0.5" />
+                                            <GradientStop Color="#888" Offset="1" />
+                                        </RadialGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter TargetName="content" Property="TextElement.Foreground" Value="#888"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
     <StackPanel >
         <DockPanel>
             <Label Content="{Binding PrinterStateStr}" FontSize="40" />
@@ -56,17 +140,9 @@
                         <controls:RoundCoupon x:Name="RoundCoupon" Visibility="Hidden"/>
                         <controls:VerticalPlateCoupon x:Name="VerticalPlateCoupon" Visibility="Hidden"/>
                         <controls:PlateCoupon x:Name="PlateCoupon" />
+                        <controls:LedControl IsChecked="{Binding WireInContact, Mode=OneWay}" Content="Wire In Contact" OnColor="Yellow" OffColor="Transparent" Height="20" Margin="10,0"
+                                             Canvas.Left="20" Canvas.Top="50"/>
                     </Canvas>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Background="LightBlue" >
-                        <CheckBox Content="EStop" IsChecked="{Binding EStopPressed, Mode=OneWay}" Margin="10,0"/>
-                        <CheckBox Content="Wire Contact" IsChecked="{Binding WireInContact, Mode=OneWay}" Margin="10,0"/>
-                        <CheckBox Content="Safety System Ready" Margin="10,0"/>
-                        <CheckBox Content="Front Door" Margin="10,0"/>
-                        <CheckBox Content="Glove Cover" Margin="10,0"/>
-                        <CheckBox Content="Inner Airlock" Margin="10,0"/>
-                        <CheckBox Content="Outer Airlock" Margin="10,0"/>
-                        <CheckBox Content="Top" Margin="10,0"/>
-                    </StackPanel>
                 </StackPanel>
             </GroupBox>
             <GroupBox Header="Movement" Margin="0,-10">
