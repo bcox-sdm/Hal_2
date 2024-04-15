@@ -178,8 +178,9 @@ namespace DeD.Model_BuildControl
         private void DryRunHandler(IDescribe sender, GatedEventBase thisEvent, IntArgs args)
         {
             CommonEvents.Processor.DoTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs(false),
+                                          new TaskEvent<BaseArgs>(this, AgitoEvents.StopCNC, null,
                                           new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserAimingOn, new DigitalStateArgs(true),
-                                          new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.PRINTING)))));
+                                          new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.PRINTING))))));
             if (LaserStatus || !LaserAimingOn)
             {
                 // Error already reported, just exit
@@ -213,7 +214,8 @@ namespace DeD.Model_BuildControl
                 StillPrinting.WaitOne();                        // Wait for layer to print
 
                 // Put things in here that need to happen on exiting a print.
-                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.EnableDataLogging, new BoolArgs() { B = false }));
+                CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AgitoEvents.StopCNC, null,
+                                               new TaskEvent<BoolArgs>(this, CommonEvents.EnableDataLogging, new BoolArgs() { B = false })));
 
                 GcodeBase.DryRunMode = false;                   // turn off special mode
             }

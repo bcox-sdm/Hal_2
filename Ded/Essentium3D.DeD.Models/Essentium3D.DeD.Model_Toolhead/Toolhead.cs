@@ -9,6 +9,7 @@ using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.DeD.Model_Toolhead;
 using Essentium3D.DeD.Model_Toolhead.Settings;
+using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse.Models.Gcode;
@@ -176,6 +177,7 @@ namespace DeD.Model_Toolhead
             GatedEventBase.Subscribe(AppEvents.Home, HomeHandler);
             GatedEventBase.Subscribe(AppEvents.RecoverAxes, RecoverAxesHandler);
             GatedEventBase.Subscribe(AppEvents.EStopPressed, EStopPressedHandler);
+            GatedEventBase.Subscribe(AgitoEvents.StopCNC, StopCNCHandler);
             GatedEventBase.Subscribe(CommonEvents.Terminate, TerminateHandler);
         }
 
@@ -1642,34 +1644,6 @@ namespace DeD.Model_Toolhead
             Logger.WriteDebug($"HomeHandler");
             Homing = true;
 
-            if ((Args.I & (1 << (int)AxisID.X)) != 0)               // Start homing x
-            {
-                X0.SetPositionLimits(-30E6, 30E6);                  // Let move far enough no matter what initial position is
-                X0.Home();
-                WaitForHoming(X0);
-                if (X0.IsHomeSuccessful)
-                    X0.SetPositionLimitsAndHome(true);                     // Set home position to zero, config limits
-                else
-                {
-                    var msg = $"X Axis homing unsuccessful, error: {AttributeHelpers.GetAttributesForEnum(X0.HomingStat)}";
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.HomingUnsuccessful, ModelNames.AxisX, msg));
-                }
-            }
-
-            if ((Args.I & (1 << (int)AxisID.Y)) != 0)               // Start homing y
-            {
-                Y0.SetPositionLimits(-30E6, 30E6);                  // Let move far enough no matter what initial position is
-                Y0.Home();
-                WaitForHoming(Y0);
-                if (Y0.IsHomeSuccessful)
-                    Y0.SetPositionLimitsAndHome(true);
-                else
-                {
-                    var msg = $"Y Axis homing unsuccessful, error: {AttributeHelpers.GetAttributesForEnum(Y0.HomingStat)}";
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.HomingUnsuccessful, ModelNames.AxisY, msg));
-                }
-            }
-
             if ((Args.I & ((1 << (int)AxisID.Z) | (1 << (int)AxisID.Z1) | (1 << (int)AxisID.Z2) | (1 << (int)AxisID.Z3))) != 0)
             {                                                       // Need to home one of the z axes
                 SyncAxes_Disable();
@@ -1737,6 +1711,34 @@ namespace DeD.Model_Toolhead
                         Z3.SetPosition(Z1.Position);                // Set position to same as Z1
                     }
                 }
+            if ((Args.I & (1 << (int)AxisID.X)) != 0)               // Start homing x
+            {
+                X0.SetPositionLimits(-30E6, 30E6);                  // Let move far enough no matter what initial position is
+                X0.Home();
+                WaitForHoming(X0);
+                if (X0.IsHomeSuccessful)
+                    X0.SetPositionLimitsAndHome(true);                     // Set home position to zero, config limits
+                else
+                {
+                    var msg = $"X Axis homing unsuccessful, error: {AttributeHelpers.GetAttributesForEnum(X0.HomingStat)}";
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.HomingUnsuccessful, ModelNames.AxisX, msg));
+                }
+            }
+
+            if ((Args.I & (1 << (int)AxisID.Y)) != 0)               // Start homing y
+            {
+                Y0.SetPositionLimits(-30E6, 30E6);                  // Let move far enough no matter what initial position is
+                Y0.Home();
+                WaitForHoming(Y0);
+                if (Y0.IsHomeSuccessful)
+                    Y0.SetPositionLimitsAndHome(true);
+                else
+                {
+                    var msg = $"Y Axis homing unsuccessful, error: {AttributeHelpers.GetAttributesForEnum(Y0.HomingStat)}";
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.HomingUnsuccessful, ModelNames.AxisY, msg));
+                }
+            }
+
             }
 
             if (!IsAborted)
@@ -1844,30 +1846,6 @@ namespace DeD.Model_Toolhead
             E0.Enable();
         }
 
-        private bool EStopPressed = false;
-        private void EStopPressedHandler(IDescribe sender, GatedEventBase thisEvent, BoolArgs args)
-        {
-            if (EStopPressed != args.B)
-            {
-                EStopPressed = args.B;
-                if (EStopPressed)
-                {
-                    var errorReport = "Emergency Stop Pressed; All axes halted";
-                    var Args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.EStopPressed, ModelNames.ToolHead0, errorReport);
-                                                                    // Use toolhead model name here or we will get one error message for each axis
-                    CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, Args));
-                }
-                else
-                {
-                    Thread.Sleep(2000);                             // Wait for power relay to trip
-                    var Args = new HseEventArgs(ErrorSeverity.ResolveError, (uint)ErrorCodes.EStopPressed, ModelNames.ToolHead0, "");
-                    CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, Args,
-                                                   new TaskEvent<BaseArgs>(this, AppEvents.RecoverAxes, null,
-                                                   new TaskEvent<BaseArgs>(this, AppEvents.RecoverAxesComplete, null))));
-                }
-            }
-        }
-
         /// <summary>
         /// Commands a reset to the Synchronized axes, after reset axis will be in sync mode.
         /// </summary>
@@ -1929,6 +1907,35 @@ namespace DeD.Model_Toolhead
         }
 
         #endregion Synchronize Axes Methods
+
+        private bool EStopPressed = false;
+        private void EStopPressedHandler(IDescribe sender, GatedEventBase thisEvent, BoolArgs args)
+        {
+            if (EStopPressed != args.B)
+            {
+                EStopPressed = args.B;
+                if (EStopPressed)
+                {
+                    var errorReport = "Emergency Stop Pressed; All axes halted";
+                    var Args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.EStopPressed, ModelNames.ToolHead0, errorReport);
+                                                                    // Use toolhead model name here or we will get one error message for each axis
+                    CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, Args));
+                }
+                else
+                {
+                    Thread.Sleep(2000);                             // Wait for power relay to trip
+                    var Args = new HseEventArgs(ErrorSeverity.ResolveError, (uint)ErrorCodes.EStopPressed, ModelNames.ToolHead0, "");
+                    CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, Args,
+                                                   new TaskEvent<BaseArgs>(this, AppEvents.RecoverAxes, null,
+                                                   new TaskEvent<BaseArgs>(this, AppEvents.RecoverAxesComplete, null))));
+                }
+            }
+        }
+
+        private void StopCNCHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
+        {
+            Messenger101.SetRegister(E0.CncMotionMode.ToString(), (int)ExtruderMotionModeType.DISABLE);
+        }
 
         private void TerminateHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
         {

@@ -58,6 +58,7 @@ namespace Model_Controller_Agito
             GatedEventBase.Subscribe(AgitoEvents.AgitoStepMode, AgitoStepModeHandler);
             GatedEventBase.Subscribe(AgitoEvents.AgitoFeedrateOverride, AgitoFeedRateOverrideHandler);
             GatedEventBase.Subscribe(AgitoEvents.WaitForCNC, WaitForCNCHandler);
+            GatedEventBase.Subscribe(AgitoEvents.StopCNC, StopCNCHandler);
         }
 
         public static ControllerComplete Create(ControllerSettings controllerSettings)
@@ -507,9 +508,13 @@ namespace Model_Controller_Agito
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.PrintLoopException, ModelNames.Controller0, msg));
                 }
             }
-            StopCNC();
 
             Args.AutoResetEvent.Set();                              // Signal calling program to continue
+        }
+
+        private void StopCNCHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            StopCNC();
         }
 
         public virtual string ReportPrintProgress()
@@ -621,7 +626,8 @@ namespace Model_Controller_Agito
 
         public void StopCNC()
         {
-            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.IsPaused, new BoolArgs() { B = false }));
+            if (IsPaused)
+                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.IsPaused, new BoolArgs() { B = false }));
             Logger.WriteDebug("Stopping CNC...");
             gcodeSegmentStreamer.Close();
 

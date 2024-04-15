@@ -11,6 +11,7 @@ namespace Device_Controller_Agito.Events
         public static GatedEventWithArgs<CNCStartArgs>      StartCNC;                   // Start CNC mode with the indicated GcodeSegmentStreamer
         public static GatedEvent                            RestartCNC;                 // Restart CNC mode
         public static GatedEventWithArgs<WaitForEventArgs>  WaitForCNC;                 // Wait for CNC printing to complete
+        public static GatedEvent                            StopCNC;                    // Stop CNC mode
         public static GatedEventWithArgs<BoolArgs>          AgitoStepMode;              // true - Enable step mode
         public static GatedEventWithArgs<IntArgs>           AgitoFeedrateOverride;      // 0 - 100 percent feedrate override
 
