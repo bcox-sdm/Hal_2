@@ -13,7 +13,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Common\Common.csproj" />
-    <ProjectReference Include="..\..\Interface_Modbus\Interface_Modbus.csproj" />
     <ProjectReference Include="..\Interface_Modbus\Interface_Modbus.csproj" />
   </ItemGroup>
 

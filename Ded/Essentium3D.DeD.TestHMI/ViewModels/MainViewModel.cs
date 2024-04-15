@@ -681,7 +681,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         private bool _EnableMovement = true;
         public bool EnableMovement
         {
-            get => _EnableMovement;
+            get => _EnableMovement && !SystemUnsafe;
             set => SetProperty(ref _EnableMovement, value);
         }
 
@@ -1469,77 +1469,78 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             }
         }
 
-        public bool EStopPressed { get; set; }
+        public bool EStopPressed { get; set; } = false;
         private void EStopPressedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             EStopPressed = Args.B;
             NotifyPropertyChanged(nameof(EStopPressed));
         }
 
-        public bool WireInContact { get; set; }
+        public bool WireInContact { get; set; } = false;
         private void WireInContactHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             WireInContact = Args.B;
             NotifyPropertyChanged(nameof(WireInContact));
         }
 
-        public bool LaserWarning { get; set; }
+        public bool LaserWarning { get; set; } = false;
         private void LaserWarningHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             LaserWarning = Args.B;
             NotifyPropertyChanged(nameof(LaserWarning));
         }
 
-        public bool LaserError { get; set; }
+        public bool LaserError { get; set; } = false;
         private void LaserErrorHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             LaserError = Args.B;
             NotifyPropertyChanged(nameof(LaserError));
         }
 
-        public bool LaserStatus { get; set; }
+        public bool LaserStatus { get; set; } = false;
         private void LaserStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             LaserStatus = Args.B;
             NotifyPropertyChanged(nameof(LaserStatus));
         }
-
-        public bool InnerAnteDoorOpen { get; set; }
+        
+        public bool InnerAnteDoorOpen { get; set; } = false;
         private void InnerAnteDoorOpenHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             InnerAnteDoorOpen = Args.B;
             NotifyPropertyChanged(nameof(InnerAnteDoorOpen));
         }
 
-        public bool OuterAnteDoorOpen { get; set; }
+        public bool OuterAnteDoorOpen { get; set; } = false;
         private void OuterAnteDoorOpenHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             OuterAnteDoorOpen = Args.B;
             NotifyPropertyChanged(nameof(OuterAnteDoorOpen));
         }
 
-        public bool GlovePortOpen { get; set; }
+        public bool GlovePortOpen { get; set; } = false;
         private void GlovePortOpenHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             GlovePortOpen = Args.B;
             NotifyPropertyChanged(nameof(GlovePortOpen));
         }
 
-        public bool MainDoorOpen { get; set; }
+        public bool MainDoorOpen { get; set; } = false;
         private void MainDoorOpenHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             MainDoorOpen = Args.B;
             NotifyPropertyChanged(nameof(MainDoorOpen));
         }
 
-        public bool SystemUnsafe { get; set; }
+        public bool SystemUnsafe { get; set; } = false;
         private void SystemUnsafeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             SystemUnsafe = Args.B;
             NotifyPropertyChanged(nameof(SystemUnsafe));
+            NotifyPropertyChanged(nameof(EnableMovement));
         }
 
-        public bool _ArgonValveOpen;
+        public bool _ArgonValveOpen = false;
         public bool ArgonValveOpen
         {
             get => _ArgonValveOpen;
@@ -1562,7 +1563,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             }
         }
 
-        public bool _GasSamplingOn;
+        public bool _GasSamplingOn = false;
         public bool GasSamplingOn
         {
             get => _GasSamplingOn;
@@ -1585,7 +1586,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             }
         }
 
-        public bool _InnerAnteDoorLockRelease;
+        public bool _InnerAnteDoorLockRelease = false;
         public bool InnerAnteDoorLockRelease
         {
             get => _InnerAnteDoorLockRelease;
@@ -1608,7 +1609,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             }
         }
 
-        public bool _OuterAnteDoorLockRelease;
+        public bool _OuterAnteDoorLockRelease = false;
         public bool OuterAnteDoorLockRelease
         {
             get => _OuterAnteDoorLockRelease;
@@ -1631,7 +1632,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             }
         }
 
-        public bool _MainDoorLockRelease;
+        public bool _MainDoorLockRelease = false;
         public bool MainDoorLockRelease
         {
             get => _MainDoorLockRelease;

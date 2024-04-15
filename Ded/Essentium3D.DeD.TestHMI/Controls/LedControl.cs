@@ -9,13 +9,21 @@ using System.Windows;
 
 namespace Essentium3D.DeD.TestHMI.UserControls
 {
-    public class LedControl : CheckBox
+    public class LedControl : Button
     {
         static LedControl()
         {
             DefaultStyleKeyProperty.OverrideMetadata(typeof(LedControl), new FrameworkPropertyMetadata(typeof(LedControl)));
         }
 
+        public static readonly DependencyProperty IsCheckedProperty =
+            DependencyProperty.Register("IsChecked", typeof(bool), typeof(LedControl));
+
+        public bool IsChecked
+        {
+            get { return (bool)GetValue(IsCheckedProperty); }
+            set { SetValue(IsCheckedProperty, value); }
+        }
         public static readonly DependencyProperty OnColorProperty =
             DependencyProperty.Register("OnColor", typeof(Brush), typeof(LedControl), new PropertyMetadata(Brushes.Green));
 

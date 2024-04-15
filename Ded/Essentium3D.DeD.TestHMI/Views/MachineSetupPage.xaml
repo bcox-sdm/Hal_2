@@ -73,7 +73,6 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="true">
                                 <Setter TargetName="LedBorder" Property="Fill" Value="{Binding Path=OnColor, RelativeSource={RelativeSource TemplatedParent}}"/>
-                                <Setter TargetName="content" Property="TextElement.Foreground" Value="{Binding Path=OnColor, RelativeSource={RelativeSource TemplatedParent}}"/>
                             </Trigger>
 
                             <Trigger Property="IsChecked" Value="false">
@@ -140,7 +139,7 @@
                         <controls:RoundCoupon x:Name="RoundCoupon" Visibility="Hidden"/>
                         <controls:VerticalPlateCoupon x:Name="VerticalPlateCoupon" Visibility="Hidden"/>
                         <controls:PlateCoupon x:Name="PlateCoupon" />
-                        <controls:LedControl IsChecked="{Binding WireInContact, Mode=OneWay}" Content="Wire In Contact" OnColor="Yellow" OffColor="Transparent" Height="20" Margin="10,0"
+                        <controls:LedControl IsChecked="{Binding WireInContact, Mode=OneWay}" Content="Wire In Contact" OnColor="Green" OffColor="Transparent" Height="20" Margin="10,0"
                                              Canvas.Left="20" Canvas.Top="50"/>
                     </Canvas>
                 </StackPanel>

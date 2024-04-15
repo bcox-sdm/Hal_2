@@ -30,7 +30,7 @@
                                        Kind="Dashboard" Grid.Row="0"/>
 
         <StackPanel Orientation="Vertical" Grid.ColumnSpan="1" Grid.RowSpan="1" Grid.Row="1">
-            <Button HorizontalAlignment="Left" Click="ReInitialize_Click" Command="{Binding ContinueConnectingOnErrorCommand}" Content="Restart Initialization" Height="68" Width="270" FontSize="20" />
+            <Button HorizontalAlignment="Left" Click="ReInitialize_Click" Content="Restart Initialization" Height="68" Width="270" FontSize="20" />
 
         </StackPanel>
 
