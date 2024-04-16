@@ -612,6 +612,7 @@ namespace DeD.Model_Toolhead
         }
 
         private double LastPartHeight = 0;
+        private double FinalPartHeight = 0;
         private AutoResetEvent WaitForMeasurement = new AutoResetEvent(false);
         /// <summary>
         /// AdjustZOffset - Measure part height and set offset from ideal height specified
@@ -659,10 +660,10 @@ namespace DeD.Model_Toolhead
                         SampleHeights.Add(PartHeight);
                     }
 
-                    PartHeight = SampleHeights.Average();           // Average of all points
+                    FinalPartHeight = SampleHeights.Average();           // Average of all points
                     for (int i=0; i < Args.SamplePoints.Count; i++)
                     {
-                        Task = new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = i, D = SampleHeights[i] - PartHeight }, Task);
+                        Task = new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = i, D = SampleHeights[i] - FinalPartHeight }, Task);
                     }
                     for (int i = Args.SamplePoints.Count; i < 4; i++)
                     {                        
@@ -674,11 +675,11 @@ namespace DeD.Model_Toolhead
                         double SelectedValue = SampleHeights[0];
                         for (int i = 1; i < SampleHeights.Count; i++)
                         {
-                            if (Math.Abs(SampleHeights[i] - PartHeight) > Math.Abs(SelectedValue - PartHeight))
+                            if (Math.Abs(SampleHeights[i] - FinalPartHeight) > Math.Abs(SelectedValue - FinalPartHeight))
                                 SelectedValue = SampleHeights[i];
                         }
                         SampleHeights.Remove(SelectedValue);        // Remove largest outlier
-                        PartHeight = SampleHeights.Average();       // Average remaining samples
+                        FinalPartHeight = SampleHeights.Average();       // Average remaining samples
                     }
                 }
 
@@ -692,21 +693,21 @@ namespace DeD.Model_Toolhead
                 if (MotionResult(eMotionAxis.X | eMotionAxis.Y))
                     throw new Exception("Error moving back to original position");
 
-                if (GetAxesFault() || PartHeight > 500 || PartHeight <= 0 || Double.IsNaN(PartHeight) || IsAborted)
+                if (GetAxesFault() || FinalPartHeight > 500 || FinalPartHeight <= 0 || Double.IsNaN(FinalPartHeight) || IsAborted)
                     throw new Exception("Error measuring part surface");
 
-                if (Args.CheckHeightVariation && (Math.Abs(LastPartHeight - PartHeight) > 2))
+                if (Args.CheckHeightVariation && (Math.Abs(LastPartHeight - FinalPartHeight) > 2))
                 {                                                   // If measurement fails, we might hit the head.  Don't proceed if we get something too off from last time
-                    throw new Exception($"Current height, {PartHeight}, is too different from last height, {LastPartHeight}");
+                    throw new Exception($"Current height, {FinalPartHeight}, is too different from last height, {LastPartHeight}");
                 }
 
-                LastPartHeight = PartHeight;
+                LastPartHeight = FinalPartHeight;
 
                 // Set new z offset for each toolhead
-                Toolhead0.Offsets[2] = PartHeight + ToolheadSettings.ToolOffset;
+                Toolhead0.Offsets[2] = FinalPartHeight + ToolheadSettings.ToolOffset;
 
-                Logger.WriteInfo($"Setting initial offset: {Toolhead0.Offsets[2]:F3}, ToolOffset:{ToolheadSettings.ToolOffset}, PartHeight: {PartHeight}");
-                Task.AddAsLastTask(new TaskEvent<DoubleArgs>(this, AppEvents.PrintheadHeight, new DoubleArgs() { D = Toolhead0.Offsets[2] }));
+                Logger.WriteInfo($"Setting initial offset: {Toolhead0.Offsets[2]:F3}, ToolOffset:{ToolheadSettings.ToolOffset}, FinalPartHeight: {FinalPartHeight}");
+                Task.AddAsLastTask(new TaskEvent<DoubleArgs>(this, AppEvents.FinalPartHeight, new DoubleArgs() { D = FinalPartHeight }));
                 CommonEvents.Processor.AddTask(Task);
 
                 SendDataLoggingHeaderText();                        // Send with new offset in case modified
@@ -944,7 +945,7 @@ namespace DeD.Model_Toolhead
                                                    new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = 1, D = 0 },
                                                    new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = 2, D = 0 },
                                                    new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = 3, D = 0 },
-                                                   new TaskEvent<DoubleArgs>(this, AppEvents.PrintheadHeight, new DoubleArgs() { D = 0 }))))));
+                                                   new TaskEvent<DoubleArgs>(this, AppEvents.FinalPartHeight, new DoubleArgs() { D = 0 }))))));
                 }
                 else if (((value & IdentifyCouponSteps.Measure) == 0 && (_CouponStepsDone & IdentifyCouponSteps.Measure) != 0) ||
                          ((value & IdentifyCouponSteps.SetOrigin) != (_CouponStepsDone & IdentifyCouponSteps.SetOrigin)))
@@ -953,7 +954,7 @@ namespace DeD.Model_Toolhead
                                                    new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = 1, D = 0 },
                                                    new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = 2, D = 0 },
                                                    new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = 3, D = 0 },
-                                                   new TaskEvent<DoubleArgs>(this, AppEvents.PrintheadHeight, new DoubleArgs() { D = 0 }))))));
+                                                   new TaskEvent<DoubleArgs>(this, AppEvents.FinalPartHeight, new DoubleArgs() { D = 0 }))))));
                 }
 
                 _CouponStepsDone = value;

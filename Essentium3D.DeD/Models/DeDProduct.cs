@@ -984,6 +984,7 @@ namespace Essentium3D.DeD.Models
         }
 
         private double LastPartHeight = 0;
+        private double FinalPartHeight = 0;
         private AutoResetEvent WaitForMeasurement = new AutoResetEvent(false);
         /// <summary>
         /// AdjustZOffset - Measure part height and set offset from ideal height specified
@@ -1034,17 +1035,17 @@ namespace Essentium3D.DeD.Models
                         SampleHeights.Add(PartHeight);
                     }
 
-                    PartHeight = SampleHeights.Average();
-                    if (SampleHeights.Count > 1)
+                    FinalPartHeight = SampleHeights.Average();
+                    if (SampleHeights.Count > 2)
                     {
                         double SelectedValue = SampleHeights[0];
                         for (int i = 1; i < SampleHeights.Count; i++)
                         {
-                            if (Math.Abs(SampleHeights[i] - PartHeight) > Math.Abs(SelectedValue - PartHeight))
+                            if (Math.Abs(SampleHeights[i] - FinalPartHeight) > Math.Abs(SelectedValue - FinalPartHeight))
                                 SelectedValue = SampleHeights[i];
                         }
                         SampleHeights.Remove(SelectedValue);        // Remove largest outlier
-                        PartHeight = SampleHeights.Average();       // Average remaining samples
+                        FinalPartHeight = SampleHeights.Average();       // Average remaining samples
                     }
                 }
 
@@ -1058,23 +1059,23 @@ namespace Essentium3D.DeD.Models
                 if (MotionResult(eMotionAxis.X | eMotionAxis.Y))
                     throw new Exception("Error moving back to original position");
 
-                if (GetAxesFault() || PartHeight > 500 || PartHeight <= 0 || Double.IsNaN(PartHeight) || IsAborted)
+                if (GetAxesFault() || FinalPartHeight > 500 || FinalPartHeight <= 0 || Double.IsNaN(FinalPartHeight) || IsAborted)
                     throw new Exception("Error measuring part surface");
 
-                if (!ManualMeasurement && (Math.Abs(LastPartHeight - PartHeight) > 2))
+                if (!ManualMeasurement && (Math.Abs(LastPartHeight - FinalPartHeight) > 2))
                 {                                                   // If measurement fails, we might hit the head.  Don't proceed if we get something too off from last time
-                    throw new Exception($"Current height, {PartHeight}, is too different from last height, {LastPartHeight}");
+                    throw new Exception($"Current height, {FinalPartHeight}, is too different from last height, {LastPartHeight}");
                 }
 
-                LastPartHeight = PartHeight;
+                LastPartHeight = FinalPartHeight;
 
                 // Set new z offset for each toolhead
                 foreach (var t in ToolHeads)
                 {
                     t.Settings.ToolOffset = ToolOffset;
-                    t.Offsets[2] = PartHeight + t.Settings.ToolOffset;
-                    Logger.WriteInfo($"Setting initial offset: {t.Offsets[2]:F3}, ToolOffset:{t.Settings.ToolOffset}, PartHeight: {PartHeight}");
-                    CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.PrintheadHeight, new DoubleArgs() { D = t.Offsets[2] }));
+                    t.Offsets[2] = FinalPartHeight + t.Settings.ToolOffset;
+                    Logger.WriteInfo($"Setting initial offset: {t.Offsets[2]:F3}, ToolOffset:{t.Settings.ToolOffset}, FinalPartHeight: {FinalPartHeight}");
+                    CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.FinalPartHeight, new DoubleArgs() { D = FinalPartHeight }));
 
                     if (IsAborted)
                         return;

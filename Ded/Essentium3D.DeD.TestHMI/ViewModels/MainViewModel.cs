@@ -57,7 +57,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(AppEvents.OriginX, OriginXHandler);
                 GatedEventBase.Subscribe(AppEvents.OriginY, OriginYHandler);
                 GatedEventBase.Subscribe(AppEvents.HeightDiff, HeightDiffHandler);
-                GatedEventBase.Subscribe(AppEvents.PrintheadHeight, PrintheadHeightHandler);
+                GatedEventBase.Subscribe(AppEvents.FinalPartHeight, FinalPartHeightHandler);
                 GatedEventBase.Subscribe(AppEvents.WorkingDistance, WorkingDistanceHandler);
                 GatedEventBase.Subscribe(AppEvents.CurrentLayer, CurrentLayerHandler);
                 GatedEventBase.Subscribe(AppEvents.NormalXYSpeed, NormalXYSpeedHandler);
@@ -627,14 +627,14 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             NotifyPropertyChanged(nameof(PartHeightDiff));
         }
 
-        public double _PrintheadHeight;
-        public double PrintheadHeight
+        public double _FinalPartHeight;
+        public double FinalPartHeight
         {
-            get => _PrintheadHeight;
+            get => _FinalPartHeight;
             set
             {
-                SetProperty(ref _PrintheadHeight, value);
-                NotifyPropertyChanged(nameof(PartHeight));
+                SetProperty(ref _FinalPartHeight, value);
+                NotifyPropertyChanged(nameof(PrintheadHeight));
             }
         }
 
@@ -644,9 +644,9 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         /// <param name="sender"></param>
         /// <param name="thisEvent"></param>
         /// <param name="Args"></param>
-        private void PrintheadHeightHandler(IDescribe sender, GatedEventBase thisEvent, DoubleArgs Args)
+        private void FinalPartHeightHandler(IDescribe sender, GatedEventBase thisEvent, DoubleArgs Args)
         {
-            PrintheadHeight = Args.D;
+            FinalPartHeight = Args.D;
         }
 
         public double _WorkingDistance;
@@ -668,11 +668,11 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             {
                 _WorkingDistance = Args.D;
                 NotifyPropertyChanged(nameof(WorkingDistance));
-                NotifyPropertyChanged(nameof(PartHeight));
+                NotifyPropertyChanged(nameof(PrintheadHeight));
             }
         }
 
-        public double PartHeight => PrintheadHeight - WorkingDistance;
+        public double PrintheadHeight => FinalPartHeight + WorkingDistance;
 
         #endregion Setup Tab
 

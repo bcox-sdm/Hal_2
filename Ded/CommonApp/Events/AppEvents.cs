@@ -8,7 +8,7 @@ namespace CommonApp.Events
         // TooHead events
         
         public static GatedEventWithArgs<AdjustZOffsetArgs> AdjustZOffset;          // Measure part height and adjust z offset accordingly
-        public static GatedEventWithArgs<DoubleArgs>        PrintheadHeight;                // Sent. Current ZOffset
+        public static GatedEventWithArgs<DoubleArgs>        FinalPartHeight;        // Sent. part height to be used for the next layer (averaged from measurements after outliers thrown out)
         public static GatedEventWithArgs<DoubleArgs>        NormalXYSpeed;          // Sent. Current default normal xy speed, mm/sec
         public static GatedEventWithArgs<DoubleArgs>        SlowXYSpeed;            // Sent. Current default slow xy speed, mm/sec
         public static GatedEventWithArgs<DoubleArgs>        NormalZSpeed;           // Sent. Current default normal z speed, mm/sec
