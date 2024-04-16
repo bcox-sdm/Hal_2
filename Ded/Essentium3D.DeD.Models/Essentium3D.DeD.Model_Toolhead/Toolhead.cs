@@ -478,6 +478,8 @@ namespace DeD.Model_Toolhead
                 if (IsAborted)
                 {
                     ThisEvent.CancelEvent(this, Args);
+                    Logger.WriteDebug("Move aborted");
+                    break;
                 }
             }
             Logger.WriteDebug($"Move Complete, axis: {Args.AxisID}, Position: {axis.Position}");
@@ -872,6 +874,7 @@ namespace DeD.Model_Toolhead
         private void IsAbortedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             IsAborted = Args.B;
+            Logger.WriteDebug($"IsAborted: {IsAborted}");
             if (IsAborted)
             {
                 Array.ForEach(Axes, a => { if (a != null) a.Abort(); });

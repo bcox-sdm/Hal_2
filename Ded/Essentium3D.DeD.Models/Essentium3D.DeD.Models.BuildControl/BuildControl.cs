@@ -171,16 +171,16 @@ namespace DeD.Model_BuildControl
                 }
             }
             CommonEvents.Processor.DoTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs(false),
+                                          new TaskEvent<BaseArgs>(this, AgitoEvents.StopCNC, null,
                                           new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.STANDBY),
-                                          new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs(false)))));
+                                          new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs(false))))));
         }
 
         private void DryRunHandler(IDescribe sender, GatedEventBase thisEvent, IntArgs args)
         {
             CommonEvents.Processor.DoTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs(false),
-                                          new TaskEvent<BaseArgs>(this, AgitoEvents.StopCNC, null,
                                           new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserAimingOn, new DigitalStateArgs(true),
-                                          new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.PRINTING))))));
+                                          new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.PRINTING)))));
             if (LaserStatus || !LaserAimingOn)
             {
                 // Error already reported, just exit
