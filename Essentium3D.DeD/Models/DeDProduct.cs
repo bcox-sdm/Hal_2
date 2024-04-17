@@ -550,6 +550,10 @@ namespace Essentium3D.DeD.Models
                 {
                     continue;
                 }
+                else if (sLower.StartsWith("g1 z"))             // Delete z only movements
+                {
+                    continue;
+                }
                 else if (tokens[0] == "g1" && tokens.Length >= 4)
                 {                                               // Movement command
                     if (tokens[3].Length > 0)
@@ -600,6 +604,7 @@ namespace Essentium3D.DeD.Models
                 {
                     if (tokens[0] == ";" && tokens[1] == "layer" && tokens[3] == "z")
                     {
+                        ReadyToStartTrace = true;                   // Signal ready for a weld on a new layer in case it is already at the location and doesn't have a fast move first.
                         if (FoundFirstLayer)                        // Ignore first layer label to put header in first layer file
                         {
                             Out.Close();
