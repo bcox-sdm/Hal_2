@@ -49,6 +49,9 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<DigitalStateArgs>  LaserAimingOn;          // True if aiming laser enabled
         public static GatedEventWithArgs<IntIntArgs>        LaserTestFire;          // Fire laser manually at I watts for I2 milliseconds
         public static GatedEventWithArgs<IntArgs>           MaxLaserPower;          // Maximum laser power this machine can deliver (rounded to nearest watt)
+        public static GatedEventWithArgs<DoubleArgs>        PowerCalSlope;          // Current value of laser power calibration slope
+        public static GatedEventWithArgs<DoubleArgs>        PowerCalYIntercept;     // Current value of laser power calibration Y intercept
+        public static GatedEventWithArgs<IntArgs>           MaxLaserVoltage;        // Current value of maximum voltage for laser power input
 
         // Inputs
         public static GatedEventWithArgs<BoolArgs>          BLTouchDepressed;       // True if depressed, false if extended

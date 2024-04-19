@@ -107,7 +107,11 @@ namespace DeD.Model_Laser_Nuburo
             CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserPulse, new DigitalStateArgs(false),
                                            new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs(false),
                                            new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserAimingOn, new DigitalStateArgs(false), 
-                                           new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs(false))))));
+                                           new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs(false),
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.PowerCalSlope, new DoubleArgs() { D = Settings.PowerCalSlope },
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.PowerCalYIntercept, new DoubleArgs() { D = Settings.PowerCalYIntercept },
+                                           new TaskEvent<IntArgs>(this, AppEvents.MaxLaserVoltage, new IntArgs() { I = Settings.MaxVoltage }
+                                           ))))))));
         }
 
         private bool LaserEnabled = false;
