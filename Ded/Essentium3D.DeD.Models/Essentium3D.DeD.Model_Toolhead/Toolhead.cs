@@ -168,6 +168,7 @@ namespace DeD.Model_Toolhead
             GatedEventBase.Subscribe(AppEvents.MoveToOrigin, MoveToOriginHandler);
 
             AppEvents.DryRun.RegisterEventGate(this, DryRunGateHandler);
+            AppEvents.Print.RegisterEventGate(this, PrintGateHandler);
 
             GatedEventBase.Subscribe(AppEvents.WireInContact, WireInContactHandler);
 
@@ -608,6 +609,7 @@ namespace DeD.Model_Toolhead
                 ToolheadSettings.ToolOffset = args.D;
                 CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.WorkingDistance, args));
                                                                     // Echo new distance back to gui
+                CouponStepsDone &= ~IdentifyCouponSteps.Measure;    // Force user to remeasure to effect change
             }
         }
 
@@ -1575,7 +1577,26 @@ namespace DeD.Model_Toolhead
             if (!Messenger101.IsConnected)
             {
                 string message = "Must be connected to the controller before moving axes";
-                Logger.WriteDebug("StartMove, " + message);
+                Logger.WriteDebug("DryRunGateHandler, " + message);
+                thisEvent.CancelEvent(this, args);
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MustBeConnected, ModelNames.ToolHead0, message));
+            }
+            else if ((CouponStepsDone & IdentifyCouponSteps.Measure) == 0)
+            {
+                var msg = $"Please measure part first";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.MeasurePartBeforeDryRun, ModelNames.ToolHead0, msg));
+                thisEvent.CancelEvent(this, args);
+            }
+            else
+                thisEvent.ReleaseEvent(this);
+        }
+
+        private void PrintGateHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
+        {
+            if (!Messenger101.IsConnected)
+            {
+                string message = "Must be connected to the controller before moving axes";
+                Logger.WriteDebug("PrintGateHandler, " + message);
                 thisEvent.CancelEvent(this, args);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MustBeConnected, ModelNames.ToolHead0, message));
             }

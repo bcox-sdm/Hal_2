@@ -75,7 +75,7 @@ namespace Essentium3D.DeD.API
                 BuildControl = new BuildControl("BuildControl", $"{_configFilePath}BuildControl.json");
                 Laser = new AgitoNuburoLaser("Laser", $"{_configFilePath}AgitoNuburoLaser.json");
                 if (ProductDef.LowLevelO2SensorPresent)
-                    LowLevelO2Sensor = new OxygenNtronSTX01(ModelNames.OxygenStx01Modbus, $"{_configFilePath}OxygenStx01.json");
+                    LowLevelO2Sensor = new OxygenNtronSTX01(ModelNames.OxygenStx01, $"{_configFilePath}OxygenStx01.json");
 
                 GatedEventBase.Subscribe(CommonEvents.TerminateMachine, TerminateMachineHandler);
 

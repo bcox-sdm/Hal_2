@@ -19,6 +19,8 @@ namespace DeD.Model_BuildControl
         MustBeIdleToPrint = 2002,
         MustBeIdleToSelectFile = 2003,
         CouldNotEnterPrintingState = 2004,
+        MustBeSafe = 2005,
+        EStopMustBeReleased = 2006,
     }
 
     public class BuildControl : ModelBase
@@ -53,6 +55,7 @@ namespace DeD.Model_BuildControl
             GatedEventBase.Subscribe(AppEvents.LaserAimingOn, LaserAimingOnHandler);
             GatedEventBase.Subscribe(CommonEvents.IsPaused, IsPausedHandler);
             GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
+            GatedEventBase.Subscribe(AppEvents.SystemUnsafe, SystemUnsafeHandler);
             GatedEventBase.Subscribe(AppEvents.EStopPressed, EStopPressedHandler);
 
             CommonEvents.Processor.AddTask(new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.INITIALIZING)));
@@ -77,6 +80,18 @@ namespace DeD.Model_BuildControl
             {
                 var msg = "The printer must be idle before you can print or do a dry run";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.MustBeIdleToPrint, ModelNames.BuildControl, msg));
+                thisEvent.CancelEvent(this, args);
+            }
+            else if (EStopPressed)
+            {
+                var msg = "Please release the Emergency Stop button to operate";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.EStopMustBeReleased, ModelNames.BuildControl, msg));
+                thisEvent.CancelEvent(this, args);
+            }
+            else if (SystemUnsafe)
+            {
+                var msg = "The printer must be safe to operate, please close doors";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.MustBeSafe, ModelNames.BuildControl, msg));
                 thisEvent.CancelEvent(this, args);
             }
             else
@@ -462,6 +477,12 @@ namespace DeD.Model_BuildControl
         private void IsAbortedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             IsAborted = Args.B;
+        }
+
+        private bool SystemUnsafe = false;
+        private void SystemUnsafeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            SystemUnsafe = Args.B;
         }
 
         private bool EStopPressed = false;
