@@ -327,6 +327,10 @@ namespace DeD.Model_BuildControl
                 {
                     continue;
                 }
+                else if (sLower.StartsWith("g1 z"))             // Delete z only movements
+                {
+                    continue;
+                }
                 else if (tokens[0] == "g1" && tokens.Length >= 4)
                 {                                               // Movement command
                     if (tokens[3].Length > 0)
@@ -350,8 +354,8 @@ namespace DeD.Model_BuildControl
                             }
                             ReadyToStartTrace = false;
                         }
-                        else if (tokens[3].StartsWith('f'))         // Either a move or the last segment of a weld
-                        {
+                        else if (tokens[3].StartsWith('f') && !ReadyToStartTrace)
+                        {                                           // Either a move or the last segment of a weld
                             string FeedrateStr = tokens[3].Substring(1, tokens[3].Length - 1);
                             if (int.TryParse(FeedrateStr, out int Feedrate))
                             {
@@ -377,6 +381,7 @@ namespace DeD.Model_BuildControl
                 {
                     if (tokens[0] == ";" && tokens[1] == "layer" && tokens[3] == "z")
                     {
+                        ReadyToStartTrace = true;                   // Signal ready for a weld on a new layer in case it is already at the location and doesn't have a fast move first.
                         if (FoundFirstLayer)                        // Ignore first layer label to put header in first layer file
                         {
                             Out.Close();

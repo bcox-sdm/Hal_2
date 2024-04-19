@@ -4,7 +4,7 @@
     {
         public bool IsConnected { get; }
 
-        public void Connect();
+        public bool Connect(string BusName);
 
         public void Disconnect();
 
@@ -12,8 +12,8 @@
 
         protected ushort[] ReadHoldingRegisters(ushort startAddress, ushort regCount);
 
-        protected void WriteSingleRegister(ushort startAddress, ushort value);
+        protected bool WriteSingleRegister(ushort startAddress, ushort value);
 
-        protected void WriteMultipleRegisters(ushort startAddress, ushort[] value);
+        protected bool WriteMultipleRegisters(ushort startAddress, ushort[] value);
     }
 }

@@ -172,10 +172,11 @@ enum ModelNames
 	WeldView = 29;
 	TouchSensor = 30;
 	AgitoException = 31;
-	AgitoCNCBulkException = 32;
+	AgitoCncbulkException = 32;
 	HeatersErrors = 33;
 	BuildControl = 34;
 	LaserNuburo = 35;
+	OxygenStx01Modbus = 36;
 }
 
 message HseEventArgs

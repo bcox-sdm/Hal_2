@@ -5,7 +5,8 @@ namespace Device_Modbus_Sensor
 {
     public class ModbusSensorSettings : HseSerializableSettings<ModbusSensorSettings>
     {
-        public ModbusSettings ModBus { get; set; }
+        public string BusName { get; set; } = "SensorBus";              // Name of modbus that this sensor is on
+
         public string MeasuredQuantity { get; set; } = "Oxygen";        // Human understandable name of quantity being measured, e.g. Dew Point, Oxygen, etc.
         public string MeasurementUnits { get; set; } = "%";             // Units of measurment, e.g. C, %, ppm, etc.
 

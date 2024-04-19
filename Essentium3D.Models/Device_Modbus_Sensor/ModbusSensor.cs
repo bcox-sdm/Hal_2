@@ -22,22 +22,21 @@ namespace Device_Modbus_Sensor
         private IModbus Sensor;
         private ModbusSensorSettings Settings;
         private ModelNames ModelName;
+        private string ConfigFile;
         public bool IsConnected => Sensor != null ? Sensor.IsConnected : false;
 
-        public ModbusSensor(ModelNames modelName) : base(modelName.ToString())
+        public ModbusSensor(ModelNames modelName, string configFile) : base(modelName.ToString())
         {
             ModelName = modelName;
+            ConfigFile = configFile;
+
+            Settings = ModbusSensorSettings.Load(configFile);
 
             GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
             GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);
             GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
             GatedEventBase.Subscribe(CommonEvents.Terminate, TerminateHandler);
-        }
-
-        protected void InitModbusSettings(ModbusSensorSettings modbusSettings)
-        {
-            Settings = modbusSettings;
         }
 
         private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
@@ -63,8 +62,8 @@ namespace Device_Modbus_Sensor
                 Sensor.Disconnect();
             }
 
-            Sensor = new Modbus(RaiseHseEvent, Settings.ModBus);
-            Sensor.Connect();
+            Sensor = new Modbus(ModelNames.OxygenStx01Modbus, ConfigFile, RaiseHseEvent);
+            Sensor.Connect(Settings.BusName);
 
             MonitorTimer = new Timer(Monitor, null, Settings.Interval, Settings.Interval);
         }
