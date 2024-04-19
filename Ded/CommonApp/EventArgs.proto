@@ -32,10 +32,11 @@ enum EventIDs {
 	OxygenPercent = 21;
 	HseEvent = 22;
 	FindBed = 23;
-
+	PowerCalSlope = 24;
 	BuildVolumeDoorOpen = 25;
-	//26 not used
+    PowerCalYIntercept = 26;
 	GUIReady = 27;
+
     RedBuildVolumeLightOn = 34;
     GreenBuildVolumeLightOn = 35;
     YellowBuildVolumeLightOn = 36;

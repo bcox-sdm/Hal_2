@@ -55,6 +55,8 @@ namespace DeD.Model_Laser_Nuburo
             GatedEventBase.Subscribe(AppEvents.LaserTestFire, LaserTestFireHandler);
 
             AppEvents.LaserPulse.RegisterEventGate(this, LaserPulseGateHandler);
+            GatedEventBase.Subscribe(AppEvents.PowerCalSlope, PowerCalSlopeHandler);
+            GatedEventBase.Subscribe(AppEvents.PowerCalYIntercept, PowerCalYInterceptHandler);
             GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
             GatedEventBase.Subscribe(AppEvents.EStopPressed, EStopPressedHandler);
         }
@@ -336,6 +338,24 @@ namespace DeD.Model_Laser_Nuburo
             else 
             {
                 AppEvents.LaserPulse.ReleaseEvent(this);
+            }
+        }
+
+        private void PowerCalSlopeHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            if (Settings.PowerCalSlope != Args.D)
+            {
+                Settings.PowerCalSlope = Args.D;
+                Settings.Save();
+            }
+        }
+
+        private void PowerCalYInterceptHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            if (Settings.PowerCalYIntercept != Args.D)
+            {
+                Settings.PowerCalYIntercept = Args.D;
+                Settings.Save();
             }
         }
 

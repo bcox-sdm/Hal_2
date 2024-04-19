@@ -70,6 +70,8 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(AppEvents.MaxLaserPower, MaxLaserPowerHandler);
                 GatedEventBase.Subscribe(AppEvents.LaserEnabled, LaserEnableHandler);
                 GatedEventBase.Subscribe(AppEvents.LaserAimingOn, LaserAimingHandler);
+                GatedEventBase.Subscribe(AppEvents.PowerCalSlope, PowerCalSlopeHandler);
+                GatedEventBase.Subscribe(AppEvents.PowerCalYIntercept, PowerCalYInterceptHandler);
                 GatedEventBase.Subscribe(AppEvents.PartHeightSensorXOffset, PartHeightSensorXOffsetHandler);
                 GatedEventBase.Subscribe(AppEvents.PartHeightSensorYOffset, PartHeightSensorYOffsetHandler);
                 GatedEventBase.Subscribe(AppEvents.PartHeightSensorZOffset, PartHeightSensorZOffsetHandler);
@@ -1337,6 +1339,32 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         { 
             get => _LaserDuration;
             set =>  SetProperty(ref _LaserDuration, value); 
+        }
+
+        private double _PowerCalSlope;
+        public double PowerCalSlope
+        {
+            get => _PowerCalSlope;
+            set => CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.PowerCalSlope, new DoubleArgs() { D = value }));
+        }
+
+        private void PowerCalSlopeHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            _PowerCalSlope = Args.D;
+            NotifyPropertyChanged(nameof(PowerCalSlope));
+        }
+
+        private double _PowerCalYIntercept;
+        public double PowerCalYIntercept
+        {
+            get => _PowerCalYIntercept;
+            set => CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.PowerCalYIntercept, new DoubleArgs() { D = value }));
+        }
+
+        private void PowerCalYInterceptHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            _PowerCalYIntercept = Args.D;
+            NotifyPropertyChanged(nameof(PowerCalYIntercept));
         }
 
         private double _PartHeightSensorXOffset;

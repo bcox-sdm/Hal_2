@@ -197,7 +197,7 @@
                                     Width="90" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Center" />
                             <StackPanel Orientation="Horizontal" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Center">
                                 <TextBox Margin="3,5,5,3" Grid.Row="0" Grid.Column="1" 
-                                         Text="{Binding LaserWatts,Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Delay=1000}" Width="80"></TextBox>
+                                         Text="{Binding LaserWatts, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Delay=1000}" Width="80"></TextBox>
                                 <Label Content="Watts" FontSize="14" Width="70" VerticalAlignment="Center"/>
                             </StackPanel>
                             <Slider Grid.Row="3" Margin="3,15,15,3" Grid.Column="0" Minimum="0" Maximum="{Binding MaxLaserPower}" 
@@ -220,6 +220,14 @@
             </TabItem>
             <TabItem Header="Power Calibration">
                 <StackPanel Orientation="Vertical">
+                    <GroupBox Header="Laser Power Calibration Curve Fit: Watts = f(Voltage)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBox Text="{Binding PowerCalSlope, StringFormat=F3, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Delay=1000}" 
+                                     materialDesign:HintAssist.Hint="Slope" Style="{StaticResource MaterialDesignOutlinedTextBox}" Margin="10" Width="75"/>
+                            <TextBox Text="{Binding PowerCalYIntercept, StringFormat=F3, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Delay=1000}" 
+                                     materialDesign:HintAssist.Hint="Y Intercept" Style="{StaticResource MaterialDesignOutlinedTextBox}" Margin="10" Width="75"/>
+                        </StackPanel>
+                    </GroupBox>
                 </StackPanel>
             </TabItem>
             <TabItem Header="Miscellaneous">
