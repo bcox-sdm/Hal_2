@@ -19,7 +19,7 @@ namespace Device_Modbus_Sensor
     {
         private enum eStatusLevel { Normal, Warning, Shutdown };
 
-        private IModbus Sensor;
+        protected IModbus Sensor;
         private ModbusSensorSettings Settings;
         private ModelNames ModelName;
         private string ConfigFile;
@@ -30,7 +30,7 @@ namespace Device_Modbus_Sensor
             ModelName = modelName;
             ConfigFile = configFile;
 
-            Settings = ModbusSensorSettings.Load(configFile);
+            Settings = ModbusSensorSettings.Load(configFile).Save();
 
             GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
             GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);

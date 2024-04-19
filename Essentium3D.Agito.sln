@@ -147,7 +147,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Model_Modbus_Sensor", "Esse
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Interface_Modbus", "Essentium3D.Models\Interface_Modbus\Interface_Modbus.csproj", "{CF88F43E-8D56-4CEC-8B17-8615688E5681}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Model_Oxygen_NtronSTX01", "Model_Oxygen_NtronSTX01\Model_Oxygen_NtronSTX01.csproj", "{63696ADA-496B-45B4-905C-7CB56230C453}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Model_Oxygen_NtronSTX01", "Model_Oxygen_NtronSTX01\Model_Oxygen_NtronSTX01.csproj", "{63696ADA-496B-45B4-905C-7CB56230C453}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

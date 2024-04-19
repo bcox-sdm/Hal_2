@@ -176,7 +176,8 @@ enum ModelNames
 	HeatersErrors = 33;
 	BuildControl = 34;
 	LaserNuburo = 35;
-	OxygenStx01Modbus = 36;
+	OxygenStx01 = 36;
+	OxygenStx01Modbus = 37;
 }
 
 message HseEventArgs

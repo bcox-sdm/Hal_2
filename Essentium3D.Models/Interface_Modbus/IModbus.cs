@@ -8,12 +8,14 @@
 
         public void Disconnect();
 
-        protected ushort[] ReadInputRegisters(ushort startAddress, ushort regCount);
+        public void WriteSingleCoil(ushort startAddress, bool value);
 
-        protected ushort[] ReadHoldingRegisters(ushort startAddress, ushort regCount);
+        public ushort[] ReadInputRegisters(ushort startAddress, ushort regCount);
 
-        protected bool WriteSingleRegister(ushort startAddress, ushort value);
+        public ushort[] ReadHoldingRegisters(ushort startAddress, ushort regCount);
 
-        protected bool WriteMultipleRegisters(ushort startAddress, ushort[] value);
+        public bool WriteSingleRegister(ushort startAddress, ushort value);
+
+        public bool WriteMultipleRegisters(ushort startAddress, ushort[] value);
     }
 }

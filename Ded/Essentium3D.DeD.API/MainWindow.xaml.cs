@@ -7,6 +7,7 @@ using MeasurePart.BaumerOM20;
 using MeasurePart.BLTouch;
 using Model_Controller_Agito;
 using Model_gRPC_Event_Bridge;
+using Model_Oxygen_NtronSTX01;
 using System;
 using System.Collections.Generic;
 using System.Windows;
@@ -35,6 +36,7 @@ namespace Essentium3D.DeD.API
         private Toolhead Toolhead;
         private BuildControl BuildControl;
         private AgitoNuburoLaser Laser;
+        private OxygenNtronSTX01 LowLevelO2Sensor;
 
         public MainWindow()
         {
@@ -50,10 +52,10 @@ namespace Essentium3D.DeD.API
                 // Load models here (hard code for now, Convert to config file later)
 
                 var ConfigFile = Path.Combine(_configFilePath, "EventBridge-DedAPI.json");
-               
-                Bridge = new gRPCEventBridge("DedAPI", EventContainers, typeof(EventIDs), ConfigFile);               
 
-                ProductSettings ProductDef = ProductSettings.Load($"{_configFilePath}{FileNames.PRODUCT_SETTINGS}").Backup().Save();
+                Bridge = new gRPCEventBridge("DedAPI", EventContainers, typeof(EventIDs), ConfigFile);
+
+                ProductSettings ProductDef = ProductSettings.Load($"{_configFilePath}{FileNames.PRODUCT_SETTINGS}").Save();
 
                 CommonEvents.IsDebugLogging = ProductDef.IsDebugLogging;
 
@@ -72,6 +74,8 @@ namespace Essentium3D.DeD.API
                 Toolhead = new Toolhead("Toolhead", $"{_configFilePath}Toolhead.json");
                 BuildControl = new BuildControl("BuildControl", $"{_configFilePath}BuildControl.json");
                 Laser = new AgitoNuburoLaser("Laser", $"{_configFilePath}AgitoNuburoLaser.json");
+                if (ProductDef.LowLevelO2SensorPresent)
+                    LowLevelO2Sensor = new OxygenNtronSTX01(ModelNames.OxygenStx01Modbus, $"{_configFilePath}OxygenStx01.json");
 
                 GatedEventBase.Subscribe(CommonEvents.TerminateMachine, TerminateMachineHandler);
 

@@ -13,5 +13,6 @@ namespace CommonApp.Events
 
         public bool IsDebugLogging { get; set; } = true;
         public PartHeightSensors PartHeightSensor { get; set; } = PartHeightSensors.BLTouch;
+        public bool LowLevelO2SensorPresent { get; set; } = true;
     }
 }

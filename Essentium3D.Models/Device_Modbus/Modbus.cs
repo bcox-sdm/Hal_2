@@ -2,6 +2,7 @@
 using Common.Events;
 using Interface_Modbus;
 using NModbus;
+using NModbus.Message;
 using NModbus.Serial;
 using System.IO.Ports;
 
@@ -11,6 +12,8 @@ namespace Device_Modbus
     {
         PlaceHolder = 1400,
         ErrorOnOpening = 1401,
+        ErrorReading = 1402,
+        ErrorWriting = 1403,
     }
 
     public class Modbus : DeviceBase, IModbus
@@ -58,7 +61,7 @@ namespace Device_Modbus
             BusName = busName.ToLower();
             var CompleteFilePath = Path.Combine(Path.GetDirectoryName(ConfigFile), ModelName.ToString() + busName, "Settings.json");
             Logger.WriteDebug($"Opening Modbus config file: {CompleteFilePath}");
-            Settings = ModbusSettings.Load(CompleteFilePath);
+            Settings = ModbusSettings.Load(CompleteFilePath).Save();
 
             Disconnect();
 
@@ -140,6 +143,24 @@ namespace Device_Modbus
             }
         }
 
+        public void WriteSingleCoil(ushort address, bool value)
+        {
+            try
+            {
+                lock (CommLock)
+                {
+                    master.WriteSingleCoil(Settings.SlaveAddress, address, value);
+                }
+            }
+            catch (Exception e)
+            {
+                var msg = $"WriteSingleCoil, {address}, {value}, exception:";
+                Logger.WriteError($"{msg} {e}");
+                var args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ErrorWriting, ModelName, $"{msg} {e}");
+                RaiseHseEvent(args);
+            }
+        }
+
         /// <summary>
         /// Read Input Register
         /// Note errors are logged, but not reported to the user.  Calling program should check return value and notify user.
@@ -161,7 +182,7 @@ namespace Device_Modbus
             {
                 var msg = $"ReadInputRegisters, {startAddress}, {regCount}, exception:";
                 Logger.WriteError($"{msg} {e}");
-                var args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ErrorOnOpening, ModelName, $"{msg} {e}");
+                var args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ErrorReading, ModelName, $"{msg} {e}");
                 RaiseHseEvent(args);
             }
             return null;
@@ -189,7 +210,7 @@ namespace Device_Modbus
             {
                 var msg = $"ReadHoldingRegisters, {startAddress}, {regCount}, exception:";
                 Logger.WriteError($"{msg} {e}");
-                var args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ErrorOnOpening, ModelName, $"{msg} {e}");
+                var args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ErrorReading, ModelName, $"{msg} {e}");
                 RaiseHseEvent(args);
                 return null;
             }
@@ -217,7 +238,7 @@ namespace Device_Modbus
             {
                 var msg = $"WriteSingleRegister, {startAddress}, {value}, exception:";
                 Logger.WriteError($"{msg} {e}");
-                var args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ErrorOnOpening, ModelName, $"{msg} {e}");
+                var args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ErrorWriting, ModelName, $"{msg} {e}");
                 RaiseHseEvent(args);
                 return false;
             }
@@ -245,7 +266,7 @@ namespace Device_Modbus
             {
                 var msg = $"WriteMultipleRegisters, {startAddress}, {value}, exception:";
                 Logger.WriteError($"{msg} {e}");
-                var args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ErrorOnOpening, ModelName, $"{msg} {e}");
+                var args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ErrorWriting, ModelName, $"{msg} {e}");
                 RaiseHseEvent(args);
                 return false;
             }

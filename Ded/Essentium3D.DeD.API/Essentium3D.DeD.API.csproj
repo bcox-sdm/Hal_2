@@ -14,6 +14,7 @@
     <ProjectReference Include="..\..\Essentium3D.Models\MeasurePart.BLTouch\MeasurePart.BLTouch.csproj" />
     <ProjectReference Include="..\..\Essentium3D.Models\Model_Controller_Agito\Model_Controller_Agito.csproj" />
     <ProjectReference Include="..\..\Essentium3D.Models\Model_gPRC_Event_Bridge\Model_gRPC_Event_Bridge.csproj" />
+    <ProjectReference Include="..\..\Model_Oxygen_NtronSTX01\Model_Oxygen_NtronSTX01.csproj" />
     <ProjectReference Include="..\CommonApp\CommonApp.csproj" />
     <ProjectReference Include="..\Essentium3D.DeD.Models\Essentium3D.DeD.Models.BuildControl\Essentium3D.DeD.Model_BuildControl.csproj" />
     <ProjectReference Include="..\Essentium3D.DeD.Models\Essentium3D.DeD.Model_Laser_Nuburo\Essentium3D.DeD.Model_Laser_Nuburo.csproj" />
