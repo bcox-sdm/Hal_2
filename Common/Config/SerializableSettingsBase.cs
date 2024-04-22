@@ -35,9 +35,6 @@ namespace Common.Config
 
         public static T Deserialize<T>(string file) where T : new()
         {
-            string s = Path.GetExtension(file);
-            if (s == "")
-                file = Path.Combine(file, ".json");
             var exists = FileExtensions.Exists(file);
             var t = exists ? JsonConvert.DeserializeObject<T>(FileExtensions.ReadAll(file), JsonConverterSettings) : new T();
 
@@ -46,6 +43,10 @@ namespace Common.Config
 
         public static T Load<T>(string file) where T : ISerializableSettings, new()
         {
+            string s = Path.GetExtension(file);
+            if (Path.GetExtension(file) == "")                      // No extension, add assumed .json extension
+                file += ".json";
+
             var t = Deserialize<T>(file);
 
             t.File = file;

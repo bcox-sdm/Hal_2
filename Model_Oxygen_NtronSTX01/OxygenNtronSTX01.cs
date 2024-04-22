@@ -23,7 +23,7 @@ namespace Model_Oxygen_NtronSTX01
             }
             catch (Exception e)
             {
-                var msg = $"{Name} Error Initializing sensor:";
+                var msg = $"Error Initializing sensor {Name}:";
                 Logger.WriteError($"{msg} {e}");
                 var args = new HseEventArgs(ErrorSeverity.Critical, 5, ModelNames.OxygenStx01, $"{msg} {e.Message}");
                 RaiseHseEvent(args);
