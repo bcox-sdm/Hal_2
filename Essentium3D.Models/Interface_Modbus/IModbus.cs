@@ -14,8 +14,8 @@
 
         public ushort[] ReadHoldingRegisters(ushort startAddress, ushort regCount);
 
-        public bool WriteSingleRegister(ushort startAddress, ushort value);
+        public void WriteSingleRegister(ushort startAddress, ushort value);
 
-        public bool WriteMultipleRegisters(ushort startAddress, ushort[] value);
+        public void WriteMultipleRegisters(ushort startAddress, ushort[] value);
     }
 }

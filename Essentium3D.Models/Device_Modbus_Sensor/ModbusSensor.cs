@@ -73,76 +73,77 @@ namespace Device_Modbus_Sensor
         /// 
         /// </summary>
         /// <returns></returns>
-        protected abstract double MeasureSample();   
+        protected abstract bool MeasureSample(out double LastValue);   
 
         private double LastValue;
         private eStatusLevel StatusLevel = eStatusLevel.Normal;
         private Stopwatch TimeAboveLevel = new Stopwatch();
         private void Monitor(object? obj)
         {
-            LastValue = MeasureSample();
-
-            if ((State & (MainState.PRINTING | MainState.PREPARING_TO_PRINT | MainState.RESUMING | MainState.POSTPRINTING)) == 0 ||
-                LastValue < Settings.WarningHighLevel)              // At or back to normal level or just not checking (only check levels if actually doing something)
+            if (MeasureSample(out LastValue))
             {
-                switch (StatusLevel)
+                if ((State & (MainState.PRINTING | MainState.PREPARING_TO_PRINT | MainState.RESUMING | MainState.POSTPRINTING)) == 0 ||
+                    LastValue < Settings.WarningHighLevel)              // At or back to normal level or just not checking (only check levels if actually doing something)
                 {
-                    case eStatusLevel.Warning:
-                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.ResolveError, (uint)ErrorCodes.WarningLevel, ModelName, ""));
-                        StatusLevel = eStatusLevel.Normal;
-                        TimeAboveLevel.Stop();
-                        break;
-                    case eStatusLevel.Shutdown:
-                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.ResolveError, (uint)ErrorCodes.ShutdownLevel, ModelName, ""));
-                        StatusLevel = eStatusLevel.Normal;
-                        TimeAboveLevel.Stop();
-                        break;
-                    case eStatusLevel.Normal:
-                    default:
-                        break;
+                    switch (StatusLevel)
+                    {
+                        case eStatusLevel.Warning:
+                            RaiseHseEvent(new HseEventArgs(ErrorSeverity.ResolveError, (uint)ErrorCodes.WarningLevel, ModelName, ""));
+                            StatusLevel = eStatusLevel.Normal;
+                            TimeAboveLevel.Stop();
+                            break;
+                        case eStatusLevel.Shutdown:
+                            RaiseHseEvent(new HseEventArgs(ErrorSeverity.ResolveError, (uint)ErrorCodes.ShutdownLevel, ModelName, ""));
+                            StatusLevel = eStatusLevel.Normal;
+                            TimeAboveLevel.Stop();
+                            break;
+                        case eStatusLevel.Normal:
+                        default:
+                            break;
+                    }
                 }
-            }
-            else if (LastValue >= Settings.ShutDownHighLevel)
-            {
-                if (StatusLevel != eStatusLevel.Shutdown)
+                else if (LastValue >= Settings.ShutDownHighLevel)
                 {
-                    StatusLevel = eStatusLevel.Shutdown;
-                    TimeAboveLevel.Reset();
-                    TimeAboveLevel.Start();
-                }
-                var TimeLeft = Settings.ShutdownTime - TimeAboveLevel.ElapsedMilliseconds;
-                if (TimeLeft > 0)
-                {
-                    var msg = $"{Settings.MeasuredQuantity} level, {LastValue:F3} {Settings.MeasurementUnits}, is above shutdown level of {Settings.ShutDownHighLevel} {Settings.MeasurementUnits}. Shutting down in {TimeLeft / 1000.0:F1} seconds.";
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.ShutdownLevel, ModelName, msg));
+                    if (StatusLevel != eStatusLevel.Shutdown)
+                    {
+                        StatusLevel = eStatusLevel.Shutdown;
+                        TimeAboveLevel.Reset();
+                        TimeAboveLevel.Start();
+                    }
+                    var TimeLeft = Settings.ShutdownTime - TimeAboveLevel.ElapsedMilliseconds;
+                    if (TimeLeft > 0)
+                    {
+                        var msg = $"{Settings.MeasuredQuantity} level, {LastValue:F3} {Settings.MeasurementUnits}, is above shutdown level of {Settings.ShutDownHighLevel} {Settings.MeasurementUnits}. Shutting down in {TimeLeft / 1000.0:F1} seconds.";
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.ShutdownLevel, ModelName, msg));
+                    }
+                    else
+                    {
+                        var msg = $"{Settings.MeasuredQuantity} level, {LastValue:F3} {Settings.MeasurementUnits}, is above shutdown level of {Settings.ShutDownHighLevel} {Settings.MeasurementUnits}, shutting down";
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ShutdownLevel, ModelName, msg));
+                    }
                 }
                 else
                 {
-                    var msg = $"{Settings.MeasuredQuantity} level, {LastValue:F3} {Settings.MeasurementUnits}, is above shutdown level of {Settings.ShutDownHighLevel} {Settings.MeasurementUnits}, shutting down";
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ShutdownLevel, ModelName, msg));
-                }
-            }
-            else 
-            {
-                if (StatusLevel == eStatusLevel.Normal)
-                {
-                    TimeAboveLevel.Reset();
-                    TimeAboveLevel.Start();
-                    Logger.WriteDebug($"{Settings.MeasuredQuantity} level, {LastValue:F3} {Settings.MeasurementUnits}, is above warning level of {Settings.WarningHighLevel} {Settings.MeasurementUnits}");
-                }
-                else if (StatusLevel == eStatusLevel.Shutdown)
-                {
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.ResolveError, (uint)ErrorCodes.ShutdownLevel, ModelName, ""));
-                    var msg = $"{Settings.MeasuredQuantity} level, {LastValue:F3} {Settings.MeasurementUnits}, is above warning level of {Settings.WarningHighLevel} {Settings.MeasurementUnits}";
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.WarningLevel, ModelName, msg));
-                }
-                StatusLevel = eStatusLevel.Warning;
+                    if (StatusLevel == eStatusLevel.Normal)
+                    {
+                        TimeAboveLevel.Reset();
+                        TimeAboveLevel.Start();
+                        Logger.WriteDebug($"{Settings.MeasuredQuantity} level, {LastValue:F3} {Settings.MeasurementUnits}, is above warning level of {Settings.WarningHighLevel} {Settings.MeasurementUnits}");
+                    }
+                    else if (StatusLevel == eStatusLevel.Shutdown)
+                    {
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.ResolveError, (uint)ErrorCodes.ShutdownLevel, ModelName, ""));
+                        var msg = $"{Settings.MeasuredQuantity} level, {LastValue:F3} {Settings.MeasurementUnits}, is above warning level of {Settings.WarningHighLevel} {Settings.MeasurementUnits}";
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.WarningLevel, ModelName, msg));
+                    }
+                    StatusLevel = eStatusLevel.Warning;
 
-                var TimeLeft = Settings.WarningTime - TimeAboveLevel.ElapsedMilliseconds;
-                if (TimeLeft <= 0)
-                {
-                    var msg = $"{Settings.MeasuredQuantity} level, {LastValue:F3} {Settings.MeasurementUnits}, is above warning level of {Settings.WarningHighLevel} {Settings.MeasurementUnits}";
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.WarningLevel, ModelName, msg));
+                    var TimeLeft = Settings.WarningTime - TimeAboveLevel.ElapsedMilliseconds;
+                    if (TimeLeft <= 0)
+                    {
+                        var msg = $"{Settings.MeasuredQuantity} level, {LastValue:F3} {Settings.MeasurementUnits}, is above warning level of {Settings.WarningHighLevel} {Settings.MeasurementUnits}";
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.WarningLevel, ModelName, msg));
+                    }
                 }
             }
         }

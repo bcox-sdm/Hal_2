@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 
@@ -34,6 +35,9 @@ namespace Common.Config
 
         public static T Deserialize<T>(string file) where T : new()
         {
+            string s = Path.GetExtension(file);
+            if (s == "")
+                file = Path.Combine(file, ".json");
             var exists = FileExtensions.Exists(file);
             var t = exists ? JsonConvert.DeserializeObject<T>(FileExtensions.ReadAll(file), JsonConverterSettings) : new T();
 
