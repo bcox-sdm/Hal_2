@@ -146,6 +146,11 @@ namespace Device_Modbus_Sensor
                     }
                 }
             }
+            else if (!Sensor.IsConnected)
+            {
+                MonitorTimer.Dispose();
+                MonitorTimer = null;
+            }
         }
 
         private MainState State;
