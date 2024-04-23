@@ -53,13 +53,13 @@ namespace Device_Modbus
         /// <summary>
         /// Connect to existing or new new Modbus RTU master of name specified in settings
         /// 
-        /// Note errors are logged, but not reported to the user.  Calling program should check return value and notify user.
+        /// Note errors are logged, but not reported to the user.  Calling program should handle exceptions
         /// </summary>
         /// <returns>True = success</returns>
         public bool Connect(string busName)
         {
             BusName = busName.ToLower();
-            var CompleteFilePath = Path.Combine(Path.GetDirectoryName(ConfigFile), ModelName.ToString() + busName, "Settings.json");
+            var CompleteFilePath = Path.Combine(Path.GetDirectoryName(ConfigFile), $"Modbus-{busName}.json");
             Logger.WriteDebug($"Opening Modbus config file: {CompleteFilePath}");
             Settings = ModbusSettings.Load(CompleteFilePath).Save();
 
@@ -154,16 +154,14 @@ namespace Device_Modbus
             }
             catch (Exception e)
             {
-                var msg = $"WriteSingleCoil, {address}, {value}, exception:";
-                Logger.WriteError($"{msg} {e}");
-                var args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ErrorWriting, ModelName, $"{msg} {e}");
-                RaiseHseEvent(args);
+                Logger.WriteError($"WriteSingleCoil, {address}, {value}, exception: {e}");
+                throw e;
             }
         }
 
         /// <summary>
         /// Read Input Register
-        /// Note errors are logged, but not reported to the user.  Calling program should check return value and notify user.
+        /// Note errors are logged, but not reported to the user.  Calling program should handle exceptions
         /// </summary>
         /// <param name="startAddress"></param>
         /// <param name="regCount"></param>
@@ -180,18 +178,15 @@ namespace Device_Modbus
             }
             catch (Exception e)
             {
-                var msg = $"ReadInputRegisters, {startAddress}, {regCount}, exception:";
-                Logger.WriteError($"{msg} {e}");
-                var args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ErrorReading, ModelName, $"{msg} {e}");
-                RaiseHseEvent(args);
+                Logger.WriteError($"ReadInputRegisters, {startAddress}, {regCount}, exception: {e}");
+                throw e;
             }
-            return null;
         }
 
         /// <summary>
         /// Read Holding Register
         /// 
-        /// Note errors are logged, but not reported to the user.  Calling program should check return value and notify user.
+        /// Note errors are logged, but not reported to the user.  Calling program should handle exceptions
         /// </summary>
         /// <param name="startAddress"></param>
         /// <param name="regCount"></param>
@@ -208,23 +203,20 @@ namespace Device_Modbus
             }
             catch (Exception e)
             {
-                var msg = $"ReadHoldingRegisters, {startAddress}, {regCount}, exception:";
-                Logger.WriteError($"{msg} {e}");
-                var args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ErrorReading, ModelName, $"{msg} {e}");
-                RaiseHseEvent(args);
-                return null;
+                Logger.WriteError($"ReadHoldingRegisters, {startAddress}, {regCount}, exception: {e}");
+                throw e;
             }
         }
 
         /// <summary>
         /// Write Single Register
         /// 
-        /// Note errors are logged, but not reported to the user.  Calling program should check return value and notify user.
+        /// Note errors are logged, but not reported to the user.  Calling program must handle exceptions generated
+        /// 
         /// </summary>
         /// <param name="startAddress"></param>
         /// <param name="value"></param>
-        /// <returns>True if success</returns>
-        public bool WriteSingleRegister(ushort startAddress, ushort value)
+        public void WriteSingleRegister(ushort startAddress, ushort value)
         {
             try
             {
@@ -232,27 +224,23 @@ namespace Device_Modbus
                 {
                     master.WriteSingleRegister(Settings.SlaveAddress, startAddress, value);
                 }
-                return true;
             }
             catch (Exception e)
             {
-                var msg = $"WriteSingleRegister, {startAddress}, {value}, exception:";
-                Logger.WriteError($"{msg} {e}");
-                var args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ErrorWriting, ModelName, $"{msg} {e}");
-                RaiseHseEvent(args);
-                return false;
+                Logger.WriteError($"WriteSingleRegister, {startAddress}, {value}, exception: {e}");
+                throw e;
             }
         }
 
         /// <summary>
         /// Write multiple registers
         /// 
-        /// Note errors are logged, but not reported to the user.  Calling program should check return value and notify user.
+        /// Note errors are logged, but not reported to the user.  Calling program should handle exceptions
         /// </summary>
         /// <param name="startAddress"></param>
         /// <param name="value"></param>
         /// <returns>True if success</returns>
-        public bool WriteMultipleRegisters(ushort startAddress, ushort[] value)
+        public void WriteMultipleRegisters(ushort startAddress, ushort[] value)
         {
             try
             {
@@ -260,15 +248,11 @@ namespace Device_Modbus
                 {
                     master.WriteMultipleRegisters(Settings.SlaveAddress, startAddress, value);
                 }
-                return true;
             }
             catch (Exception e)
             {
-                var msg = $"WriteMultipleRegisters, {startAddress}, {value}, exception:";
-                Logger.WriteError($"{msg} {e}");
-                var args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ErrorWriting, ModelName, $"{msg} {e}");
-                RaiseHseEvent(args);
-                return false;
+                Logger.WriteError($"WriteMultipleRegisters, {startAddress}, {value}, exception: {e}");
+                throw e;
             }
         }
     }

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 
@@ -42,6 +43,10 @@ namespace Common.Config
 
         public static T Load<T>(string file) where T : ISerializableSettings, new()
         {
+            string s = Path.GetExtension(file);
+            if (Path.GetExtension(file) == "")                      // No extension, add assumed .json extension
+                file += ".json";
+
             var t = Deserialize<T>(file);
 
             t.File = file;
