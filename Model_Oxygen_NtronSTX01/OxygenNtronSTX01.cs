@@ -39,7 +39,7 @@ namespace Model_Oxygen_NtronSTX01
                 double LastValue = BitConverter.ToSingle(bytes, 0);
                 LastValue /= 10000.0;                                   // Convert from % to ppm
 
-                CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.OxygenPercent, new DoubleArgs() { D = LastValue }));
+                CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.OxygenPpm, new DoubleArgs() { D = LastValue }));
                 return LastValue;
             }
         }
