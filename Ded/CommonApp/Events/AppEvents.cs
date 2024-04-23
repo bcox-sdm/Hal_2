@@ -124,6 +124,7 @@ namespace CommonApp.Events
 
         // Oxygen Sensor Events
 
-        public static GatedEventWithArgs<DoubleArgs>        OxygenPercent;          // Current oxygen level in percent
+        public static GatedEventWithArgs<DoubleArgs>        OxygenPercent;          // Current oxygen level in percent (from high level sensor)
+        public static GatedEventWithArgs<DoubleArgs>        OxygenPpm;              // Current oxygen level in ppm (from low level sensor)
     }
 }

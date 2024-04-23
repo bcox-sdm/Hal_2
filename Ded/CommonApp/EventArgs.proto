@@ -36,6 +36,8 @@ enum EventIDs {
 	BuildVolumeDoorOpen = 25;
     PowerCalYIntercept = 26;
 	GUIReady = 27;
+	OxygenPpm = 28;
+	FinalPartHeight = 29;
 
     RedBuildVolumeLightOn = 34;
     GreenBuildVolumeLightOn = 35;
