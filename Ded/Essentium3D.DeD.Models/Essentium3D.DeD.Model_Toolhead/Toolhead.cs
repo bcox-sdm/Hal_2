@@ -1942,9 +1942,8 @@ namespace DeD.Model_Toolhead
                 if (EStopPressed)
                 {
                     var errorReport = "Emergency Stop Pressed; All axes halted";
-                    var Args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.EStopPressed, ModelNames.ToolHead0, errorReport);
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.EStopPressed, ModelNames.ToolHead0, errorReport));
                                                                     // Use toolhead model name here or we will get one error message for each axis
-                    CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, Args));
                 }
                 else
                 {
