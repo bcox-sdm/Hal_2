@@ -121,8 +121,8 @@
             </Setter>
         </Style>
     </UserControl.Resources>
-    
-    <Grid Margin="0,0,0,-25" IsEnabled="{Binding EnableMovement}">
+
+    <Grid Margin="0,0,0,-25" >
         <Grid.RowDefinitions >
             <RowDefinition Height="25"/>
             <RowDefinition Height="10"></RowDefinition>
@@ -157,7 +157,7 @@
         </Canvas>
 
         <!-- Movement -->
-        <StackPanel Grid.Row="2" Orientation="Horizontal">
+        <StackPanel Grid.Row="2" Orientation="Horizontal" IsEnabled="{Binding EnableMovement}">
             <!-- Jog XY -->
             <Grid Grid.Row="1" Grid.Column="0" Margin="20" >
                 <Grid.RowDefinitions>
@@ -279,7 +279,7 @@
         </StackPanel>
 
         <!-- Home -->
-        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center">
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" IsEnabled="{Binding EnableMovement}">
             <Button Width="105" Height="35" Margin="40,0" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeAll}">
                 <StackPanel Orientation="Horizontal">
                     <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
@@ -307,7 +307,7 @@
         </StackPanel>
 
         <!-- Extruder -->
-        <StackPanel Grid.Row="4" HorizontalAlignment="Center">
+        <StackPanel Grid.Row="4" HorizontalAlignment="Center" IsEnabled="{Binding EnableMovement}">
             <StackPanel Orientation="Horizontal" >
                 <ListBox Grid.Row="0" Grid.Column="1" Margin="20,0" VerticalAlignment="Center"
                          SelectedValue="{Binding JogEDistance}"  

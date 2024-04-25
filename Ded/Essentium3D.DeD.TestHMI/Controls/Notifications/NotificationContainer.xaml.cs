@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
@@ -22,11 +23,17 @@ namespace Essentium3D.DeD.TestHMI.UserControls.Notifications
         }
 
         public static readonly DependencyProperty NotificationsProperty = DependencyProperty.Register(
-                                                "Notifications", typeof(List<Notification>),typeof(NotificationContainer), new PropertyMetadata(null, OnPropertyChangedCallBack));
-        public List<Notification> Notifications
+                                                "Notifications", typeof(ObservableCollection<Notification>),typeof(NotificationContainer), new PropertyMetadata(null, OnPropertyChangedCallBack));
+        public ObservableCollection<Notification> Notifications
         {
-            get => (List<Notification>)GetValue(NotificationsProperty);
-            set => SetValue(NotificationsProperty, value);
+            get => (ObservableCollection<Notification>)GetValue(NotificationsProperty);
+            set
+            {
+                if (Notifications != value)
+                {
+                    SetValue(NotificationsProperty, value);
+                }
+            }
         }
 
         private static void OnPropertyChangedCallBack(
@@ -37,7 +44,7 @@ namespace Essentium3D.DeD.TestHMI.UserControls.Notifications
             {
                 return;
             }
-            aux.Notifications = (List<Notification>)e.NewValue;
+            aux.Notifications = (ObservableCollection<Notification>)e.NewValue;
             aux.OnPropertyChanged("Notifications");
         }
     }

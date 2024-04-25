@@ -6,19 +6,19 @@
              xmlns:local="clr-namespace:Essentium3D.DeD.TestHMI.UserControls.Notifications"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="300" x:Name="self">
-    <ScrollViewer Width="300" Height="700" Background="#e6e9ed"  DataContext="{Binding ElementName=self}" >
-        <ItemsControl x:Name="Items" ItemsSource="{Binding Notifications}" Margin="5 5 0 0">
+    <ScrollViewer Width="300" Height="700" Background="#e6e9ed" >
+        <ItemsControl x:Name="Items" ItemsSource="{Binding Notifications, Mode=OneWay}" Margin="5 5 0 0">
             <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="local:Notification">
                     <local:NotificationView Notification="{Binding}" Margin="3 3 2 2 " >
                         <local:NotificationView.Triggers>
-                            <EventTrigger RoutedEvent="Loaded">
+                            <!--<EventTrigger RoutedEvent="Loaded">
                                 <BeginStoryboard>
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="00:00:00.6" />
                                     </Storyboard>
                                 </BeginStoryboard>
-                            </EventTrigger>    
+                            </EventTrigger>-->    
                         </local:NotificationView.Triggers>
                     </local:NotificationView>
                 </DataTemplate>

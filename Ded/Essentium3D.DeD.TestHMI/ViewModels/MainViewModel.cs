@@ -33,9 +33,13 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         private readonly ResourceDictionary _resourceDictionary;
         private readonly SynchronizationContext _syncContext = SynchronizationContext.Current;
 
+        Dispatcher GUIDispatcher;
+
         public MainViewModel(bool RunTask = true)
         {
             System.Diagnostics.Debug.WriteLine($"mainViewModel");
+
+            GUIDispatcher = Dispatcher.CurrentDispatcher;
 
             string[] AxisNames = Enum.GetNames(typeof(AxisID));
             Axes = new AxisViewModel[AxisNames.Length];
@@ -118,7 +122,8 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             MessageQueue = new SnackbarMessageQueue(TimeSpan.FromMinutes(1));
             MessageQueue.DiscardDuplicates = true;
 
-            Notifications = new List<Notification>();
+
+            Notifications = new ObservableCollection<Notification>();
 
             InitSetupPage();
             InitMovementControl();
@@ -254,8 +259,8 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             BeginPrintEnabled = Args.PrinterState == MainState.STANDBY;
         }
 
-        private List<Notification> _Notifications;
-        public List<Notification> Notifications
+        private ObservableCollection<Notification> _Notifications;
+        public ObservableCollection<Notification> Notifications
         {
             get => _Notifications;
             set => SetProperty(ref _Notifications, value);
@@ -311,103 +316,119 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             set => SetProperty(ref _MessageQueue, value);
         }
 
+        private const MainState doActionStates = MainState.STANDBY | MainState.MAINTENANCE | MainState.RECOVERING;
         private void HseEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
-            Guid id = Guid.NewGuid();
-            bool TryRecover = args.ErrorCode != (1 << 1);
-            bool AtLeastOneNotificationActive = false;
-            var foundNotifications = Notifications.FindAll(x => x.Args.Model == args.Model && x.Args.ErrorCode == args.ErrorCode);
-            var doActionStates = MainState.STANDBY | MainState.MAINTENANCE | MainState.RECOVERING;
-
-            switch (args.Severity)
+            GUIDispatcher.Invoke(() =>
             {
-                case ErrorSeverity.ResolveError:
-                    foreach (Notification thisNotification in foundNotifications)
-                    {
-                        thisNotification.Resolved = true;
-                    }
+                Guid id = Guid.NewGuid();
+                bool TryRecover = args.ErrorCode != (1 << 1);
+                bool AtLeastOneNotificationActive = false;
+                // need lock here
+                ObservableCollection<Notification> foundNotifications = new ObservableCollection<Notification>();
+                foreach (Notification x in Notifications)
+                    if (x.Args.Model == args.Model && x.Args.ErrorCode == args.ErrorCode)
+                        foundNotifications.Add(x);
 
-                    HseEventCritical = "";
-                    break;
-                case ErrorSeverity.Critical:
-                    foreach (Notification thisNotification in foundNotifications)
-                        AtLeastOneNotificationActive |= !thisNotification.ActionTaken;
-                    if (!AtLeastOneNotificationActive)
-                    {
-                        Notifications.Add(new Notification()
+                ObservableCollection<Notification> aux = new ObservableCollection<Notification>();
+                for (int i = 0; i < Notifications.Count; i++)
+                    aux.Add(Notifications[i]);
+
+                switch (args.Severity)
+                {
+                    case ErrorSeverity.ResolveError:
+                        foreach (Notification thisNotification in foundNotifications)
                         {
-                            Id = id,
-                            Args = args,
-                            Action = async () =>
+                            thisNotification.Resolved = true;
+                        }
+
+                        //HseEventCritical = "";
+                        break;
+                    case ErrorSeverity.Critical:
+                        foreach (Notification thisNotification in foundNotifications)
+                            AtLeastOneNotificationActive |= !thisNotification.ActionTaken;
+                        if (!AtLeastOneNotificationActive)
+                        {
+                            aux.Add(new Notification()
                             {
-                                //if (doActionStates.HasFlag(PrinterState))
+                                Id = id,
+                                Args = args,
+                                //Action = async () =>
                                 //{
-                                //    if (TryRecover)
-                                //    {
-                                //        await TryToRecoverSmallMethod(null);
-                                //    }
-                                //    await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
-                                //}
-                            },
-                            Dismiss = () => { removeNotification(id); }
-                        });
-                    }
-                    HseEventCritical = args.Message;
-                    //SelectedIndex = (int)Tabs.Recovery;
-                    break;
-                case ErrorSeverity.NonCritical:
-                    foreach (Notification thisNotification in foundNotifications)
-                        AtLeastOneNotificationActive |= !thisNotification.ActionTaken;
-                    if (!AtLeastOneNotificationActive)
-                    {
-                        Notifications.Add(new Notification()
+                                //    //if (doActionStates.HasFlag(PrinterState))
+                                //    //{
+                                //    //    if (TryRecover)
+                                //    //    {
+                                //    //        await TryToRecoverSmallMethod(null);
+                                //    //    }
+                                //    //    await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
+                                //    //}
+                                //},
+                                Dismiss = () => { removeNotification(id); }
+                            });
+                        }
+                        HseEventCritical = args.Message;
+                        //SelectedIndex = (int)Tabs.Recovery;
+                        break;
+                    case ErrorSeverity.NonCritical:
+                        foreach (Notification thisNotification in foundNotifications)
+                            AtLeastOneNotificationActive |= !thisNotification.ActionTaken;
+                        if (!AtLeastOneNotificationActive)
                         {
-                            Id = id,
-                            Args = args,
-                            Action = async () =>
+                            aux.Add(new Notification()
                             {
-                                if (doActionStates.HasFlag(PrinterState))
-                                {
-                                    //bdc await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
-                                }
-                            },
-                            Dismiss = () => { removeNotification(id); }
-                        });
-                    }
-                    break;
-                default:
-                    foreach (Notification thisNotification in foundNotifications)
-                        AtLeastOneNotificationActive |= !thisNotification.ActionTaken;
-                    if (!AtLeastOneNotificationActive)
-                    {
-                        Notifications.Add(new Notification()
+                                Id = id,
+                                Args = args,
+                                //Action = async () =>
+                                //{
+                                    //if (doActionStates.HasFlag(PrinterState))
+                                    //{
+                                    //    //bdc await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
+                                    //}
+                                //},
+                                Dismiss = () => { removeNotification(id); }
+                            });
+                        }
+                        break;
+                    default:
+                        foreach (Notification thisNotification in foundNotifications)
+                            AtLeastOneNotificationActive |= !thisNotification.ActionTaken;
+                        if (!AtLeastOneNotificationActive)
                         {
-                            Id = id,
-                            Args = args,
-                            Action = () =>
+                            aux.Add(new Notification()
                             {
+                                Id = id,
+                                Args = args,
+                                //Action = () =>
+                                //{
+                                //},
+                                Dismiss = () => { removeNotification(id); }
+                            });
+                        }
+                        HseEventCritical = args.Message;
+                        break;
 
-                            },
-                            Dismiss = () => { removeNotification(id); }
-                        });
-                    }
-                    HseEventCritical = args.Message;
-                    break;
-
-            }
-            var aux = Notifications.Select(D => D).ToList();
-            Notifications = null; // force update
-            Notifications = aux; // force update
-            NotifyPropertyChanged(nameof(Notifications));
+                }
+                Notifications = aux; // force update
+                NotifyPropertyChanged(nameof(Notifications));
+            });
         }
 
         private void removeNotification(Guid Id)
         {
-            var to_Remove = Notifications.Where(x => x.Id == Id).FirstOrDefault();
-            Notifications.Remove(to_Remove);
-            var aux = Notifications.Select(D => D).ToList();
-            Notifications = null; // force update
-            Notifications = aux; // force update
+            GUIDispatcher.Invoke(() =>
+            {
+                var to_Remove = Notifications.Where(x => x.Id == Id).FirstOrDefault();
+                if (to_Remove != null)
+                {
+                    ObservableCollection<Notification> aux = new ObservableCollection<Notification>();
+                    for (int i = 0; i < Notifications.Count; i++)
+                        if (Notifications[i] != to_Remove)
+                            aux.Add(Notifications[i]);
+                    Notifications = aux; // force update
+                    NotifyPropertyChanged(nameof(Notifications));
+                }
+            });
         }
 
         #endregion Main Form Properties
@@ -1290,7 +1311,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             if (Args.Completed)
             {
-                Dispatcher.CurrentDispatcher.Invoke(() =>           // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
+                GUIDispatcher.Invoke(() =>                          // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
                 {
                     _LaserEnabled = Args.State == eDigitalState.True;
                     NotifyPropertyChanged(nameof(LaserEnabled));
@@ -1319,7 +1340,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             if (Args.Completed)
             {
-                Dispatcher.CurrentDispatcher.Invoke(() =>           // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
+                GUIDispatcher.Invoke(() =>                          // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
                 {
                     _LaserAimingOn = Args.State == eDigitalState.True;
                     NotifyPropertyChanged(nameof(LaserAimingOn));
@@ -1583,7 +1604,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             if (Args.Completed)
             {
-                Dispatcher.CurrentDispatcher.Invoke(() =>           // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
+                GUIDispatcher.Invoke(() =>                          // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
                 {
                     _ArgonValveOpen = Args.State == eDigitalState.True;
                     NotifyPropertyChanged(nameof(ArgonValveOpen));
@@ -1606,7 +1627,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             if (Args.Completed)
             {
-                Dispatcher.CurrentDispatcher.Invoke(() =>           // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
+                GUIDispatcher.Invoke(() =>                          // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
                 {
                     _GasSamplingOn = Args.State == eDigitalState.True;
                     NotifyPropertyChanged(nameof(GasSamplingOn));
@@ -1629,7 +1650,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             if (Args.Completed)
             {
-                Dispatcher.CurrentDispatcher.Invoke(() =>           // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
+                GUIDispatcher.Invoke(() =>                          // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
                 {
                     _InnerAnteDoorLockRelease = Args.State == eDigitalState.True;
                     NotifyPropertyChanged(nameof(InnerAnteDoorLockRelease));
@@ -1652,7 +1673,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             if (Args.Completed)
             {
-                Dispatcher.CurrentDispatcher.Invoke(() =>           // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
+                GUIDispatcher.Invoke(() =>                          // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
                 {
                     _OuterAnteDoorLockRelease = Args.State == eDigitalState.True;
                     NotifyPropertyChanged(nameof(OuterAnteDoorLockRelease));
@@ -1675,7 +1696,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             if (Args.Completed)
             {
-                Dispatcher.CurrentDispatcher.Invoke(() =>           // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
+                GUIDispatcher.Invoke(() =>                          // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
                 {
                     _MainDoorLockRelease = Args.State == eDigitalState.True;
                     NotifyPropertyChanged(nameof(MainDoorLockRelease));
