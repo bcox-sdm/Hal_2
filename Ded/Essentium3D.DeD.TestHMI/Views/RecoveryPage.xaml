@@ -98,6 +98,7 @@
                 <Label Content="Safety Status:" FontSize="14" FontWeight="Medium" />
                 <controls:LedControl IsChecked="{Binding SystemUnsafe, Mode=OneWay}" Content="Ready To Operate" OnColor="Red" OffColor="Green" Height="20" Margin="10,0"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Visibility="{Binding SystemUnsafe, Converter={StaticResource BooleanToVisibilitate}}">
+                    <controls:LedControl IsChecked="{Binding EStopPressed, Mode=OneWay, Converter={StaticResource InvertBooleanConverter}}" Content="Emergency Stop" Height="20" Margin="10,0"/>
                     <controls:LedControl IsChecked="{Binding MainDoorOpen, Mode=OneWay}" Content="Main Door" Height="20" Margin="10,0"/>
                     <controls:LedControl IsChecked="{Binding InnerAnteDoorOpen, Mode=OneWay}" Content="Inner Airlock" Height="20" Margin="10,0"/>
                     <controls:LedControl IsChecked="{Binding OuterAnteDoorOpen, Mode=OneWay}" Content="Outer Airlock" OnColor="Red" OffColor="Green" Height="20" Margin="10,0" />
