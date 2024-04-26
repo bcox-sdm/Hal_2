@@ -142,6 +142,7 @@ namespace DeD.Model_Toolhead
             GatedEventBase.Subscribe(AppEvents.PartHeight, PartHeightHandler);
             GatedEventBase.Subscribe(AppEvents.PartHeightSensorXOffset, PartHeightSensorXOffsetHandler);
             GatedEventBase.Subscribe(AppEvents.PartHeightSensorYOffset, PartHeightSensorYOffsetHandler);
+            GatedEventBase.Subscribe(CommonEvents.HseEvent, HseEventHandler);
             GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
 
             GatedEventBase.Subscribe(AppEvents.NormalXYSpeed, NormalXYSpeedHandler);
@@ -873,12 +874,21 @@ namespace DeD.Model_Toolhead
             PartHeightSensorYOffset = Args.D;
         }
 
+        private void HseEventHandler(IDescribe sender, GatedEventBase thisEvent, HseEventArgs args)
+        {
+            if (args.Severity == ErrorSeverity.Critical)
+            {
+                if (!IsAborted)                                     // Abort if not already aborted
+                    CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.IsAborted, new BoolArgs(true)));
+            }
+        }
+
         private bool IsAborted = false;
         private void IsAbortedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             IsAborted = Args.B;
             Logger.WriteDebug($"IsAborted: {IsAborted}");
-            if (IsAborted)
+            if (IsAborted && Messenger101.IsConnected)
             {
                 Array.ForEach(Axes, a => { if (a != null) a.Abort(); });
             }
@@ -1863,12 +1873,17 @@ namespace DeD.Model_Toolhead
 
         public void Recover()
         {
-            IsAborted = false;
-            MainAxes.ForEach(a => a.Reset());
-            MainAxes.ForEach(a => a.MotionMode = MotionModeType.PTP);
-            SyncAxes_Reset();
-            E0.Stop();
-            E0.Enable();
+            CommonEvents.Processor.DoTask(new TaskEvent<BoolArgs>(this, CommonEvents.IsAborted, new BoolArgs(false)));
+            if (!Messenger101.IsConnected)
+                CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, CommonEvents.SoftInit));
+            if (Messenger101.IsConnected)
+            {
+                MainAxes.ForEach(a => a.Reset());
+                MainAxes.ForEach(a => a.MotionMode = MotionModeType.PTP);
+                SyncAxes_Reset();
+                E0.Stop();
+                E0.Enable();
+            }
         }
 
         /// <summary>

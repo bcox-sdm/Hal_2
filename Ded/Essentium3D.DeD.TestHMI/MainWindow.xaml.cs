@@ -130,7 +130,7 @@ namespace Essentium3D.DeD.TestHMI
 
         private void Abort_Click(object sender, RoutedEventArgs e)
         {
-            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.IsAborted, new BoolArgs() { B = true}));
+            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.IsAborted, new BoolArgs(true)));
         }
     }
 }

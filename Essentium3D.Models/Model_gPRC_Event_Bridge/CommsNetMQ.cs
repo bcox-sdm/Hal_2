@@ -289,8 +289,10 @@ namespace Device_Comms_NetMQ
                 if (MessageQueue != null)
                     MessageQueue.CompleteAdding();
                 Operating = false;
-                ReceiveThread.Join();
-                TransmitThread.Join();
+                if (ReceiveThread != null)
+                    ReceiveThread.Join();
+                if (TransmitThread != null)
+                    TransmitThread.Join();
                 Disposed = true;
             }
         }

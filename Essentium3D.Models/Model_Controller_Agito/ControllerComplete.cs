@@ -812,7 +812,7 @@ namespace Model_Controller_Agito
         private void IsAbortedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             IsAborted = Args.B;
-            if (IsAborted && CNCA.InMotionId != 0)
+            if (IsAborted && IsConnected && CNCA.InMotionId != 0)
                 CNCA.Abort();
         }
 

@@ -14,20 +14,41 @@ namespace Common.Events
 
     public sealed partial class DoubleArgs : BaseArgs
     {
+        public DoubleArgs(double d) : this()
+        {
+            D = d;
+        }
+
         public override string Describe() { return D.ToString(); }
     }
     public sealed partial class BoolArgs : BaseArgs
     {
-        public override string Describe() { return B.ToString(); }
+        public BoolArgs(bool b) : this()
+        {
+            B = b;
+        }
+
+       public override string Describe() { return B.ToString(); }
     }
 
     public sealed partial class IntArgs : BaseArgs
     {
+        public IntArgs(int i) : this()
+        {
+            I = i;
+        }
+
         public override string Describe() { return I.ToString(); }
     }
 
     public sealed partial class IntBoolArgs : BaseArgs
     {
+        public IntBoolArgs(int i, bool b) : this()
+        {
+            I = i;
+            B = b;
+        }
+
         public override string Describe() { return $"I: {I}, {B}"; }
     }
 
@@ -65,6 +86,12 @@ namespace Common.Events
 
     public sealed partial class IntDoubleArgs : BaseArgs
     {
+        public IntDoubleArgs(int i, double d) : this()
+        {
+            I = i;
+            D = d;
+        }
+
         public override string Describe() { return $"I: {I}, D: {D}"; }
     }
 
@@ -100,16 +127,33 @@ namespace Common.Events
 
     public sealed partial class IntIntArgs : BaseArgs
     {
+        public IntIntArgs(int i, int i2) : this()
+        {
+            I = i;
+            I2 = i2;
+        }
+
         public override string Describe() { return $"IntInt: {I}, {I2}"; }
     }
 
     public sealed partial class StringArgs : BaseArgs
     {
+        public StringArgs(string s) : this()
+        {
+            S = s;
+        }
+
         public override string Describe() { return S; }
     }
 
     public sealed partial class String2Args : BaseArgs
     {
+        public String2Args(string s, string s2) : this()
+        {
+            S = s;
+            S2 = s2;
+        }
+
         public override string Describe() { return $"s: {S}, s2: {S2}"; }
     }
 

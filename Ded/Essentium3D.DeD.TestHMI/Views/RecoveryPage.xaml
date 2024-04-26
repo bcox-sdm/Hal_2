@@ -3,15 +3,80 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-      xmlns:Controls="clr-namespace:Essentium3D.DeD.TestHMI.UserControls"
       xmlns:local="clr-namespace:Essentium3D.DeD.TestHMI.Views"
       xmlns:viewModels="clr-namespace:Essentium3D.DeD.TestHMI.ViewModels"
       xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+      xmlns:cd="http://schemas.microsoft.com/netfx/2009/xaml/presentation"
+      xmlns:controls="clr-namespace:Essentium3D.DeD.TestHMI.UserControls"
       mc:Ignorable="d" 
       FontFamily="{StaticResource Roboto}"
       d:DesignHeight="450" d:DesignWidth="800"
       Title="RecoveryPage">
+    <Page.Resources>
+        <cd:BooleanToVisibilityConverter x:Key="BooleanToVisibilitate"/>
+        <Style TargetType="controls:LedControl">
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="BorderBrush" Value="Black"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="controls:LedControl">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
 
+                            <Grid Background="Transparent" Name="grd"
+                            Margin="{TemplateBinding Padding}"
+                            VerticalAlignment="Stretch" 
+                            Width="{Binding Path=ActualHeight, Mode=OneWay, RelativeSource={RelativeSource Self}}">
+
+                                <Ellipse x:Name="LedBorder" 
+                                    Fill="{TemplateBinding Background}"
+                                    Stroke="{TemplateBinding BorderBrush}"
+                                    StrokeThickness="2"
+                                    Stretch="Uniform"/>
+
+                                <Ellipse x:Name="CenterGlow" Stretch="Uniform">
+                                    <Ellipse.Fill>
+                                        <RadialGradientBrush>
+                                            <GradientStop Color="White" Offset="-0.25"/>
+                                            <GradientStop Color="Transparent" Offset="0.91"/>
+                                        </RadialGradientBrush>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+
+                                <Ellipse x:Name="CornerLight" Stretch="Uniform" Margin="2">
+                                    <Ellipse.Fill>
+                                        <RadialGradientBrush Center="0.15 0.15" RadiusX="0.5" RadiusY="0.5">
+                                            <GradientStop Color="White" Offset="0"/>
+                                            <GradientStop Color="Transparent" Offset="1"/>
+                                        </RadialGradientBrush>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                            </Grid>
+
+                            <ContentPresenter x:Name="content" Grid.Column="1" Margin="4,0,0,0"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            RecognizesAccessKey="True"/>
+
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="true">
+                                <Setter TargetName="LedBorder" Property="Fill" Value="{Binding Path=OnColor, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                <Setter TargetName="content" Property="TextElement.Foreground" Value="{Binding Path=OnColor, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="false">
+                                <Setter TargetName="LedBorder" Property="Fill" Value="{Binding Path=OffColor, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
     
     <Grid>
         <Grid.RowDefinitions>
@@ -28,21 +93,24 @@
                                        Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
                                        Kind="BriefcaseMedicalSolid" />
 
-        
-
-        <StackPanel Orientation="Vertical" Grid.Row="1">
-            <StackPanel Orientation="Horizontal">
-                <Label Content="Safety Status" HorizontalAlignment="Center"/>
-                <Label Content="{Binding IOBoardVM.SafetyStatusStr}" HorizontalAlignment="Center"/>
+        <StackPanel Orientation="Vertical" Grid.Row="1" >
+            <StackPanel Orientation="Horizontal" >
+                <Label Content="Safety Status:" FontSize="14" FontWeight="Medium" />
+                <controls:LedControl IsChecked="{Binding SystemUnsafe, Mode=OneWay}" Content="Ready To Operate" OnColor="Red" OffColor="Green" Height="20" Margin="10,0"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Visibility="{Binding SystemUnsafe, Converter={StaticResource BooleanToVisibilitate}}">
+                    <controls:LedControl IsChecked="{Binding MainDoorOpen, Mode=OneWay}" Content="Main Door" Height="20" Margin="10,0"/>
+                    <controls:LedControl IsChecked="{Binding InnerAnteDoorOpen, Mode=OneWay}" Content="Inner Airlock" Height="20" Margin="10,0"/>
+                    <controls:LedControl IsChecked="{Binding OuterAnteDoorOpen, Mode=OneWay}" Content="Outer Airlock" OnColor="Red" OffColor="Green" Height="20" Margin="10,0" />
+                    <controls:LedControl IsChecked="{Binding GlovePortOpen, Mode=OneWay}" Content="Glove Cover" OnColor="Red" OffColor="Green" Height="20" Margin="10,0" />
+                </StackPanel>
             </StackPanel>
-            <StackPanel Orientation="Horizontal">
-                <Label Content="Warning Event" HorizontalAlignment="Center"/>
-                <Label Content="{Binding HseEventWarning}" HorizontalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" >
+                <Label Content="Critical Event: " FontSize="14" FontWeight="Medium" HorizontalAlignment="Center"/>
+                <Label Content="{Binding HseEventCritical}" HorizontalAlignment="Center"/>
             </StackPanel>
-            <StackPanel Orientation="Vertical" Margin="20,0,0,0">
-                <Button Grid.Row="1" Width="203" Margin="5" HorizontalAlignment="Left" Height="60" FontSize="20" Command="{Binding Recover}" IsEnabled="{Binding isEnableRecoveryButton}" >Recover</Button>
+            <StackPanel Orientation="Vertical" Margin="20,0,0,0" >
+                <Button Width="200" Margin="5" HorizontalAlignment="Left" Height="60" FontSize="20" Command="{Binding Recover}" >Recover</Button>
             </StackPanel>
         </StackPanel>
-
     </Grid>
 </Page>

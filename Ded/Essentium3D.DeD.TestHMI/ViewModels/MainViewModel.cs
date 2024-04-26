@@ -89,6 +89,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(CommonEvents.HomingStat, HomingStatHandler);
                 GatedEventBase.Subscribe(CommonEvents.MotionReason, MotionReasonHandler);
                 GatedEventBase.Subscribe(CommonEvents.MotionStatus, MotionStatusHandler);
+                GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
                 GatedEventBase.Subscribe(AppEvents.EStopPressed, EStopPressedHandler);
                 GatedEventBase.Subscribe(AppEvents.WireInContact, WireInContactHandler);
                 GatedEventBase.Subscribe(AppEvents.LaserWarning, LaserWarningHandler);
@@ -342,7 +343,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                             thisNotification.Resolved = true;
                         }
 
-                        //HseEventCritical = "";
+                        HseEventCritical = "";
                         break;
                     case ErrorSeverity.Critical:
                         foreach (Notification thisNotification in foundNotifications)
@@ -368,7 +369,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                             });
                         }
                         HseEventCritical = args.Message;
-                        //SelectedIndex = (int)Tabs.Recovery;
+                        SelectedIndex = (int)Tabs.Recovery;
                         break;
                     case ErrorSeverity.NonCritical:
                         foreach (Notification thisNotification in foundNotifications)
@@ -453,14 +454,22 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         private void InitRecoverPage()
         {
-            Recover = new DelegateCommand(RecoverHandler, (object o) => EnableMovement);
+            Recover = new DelegateCommand(RecoverHandler, (object o) => isEnableRecoveryButton);
+        }
+
+        private bool _isEnableRecoveryButton = true;
+        public bool isEnableRecoveryButton
+        {
+            get => _isEnableRecoveryButton;
+            set => SetProperty(ref _isEnableRecoveryButton, value);
         }
 
         private void RecoverHandler(Object obj)
         {
+            isEnableRecoveryButton = false;
             EnableMovement = false;
-            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.RecoverAxes, null,
-                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
+            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.RecoverAxes, null));
+            isEnableRecoveryButton = true;
         }
 
         #endregion Recovery Tab
@@ -701,10 +710,10 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         #region Movement Control
 
-        private bool _EnableMovement = true;
+        private bool _EnableMovement = true;                        // Set to false when user requests motion, set to true when motion completed (whether or not successful)
         public bool EnableMovement
         {
-            get => _EnableMovement && !SystemUnsafe;
+            get => _EnableMovement && !SystemUnsafe && !IsAborted;  // Don't allow motion until user presses recover button
             set => SetProperty(ref _EnableMovement, value);
         }
 
@@ -1175,7 +1184,6 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         #endregion Move Absolute
 
-
         #endregion Movement Control
 
         #region Printer Tab
@@ -1516,6 +1524,25 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 Axes[args.I].MotionStatusStr = args.S;
                 Axes[args.I].MotionStatusLongStr = args.S2;
             }
+        }
+
+        public bool _IsAborted;
+        public bool IsAborted
+        {
+            get => _IsAborted;
+            set
+            {
+                SetProperty(ref _IsAborted, value);
+                NotifyPropertyChanged(nameof(EnableMovement));
+            }
+        }
+
+        private void IsAbortedHandler(IDescribe sender, GatedEventBase thisEvent, BoolArgs Args)
+        {
+            GUIDispatcher.Invoke(() =>
+            {
+                IsAborted = Args.B;
+            });
         }
 
         public bool EStopPressed { get; set; } = false;

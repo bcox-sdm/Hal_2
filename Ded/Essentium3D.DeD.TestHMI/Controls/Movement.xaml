@@ -103,18 +103,6 @@
                             <Trigger Property="IsChecked" Value="false">
                                 <Setter TargetName="LedBorder" Property="Fill" Value="{Binding Path=OffColor, RelativeSource={RelativeSource TemplatedParent}}"/>
                             </Trigger>
-
-                            <Trigger Property="IsEnabled" Value="false">
-                                <Setter TargetName="CenterGlow" Property="Fill">
-                                    <Setter.Value>
-                                        <RadialGradientBrush Opacity="1">
-                                            <GradientStop Color="Transparent" Offset="-0.5" />
-                                            <GradientStop Color="#888" Offset="1" />
-                                        </RadialGradientBrush>
-                                    </Setter.Value>
-                                </Setter>
-                                <Setter TargetName="content" Property="TextElement.Foreground" Value="#888"/>
-                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
