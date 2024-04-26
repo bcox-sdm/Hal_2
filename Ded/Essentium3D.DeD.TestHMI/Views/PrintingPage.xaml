@@ -3,7 +3,8 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-      xmlns:local="clr-namespace:Essentium3D.DeD.TestHMI.Views" xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+      xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+      xmlns:controls="clr-namespace:Essentium3D.DeD.TestHMI.UserControls"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
       Title="PrintingPage">
@@ -21,7 +22,9 @@
                         <AccessText TextWrapping="Wrap" Text="{Binding SelectedFile, FallbackValue=Not Selected}" />
                     </Label.Content>
                 </Label>
-                <StackPanel Orientation="Horizontal">
+                <controls:SafetyLEDs Margin="20,0,5,0"/>
+                <controls:LaserLEDs Margin="20,0,5,0" />
+                <StackPanel Orientation="Horizontal" >
                     <Button Content="Begin Print" Click="Print_Click" IsEnabled="{Binding BeginPrintEnabled}" Width="140" Height="35" Margin="20,10,0,0" FontSize="20" HorizontalAlignment="Left"/>
                     <Button Content="Dry Run" Command="{Binding DryRun}" IsEnabled="{Binding BeginPrintEnabled}" Width="140" Height="35" Margin="20,10,0,0" FontSize="20" />
                 </StackPanel>

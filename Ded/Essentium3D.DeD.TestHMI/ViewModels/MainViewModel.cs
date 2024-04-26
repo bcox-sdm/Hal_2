@@ -865,7 +865,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         double DefaultXYSpeed => UseNormalSpeed ? NormalXYSpeed : SlowXYSpeed;
 
-        private bool _UseNormalSpeed = true;
+        private bool _UseNormalSpeed = false;
         public bool UseNormalSpeed
         {
             get => _UseNormalSpeed;

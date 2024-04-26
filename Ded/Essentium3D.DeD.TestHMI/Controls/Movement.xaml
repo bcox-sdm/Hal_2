@@ -6,8 +6,6 @@
             xmlns:viewModels="clr-namespace:Essentium3D.DeD.TestHMI.ViewModels"
             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes" 
-            xmlns:local="clr-namespace:Essentium3D.DeD.TestHMI.UserControls" 
-            xmlns:src="clr-namespace:Essentium3D.DeD.TestHMI.Converters" 
             xmlns:cd="http://schemas.microsoft.com/netfx/2009/xaml/presentation"
             xmlns:converters="clr-namespace:Essentium3D.DeD.TestHMI.Converters"
             xmlns:controls="clr-namespace:Essentium3D.DeD.TestHMI.UserControls"
@@ -45,69 +43,6 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
-        <Style TargetType="controls:LedControl">
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="BorderBrush" Value="Black"/>
-            <Setter Property="Margin" Value="5"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="controls:LedControl">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition/>
-                            </Grid.ColumnDefinitions>
-
-                            <Grid Background="Transparent" Name="grd"
-                            Margin="{TemplateBinding Padding}"
-                            VerticalAlignment="Stretch" 
-                            Width="{Binding Path=ActualHeight, Mode=OneWay, RelativeSource={RelativeSource Self}}">
-
-                                <Ellipse x:Name="LedBorder" 
-                                    Fill="{TemplateBinding Background}"
-                                    Stroke="{TemplateBinding BorderBrush}"
-                                    StrokeThickness="2"
-                                    Stretch="Uniform"/>
-
-                                <Ellipse x:Name="CenterGlow" Stretch="Uniform">
-                                    <Ellipse.Fill>
-                                        <RadialGradientBrush>
-                                            <GradientStop Color="White" Offset="-0.25"/>
-                                            <GradientStop Color="Transparent" Offset="0.91"/>
-                                        </RadialGradientBrush>
-                                    </Ellipse.Fill>
-                                </Ellipse>
-
-                                <Ellipse x:Name="CornerLight" Stretch="Uniform" Margin="2">
-                                    <Ellipse.Fill>
-                                        <RadialGradientBrush Center="0.15 0.15" RadiusX="0.5" RadiusY="0.5">
-                                            <GradientStop Color="White" Offset="0"/>
-                                            <GradientStop Color="Transparent" Offset="1"/>
-                                        </RadialGradientBrush>
-                                    </Ellipse.Fill>
-                                </Ellipse>
-                            </Grid>
-
-                            <ContentPresenter x:Name="content" Grid.Column="1" Margin="4,0,0,0"
-                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                            RecognizesAccessKey="True"/>
-
-                        </Grid>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="true">
-                                <Setter TargetName="LedBorder" Property="Fill" Value="{Binding Path=OnColor, RelativeSource={RelativeSource TemplatedParent}}"/>
-                                <Setter TargetName="content" Property="TextElement.Foreground" Value="{Binding Path=OnColor, RelativeSource={RelativeSource TemplatedParent}}"/>
-                            </Trigger>
-
-                            <Trigger Property="IsChecked" Value="false">
-                                <Setter TargetName="LedBorder" Property="Fill" Value="{Binding Path=OffColor, RelativeSource={RelativeSource TemplatedParent}}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
     </UserControl.Resources>
 
     <Grid Margin="0,0,0,-25" >
@@ -119,17 +54,7 @@
             <RowDefinition Height="110"></RowDefinition>
         </Grid.RowDefinitions>
 
-        <StackPanel Orientation="Horizontal" Grid.Row="0" >
-            <Label Content="Safety Status:" FontSize="12" FontWeight="Medium" BorderBrush="Black" BorderThickness="1"/>
-            <controls:LedControl IsChecked="{Binding SystemUnsafe, Mode=OneWay}" Content="Ready To Operate" OnColor="Red" OffColor="Green" Height="20" Margin="10,0"/>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Visibility="{Binding SystemUnsafe, Converter={StaticResource BooleanToVisibilitate}}">
-                <controls:LedControl IsChecked="{Binding EStopPressed, Mode=OneWay, Converter={StaticResource InvertBooleanConverter}}" Content="Emergency Stop" Height="20" Margin="10,0"/>
-                <controls:LedControl IsChecked="{Binding MainDoorOpen, Mode=OneWay}" Content="Main Door" Height="20" Margin="10,0"/>
-                <controls:LedControl IsChecked="{Binding InnerAnteDoorOpen, Mode=OneWay}" Content="Inner Airlock" Height="20" Margin="10,0"/>
-                <controls:LedControl IsChecked="{Binding OuterAnteDoorOpen, Mode=OneWay}" Content="Outer Airlock" OnColor="Red" OffColor="Green" Height="20" Margin="10,0" />
-                <controls:LedControl IsChecked="{Binding GlovePortOpen, Mode=OneWay}" Content="Glove Cover" OnColor="Red" OffColor="Green" Height="20" Margin="10,0" />
-            </StackPanel>
-        </StackPanel>
+        <controls:SafetyLEDs Grid.Row="0" />
 
         <!-- Labels -->
         <Canvas Grid.Row="1" >

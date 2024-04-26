@@ -5,6 +5,7 @@ using CommonApp;
 using CommonApp.Events;
 using Device_Controller_Agito.Events;
 using Essentium3D.Agito.Core;
+using Essentium3D.Internal.Domain.Enums;
 
 namespace DeD.Model_Laser_Nuburo
 {
@@ -42,6 +43,7 @@ namespace DeD.Model_Laser_Nuburo
 
             GatedEventBase.Subscribe(AgitoEvents.MessengerInfo, MessengerInfoHandler);
             GatedEventBase.Subscribe(CommonEvents.IOInitComplete, IOInitCompleteHandler);
+            GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
 
             AppEvents.LaserEnabled.RegisterEventGate(this, LaserEnabledGateHandler);
             GatedEventBase.Subscribe(AppEvents.LaserEnabled, LaserEnabledHandler);
@@ -114,6 +116,12 @@ namespace DeD.Model_Laser_Nuburo
                                            new TaskEvent<DoubleArgs>(this, AppEvents.PowerCalYIntercept, new DoubleArgs() { D = Settings.PowerCalYIntercept },
                                            new TaskEvent<IntArgs>(this, AppEvents.MaxLaserVoltage, new IntArgs() { I = Settings.MaxVoltage }
                                            ))))))));
+        }
+
+        private MainState PrinterState;
+        private void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
+        {
+            PrinterState = Args.PrinterState;
         }
 
         private bool LaserEnabled = false;
@@ -246,7 +254,16 @@ namespace DeD.Model_Laser_Nuburo
         private void LaserErrorHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             LaserError = Args.B;
-            RaiseHseEvent(new HseEventArgs(Args.B ? ErrorSeverity.Critical : ErrorSeverity.ResolveError, (uint)ErrorCodes.LaserError, ModelNames.LaserNuburo, "Laser error in effect"));
+            ErrorSeverity thisErrorSeverity;
+            if (LaserError)
+            {
+                thisErrorSeverity = PrinterState == MainState.PRINTING ? ErrorSeverity.Critical : ErrorSeverity.NonCritical;
+            }
+            else
+            {
+                thisErrorSeverity = ErrorSeverity.ResolveError;
+            }
+            RaiseHseEvent(new HseEventArgs(thisErrorSeverity, (uint)ErrorCodes.LaserError, ModelNames.LaserNuburo, "Laser error in effect"));
         }
 
         private bool LaserWarning = false;
