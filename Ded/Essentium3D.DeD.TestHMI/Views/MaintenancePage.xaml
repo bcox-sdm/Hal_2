@@ -173,45 +173,48 @@
             <TabItem Header="Alignment" >
                 <StackPanel>
                     <GroupBox Header="Laser Controls" IsEnabled="{Binding EnableMovement}">
-                        <Grid Width="300" HorizontalAlignment="Left" VerticalAlignment="Top">
-                            <Grid.RowDefinitions >
-                                <RowDefinition />
-                                <RowDefinition />
-                                <RowDefinition />
-                            </Grid.RowDefinitions>
-                            <Grid.ColumnDefinitions >
-                                <ColumnDefinition />
-                                <ColumnDefinition />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Row="0" Grid.Column="0">
-                                <StackPanel Orientation="Horizontal" Grid.Row="0" Grid.Column="0">
-                                    <Label Content="Enable Laser" FontSize="14" VerticalAlignment="Center" Width="100"/>
-                                    <ToggleButton IsChecked="{Binding LaserEnabled}" Margin="10,0"/>
+                        <StackPanel>
+                            <controls:LaserLEDs />
+                            <Grid Width="300" HorizontalAlignment="Left" VerticalAlignment="Top">
+                                <Grid.RowDefinitions >
+                                    <RowDefinition />
+                                    <RowDefinition />
+                                    <RowDefinition />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions >
+                                    <ColumnDefinition />
+                                    <ColumnDefinition />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Row="0" Grid.Column="0">
+                                    <StackPanel Orientation="Horizontal" Grid.Row="0" Grid.Column="0">
+                                        <Label Content="Enable Laser" FontSize="14" VerticalAlignment="Center" Width="100"/>
+                                        <ToggleButton IsChecked="{Binding LaserEnabled}" Margin="10,0"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Grid.Row="0" Grid.Column="1">
+                                        <Label Content="Enable Aiming" FontSize="14" VerticalAlignment="Center" Width="100"/>
+                                        <ToggleButton IsChecked="{Binding LaserAimingOn}" Margin="10,0"/>
+                                    </StackPanel>
                                 </StackPanel>
-                                <StackPanel Orientation="Horizontal" Grid.Row="0" Grid.Column="1">
-                                    <Label Content="Enable Aiming" FontSize="14" VerticalAlignment="Center" Width="100"/>
-                                    <ToggleButton IsChecked="{Binding LaserAimingOn}" Margin="10,0"/>
-                                </StackPanel>
-                            </StackPanel>
-                            <Button Content="Test Fire" Command="{Binding TestFire}" 
+                                <Button Content="Test Fire" Command="{Binding TestFire}" 
                                     Width="90" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Center" />
-                            <StackPanel Orientation="Horizontal" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                <TextBox Margin="3,5,5,3" Grid.Row="0" Grid.Column="1" 
+                                <StackPanel Orientation="Horizontal" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBox Margin="3,5,5,3" Grid.Row="0" Grid.Column="1" 
                                          Text="{Binding LaserWatts, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Delay=1000}" Width="80"></TextBox>
-                                <Label Content="Watts" FontSize="14" Width="70" VerticalAlignment="Center"/>
-                            </StackPanel>
-                            <Slider Grid.Row="3" Margin="3,15,15,3" Grid.Column="0" Minimum="0" Maximum="{Binding MaxLaserPower}" 
+                                    <Label Content="Watts" FontSize="14" Width="70" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <Slider Grid.Row="3" Margin="3,15,15,3" Grid.Column="0" Minimum="0" Maximum="{Binding MaxLaserPower}" 
                                 TickFrequency="1"  Style="{StaticResource MaterialDesignDiscreteSlider}"  
                                 Value="{Binding LaserWatts,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged, Delay=250}" />
-                            <StackPanel Orientation="Horizontal" Grid.Row="1" Grid.Column="1" VerticalAlignment="Center"  HorizontalAlignment="Center">
-                                <TextBox Margin="3,5,5,3" Grid.Row="0" Grid.Column="1" 
+                                <StackPanel Orientation="Horizontal" Grid.Row="1" Grid.Column="1" VerticalAlignment="Center"  HorizontalAlignment="Center">
+                                    <TextBox Margin="3,5,5,3" Grid.Row="0" Grid.Column="1" 
                                          Text="{Binding LaserDuration,Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Delay=1000}" Width="80"></TextBox>
-                                <Label Content="msec" FontSize="14" Width="70" VerticalAlignment="Center"/>
-                            </StackPanel>
-                            <Slider Grid.Row="3" Margin="3,15,15,3" Grid.Column="1" Minimum="0" Maximum="1000" 
+                                    <Label Content="msec" FontSize="14" Width="70" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <Slider Grid.Row="3" Margin="3,15,15,3" Grid.Column="1" Minimum="0" Maximum="1000" 
                                 TickFrequency="1"  Style="{StaticResource MaterialDesignDiscreteSlider}"  
                                 Value="{Binding LaserDuration,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged, Delay=250}" />
-                        </Grid>
+                            </Grid>
+                        </StackPanel>
                     </GroupBox>
                     <GroupBox Header="Movement" >
                         <controls:Movement />
