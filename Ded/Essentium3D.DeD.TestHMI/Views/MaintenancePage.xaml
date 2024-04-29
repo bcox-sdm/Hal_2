@@ -187,11 +187,11 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Row="0" Grid.Column="0">
                                     <StackPanel Orientation="Horizontal" Grid.Row="0" Grid.Column="0">
-                                        <Label Content="Enable Laser" FontSize="14" VerticalAlignment="Center" Width="100"/>
+                                        <Label Content="Enable Laser" FontSize="14" VerticalAlignment="Center" Width="95"/>
                                         <ToggleButton IsChecked="{Binding LaserEnabled}" Margin="10,0"/>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" Grid.Row="0" Grid.Column="1">
-                                        <Label Content="Enable Aiming" FontSize="14" VerticalAlignment="Center" Width="100"/>
+                                        <Label Content="Enable Aiming" FontSize="14" VerticalAlignment="Center" Width="95"/>
                                         <ToggleButton IsChecked="{Binding LaserAimingOn}" Margin="10,0"/>
                                     </StackPanel>
                                 </StackPanel>

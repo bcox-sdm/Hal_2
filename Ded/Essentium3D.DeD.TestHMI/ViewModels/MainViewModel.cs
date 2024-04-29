@@ -1550,6 +1550,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             EStopPressed = Args.B;
             NotifyPropertyChanged(nameof(EStopPressed));
+            NotifyPropertyChanged(nameof(SystemUnsafe));
         }
 
         public bool WireInContact { get; set; } = false;
@@ -1608,12 +1609,21 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             NotifyPropertyChanged(nameof(MainDoorOpen));
         }
 
-        public bool SystemUnsafe { get; set; } = false;
+        private bool _SystemUnsafe = false;
+        public bool SystemUnsafe
+        {
+            get => _SystemUnsafe || EStopPressed;
+            set
+            {
+                _SystemUnsafe = value;
+                NotifyPropertyChanged();
+                NotifyPropertyChanged(nameof(EnableMovement));
+            }
+        }
+
         private void SystemUnsafeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             SystemUnsafe = Args.B;
-            NotifyPropertyChanged(nameof(SystemUnsafe));
-            NotifyPropertyChanged(nameof(EnableMovement));
         }
 
         public bool _ArgonValveOpen = false;

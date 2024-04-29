@@ -255,22 +255,37 @@ namespace DeD.Model_Laser_Nuburo
         {
             LaserError = Args.B;
             ErrorSeverity thisErrorSeverity;
+            string msg;
             if (LaserError)
             {
+                msg = "Laser error in effect. Check chiller and Emergency Stop.  Clear error by toggling laser key";
                 thisErrorSeverity = PrinterState == MainState.PRINTING ? ErrorSeverity.Critical : ErrorSeverity.NonCritical;
             }
             else
             {
+                msg = "";
                 thisErrorSeverity = ErrorSeverity.ResolveError;
             }
-            RaiseHseEvent(new HseEventArgs(thisErrorSeverity, (uint)ErrorCodes.LaserError, ModelNames.LaserNuburo, "Laser error in effect"));
+            RaiseHseEvent(new HseEventArgs(thisErrorSeverity, (uint)ErrorCodes.LaserError, ModelNames.LaserNuburo, msg));
         }
 
         private bool LaserWarning = false;
         private void LaserWarningHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
+            ErrorSeverity thisErrorSeverity;
             LaserWarning = Args.B;
-            RaiseHseEvent(new HseEventArgs(Args.B ? ErrorSeverity.NonCritical : ErrorSeverity.ResolveError, (uint)ErrorCodes.LaserWarning, ModelNames.LaserNuburo, "Laser warning in effect"));
+            string msg;
+            if (LaserWarning)
+            {
+                thisErrorSeverity = ErrorSeverity.NonCritical;
+                msg = "Laser warning in effect. Check chiller.";
+            }
+            else
+            {
+                thisErrorSeverity = ErrorSeverity.ResolveError;
+                msg = "";
+            }
+            RaiseHseEvent(new HseEventArgs(thisErrorSeverity, (uint)ErrorCodes.LaserWarning, ModelNames.LaserNuburo, msg));
         }
 
         public void SetPower(int power) => Messenger101.SetRegister<int>(Registers.Controller101.LASER_POWER, PowerToMilliVolts(power));

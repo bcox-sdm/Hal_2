@@ -88,9 +88,9 @@
     <Grid >
         <StackPanel Orientation="Horizontal" Height="25" Grid.Row="0">
             <Label Content="Laser Status: " FontSize="14" FontWeight="Medium" Width="95"/>
-            <controls:LedControl IsChecked="{Binding LaserStatus, Mode=OneWay}" Content="Ready To Operate" OnColor="Green" OffColor="Red" Height="20" Margin="10,0"/>
-            <controls:LedControl IsChecked="{Binding LaserWarning, Mode=OneWay}" Content="Laser Warning" Height="20" Margin="10,0"/>
-            <controls:LedControl IsChecked="{Binding LaserError, Mode=OneWay}" Content="Laser Error" Height="20" Margin="10,0"/>
+            <!--<controls:LedControl IsChecked="{Binding LaserStatus, Mode=OneWay}" Content="Laser Operating" OnColor="Green" OffColor="Red" Height="20" Margin="10,0"/>-->
+            <controls:LedControl IsChecked="{Binding LaserWarning, Mode=OneWay}" Content="Warning" OnColor="Red" OffColor="Green" Height="20" Margin="10,0"/>
+            <controls:LedControl IsChecked="{Binding LaserError, Mode=OneWay}" Content="Error" OnColor="Red" OffColor="Green" Height="20" Margin="10,0"/>
         </StackPanel>
     </Grid>
 </UserControl>
