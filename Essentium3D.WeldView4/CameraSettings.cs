@@ -16,7 +16,8 @@ namespace Essentium3D.WeldView
         public bool GSFrameRateLimitEnabled { get; set; } = false;
         public int GSFrameRateLimit { get; set; } = 55;
         public Camera.PixelDepths PixelDepth { get; set; } = Camera.PixelDepths.Bpp12;
-        public bool TriggerType { get; set; } = false;               // True == hardware trigger, false = software trigger
+        public bool TriggerType { get; set; } = false;              // True == hardware trigger, false = software trigger
+        public int TriggerFPS { get; set; } = 0;                    // Frames per second for trigger
         public Camera.TriggerModes TriggerMode { get; set; } = Camera.TriggerModes.FreeRunning;
         public MVImageType BlobImageType { get; set; } = MVImageType.Unpacked;
         public AOIArgs LeftAOI { get; set; } = new AOIArgs(0, 0, 0, 0);
