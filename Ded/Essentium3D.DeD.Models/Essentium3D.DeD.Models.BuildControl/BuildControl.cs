@@ -325,7 +325,7 @@ namespace DeD.Model_BuildControl
 
             // Create separate layer files
             bool FoundFirstLayer = false;
-            bool ReadyToStartTrace = false;                     // Not ready for first trace until move to origin
+            bool ReadyToStartTrace = false;                         // Not ready for first trace until move to origin
             bool DidFirstTrace = false;
             BeforeCommandsDone = false;
             AfterCommandsDone = false;
@@ -338,7 +338,17 @@ namespace DeD.Model_BuildControl
                 string s = In.ReadLine();
                 string sLower = s.ToLower();
                 string[] tokens = sLower.Split(' ');
-                if (sLower.StartsWith("g1 e"))                  // Delete extuder-only motion
+                if (sLower.StartsWith("Verbatim"))                  // Copy file over as is, no translation
+                {
+                    Out.WriteLine($"; {s}");
+                    while (!In.EndOfStream)
+                    {
+                        s = In.ReadLine();
+                        Out.WriteLine(s);
+                    }
+                    continue;
+                }
+                else if (sLower.StartsWith("g1 e"))                  // Delete extuder-only motion
                 {
                     continue;
                 }
