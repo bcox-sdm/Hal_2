@@ -5,6 +5,7 @@ using CommonApp;
 using CommonApp.Events;
 using DeviceArduino;
 using System;
+using System.Configuration;
 using System.Diagnostics;
 using System.Drawing;
 using System.Threading;
@@ -79,7 +80,8 @@ namespace Essentium3D.WeldView
             Console.WriteLine("ConnectHandler");
             CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.LeftCameraEnable, new BoolArgs() { B = Settings.LeftCameraEnable },
                                            new TaskEvent<BoolArgs>(this, AppEvents.RightCameraEnable, new BoolArgs() { B = Settings.RightCameraEnable },
-                                           new TaskEvent<BoolArgs>(this, AppEvents.TriggerType, new BoolArgs() { B = Settings.TriggerType }))));
+                                           new TaskEvent<BoolArgs>(this, AppEvents.TriggerType, new BoolArgs() { B = Settings.TriggerType },
+                                           new TaskEvent<IntArgs>(this, AppEvents.TriggerFPS, new IntArgs() { I = Settings.TriggerFPS })))));
 
             AdjustCameraEnables();
         }
@@ -404,31 +406,63 @@ namespace Essentium3D.WeldView
         {
             try
             {
-                await arduinoController.SetFrequency(Args.I);
+                Settings.TriggerFPS = Args.I;
+                if (Settings.TriggerType)
+                {                                                   // hardware trigger
+                    await arduinoController.SetFrequency(Args.I);
+                }
             }
             catch (Exception ex)
             {
                 Debug.WriteLine($"Failed to set frequency: {ex.Message}");
             }
         }
-    
+
+        private Timer SoftwareTriggerTimer;
         private async void TriggerStartHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
-            if (Settings.TriggerType)
+            if (Settings.TriggerMode == Camera.TriggerModes.FreeRunning)
             {
-                if (Args.B)
+                if (Args.B)                                         // if starting, turn on free running
+                {
+                    CommonEvents.Processor.AddTask(new TaskEvent<TriggerModeArgs>(this, AppEvents.TriggerMode, new TriggerModeArgs(Camera.TriggerModes.FreeRunning)));
+                }
+                else                                                // Stop == fixed exposure without a hardware or software trigger
+                {
+                    CommonEvents.Processor.AddTask(new TaskEvent<TriggerModeArgs>(this, AppEvents.TriggerMode, new TriggerModeArgs(Camera.TriggerModes.FixedExposure)));
+                }
+            }
+            else if (Settings.TriggerType)                          // Hardware trigger
+            {
+                if (Args.B)                                         // Starting
                     await arduinoController.StartTrigger();
                 else
                     await arduinoController.StopTrigger();
             }
-            else if (Args.B)
+            else                                                    // Software trigger
             {
-                CommonEvents.Processor.AddTask(new TaskEvent<TriggerModeArgs>(this, AppEvents.TriggerMode, new TriggerModeArgs(Camera.TriggerModes.FreeRunning)));
-            }
-            else
-            {
-                CommonEvents.Processor.AddTask(new TaskEvent<TriggerModeArgs>(this, AppEvents.TriggerMode, new TriggerModeArgs(Camera.TriggerModes.FixedExposure)));
-            }
+                if (Args.B)                                         // Starting
+                {
+                    if (Settings.TriggerFPS > 0)
+                    {
+                        int TriggerPeriod = (int) Math.Round(1000.0 / Settings.TriggerFPS);
+                        if (TriggerPeriod > 0)
+                            SoftwareTriggerTimer = new Timer(TriggerTime, null, TriggerPeriod, TriggerPeriod);
+                    }
+                }
+                else
+                {
+                    SoftwareTriggerTimer?.Dispose();
+                }
+            }   
+        }
+
+        private void TriggerTime(object obj)
+        {
+            if (Settings.LeftCameraEnable)
+                LeftCamera?.TriggerNow();
+            if (Settings.RightCameraEnable)
+                RightCamera?.TriggerNow();
         }
 
         private async void TriggerSingleHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
