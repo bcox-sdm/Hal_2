@@ -345,8 +345,9 @@ namespace DeD.Model_Laser_Nuburo
             SetPower(Args.I);
             CommonEvents.Processor.DoTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs(true)));
             Thread.Sleep(Settings.GasValveOpenDelay);
+            Logger.WriteDebug($"Test Fire at {Args.I} watts for {Args.I2} milliseconds");
             StartLaser();
-            Task.Delay(Args.I2);
+            Thread.Sleep(Args.I2);
             StopLaser();
             Thread.Sleep(1000);
             CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs(false)));
