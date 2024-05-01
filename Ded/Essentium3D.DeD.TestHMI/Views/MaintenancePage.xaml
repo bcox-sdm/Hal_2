@@ -245,6 +245,10 @@
                                      materialDesign:HintAssist.Hint="Z" Style="{StaticResource MaterialDesignOutlinedTextBox}" Margin="10" Width="75"/>
                         </StackPanel>
                     </GroupBox>
+                    <StackPanel Orientation="Horizontal" >
+                        <Label Content="Argon Valve Open:" VerticalAlignment="Center" />
+                        <ToggleButton IsChecked="{Binding ArgonValveOpen}" Margin="10,0" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </StackPanel>
             </TabItem>
         </TabControl>

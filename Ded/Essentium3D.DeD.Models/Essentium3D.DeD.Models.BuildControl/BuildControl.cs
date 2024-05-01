@@ -436,7 +436,7 @@ namespace DeD.Model_BuildControl
         {
             if (Args.B)
             {
-                string VideoInformationFile = Path.Combine(FileDirectory, "VideoRecordingInfo.json");
+                string VideoInformationFile = Path.Combine(FilePaths.CONFIG_BASE_PATH, FilePaths.CONFIG_FOLDER, "VideoRecordingInfo.json");
                 var Settings = LayerVideoSettings.Load(VideoInformationFile);
                 Settings.FileName = Path.Combine(FileDirectory, $"{FileName}.avi");
                 Settings.Save();                                        // Save file name for video recording

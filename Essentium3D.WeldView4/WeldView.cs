@@ -144,13 +144,13 @@ namespace Essentium3D.WeldView
             {
                 arduinoController.Disconnect();
             }
+            SetupTrigger();
         }
 
         private void TriggerModeHandler(IDescribe Sender, GatedEventBase ThisEvent, TriggerModeArgs Args)
         {
             Settings.TriggerMode = Args.TriggerMode;
-            LeftCamera?.TriggerMode();
-            RightCamera?.TriggerMode();
+            SetupTrigger();
         }
 
         private void LeftAOIHandler(IDescribe Sender, GatedEventBase ThisEvent, AOIArgs Args)
@@ -404,57 +404,72 @@ namespace Essentium3D.WeldView
 
         private async void TriggerFPSHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
         {
-            try
-            {
-                Settings.TriggerFPS = Args.I;
-                if (Settings.TriggerType)
-                {                                                   // hardware trigger
-                    await arduinoController.SetFrequency(Args.I);
-                }
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"Failed to set frequency: {ex.Message}");
-            }
+            Settings.TriggerFPS = Args.I;
+            SetupTrigger();
         }
 
         private Timer SoftwareTriggerTimer;
-        private async void TriggerStartHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        private bool Triggering = false;
+        private void TriggerStartHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            Triggering = Args.B;
+            SetupTrigger();
+        }
+
+        private async void SetupTrigger()
         {
             if (Settings.TriggerMode == Camera.TriggerModes.FreeRunning)
             {
-                if (Args.B)                                         // if starting, turn on free running
+                if (Triggering)                                     // if currently triggering, turn on free running
                 {
-                    CommonEvents.Processor.AddTask(new TaskEvent<TriggerModeArgs>(this, AppEvents.TriggerMode, new TriggerModeArgs(Camera.TriggerModes.FreeRunning)));
+                    LeftCamera?.TriggerMode(Camera.TriggerModes.FreeRunning);
+                    RightCamera?.TriggerMode(Camera.TriggerModes.FreeRunning);
                 }
                 else                                                // Stop == fixed exposure without a hardware or software trigger
                 {
-                    CommonEvents.Processor.AddTask(new TaskEvent<TriggerModeArgs>(this, AppEvents.TriggerMode, new TriggerModeArgs(Camera.TriggerModes.FixedExposure)));
+                    LeftCamera?.TriggerMode(Camera.TriggerModes.FixedExposure);
+                    RightCamera?.TriggerMode(Camera.TriggerModes.FixedExposure);
                 }
             }
-            else if (Settings.TriggerType)                          // Hardware trigger
+            else
             {
-                if (Args.B)                                         // Starting
-                    await arduinoController.StartTrigger();
-                else
-                    await arduinoController.StopTrigger();
-            }
-            else                                                    // Software trigger
-            {
-                if (Args.B)                                         // Starting
+                LeftCamera?.TriggerMode(Camera.TriggerModes.FixedExposure);
+                RightCamera?.TriggerMode(Camera.TriggerModes.FixedExposure);
+
+                if (Settings.TriggerType)                           // Hardware trigger
                 {
-                    if (Settings.TriggerFPS > 0)
+                    try
                     {
-                        int TriggerPeriod = (int) Math.Round(1000.0 / Settings.TriggerFPS);
-                        if (TriggerPeriod > 0)
-                            SoftwareTriggerTimer = new Timer(TriggerTime, null, TriggerPeriod, TriggerPeriod);
+                        await arduinoController.SetFrequency(Settings.TriggerFPS);
+
+                        if (Triggering)                             // Starting
+                            await arduinoController.StartTrigger();
+                        else
+                            await arduinoController.StopTrigger();
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.WriteError($"Failed to set frequency: {ex.Message}");
+                        return;
                     }
                 }
-                else
+                else                                                // Software trigger
                 {
-                    SoftwareTriggerTimer?.Dispose();
+                    if (Triggering)                                 // Currently triggering
+                    {
+                        if (Settings.TriggerFPS > 0)
+                        {
+                            int TriggerPeriod = (int)Math.Round(1000.0 / Settings.TriggerFPS);
+                            if (TriggerPeriod > 0)
+                                SoftwareTriggerTimer = new Timer(TriggerTime, null, TriggerPeriod, TriggerPeriod);
+                        }
+                    }
+                    else
+                    {
+                        SoftwareTriggerTimer?.Dispose();
+                    }
                 }
-            }   
+            }
         }
 
         private void TriggerTime(object obj)

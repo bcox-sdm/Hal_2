@@ -179,11 +179,11 @@ namespace Essentium3D.WeldView
             }
         }
 
-        public void TriggerMode()
+        public void TriggerMode(Camera.TriggerModes TriggerMode)
         {
             if (Cam != null && Cam.IsConnected)
             {
-                Cam.TriggerMode = Settings.TriggerMode;
+                Cam.TriggerMode = TriggerMode;
             }
         }
 
@@ -233,6 +233,7 @@ namespace Essentium3D.WeldView
         private bool RecordingInProgress = false;
         public void VideoRecording(RecordVideoArgs Args)
         {
+            Logger.WriteDebug($"Video Recording: In progress: {RecordingInProgress}, New on: {Args.RecordingOn}, automatic: {Args.Automatic}");
             string videoFile;
             if (RecordingInProgress != Args.RecordingOn)
             {
