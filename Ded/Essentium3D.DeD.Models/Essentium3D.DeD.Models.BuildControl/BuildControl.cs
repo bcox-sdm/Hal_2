@@ -348,16 +348,16 @@ namespace DeD.Model_BuildControl
                     }
                     continue;
                 }
-                else if (sLower.StartsWith("g1 e"))                  // Delete extuder-only motion
+                else if (sLower.StartsWith("g1 e"))                 // Delete extuder-only motion
                 {
                     continue;
                 }
-                else if (sLower.StartsWith("g1 z"))             // Delete z only movements
+                else if (sLower.StartsWith("g1 z"))                 // Delete z only movements
                 {
                     continue;
                 }
                 else if (tokens[0] == "g1" && tokens.Length >= 4)
-                {                                               // Movement command
+                {                                                   // Movement command
                     if (tokens[3].Length > 0)
                     {
                         if (tokens[3].StartsWith('e') && ReadyToStartTrace)
