@@ -338,7 +338,7 @@ namespace DeD.Model_BuildControl
                 string s = In.ReadLine();
                 string sLower = s.ToLower();
                 string[] tokens = sLower.Split(' ');
-                if (sLower.StartsWith("Verbatim"))                  // Copy file over as is, no translation
+                if (sLower.StartsWith("verbatim"))                  // Copy file over as is, no translation
                 {
                     Out.WriteLine($"; {s}");
                     while (!In.EndOfStream)
