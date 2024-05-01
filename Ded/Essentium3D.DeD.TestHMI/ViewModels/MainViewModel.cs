@@ -469,6 +469,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             isEnableRecoveryButton = false;
             EnableMovement = false;
             CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.RecoverAxes, null));
+            EnableMovement = true;
             isEnableRecoveryButton = true;
         }
 
