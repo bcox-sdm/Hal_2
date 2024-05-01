@@ -106,7 +106,7 @@
                                 <Button Margin="5" Name="Single" Click="TriggerSingle_Click">Single</Button>
                             </StackPanel>
                         </GroupBox>
-                        <GroupBox Header="Video" Margin="5" BorderThickness="1" BorderBrush="LightGray">
+                        <GroupBox Header="Video Recording" Margin="5" BorderThickness="1" BorderBrush="LightGray">
                             <StackPanel  Orientation="Horizontal">
                                 <CheckBox Margin="5" Name="VideoAutomatic" IsChecked="{Binding VideoAutomatic}">Automatic</CheckBox>
                                 <RadioButton Margin="5" Name="VideoOn" GroupName="VideoMode" IsChecked="{Binding VideoRecordingOn}" IsEnabled="{Binding ManualVideoControlsEnabled}">On</RadioButton>
