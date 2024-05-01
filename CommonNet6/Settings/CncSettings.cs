@@ -32,6 +32,7 @@ namespace CommonNet6.Settings
         public virtual bool UseSmoothLookAhead { get; set; } = true;
 
         public virtual double AccelRatio_SmoothLookAhead { get; set; } = 0.5;
+        public virtual double TraceEndWireRetraction { get; set; } = 1.5;
 
         /// <summary>
         /// Period in ms for print buffer refill loop

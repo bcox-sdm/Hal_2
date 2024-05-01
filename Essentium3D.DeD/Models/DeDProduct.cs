@@ -585,7 +585,7 @@ namespace Essentium3D.DeD.Models
                                 if (Feedrate < 2000)                // Finishing a weld
                                 {
                                     int i = s.IndexOf('F');
-                                   //bdc Out.WriteLine($"{s.Substring(0, i)}E-{CncSettings.TraceEndWireRetraction:F2} {s.Substring(i, s.Length - i)}");
+                                    Out.WriteLine($"{s.Substring(0, i)}E-{CncSettings.TraceEndWireRetraction:F2} {s.Substring(i, s.Length - i)}");
                                     foreach (var item in AfterTrace)
                                     {
                                         Out.WriteLine(item);
