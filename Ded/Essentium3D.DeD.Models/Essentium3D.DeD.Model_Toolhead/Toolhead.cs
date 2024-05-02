@@ -809,7 +809,7 @@ namespace DeD.Model_Toolhead
                    GetAxesFault();
         }
 
-        private void TouchPartHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        private void TouchPartHandler(IDescribe Sender, GatedEventBase ThisEvent, IntDoubleArgs Args)
         {
             bool valid = false;                                     // Assume sample not valid
             Logger.WriteDebug($"Starting Touch Routine, Speed: {Args.D:F3}");
@@ -823,6 +823,12 @@ namespace DeD.Model_Toolhead
             else if (!IsAborted)
             {
                 Z1.Enable();
+
+                if (Args.I != 0)
+                {
+                    CalibrationMinZ = Toolhead0.Z.Position - Args.I;
+                                                                    // Set allowable excursion if requested
+                }
 
                 Messenger101.SetRegister<int>(Registers.Controller101.Z_SEARCH_SPEED, Z1.ConvertToCounts(Args.D));
                 Messenger101.SetRegister<bool>(Registers.Controller101.START_TOUCH_ROUTINE_T0, true);
