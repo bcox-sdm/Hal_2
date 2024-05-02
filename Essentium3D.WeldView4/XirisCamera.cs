@@ -110,28 +110,28 @@ namespace Essentium3D.WeldView
             List<IMVResults> results = e.Result as List<IMVResults>;
 
             MBlob BlobSelected = null;
-            if (results != null)
-            {
-                foreach (IMVResults result in results)
-                {
-                    if (result is BlobDetectorResults)
-                    {
-                        BlobDetectorResults blobResults = result as BlobDetectorResults;
+            //if (results != null)
+            //{
+            //    foreach (IMVResults result in results)
+            //    {
+            //        if (result is BlobDetectorResults)
+            //        {
+            //            BlobDetectorResults blobResults = result as BlobDetectorResults;
 
-                        if (blobResults != null)
-                        {
-                            for (int i = 0; i < blobResults.NumBlobs; i++)
-                            {
-                                //todo need to select a blob.  Maybe use largest one closest to tip coordinates?
-                                BlobSelected = blobResults.GetBlob(i);
-                            }
-                        }
-                    }
-                }
-            }
+            //            if (blobResults != null && blobResults.NumBlobs > 0)
+            //            {
+            //                BlobSelected = blobResults.GetBlob(blobResults.NumBlobs - 1);
+            //                //for (int i = 0; i < blobResults.NumBlobs; i++)
+            //                //{
+            //                //    //todo need to select a blob.  Maybe use largest one closest to tip coordinates?
+            //                //    BlobSelected = blobResults.GetBlob(i);
+            //                //}
+            //            }
+            //        }
+            //    }
+            //}
 
-            if (BlobFound != null)
-                BlobFound(BlobSelected, e.Image);
+            BlobFound(BlobSelected, e.Image);
         }
 
         public void TriggerNow()
