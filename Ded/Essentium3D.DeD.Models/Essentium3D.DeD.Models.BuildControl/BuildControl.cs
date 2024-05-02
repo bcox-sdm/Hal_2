@@ -138,7 +138,7 @@ namespace DeD.Model_BuildControl
                     AutoResetEvent StillPrinting = new AutoResetEvent(false);
                     GcodeSegmentStreamer PrintInfo = null;
 
-                    TaskEventBase Task = new TaskEvent<StringArgs>(this, CommonEvents.FileBeingPrinted, new StringArgs() { S = Path.GetFileNameWithoutExtension(FileToProcess) },
+                    TaskEventBase Task = new TaskEvent<StringArgs>(this, CommonEvents.FileBeingPrinted, new StringArgs() { S = FileToProcess },
                                          new TaskEvent<BoolArgs>(this, AgitoEvents.AgitoStepMode, new BoolArgs() { B = false },
                                          new TaskEvent<BoolArgs>(this, CommonEvents.EnableDataLogging, new BoolArgs() { B = true },
                                          new TaskEvent<IntArgs>(this, CommonEvents.ActiveToolhead, new IntArgs() { I = 0 },
@@ -217,7 +217,7 @@ namespace DeD.Model_BuildControl
                 GcodeSegmentStreamer PrintInfo = null;
                 PrintInfo = new GcodeSegmentStreamer(FileToProcess, CncSettings);
 
-                TaskEventBase Task = new TaskEvent<StringArgs>(this, CommonEvents.FileBeingPrinted, new StringArgs() { S = Path.GetFileNameWithoutExtension(FileToProcess) },
+                TaskEventBase Task = new TaskEvent<StringArgs>(this, CommonEvents.FileBeingPrinted, new StringArgs() { S = FileToProcess },
                                      new TaskEvent<BoolArgs>(this, AgitoEvents.AgitoStepMode, new BoolArgs() { B = false },
                                      new TaskEvent<BoolArgs>(this, CommonEvents.EnableDataLogging, new BoolArgs() { B = true },
                                      new TaskEvent<IntArgs>(this, CommonEvents.ActiveToolhead, new IntArgs() { I = 0 },
@@ -443,6 +443,10 @@ namespace DeD.Model_BuildControl
 
                 Messenger101.SetRegister<bool>(Registers.Controller101.VIDEO_RECORDING_ON, true);
                 Thread.Sleep(2000);                                      // Allow time for video recording to start
+            }
+            else
+            {
+                Messenger101.SetRegister<bool>(Registers.Controller101.VIDEO_RECORDING_ON, false);
             }
         }
 

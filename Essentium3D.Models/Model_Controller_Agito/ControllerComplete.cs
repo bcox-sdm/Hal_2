@@ -280,6 +280,7 @@ namespace Model_Controller_Agito
 
         public void StartDataLogging(string filePath)
         {
+            Logger.WriteDebug($"Starting datalogging: {filePath}");
             DataLogger.LogFileName = filePath;
             // NOTE: ANY CHANGE ON LOG FILE FORMAT PLEASE CHANGE VERSION BELOW
             DataLogger.Gap = InitialConfiguration.DataLoggerGap;

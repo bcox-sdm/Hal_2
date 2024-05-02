@@ -11,6 +11,7 @@ using MahApps.Metro.IconPacks;
 using MaterialDesignThemes.Wpf;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.IO;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
@@ -101,6 +102,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(AppEvents.MainDoorOpen, MainDoorOpenHandler);
                 GatedEventBase.Subscribe(AppEvents.SystemUnsafe, SystemUnsafeHandler);
                 GatedEventBase.Subscribe(AppEvents.ArgonValveOpen, ArgonValveOpenHandler);
+                GatedEventBase.Subscribe(CommonEvents.EnableDataLogging, EnableDataLoggingHandler);
                 GatedEventBase.Subscribe(AppEvents.InnerAnteDoorLockRelease, InnerAnteDoorLockReleaseHandler);
                 GatedEventBase.Subscribe(AppEvents.OuterAnteDoorLockRelease, OuterAnteDoorLockReleaseHandler);
                 GatedEventBase.Subscribe(AppEvents.MainDoorLockRelease, MainDoorLockReleaseHandler);
@@ -1648,6 +1650,35 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                     NotifyPropertyChanged(nameof(ArgonValveOpen));
                 });
             }
+        }
+
+        public bool _DataLoggingOn = false;
+        public bool DataLoggingOn
+        {
+            get => _DataLoggingOn;
+            set
+            {
+                if (DataLoggingOn != value)
+                {
+                    TaskEventBase task = new TaskEvent<BoolArgs>(this, CommonEvents.EnableDataLogging, new BoolArgs(value));
+                    if (value)                                      // Turning on logging, must send logging file name
+                    {
+                        var DataLoggingFilename = Path.Combine(FilePaths.MISC_VIDEO_FOLDER, $"DataLogging_{DateTime.Now.ToString("yyyy-MM-dd_HH-mm")}.csv");
+                        task = new TaskEvent<StringArgs>(this, CommonEvents.FileBeingPrinted, new StringArgs() { S = DataLoggingFilename }, task);
+                    }
+
+                    CommonEvents.Processor.AddTask(task);
+                }
+            }
+        }
+
+        private void EnableDataLoggingHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            GUIDispatcher.Invoke(() =>                              // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
+            {
+                _DataLoggingOn = Args.B;
+                NotifyPropertyChanged(nameof(DataLoggingOn));
+            });
         }
 
         public bool _GasSamplingOn = false;

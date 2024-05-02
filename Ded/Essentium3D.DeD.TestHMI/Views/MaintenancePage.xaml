@@ -246,8 +246,12 @@
                         </StackPanel>
                     </GroupBox>
                     <StackPanel Orientation="Horizontal" >
-                        <Label Content="Argon Valve Open:" VerticalAlignment="Center" />
+                        <Label Content="Argon Valve Open:" VerticalAlignment="Center" Width="110"/>
                         <ToggleButton IsChecked="{Binding ArgonValveOpen}" Margin="10,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" >
+                        <Label Content="Data Logging On:" VerticalAlignment="Center" Width="110" />
+                        <ToggleButton IsChecked="{Binding DataLoggingOn}" Margin="10,0" VerticalAlignment="Center"/>
                     </StackPanel>
                 </StackPanel>
             </TabItem>

@@ -37,7 +37,7 @@ namespace Model_Controller_Agito
 
             CreateControllers();
             ModelSettings.Save(); // bdc
-            GatedEventBase.Subscribe(CommonEvents.FileBeingPrinted, FileToPrintHandler);
+            GatedEventBase.Subscribe(CommonEvents.FileBeingPrinted, FileBeingPrintedHandler);
             GatedEventBase.Subscribe(CommonEvents.DataLoggingHeaderText, DataLoggingHeaderTextHandler);
             GatedEventBase.Subscribe(CommonEvents.EnableDataLogging, EnableDataLoggingHandler);
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
@@ -60,7 +60,7 @@ namespace Model_Controller_Agito
         }
 
         private string FileName = "";
-        private void FileToPrintHandler(IDescribe Sender, GatedEventBase ThisEvent, StringArgs Args)
+        private void FileBeingPrintedHandler(IDescribe Sender, GatedEventBase ThisEvent, StringArgs Args)
         {
             FileName = Args.S;
         }
@@ -80,8 +80,15 @@ namespace Model_Controller_Agito
             }
             if (Args.B)
             {
+                var extension = Path.GetExtension(FileName);
+                var rootFile = FileName.Substring(0, FileName.Length - extension.Length);
+                int counter = 0;
                 foreach (var controller in Controllers)
-                    controller.StartDataLogging(FileName);
+                {
+                    var DataLoggingFilename = (counter <= 0 ? rootFile : $"{rootFile}C{counter}");
+                    controller.StartDataLogging(DataLoggingFilename);
+                    counter++;
+                }
             }
             DataIsLogging = Args.B;
         }
@@ -117,7 +124,7 @@ namespace Model_Controller_Agito
         {
             foreach(var controller in Controllers)
                 if (controller.IsConnected)
-                    controller.DataLogger.StopUploadTimer();
+                    controller.StopDataLogging();
         }
 
         private bool IsPaused = false;

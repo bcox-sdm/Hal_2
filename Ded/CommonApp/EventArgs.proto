@@ -38,6 +38,8 @@ enum EventIDs {
 	GUIReady = 27;
 	OxygenPpm = 28;
 	FinalPartHeight = 29;
+	EnableDataLogging = 30;
+	FileBeingPrinted = 31;
 
     RedBuildVolumeLightOn = 34;
     GreenBuildVolumeLightOn = 35;
