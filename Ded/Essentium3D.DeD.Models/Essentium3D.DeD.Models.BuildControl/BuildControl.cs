@@ -357,6 +357,10 @@ namespace DeD.Model_BuildControl
                 {
                     continue;
                 }
+                else if (sLower.StartsWith("g1 z"))             // Delete z only motion
+                {
+                    continue;
+                }
                 else if (tokens[0] == "g1" && tokens.Length >= 4)
                 {                                                   // Movement command
                     if (tokens[3].Length > 0)

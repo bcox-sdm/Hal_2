@@ -421,6 +421,8 @@ namespace Essentium3D.WeldView
 
         private async void SetupTrigger()
         {
+            SoftwareTriggerTimer?.Dispose();
+
             if (Settings.TriggerMode == Camera.TriggerModes.FreeRunning)
             {
                 if (Triggering)                                     // if currently triggering, turn on free running
@@ -466,10 +468,6 @@ namespace Essentium3D.WeldView
                             if (TriggerPeriod > 0)
                                 SoftwareTriggerTimer = new Timer(TriggerTime, null, TriggerPeriod, TriggerPeriod);
                         }
-                    }
-                    else
-                    {
-                        SoftwareTriggerTimer?.Dispose();
                     }
                 }
             }

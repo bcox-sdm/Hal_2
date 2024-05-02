@@ -29,6 +29,7 @@ using Essentium3D.Hse.Models.Agito;
 using CommonNet6.Settings;
 using Essentium3D.DeD.Models.GCode;
 using Essentium3D.Hse.Interfaces.ToolHeads;
+using System.ComponentModel;
 
 namespace Essentium3D.DeD.Models
 {
@@ -435,8 +436,10 @@ namespace Essentium3D.DeD.Models
 
         public override void StopDataLogging()
         {
-            Controller101.DataLogger.StopUploadTimer();
+            Logger.WriteDebug("StopDataLogging");
             Messenger101.SetRegister<bool>(Registers.Controller101.VIDEO_RECORDING_ON, false);
+            Controller101.DataLogger.StopUploadTimer();
+            Logger.WriteDebug("StopDataLogging Done");
         }
 
         #endregion Logging
@@ -445,6 +448,8 @@ namespace Essentium3D.DeD.Models
         {
             Process.Start(UserSettings.DefaultTextEditor, $"{Controller101.DataLogger.LogFilePath}{Controller101.DataLogger.LogFileName}");
         }
+
+        #region File Processing
 
         public string LayerFileName(int layer) { return $"{FileSourceNoExtension}, Layer {layer}.gcode"; }
 
@@ -545,6 +550,10 @@ namespace Essentium3D.DeD.Models
                 {
                     continue;
                 }
+                else if (sLower.StartsWith("g1 z"))             // Delete z only movements
+                {
+                    continue;
+                }
                 else if (tokens[0] == "g1" && tokens.Length >= 4)
                 {                                               // Movement command
                     if (tokens[3].Length > 0)
@@ -576,7 +585,7 @@ namespace Essentium3D.DeD.Models
                                 if (Feedrate < 2000)                // Finishing a weld
                                 {
                                     int i = s.IndexOf('F');
-                                   //bdc Out.WriteLine($"{s.Substring(0, i)}E-{CncSettings.TraceEndWireRetraction:F2} {s.Substring(i, s.Length - i)}");
+                                    Out.WriteLine($"{s.Substring(0, i)}E-{CncSettings.TraceEndWireRetraction:F2} {s.Substring(i, s.Length - i)}");
                                     foreach (var item in AfterTrace)
                                     {
                                         Out.WriteLine(item);
@@ -595,6 +604,7 @@ namespace Essentium3D.DeD.Models
                 {
                     if (tokens[0] == ";" && tokens[1] == "layer" && tokens[3] == "z")
                     {
+                        ReadyToStartTrace = true;                   // Signal ready for a weld on a new layer in case it is already at the location and doesn't have a fast move first.
                         if (FoundFirstLayer)                        // Ignore first layer label to put header in first layer file
                         {
                             Out.Close();
@@ -611,6 +621,8 @@ namespace Essentium3D.DeD.Models
             Out.Close();
             return LayerCount;                                      // Must be at least one layer
         }
+
+        #endregion File Processing
 
         public override void StartCNC()
         {
@@ -691,6 +703,42 @@ namespace Essentium3D.DeD.Models
 
             Controller101.CNCA.StopCNC();
         }
+
+        public string CNCLoopExitStatus()
+        {
+            StringBuilder s = new StringBuilder();
+            s.Append($"CNCsegment Last Printed: {Messenger101.GetParameter<int>($"CNCAStatus[9]", 'A')}, Last segment: {Messenger101.GetParameter<int>($"CNCAStatus[8]", 'A')}\n");
+            s.Append($"X: Motion: {X0.MotionMode}, MotorOn: {X0.IsEnabled}, ConFlt: {X0.ConFlt}, end reason: {GetAttributesForEnum(X0.MotionReason)}\n");
+            s.Append($"Y: Motion: {Y0.MotionMode}, MotorOn: {Y0.IsEnabled}, ConFlt: {Y0.ConFlt}, end reason: {GetAttributesForEnum(Y0.MotionReason)}\n");
+            s.Append($"Z: Motion: {Z0.MotionMode}, MotorOn: {Z0.IsEnabled}, ConFlt: {Z0.ConFlt}, end reason: {GetAttributesForEnum(Z0.MotionReason)}\n");
+            s.Append($"E: Motion: {E0.MotionMode}, MotorOn: {E0.IsEnabled}, ConFlt: {E0.ConFlt}, end reason: {GetAttributesForEnum(E0.MotionReason)}\n");
+            return s.ToString();
+        }
+
+        public string GetAttributesForEnum(Enum enumValue)
+        {
+            string[] fields = enumValue.ToString().Split(',');
+            StringBuilder Attributes = new StringBuilder();
+            foreach (string s in fields)
+            {
+                var field = enumValue.GetType().GetField(s.Trim());
+                if (field != null)
+                {
+                    if (Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute)) is DescriptionAttribute attribute)
+                    {
+                        if (Attributes.Length > 0)
+                            Attributes.Append(", ");
+                        Attributes.Append(attribute.Description);
+                    }
+                }
+                else
+                {
+                    Logger.WriteError($"Unrecognized {s} in enumValue: {enumValue}");
+                }
+            }
+            return Attributes.ToString();
+        }
+
 
         public GridProbeResult GridProbe((double, double, double) startCord, (double, double) increments, (int, int) nxn, CancellationToken canToken, int nSamples = 1, double minZ = -1, int toolHead = -1, bool dumpToCsv = false, string filenamePrefix = "", bool isBedMapping = false)
         {
@@ -1000,6 +1048,12 @@ namespace Essentium3D.DeD.Models
             if (ToolOffset == double.MaxValue)
                 ToolOffset = CurrentToolHead.Settings.ToolOffset;
 
+            int tries = 0;
+            while (CurrentToolHead.IsInMotion && tries < 20)
+            {
+                Thread.Sleep(100);
+                tries++;
+            }
             if (CurrentToolHead.IsInMotion)
                 throw new Exception("Still in motion at beginning");
 
@@ -1118,7 +1172,7 @@ namespace Essentium3D.DeD.Models
 
             WaitForMeasurement.Reset();
             CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartPrepare, new BaseArgs(),
-                                          new TaskEvent<DoubleArgs>(this, AppEvents.MeasurePartHeight, new DoubleArgs() { D = CurrentToolHead.Z.Position })));
+                                          new TaskEvent<IntDoubleArgs>(this, AppEvents.MeasurePartHeight, new IntDoubleArgs() { I = 0, D = CurrentToolHead.Z.Position })));
             if (!WaitForMeasurement.WaitOne(10000))             // Use Timeout, critical error will toggle IsAborted, which will trigger this AutoResetEvent 
             {
                 var Args = new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, "Measure part height did not complete on time");
@@ -1141,7 +1195,7 @@ namespace Essentium3D.DeD.Models
             ToolHeads[0].Offsets[1] = ToolHeads[0].Y.Position;
         }
 
-        private void TouchPartHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        private void TouchPartHandler(IDescribe Sender, GatedEventBase ThisEvent, IntDoubleArgs Args)
         {
             bool valid = false;                                     // Assume sample not valid
             Logger.WriteDebug($"Starting Touch Routine");
@@ -1157,20 +1211,27 @@ namespace Essentium3D.DeD.Models
             {
                 Z0.Enable();
 
+                if (Args.I != 0)
+                { 
+                    CalibrationMinZ = CurrentToolHead.Z.Position - Args.I;
+                                                                    // Set allowable excursion if requested
+                }
+
                 Controller101.SetRegister<int>(Registers.Controller101.Z_SEARCH_SPEED, Z0.ConvertToCounts(Args.D));
                 Controller101.SetRegister<bool>(Registers.Controller101.START_TOUCH_ROUTINE_T0, true);
 
-                Thread.Sleep(10);
+                Thread.Sleep(50);
                 int i = 0;
                 while (Controller101.GetRegister<bool>(Registers.Controller101.START_TOUCH_ROUTINE_T0) && !IsAborted)
                 {
                     Thread.Sleep(100);
-                    CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartReset));
+                    Logger.WriteDebug($"Z: {Z0.Position}");
+                    //CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartReset));
                     // The BLTouch sensor can get locked in a state.  This is a poor way to get around this
-                    if (i++ % 10 == 0)
-                        Logger.WriteDebug($"Sensor Value: {CurrentToolHead.TouchSensor.GetState()}");
+                    //if (i++ % 10 == 0)
+                    //Logger.WriteDebug($"Sensor Value: {CurrentToolHead.TouchSensor.GetState()}");
                 }
-                Logger.WriteDebug($"Sensor Value: {CurrentToolHead.TouchSensor.GetState()}");
+                //Logger.WriteDebug($"Sensor Value: {CurrentToolHead.TouchSensor.GetState()}");
                 valid = Controller101.GetRegister<bool>(Registers.Controller101.VALID_SAMPLE);
             }
 
@@ -1285,7 +1346,7 @@ namespace Essentium3D.DeD.Models
                 var prevRevPosLimit = z.MinPositionLimit;
                 (z as Axis).MinPositionLimit = -100;
                 WaitForMeasurement.Reset();
-                CommonEvents.Processor.DoTask(new TaskEvent<DoubleArgs>(this, AppEvents.MeasurePartHeight, new DoubleArgs() { D = z.Position }));
+                CommonEvents.Processor.DoTask(new TaskEvent<IntDoubleArgs>(this, AppEvents.MeasurePartHeight, new IntDoubleArgs() {I = 0, D = z.Position }));
                 if (!WaitForMeasurement.WaitOne(10000))             // Use Timeout, critical error will toggle IsAborted, which will trigger this AutoResetEvent 
                 {
                     var ErrorArgs = new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, "Measure part height did not complete on time");
@@ -1525,7 +1586,7 @@ namespace Essentium3D.DeD.Models
 
                     WaitForMeasurement.Reset();
                     CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartPrepare, new BaseArgs(),
-                                                  new TaskEvent<DoubleArgs>(this, AppEvents.MeasurePartHeight, new  DoubleArgs() { D = Z0.Position })));
+                                                  new TaskEvent<IntDoubleArgs>(this, AppEvents.MeasurePartHeight, new IntDoubleArgs() { I = 0, D = Z0.Position })));
                     if (!WaitForMeasurement.WaitOne(10000))             // Use Timeout, critical error will toggle IsAborted, which will trigger this AutoResetEvent 
                     {
                         var Args = new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, "Measure part height did not complete on time");

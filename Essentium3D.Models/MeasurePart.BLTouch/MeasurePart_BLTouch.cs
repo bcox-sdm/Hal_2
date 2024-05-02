@@ -106,7 +106,7 @@ namespace MeasurePart.BLTouch
         }
 
         private AutoResetEvent WaitForSample = new AutoResetEvent(false);
-        private void MeasurePartHeightHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        private void MeasurePartHeightHandler(IDescribe Sender, GatedEventBase ThisEvent, IntDoubleArgs Args)
         {
             AlreadyMoved = false;                                   // Reset latch so it will move Z down to clear sensor if it is deployed again
             bool isBLTouchReady = IsBLTouchReady();
@@ -120,13 +120,13 @@ namespace MeasurePart.BLTouch
             else if (!IsAborted)
             {
                 Logger.WriteDebug("Touching part surface fast");
-                ZSearch(Settings.TouchFastSpeed);
+                ZSearch(Args.I, Settings.TouchFastSpeed);
                 if (!IsAborted)
                 {
                     var args = new MovementArgs(AxisID.Z, 2);       // Move just off the sensor
                     CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, args,
                                                   new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, args)));
-                                      
+
                     if (!IsAborted)
                     {
                         Logger.WriteDebug("Touching part surface slow");
@@ -136,7 +136,7 @@ namespace MeasurePart.BLTouch
                         {
                             Logger.WriteError("BLTouch sensor not deploying");
                         }
-                        ZSearch(Settings.TouchSlowSpeed);
+                        ZSearch(Args.I, Settings.TouchSlowSpeed);
                         Sensor.StowPin();
                         Sensor.AlarmReleaseStowPin();
                         if (!IsAborted && IsValidPartHeight)
@@ -201,10 +201,10 @@ namespace MeasurePart.BLTouch
             return IsBLTouchExtended;
         }
 
-        private void ZSearch(double zSearchSpeed, int toolHead = -1)
+        private void ZSearch(int maxMovement, double zSearchSpeed, int toolHead = -1)
         {
             WaitForSample.Reset();
-            CommonEvents.Processor.DoTask(new TaskEvent<DoubleArgs>(this, AppEvents.TouchPart, new DoubleArgs() { D = zSearchSpeed }));
+            CommonEvents.Processor.DoTask(new TaskEvent<IntDoubleArgs>(this, AppEvents.TouchPart, new IntDoubleArgs() { I = maxMovement, D = zSearchSpeed }));
             if (WaitForSample.WaitOne(5000))        // Max time for sample to be returned
             {
                 IsValidPartHeight = PartHeight > double.MinValue;

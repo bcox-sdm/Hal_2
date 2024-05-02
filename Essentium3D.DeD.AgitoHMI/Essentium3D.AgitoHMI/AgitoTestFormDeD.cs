@@ -556,8 +556,12 @@ namespace Essentium3D.AgitoHMI
                     }));
 
                     Logger.WriteDebug($"{(_product as IAgitoProduct).ReportExtruderRegisters(_product.ToolHeads[0].Extruder as AgitoExtruder)}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
+                    Logger.WriteDebug($"Exiting CNC loop, Status\n{_product.CNCLoopExitStatus()}");
 
                     _product.StopCNC();
+
+                    if (cbAutoStartStop.Checked)
+                        _product.StopDataLogging();
 
                     if (CurrentLayer != LayerCount && !_product.IsAborted && !_product.CheckAxesErrors())
                     {
@@ -571,10 +575,6 @@ namespace Essentium3D.AgitoHMI
                     }
 
                     CurrentLayer++;
-
-                    // Put things in here that need to happen on exiting a print.
-                    if (cbAutoStartStop.Checked)
-                        _product.StopDataLogging();
                 }
 
                 Logger.WriteInfo($"Finished on:\n {_product.ReportPrintProgress()}");
@@ -1631,7 +1631,7 @@ namespace Essentium3D.AgitoHMI
         private void btnMeasureHeight_Click(object sender, EventArgs e)
         {
             CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartPrepare, null,
-                                           new TaskEvent<DoubleArgs>(this, AppEvents.MeasurePartHeight, new DoubleArgs() { D = _product.CurrentToolHead.Z.Position })));
+                                           new TaskEvent<IntDoubleArgs>(this, AppEvents.MeasurePartHeight, new IntDoubleArgs() { I = 20, D = _product.CurrentToolHead.Z.Position })));
         }
 
         private void Form1_Closing(object sender, FormClosingEventArgs e)

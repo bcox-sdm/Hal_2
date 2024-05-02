@@ -78,7 +78,9 @@ namespace CommonApp.Events
         // MeasurePart events
         
         public static GatedEvent                            MeasurePartPrepare;     // Prepare to measure part height    
-        public static GatedEventWithArgs<DoubleArgs>        MeasurePartHeight;      // Do the measurement, D: current Z position, used by some MeasurePart variants
+        public static GatedEventWithArgs<IntDoubleArgs>     MeasurePartHeight;      // Do the measurement, D: current Z position, used by some MeasurePart variants
+                                                                                    // I: if != 0, maximum movement from current position allowed while looking for touch, used by some variants
+                                                                                    // i: if == 0, not used
         public static GatedEventWithArgs<DoubleArgs>        PartHeight;             // Sent after MeasurePartHeight request.  D : Part height or double.MinValue if touch failed
         public static GatedEvent                            MeasurePartDone;        // Done measuring, stow/protect measurement device
         public static GatedEvent                            MeasurePartReset;       // Reset measuring device of any errors so it can measure again
@@ -88,7 +90,9 @@ namespace CommonApp.Events
 
         // Controller events
 
-        public static GatedEventWithArgs<DoubleArgs>        TouchPart;              // Received. Touch part at specified velocity
+        public static GatedEventWithArgs<IntDoubleArgs>     TouchPart;              // Received. Touch part at D = specified velocity
+                                                                                    // I: if != 0, maximum movement (mm) from current position allowed while looking for touch, used by some variants
+                                                                                    // i: if == 0, not used or assumed to be already written
         public static GatedEventWithArgs<DoubleArgs>        TouchPartResult;        // Sent after TouchPart request.  D : Part height or double.MinValue if touch failed
         public static GatedEvent                            FindBed;                // Use PartHeightSensor to find bed at a point and set Z
 
