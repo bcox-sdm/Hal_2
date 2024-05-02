@@ -47,6 +47,7 @@ namespace DeD.Model_BuildControl
             GatedEventBase.Subscribe(AppEvents.DryRun, DryRunHandler);
 
             GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
+            GatedEventBase.Subscribe(CommonEvents.FileBeingPrinted, FileBeingPrintedHandler);
             GatedEventBase.Subscribe(CommonEvents.EnableDataLogging, EnableDataLoggingHandler);
             GatedEventBase.Subscribe(CommonEvents.InMotion, InMotionHandler);
             GatedEventBase.Subscribe(CommonEvents.Position, PositionHandler);
@@ -432,13 +433,20 @@ namespace DeD.Model_BuildControl
             Logger.WriteDebug($"BuildControl, PrinterState: {PrinterState}");
         }
 
+        private string FileBeingPrinted;
+        private void FileBeingPrintedHandler(IDescribe Sender, GatedEventBase ThisEvent, StringArgs Args)
+        {
+            FileBeingPrinted = Args.S;
+        }
+
         private void EnableDataLoggingHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             if (Args.B)
             {
                 string VideoInformationFile = Path.Combine(FilePaths.CONFIG_BASE_PATH, FilePaths.CONFIG_FOLDER, "VideoRecordingInfo.json");
                 var Settings = LayerVideoSettings.Load(VideoInformationFile);
-                Settings.FileName = Path.Combine(FileDirectory, $"{FileName}.avi");
+                var extension = Path.GetExtension(FileBeingPrinted);
+                Settings.FileName = FileBeingPrinted.Substring(0, FileBeingPrinted.Length - extension.Length) + ".avi";
                 Settings.Save();                                        // Save file name for video recording
 
                 Messenger101.SetRegister<bool>(Registers.Controller101.VIDEO_RECORDING_ON, true);

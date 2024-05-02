@@ -86,7 +86,7 @@ namespace Model_Controller_Agito
                 foreach (var controller in Controllers)
                 {
                     var DataLoggingFilename = (counter <= 0 ? rootFile : $"{rootFile}C{counter}");
-                    controller.StartDataLogging(DataLoggingFilename);
+                    controller.StartDataLogging(DataLoggingFilename + ".csv");
                     counter++;
                 }
             }

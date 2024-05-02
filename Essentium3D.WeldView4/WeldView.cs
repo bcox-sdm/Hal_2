@@ -203,6 +203,9 @@ namespace Essentium3D.WeldView
 
         private void RecordVideoHandler(IDescribe Sender, GatedEventBase ThisEvent, RecordVideoArgs Args)
         {
+            if (Args.RecordingOn && !Triggering)                    // If not already triggering, do it now
+                CommonEvents.Processor.DoTask(new TaskEvent<BoolArgs>(this, AppEvents.TriggerStart, new BoolArgs() { B = true }));
+
             if (LeftCamera != null)
                 LeftCamera.VideoRecording(Args);
 
