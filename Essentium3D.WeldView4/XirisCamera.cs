@@ -1,4 +1,5 @@
 ﻿using Common;
+using Common.Events;
 using CommonApp;
 using CommonApp.Events;
 using System;
@@ -8,13 +9,15 @@ using System.Drawing;
 using XirisWeldSDK;
 using XirisWeldSDK.MV;
 using XVideoRecorder;
+using Common.GatedEvents;
+using System.Xml.Linq;
 
 namespace Essentium3D.WeldView
 {
     /// <summary>
     /// Interaction logic for MainWindow.xaml
     /// </summary>
-    internal class XirisCamera
+    internal class XirisCamera : IDescribe
     {
         private MachineVisionSet CameraMVSet;
         private BlobDetectorParameters CameraBlobParameters;
@@ -231,10 +234,10 @@ namespace Essentium3D.WeldView
 
         private VideoRecorder Recorder;
         private bool RecordingInProgress = false;
-        public void VideoRecording(RecordVideoArgs Args)
+        public string VideoRecording(RecordVideoArgs Args)
         {
             Logger.WriteDebug($"Video Recording: In progress: {RecordingInProgress}, New on: {Args.RecordingOn}, automatic: {Args.Automatic}");
-            string videoFile;
+            string videoFile = "";
             if (RecordingInProgress != Args.RecordingOn)
             {
                 if (Args.RecordingOn)
@@ -250,6 +253,7 @@ namespace Essentium3D.WeldView
                     {
                         videoFile = Path.Combine(FilePaths.MISC_VIDEO_FOLDER, $"XirisMiscVideo_{DateTime.Now.ToString("yyyy-MM-dd_HH-mm")}.avi");
                     }
+
                     Recorder = new VideoRecorder();
                     Recorder.CreateVideo(videoFile, 1280, 1024, 55, (int) Math.Round(1280 * 1024 * 3 * 8 * 55 * 0.015));
                                                                     // BitRate = 1280 (pixels wide) * 1024 (pixels high) * 3 bytes/pixel * 8 bits/byte * 55 frames/sec * factor
@@ -267,6 +271,7 @@ namespace Essentium3D.WeldView
                     }
                 }
             }
+            return videoFile;
         }
 
         /// <summary>
@@ -297,5 +302,10 @@ namespace Essentium3D.WeldView
                 Cam = null;
             }
         }
+        public string Describe()					// Describes this model for use in a log file
+        {
+            return nameof(XirisCamera);
+        }
+
     }
 }

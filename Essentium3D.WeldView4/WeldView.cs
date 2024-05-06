@@ -205,12 +205,24 @@ namespace Essentium3D.WeldView
         {
             if (Args.RecordingOn && !Triggering)                    // If not already triggering, do it now
                 CommonEvents.Processor.DoTask(new TaskEvent<BoolArgs>(this, AppEvents.TriggerStart, new BoolArgs() { B = true }));
-
+            string videoFile;
             if (LeftCamera != null)
-                LeftCamera.VideoRecording(Args);
+            {
+                videoFile = LeftCamera.VideoRecording(Args);
+                if (videoFile != "")
+                {
+                    CommonEvents.Processor.AddTask(new TaskEvent<BoolStringArgs>(this, AppEvents.VideoFile, new BoolStringArgs(true, videoFile)));
+                }
+            }
 
             if (RightCamera != null)
-                RightCamera.VideoRecording(Args);
+            {
+                videoFile = RightCamera.VideoRecording(Args);
+                if (videoFile != "")
+                {
+                    CommonEvents.Processor.AddTask(new TaskEvent<BoolStringArgs>(this, AppEvents.VideoFile, new BoolStringArgs(false, videoFile)));
+                }
+            }
         }
 
         private void DisconnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)

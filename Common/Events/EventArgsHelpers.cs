@@ -146,6 +146,17 @@ namespace Common.Events
         public override string Describe() { return S; }
     }
 
+    public sealed partial class BoolStringArgs : BaseArgs
+    {
+        public BoolStringArgs(bool b, string s) : this()
+        {
+            B = b;
+            S = s;
+        }
+
+        public override string Describe() { return $"B: {B}, S: {S}"; }
+    }
+
     public sealed partial class String2Args : BaseArgs
     {
         public String2Args(string s, string s2) : this()
