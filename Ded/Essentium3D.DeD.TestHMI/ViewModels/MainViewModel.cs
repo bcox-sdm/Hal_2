@@ -58,6 +58,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(CommonEvents.DisplayStatusWindow, DisplayStatusWindowHandler);
                 GatedEventBase.Subscribe(CommonEvents.SafetyStatus, SafetyStatusHandler);
                 GatedEventBase.Subscribe(CommonEvents.HseEvent, HseEventHandler);
+                GatedEventBase.Subscribe(AppEvents.CouponSize, CouponSizeHandler);
                 GatedEventBase.Subscribe(AppEvents.SelectOrigin, SelectOriginHandler);
                 GatedEventBase.Subscribe(AppEvents.OriginX, OriginXHandler);
                 GatedEventBase.Subscribe(AppEvents.OriginY, OriginYHandler);
@@ -552,6 +553,13 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 default:
                     return 0;
             }
+        }
+
+        public double CouponSize { get; set; }
+        private void CouponSizeHandler(IDescribe sender, GatedEventBase thisEvent, DoubleArgs args)
+        {
+            CouponSize = args.D;
+            NotifyPropertyChanged(nameof(CouponSize));
         }
 
         private int _OriginSelected = -1;

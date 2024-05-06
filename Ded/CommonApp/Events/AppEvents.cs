@@ -23,6 +23,7 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<DoubleArgs>        SetLimitButton1;        // User pressed SetLimit button 1.  D = value for some coupon types
         public static GatedEventWithArgs<DoubleArgs>        SetLimitButton2;        // User pressed SetLimit button 2.  D = value for some coupon types
         public static GatedEventWithArgs<DoubleArgs>        SetLimitButton3;        // User pressed SetLimit button 3.  D = value for some coupon types
+        public static GatedEventWithArgs<DoubleArgs>        CouponSize;             // Coupon size found (mm)
         public static GatedEventWithArgs<IntArgs>           SelectOrigin;           // I = Origin location selected
         public static GatedEventWithArgs<DoubleArgs>        OriginX;                // Sent. Origin X coordinate
         public static GatedEventWithArgs<DoubleArgs>        OriginY;                // Sent. Origin Y coordinate

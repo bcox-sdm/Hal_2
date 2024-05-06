@@ -19,6 +19,8 @@
         <Canvas Height="220" Width="850" >
             <Ellipse Width="100" Height="100" Fill="#81d4fa" Canvas.Left="77" Canvas.Top="27" HorizontalAlignment="Center" VerticalAlignment="Top" />
             <Button Content="1" Canvas.Top="63" Canvas.Left="108" Command="{Binding SetLimitButton1_Click}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+            <Label Content="Coupon Diameter:" Canvas.Left="265" Canvas.Top="125" HorizontalAlignment="Left" VerticalAlignment="Center" />
+            <Label Content="{Binding CouponSize, FallbackValue=xxx.x, StringFormat=F1}" Canvas.Left="371" Canvas.Top="125" HorizontalAlignment="Left" VerticalAlignment="Center" />
             <Label Content="Set Limits" Canvas.Left="86" Canvas.Top="185" FontSize="16" FontWeight="Bold"/>
             <Rectangle Width="100" Height="80" Fill="#81d4fa" Canvas.Left="285" Canvas.Top="43" HorizontalAlignment="Left" VerticalAlignment="Top" />
             <Button Background ="{Binding OriginSelected, ConverterParameter=0, Converter={StaticResource IntToYellowBlueConverter}}" 

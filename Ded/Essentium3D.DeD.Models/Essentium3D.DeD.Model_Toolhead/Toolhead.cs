@@ -1388,6 +1388,7 @@ namespace DeD.Model_Toolhead
                     Coupon[3] = center + radius * Complex.ImaginaryOne; 
                     OriginX = center.Real;
                     OriginY = center.Imaginary;
+                    CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.CouponSize, new DoubleArgs(1 * radius)));
                     Logger.WriteDebug($"ComputeOriginPipe, 0: {Coupon[0]}, 1: {Coupon[1]}, 2: {Coupon[2]}, 0: {Coupon[3]}");
                 }
             }

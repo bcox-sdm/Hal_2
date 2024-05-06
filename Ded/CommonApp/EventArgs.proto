@@ -78,7 +78,7 @@ enum EventIDs {
 	MoveToOrigin = 69;
 	DryRun = 70;
 	IsAborted = 71;
-
+	CouponSize = 72;
 	LaserTestFire = 73;
 	MaxLaserPower = 74;
 	CurrentLayer = 75;
