@@ -1074,6 +1074,7 @@ namespace Essentium3D.DeD.Models
 
                     CalibrationMinZ = SaveZ - 20;                   // Permit larger movement when requested by hand
                     MeasureOneHeight(SamplePoint);
+                    FinalPartHeight = PartHeight;
                 }
                 else
                 {
