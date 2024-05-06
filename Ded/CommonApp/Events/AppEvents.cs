@@ -120,6 +120,7 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<BoolArgs>          LeftCameraEnable;       // True if to enable left camera
         public static GatedEventWithArgs<BoolArgs>          RightCameraEnable;      // True if to enable right camera
         public static GatedEventWithArgs<RecordVideoArgs>   RecordVideo;            // Control video recording on/off/auto
+        public static GatedEventWithArgs<BoolStringArgs>    VideoFile;              // Current video file, true if left, false if right
 
         // XirisCameraLaserControl Events
 

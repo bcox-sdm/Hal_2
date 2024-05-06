@@ -107,11 +107,21 @@
                             </StackPanel>
                         </GroupBox>
                         <GroupBox Header="Video Recording" Margin="5" BorderThickness="1" BorderBrush="LightGray">
-                            <StackPanel  Orientation="Horizontal">
-                                <CheckBox Margin="5" Name="VideoAutomatic" IsChecked="{Binding VideoAutomatic}">Automatic</CheckBox>
-                                <RadioButton Margin="5" Name="VideoOn" GroupName="VideoMode" IsChecked="{Binding VideoRecordingOn}" IsEnabled="{Binding ManualVideoControlsEnabled}">On</RadioButton>
-                                <RadioButton Margin="5" Name="VideoOff" GroupName="VideoMode" IsChecked="{Binding VideoRecordingOn, Converter={StaticResource NotConverter}}"
+                            <StackPanel>
+                                <StackPanel  Orientation="Horizontal">
+                                    <CheckBox Margin="5" Name="VideoAutomatic" IsChecked="{Binding VideoAutomatic}">Automatic</CheckBox>
+                                    <RadioButton Margin="5" Name="VideoOn" GroupName="VideoMode" IsChecked="{Binding VideoRecordingOn}" IsEnabled="{Binding ManualVideoControlsEnabled}">On</RadioButton>
+                                    <RadioButton Margin="5" Name="VideoOff" GroupName="VideoMode" IsChecked="{Binding VideoRecordingOn, Converter={StaticResource NotConverter}}"
                                     IsEnabled="{Binding ManualVideoControlsEnabled}">Off</RadioButton>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" >
+                                    <Label Content="Left File:"/>
+                                    <Label Content="{Binding LeftVideoFileName, Mode=OneWay}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" >
+                                    <Label Content="Right File:"/>
+                                    <Label Content="{Binding RightVideoFileName, Mode=OneWay}" />
+                                </StackPanel>
                             </StackPanel>
                         </GroupBox>
                     </StackPanel>

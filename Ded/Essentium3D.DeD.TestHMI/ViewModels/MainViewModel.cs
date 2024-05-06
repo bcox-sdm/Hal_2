@@ -103,10 +103,11 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(AppEvents.SystemUnsafe, SystemUnsafeHandler);
                 GatedEventBase.Subscribe(AppEvents.ArgonValveOpen, ArgonValveOpenHandler);
                 GatedEventBase.Subscribe(CommonEvents.EnableDataLogging, EnableDataLoggingHandler);
+                GatedEventBase.Subscribe(AppEvents.VideoFile, VideoFileHandler);
+                GatedEventBase.Subscribe(AppEvents.GasSamplingOn, GasSamplingOnHandler);
                 GatedEventBase.Subscribe(AppEvents.InnerAnteDoorLockRelease, InnerAnteDoorLockReleaseHandler);
                 GatedEventBase.Subscribe(AppEvents.OuterAnteDoorLockRelease, OuterAnteDoorLockReleaseHandler);
                 GatedEventBase.Subscribe(AppEvents.MainDoorLockRelease, MainDoorLockReleaseHandler);
-                GatedEventBase.Subscribe(AppEvents.GasSamplingOn, GasSamplingOnHandler);
             }
 
             //CreateMenuItems();
@@ -1678,6 +1679,25 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             {
                 _DataLoggingOn = Args.B;
                 NotifyPropertyChanged(nameof(DataLoggingOn));
+            });
+        }
+
+        public string LeftVideoFilename { get; set; }
+        public string RightVideoFilename { get; set; }
+        private void VideoFileHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolStringArgs Args)
+        {
+            GUIDispatcher.Invoke(() =>                              // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
+            {
+                if (Args.B)
+                {
+                    LeftVideoFilename = Args.S;
+                    NotifyPropertyChanged(nameof(LeftVideoFilename));
+                }
+                else
+                {
+                    RightVideoFilename = Args.S;
+                    NotifyPropertyChanged(nameof(RightVideoFilename));
+                }
             });
         }
 
