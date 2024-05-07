@@ -48,6 +48,8 @@ namespace Essentium3D.WeldView
             GatedEventBase.Subscribe(AppEvents.TriggerFPS, TriggerFPSHandler);
             GatedEventBase.Subscribe(AppEvents.TriggerStart, TriggerStartHandler);
             GatedEventBase.Subscribe(AppEvents.TriggerSingle, TriggerSingleHandler);
+            GatedEventBase.Subscribe(AppEvents.BlobFoundLeft, BlobFoundLeftHandler);
+            GatedEventBase.Subscribe(AppEvents.BlobFoundRight, BlobFoundRightHandler);
             GatedEventBase.Subscribe(AppEvents.SendCameraImages, SendCameraImagesHandler);
             GatedEventBase.Subscribe(AppEvents.LeftCameraEnable, LeftCameraEnableHandler);
             GatedEventBase.Subscribe(AppEvents.RightCameraEnable, RightCameraEnableHandler);
@@ -374,25 +376,39 @@ namespace Essentium3D.WeldView
             }
         }
 
+        private int LeftCounter = 0;
         private bool SendCameraImages = false;
         private void ProcessLeftBlob(MBlob blobFound, Bitmap bitmap)
         {
             LeftArea = blobFound != null ? blobFound.Area : 0;
             LeftBlobWait.Set();
-            if (SendCameraImages)
+            if (SendCameraImages && LeftCounter <= 1)
             {
-                CommonEvents.Processor.AddTask(new TaskEvent<BlobArgs>(this, AppEvents.BlobFound, new BlobArgs(true, blobFound, bitmap)));
+                LeftCounter++;
+                CommonEvents.Processor.AddTask(new TaskEvent<BlobArgs>(this, AppEvents.BlobFoundLeft, new BlobArgs(blobFound, bitmap), null, false, false));
             }
         }
 
+        private int RightCounter = 0;
         private void ProcessRightBlob(MBlob blobFound, Bitmap bitmap)
         {
             RightArea = blobFound != null ? blobFound.Area : 0;
             RightBlobWait.Set();
-            if (SendCameraImages)
+            if (SendCameraImages && RightCounter <= 1)
             {
-                CommonEvents.Processor.AddTask(new TaskEvent<BlobArgs>(this, AppEvents.BlobFound, new BlobArgs(false, blobFound, bitmap)));
+                RightCounter++;
+                CommonEvents.Processor.AddTask(new TaskEvent<BlobArgs>(this, AppEvents.BlobFoundRight, new BlobArgs(blobFound, bitmap), null, false, false));
             }
+        }
+
+        private void BlobFoundLeftHandler(IDescribe Sender, GatedEventBase ThisEvent, BlobArgs Args)
+        {
+            LeftCounter--;
+        }
+
+        private void BlobFoundRightHandler(IDescribe Sender, GatedEventBase ThisEvent, BlobArgs Args)
+        {
+            RightCounter--;
         }
 
         private void SendCameraImagesHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)

@@ -42,7 +42,8 @@ namespace Essentium3D.WeldView.Test
             GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
             GatedEventBase.Subscribe(AppEvents.DesiredDiameter, DesiredDiameterHandler);
             GatedEventBase.Subscribe(AppEvents.CorrectionFactor, CorrectionFactorHandler);
-            GatedEventBase.Subscribe(AppEvents.BlobFound, BlobFoundHandler);
+            GatedEventBase.Subscribe(AppEvents.BlobFoundLeft, BlobFoundLeftHandler);
+            GatedEventBase.Subscribe(AppEvents.BlobFoundRight, BlobFoundRightHandler);
 
             ThisDispatcher = Application.Current.Dispatcher;        // Save dispatcher for UI thread
         }
@@ -562,24 +563,13 @@ namespace Essentium3D.WeldView.Test
             });
         }
 
-        private bool Processing = false;
         /// <summary>
         /// The callback handler for when the camera buffer is ready to begin video transfer
         /// </summary>
         /// <param name="sender">The camera whose buffer is ready.</param>
         /// <param name="e">Arguments describing the buffer and its contents.</param>
-        private void BlobFoundHandler(IDescribe Sender, GatedEventBase ThisEvent, BlobArgs Args)
+        private void BlobFoundLeftHandler(IDescribe Sender, GatedEventBase ThisEvent, BlobArgs Args)
         {
-            lock (this)
-            {
-                if (Processing)                                     // GUI may not keep up.  Skip images if necessary
-                {
-                    return;
-                }
-                Processing = true;
-            }
-
-                // Update UI using Dispatcher.Invoke()
             ThisDispatcher.Invoke(() =>
             {
                 if (Args.Blob != null)
@@ -588,26 +578,16 @@ namespace Essentium3D.WeldView.Test
 
                     System.Drawing.Rectangle rect = (System.Drawing.Rectangle)Args.Blob.BoundingBox;
                     System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(Args.bitmap);
-                    System.Drawing.Pen pen = new System.Drawing.Pen(Args.IsLeftCamera ? System.Drawing.Color.Red : System.Drawing.Color.Blue, 2);
+                    System.Drawing.Pen pen = new System.Drawing.Pen(System.Drawing.Color.Red, 2);
                     g.DrawRectangle(pen, rect);
 
                     BitmapSource bitmapSource = ImageHelpers.ConvertBitmapToBitmapSource(Args.bitmap);
                                                                     // Convert the image to be compatible with a WPF Image control
 
-                    if (Args.IsLeftCamera)
-                    {
-                        LeftBlob = Args.Blob;
-                        LeftBlobCenter = $"{Args.CentroidX:F3}, {Args.CentroidY:F3}";
-                        LeftImage = bitmapSource;
-                        LeftBlobImage = blobSource;
-                    }
-                    else
-                    {
-                        RightBlob = Args.Blob;
-                        RightBlobCenter = $"{Args.CentroidX:F3}, {Args.CentroidY:F3}";
-                        RightImage = bitmapSource;
-                        RightBlobImage = blobSource;
-                    }
+                    LeftBlob = Args.Blob;
+                    LeftBlobCenter = $"{Args.CentroidX:F3}, {Args.CentroidY:F3}";
+                    LeftImage = bitmapSource;
+                    LeftBlobImage = blobSource;
 
                     g.Dispose();
                 }
@@ -615,18 +595,47 @@ namespace Essentium3D.WeldView.Test
                 {
                     BitmapSource bitmapSource = ImageHelpers.ConvertBitmapToBitmapSource(Args.bitmap);
                                                                     // Convert the image to be compatible with a WPF Image control
-                    if (Args.IsLeftCamera)
-                    {
-                        LeftImage = bitmapSource;
-                        LeftBlobImage = null;
-                    }
-                    else
-                    {
-                        RightImage = bitmapSource;
-                        RightBlobImage = null;
-                    }
+                    LeftImage = bitmapSource;
+                    LeftBlobImage = null;
                 }
-                Processing = false;
+            });
+        }
+
+        /// <summary>
+        /// The callback handler for when the camera buffer is ready to begin video transfer
+        /// </summary>
+        /// <param name="sender">The camera whose buffer is ready.</param>
+        /// <param name="e">Arguments describing the buffer and its contents.</param>
+        private void BlobFoundRightHandler(IDescribe Sender, GatedEventBase ThisEvent, BlobArgs Args)
+        {
+            ThisDispatcher.Invoke(() =>
+            {
+                if (Args.Blob != null)
+                {
+                    var blobSource = ImageHelpers.ConvertBitmapToBitmapSource((Bitmap)(Args.Blob.Contour));
+
+                    System.Drawing.Rectangle rect = (System.Drawing.Rectangle)Args.Blob.BoundingBox;
+                    System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(Args.bitmap);
+                    System.Drawing.Pen pen = new System.Drawing.Pen(System.Drawing.Color.Blue, 2);
+                    g.DrawRectangle(pen, rect);
+
+                    BitmapSource bitmapSource = ImageHelpers.ConvertBitmapToBitmapSource(Args.bitmap);
+                                                                    // Convert the image to be compatible with a WPF Image control
+
+                    RightBlob = Args.Blob;
+                    RightBlobCenter = $"{Args.CentroidX:F3}, {Args.CentroidY:F3}";
+                    RightImage = bitmapSource;
+                    RightBlobImage = blobSource;
+
+                    g.Dispose();
+                }
+                else
+                {
+                    BitmapSource bitmapSource = ImageHelpers.ConvertBitmapToBitmapSource(Args.bitmap);
+                                                                    // Convert the image to be compatible with a WPF Image control
+                    RightImage = bitmapSource;
+                    RightBlobImage = null;
+                }
             });
         }
 
