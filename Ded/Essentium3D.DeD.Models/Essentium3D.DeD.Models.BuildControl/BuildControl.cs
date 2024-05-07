@@ -181,15 +181,17 @@ namespace DeD.Model_BuildControl
                     CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.EnableDataLogging, new BoolArgs() { B = false }));
                 }
 
+                CommonEvents.Processor.DoTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs(false),
+                                              new TaskEvent<BaseArgs>(this, AgitoEvents.StopCNC, null,
+                                              new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.STANDBY)))));
+
                 if (ArgonValveOpen)
                 {
                     Thread.Sleep(2000);                         // Arbitrary wait time for cooling before turning off argon flow
+                    CommonEvents.Processor.DoTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs(false)));
+
                 }
             }
-            CommonEvents.Processor.DoTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs(false),
-                                          new TaskEvent<BaseArgs>(this, AgitoEvents.StopCNC, null,
-                                          new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.STANDBY),
-                                          new TaskEvent<DigitalStateArgs>(this, AppEvents.ArgonValveOpen, new DigitalStateArgs(false))))));
         }
 
         private void DryRunHandler(IDescribe sender, GatedEventBase thisEvent, IntArgs args)
