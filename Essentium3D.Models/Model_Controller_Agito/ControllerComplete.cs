@@ -297,7 +297,8 @@ namespace Model_Controller_Agito
                 { "TimeStamp[sec]", "Samples",
                 "X_PosRef",         "X_Pos",        "X_VelRef",     "X_Vel",        "X_Current",
                 "Y_PosRef",         "Y_Pos",        "Y_VelRef",     "Y_Vel",        "Y_Current",
-                "Z_PosRef",         "Z_Pos",        "Z_VelRef",     "Z_Vel",        "Z_Current" };
+                "Z_PosRef",         "Z_Pos",        "Z_VelRef",     "Z_Vel",        "Z_Current",
+                "E_PosRef",         "E_Pos",        "E_VelRef",     "E_Vel",        "E_Current" };
 
             int GroupIdx = 5;
             int EntryIdx = 1;
