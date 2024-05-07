@@ -136,6 +136,7 @@ namespace DeD.Model_Toolhead
 
             GatedEventBase.Subscribe(CommonEvents.WaitForGantryMove, WaitForGantryMoveHandler);
             GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
+            GatedEventBase.Subscribe(AppEvents.Print, PrintHandler);
             GatedEventBase.Subscribe(AppEvents.WorkingDistance, WorkingDistanceHandler);
             GatedEventBase.Subscribe(AppEvents.AdjustZOffset, AdjustZOffsetHandler);
             GatedEventBase.Subscribe(AppEvents.TouchPart, TouchPartHandler);
@@ -588,9 +589,11 @@ namespace DeD.Model_Toolhead
             }
         }
 
+        private MainState PrinterState;
         public void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
         {
-            if (Args.PrinterState == MainState.PRINTING)
+            PrinterState = Args.PrinterState;
+            if (PrinterState == MainState.PRINTING)
             {
                 SendDataLoggingHeaderText();
             }
@@ -601,6 +604,11 @@ namespace DeD.Model_Toolhead
             var Desc = $"Conversions: X=[{X0.ConvertToCounts(1)} counts/mm], Y=[{Y0.ConvertToCounts(1)} counts/mm], Z=[{Z1.ConvertToCounts(1)} counts/mm], E=[{E0.ConvertToCounts(1)} counts/mm]\n" +
                        $"Working Distance: {ToolheadSettings.ToolOffset:F3}";
             CommonEvents.Processor.DoTask(new TaskEvent<IntStringArgs>(this, CommonEvents.DataLoggingHeaderText, new IntStringArgs(0, Desc)));
+        }
+
+        private void PrintHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
+        {
+            StartingZHeight = LastPartHeight;                       // Record at start of print
         }
 
         public void WorkingDistanceHandler(IDescribe sender, GatedEventBase thisEvent, DoubleArgs args)
@@ -616,6 +624,7 @@ namespace DeD.Model_Toolhead
 
         private double LastPartHeight = 0;
         private double FinalPartHeight = 0;
+        private double StartingZHeight = 0;
         private AutoResetEvent WaitForMeasurement = new AutoResetEvent(false);
         /// <summary>
         /// AdjustZOffset - Measure part height and set offset from ideal height specified
@@ -710,6 +719,11 @@ namespace DeD.Model_Toolhead
                 Toolhead0.Offsets[2] = FinalPartHeight + ToolheadSettings.ToolOffset;
 
                 Logger.WriteInfo($"Setting initial offset: {Toolhead0.Offsets[2]:F3}, ToolOffset:{ToolheadSettings.ToolOffset}, FinalPartHeight: {FinalPartHeight}");
+                var ActualPartHeight = (PrinterState == MainState.PRINTING ? FinalPartHeight - StartingZHeight : 0);
+                {
+                    Task.AddAsLastTask(new TaskEvent<DoubleArgs>(this, AppEvents.ActualPartHeight, new DoubleArgs() { D = ActualPartHeight }));
+                }
+
                 Task.AddAsLastTask(new TaskEvent<DoubleArgs>(this, AppEvents.FinalPartHeight, new DoubleArgs() { D = FinalPartHeight }));
                 CommonEvents.Processor.AddTask(Task);
 

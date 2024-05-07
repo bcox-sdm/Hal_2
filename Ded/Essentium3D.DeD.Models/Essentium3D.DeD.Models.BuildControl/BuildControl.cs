@@ -101,6 +101,7 @@ namespace DeD.Model_BuildControl
 
         private string FileName;
         private int CurrentLayer;
+        private double DesignZHeight;
         private void PrintHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
         {
             var ArgonValveAlreadyOpen = ArgonValveOpen;
@@ -159,6 +160,29 @@ namespace DeD.Model_BuildControl
 
                     CommonEvents.Processor.AddTask(Task);
 
+                    StreamReader In = new StreamReader(FileName, new FileStreamOptions()
+                                                                            {
+                                                                                Mode = FileMode.Open,
+                                                                                Access = FileAccess.Read,
+                                                                                Share = FileShare.Read
+                                                                            }
+                                                      );
+
+                    DesignZHeight = 0;                               // Assume that it isn't there.
+                    while (!In.EndOfStream)
+                    {
+                        string s = In.ReadLine();
+                        string sLower = s.ToLower();
+                        if (sLower.StartsWith("; Layer"))           // Looking for the layer height
+                        {
+                            string[] tokens = sLower.Split(' ');
+                            if (double.TryParse(tokens[tokens.Length - 1], out DesignZHeight))
+                                break;                              // Found the height, stop looking
+                        }
+                    }
+
+                    In.Close();
+                    
                     StillPrinting.WaitOne();                        // Wait for layer to print
 
                     if (CurrentLayer != LayerCount && !IsAborted)
@@ -172,6 +196,7 @@ namespace DeD.Model_BuildControl
                                                                new TaskEvent<AdjustZOffsetArgs>(this, AppEvents.AdjustZOffset, new AdjustZOffsetArgs(SamplePoints),
                                                                new TaskEvent<WaitForEventArgs>(this, CommonEvents.WaitForThisTaskToFinish, new WaitForEventArgs(StillPrinting), null, true))));
                                 StillPrinting.WaitOne();            // Wait for adustment process
+                                CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.DesignPartHeight, new DoubleArgs(DesignZHeight)));
                             }
                         }
                     }

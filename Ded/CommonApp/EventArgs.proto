@@ -91,7 +91,8 @@ enum EventIDs {
 	OuterAnteDoorLockRelease = 82;
 	MainDoorLockRelease = 83;
 	GasSamplingOn = 84;
-
+	DesignZHeight = 85;
+	ActualPartHeight = 86;
 
 	ToolHeadRelayOn = 88;
 
