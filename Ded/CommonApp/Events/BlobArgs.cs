@@ -6,7 +6,6 @@ namespace CommonApp
 {
     public class BlobArgs : BaseArgs
     {
-        public bool IsLeftCamera;       // True if left camera, false if right
         public MBlob Blob;              // blob found
         public Bitmap bitmap;           // Camera view bitmap
 
@@ -19,13 +18,12 @@ namespace CommonApp
         public double CentroidX => Blob.Cx;
         public double CentroidY => Blob.Cy;
 
-        public BlobArgs(bool IsLeftCamera, MBlob Blob, Bitmap bitmap)
+        public BlobArgs(MBlob Blob, Bitmap bitmap)
         {
-            this.IsLeftCamera = IsLeftCamera;
             this.Blob = Blob;
             this.bitmap = bitmap;
         }
 
-        public override string Describe() { return (IsLeftCamera ? "Left" : "Right") + " Blob"; }
+        public override string Describe() { return "Blob"; }
     }
 }

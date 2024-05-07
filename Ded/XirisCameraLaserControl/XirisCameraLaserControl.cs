@@ -51,7 +51,7 @@ namespace Essentium3D.XirisCameraLaserControl
             GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);
             GatedEventBase.Subscribe(AppEvents.DesiredDiameter, DesiredDiameterHandler);
             GatedEventBase.Subscribe(AppEvents.CorrectionFactor, CorrectionFactorHandler);
-            GatedEventBase.Subscribe(AppEvents.BlobFound, BlobFoundHandler);
+            GatedEventBase.Subscribe(AppEvents.BlobFoundLeft, BlobFoundHandler);
             GatedEventBase.Subscribe(AppEvents.RecordVideo, RecordVideoHandler);
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
 
