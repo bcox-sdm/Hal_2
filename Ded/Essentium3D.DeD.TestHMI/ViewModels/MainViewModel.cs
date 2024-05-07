@@ -64,6 +64,8 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(AppEvents.OriginY, OriginYHandler);
                 GatedEventBase.Subscribe(AppEvents.HeightDiff, HeightDiffHandler);
                 GatedEventBase.Subscribe(AppEvents.FinalPartHeight, FinalPartHeightHandler);
+                GatedEventBase.Subscribe(AppEvents.ActualPartHeight, ActualPartHeightHandler);
+                GatedEventBase.Subscribe(AppEvents.DesignPartHeight, DesignPartHeightHandler);
                 GatedEventBase.Subscribe(AppEvents.WorkingDistance, WorkingDistanceHandler);
                 GatedEventBase.Subscribe(AppEvents.Print, PrintHandler);
                 GatedEventBase.Subscribe(AppEvents.CurrentLayer, CurrentLayerHandler);
@@ -671,7 +673,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             NotifyPropertyChanged(nameof(PartHeightDiff));
         }
 
-        public double _FinalPartHeight;
+        public double _FinalPartHeight = 0;
         public double FinalPartHeight
         {
             get => _FinalPartHeight;
@@ -682,15 +684,33 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             }
         }
 
-        /// <summary>
-        /// Record PartheadHeight used, compute variation in measurment points from HeightDiffs previously sent
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="thisEvent"></param>
-        /// <param name="Args"></param>
         private void FinalPartHeightHandler(IDescribe sender, GatedEventBase thisEvent, DoubleArgs Args)
         {
             FinalPartHeight = Args.D;
+        }
+
+        public double _ActualPartHeight = 0;
+        public double ActualPartHeight
+        {
+            get => _ActualPartHeight;
+            set { SetProperty(ref _ActualPartHeight, value); }
+        }
+
+        private void ActualPartHeightHandler(IDescribe sender, GatedEventBase thisEvent, DoubleArgs Args)
+        {
+            ActualPartHeight = Args.D;
+        }
+
+        public double _DesignPartHeight;
+        public double DesignPartHeight
+        {
+            get => _DesignPartHeight;
+            set { SetProperty(ref _DesignPartHeight, value); }
+        }
+
+        private void DesignPartHeightHandler(IDescribe sender, GatedEventBase thisEvent, DoubleArgs Args)
+        {
+            DesignPartHeight = Args.D;
         }
 
         public double _WorkingDistance;

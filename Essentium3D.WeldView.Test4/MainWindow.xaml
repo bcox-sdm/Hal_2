@@ -115,11 +115,11 @@
                                     IsEnabled="{Binding ManualVideoControlsEnabled}">Off</RadioButton>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" >
-                                    <Label Content="Left File:"/>
+                                    <Label Content="Left:"/>
                                     <Label Content="{Binding LeftVideoFilename, Mode=OneWay}" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" >
-                                    <Label Content="Right File:"/>
+                                    <Label Content="Right:"/>
                                     <Label Content="{Binding RightVideoFilename, Mode=OneWay}" />
                                 </StackPanel>
                             </StackPanel>
