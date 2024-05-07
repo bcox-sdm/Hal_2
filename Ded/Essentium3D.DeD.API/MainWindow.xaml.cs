@@ -82,6 +82,7 @@ namespace Essentium3D.DeD.API
                 MachineMaker.DoSoftInit();
 
                 Application.Current.Exit += OnApplicationExit;
+                this.Hide();
             }
             catch (Exception ex)
             {

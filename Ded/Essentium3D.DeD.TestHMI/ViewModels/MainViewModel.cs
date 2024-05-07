@@ -65,6 +65,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(AppEvents.HeightDiff, HeightDiffHandler);
                 GatedEventBase.Subscribe(AppEvents.FinalPartHeight, FinalPartHeightHandler);
                 GatedEventBase.Subscribe(AppEvents.WorkingDistance, WorkingDistanceHandler);
+                GatedEventBase.Subscribe(AppEvents.Print, PrintHandler);
                 GatedEventBase.Subscribe(AppEvents.CurrentLayer, CurrentLayerHandler);
                 GatedEventBase.Subscribe(AppEvents.NormalXYSpeed, NormalXYSpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.SlowXYSpeed, SlowXYSpeedHandler);
@@ -104,7 +105,6 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(AppEvents.SystemUnsafe, SystemUnsafeHandler);
                 GatedEventBase.Subscribe(AppEvents.ArgonValveOpen, ArgonValveOpenHandler);
                 GatedEventBase.Subscribe(CommonEvents.EnableDataLogging, EnableDataLoggingHandler);
-                GatedEventBase.Subscribe(AppEvents.VideoFile, VideoFileHandler);
                 GatedEventBase.Subscribe(AppEvents.GasSamplingOn, GasSamplingOnHandler);
                 GatedEventBase.Subscribe(AppEvents.InnerAnteDoorLockRelease, InnerAnteDoorLockReleaseHandler);
                 GatedEventBase.Subscribe(AppEvents.OuterAnteDoorLockRelease, OuterAnteDoorLockReleaseHandler);
@@ -1249,20 +1249,52 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             set => SetProperty(ref _BeginPrintEnabled, value);
         }
 
-        private double? _CurrentLayer;
-        public double? CurrentLayer
+        public DateTime StartPrintTime { get; set; }
+
+        private TimeSpan _ElapsedTime;
+        public TimeSpan ElapsedPrintTime
+        {
+            get => _ElapsedTime;
+            set => SetProperty(ref _ElapsedTime, value);
+        }
+
+        private Timer ElapsedTimeTimer;
+        private void PrintHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
+        {
+            StartPrintTime = DateTime.Now;
+            NotifyPropertyChanged(nameof(StartPrintTime));
+            ElapsedPrintTime = DateTime.Now - StartPrintTime;
+
+            ElapsedTimeTimer = new Timer(ElapsedTimeHandler, null, 0, 1000);
+        }
+
+        private void ElapsedTimeHandler(object? obj)
+        {
+            ElapsedPrintTime = DateTime.Now - StartPrintTime;
+        }
+
+        private int _CurrentLayer;
+        public int CurrentLayer
         {
             get => _CurrentLayer;
             set => SetProperty(ref _CurrentLayer, value);
         }
 
+        private int _Percentage;
+        public int Percentage
+        {
+            get => _Percentage;
+            set => SetProperty(ref _Percentage, value);
+        }
+
         private void CurrentLayerHandler(IDescribe sender, GatedEventBase thisEvent, IntArgs args)
         {
             CurrentLayer = args.I;
+            Percentage = (int) Math.Round((100.0 * CurrentLayer) / TotalLayers);
         }
 
-        private double? _TotalLayers;
-        public double? TotalLayers
+        private int _TotalLayers;
+        public int TotalLayers
         {
             get => _TotalLayers;
             set => SetProperty(ref _TotalLayers, value);
@@ -1554,6 +1586,10 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             GUIDispatcher.Invoke(() =>
             {
                 IsAborted = Args.B;
+                if (IsAborted)
+                {
+                    ElapsedTimeTimer?.Dispose();
+                }
             });
         }
 
@@ -1687,25 +1723,6 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             {
                 _DataLoggingOn = Args.B;
                 NotifyPropertyChanged(nameof(DataLoggingOn));
-            });
-        }
-
-        public string LeftVideoFilename { get; set; }
-        public string RightVideoFilename { get; set; }
-        private void VideoFileHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolStringArgs Args)
-        {
-            GUIDispatcher.Invoke(() =>                              // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
-            {
-                if (Args.B)
-                {
-                    LeftVideoFilename = Args.S;
-                    NotifyPropertyChanged(nameof(LeftVideoFilename));
-                }
-                else
-                {
-                    RightVideoFilename = Args.S;
-                    NotifyPropertyChanged(nameof(RightVideoFilename));
-                }
             });
         }
 

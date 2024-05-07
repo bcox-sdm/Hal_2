@@ -30,6 +30,7 @@ namespace Essentium3D.WeldView.Test
             GatedEventBase.Subscribe(AppEvents.PixelDepth, PixelDepthHandler);
             GatedEventBase.Subscribe(AppEvents.TriggerType, TriggerTypeHandler);
             GatedEventBase.Subscribe(AppEvents.TriggerMode, TriggerModeHandler);
+            GatedEventBase.Subscribe(AppEvents.VideoFile, VideoFileHandler);
             GatedEventBase.Subscribe(AppEvents.RecordVideo, RecordVideoHandler);
             GatedEventBase.Subscribe(AppEvents.LeftAOI, LeftAOIHandler);
             GatedEventBase.Subscribe(AppEvents.RightAOI, RightAOIHandler);
@@ -227,6 +228,25 @@ namespace Essentium3D.WeldView.Test
                 _VideoRecordingOn = Args.RecordingOn;
                 NotifyPropertyChanged(nameof(VideoRecordingOn));
                 ManualVideoControlsEnabled = !VideoAutomatic;
+            });
+        }
+
+        public string LeftVideoFilename { get; set; }
+        public string RightVideoFilename { get; set; }
+        private void VideoFileHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolStringArgs Args)
+        {
+            ThisDispatcher.Invoke(() =>                              // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
+            {
+                if (Args.B)
+                {
+                    LeftVideoFilename = Args.S;
+                    NotifyPropertyChanged(nameof(LeftVideoFilename));
+                }
+                else
+                {
+                    RightVideoFilename = Args.S;
+                    NotifyPropertyChanged(nameof(RightVideoFilename));
+                }
             });
         }
 

@@ -7,7 +7,7 @@
         xmlns:local="clr-namespace:Essentium3D.WeldView.Test" 
         d:DataContext="{d:DesignInstance Type=local:MainViewModel}"
         mc:Ignorable="d"
-        Title="WeldView Test" Height="700" Width="800">
+        Title="WeldView Test" Height="760" Width="800">
     <Window.Resources>
         <local:NotConverter x:Key="NotConverter" />
     </Window.Resources>
@@ -116,11 +116,11 @@
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" >
                                     <Label Content="Left File:"/>
-                                    <Label Content="{Binding LeftVideoFileName, Mode=OneWay}" />
+                                    <Label Content="{Binding LeftVideoFilename, Mode=OneWay}" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" >
                                     <Label Content="Right File:"/>
-                                    <Label Content="{Binding RightVideoFileName, Mode=OneWay}" />
+                                    <Label Content="{Binding RightVideoFilename, Mode=OneWay}" />
                                 </StackPanel>
                             </StackPanel>
                         </GroupBox>
