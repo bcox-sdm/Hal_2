@@ -169,7 +169,7 @@ namespace DeD.Model_BuildControl
                             if (SamplePoints.Count != 0)        // No printing on this layer, so no need to adjust offset
                             {
                                 CommonEvents.Processor.AddTask(new TaskEvent<AdjustZOffsetArgs>(this, AppEvents.AdjustZOffset, new AdjustZOffsetArgs(SamplePoints),
-                                                                   new TaskEvent<WaitForEventArgs>(this, CommonEvents.WaitForThisTaskToFinish, new WaitForEventArgs(StillPrinting), null, true)));
+                                                               new TaskEvent<WaitForEventArgs>(this, CommonEvents.WaitForThisTaskToFinish, new WaitForEventArgs(StillPrinting), null, true)));
                                 StillPrinting.WaitOne();        // Wait for adustment process
                             }
                         }
@@ -178,12 +178,12 @@ namespace DeD.Model_BuildControl
                     CurrentLayer++;
 
                     // Put things in here that need to happen on exiting a print.
-                    CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.EnableDataLogging, new BoolArgs() { B = false }));
+                    CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.EnableDataLogging, new BoolArgs() { B = false },
+                                                   new TaskEvent<BaseArgs>(this, AgitoEvents.StopCNC, null)));
                 }
 
                 CommonEvents.Processor.DoTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs(false),
-                                              new TaskEvent<BaseArgs>(this, AgitoEvents.StopCNC, null,
-                                              new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.STANDBY)))));
+                                              new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.STANDBY))));
 
                 if (ArgonValveOpen)
                 {
@@ -462,6 +462,7 @@ namespace DeD.Model_BuildControl
             {
                 Messenger101.SetRegister<bool>(Registers.Controller101.VIDEO_RECORDING_ON, false);
             }
+            Logger.WriteDebug($"BuildControl, EnableDataLogging: {Args.B}");
         }
 
         private bool InMotion = false;

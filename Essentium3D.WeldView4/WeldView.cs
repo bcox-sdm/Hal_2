@@ -223,6 +223,7 @@ namespace Essentium3D.WeldView
                     CommonEvents.Processor.AddTask(new TaskEvent<BoolStringArgs>(this, AppEvents.VideoFile, new BoolStringArgs(false, videoFile)));
                 }
             }
+            Logger.WriteDebug($"RecordVideoHandler, recording: {Args.RecordingOn}");
         }
 
         private void DisconnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
