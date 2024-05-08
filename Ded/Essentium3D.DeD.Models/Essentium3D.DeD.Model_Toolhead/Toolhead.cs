@@ -1009,7 +1009,7 @@ namespace DeD.Model_Toolhead
             if (!Messenger101.IsConnected)
             {
                 string message = "Must be connected to the controller before moving axes";
-                Logger.WriteDebug("StartMove, " + message);
+                Logger.WriteDebug(message);
                 ThisEvent.CancelEvent(this, Args);
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.MustBeConnected, ModelNames.ToolHead0, message));
             }
@@ -1767,18 +1767,12 @@ namespace DeD.Model_Toolhead
                         Z3.SetPosition(Z1.Position);                // Set position to same as Z1
                     }
                 }
-            if ((Args.I & (1 << (int)AxisID.X)) != 0)               // Start homing x
+            }
+
+            if ((Args.I & (1 << (int)AxisID.X)) != 0)               // Start homing x but don't wait to allow Y axis homing at the same time
             {
                 X0.SetPositionLimits(-30E6, 30E6);                  // Let move far enough no matter what initial position is
                 X0.Home();
-                WaitForHoming(X0);
-                if (X0.IsHomeSuccessful)
-                    X0.SetPositionLimitsAndHome(true);                     // Set home position to zero, config limits
-                else
-                {
-                    var msg = $"X Axis homing unsuccessful, error: {AttributeHelpers.GetAttributesForEnum(X0.HomingStat)}";
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.HomingUnsuccessful, ModelNames.AxisX, msg));
-                }
             }
 
             if ((Args.I & (1 << (int)AxisID.Y)) != 0)               // Start homing y
@@ -1786,7 +1780,7 @@ namespace DeD.Model_Toolhead
                 Y0.SetPositionLimits(-30E6, 30E6);                  // Let move far enough no matter what initial position is
                 Y0.Home();
                 WaitForHoming(Y0);
-                if (Y0.IsHomeSuccessful)
+                if (Y0.IsHomeSuccessful)                            // Wait for y axis homing to complete
                     Y0.SetPositionLimitsAndHome(true);
                 else
                 {
@@ -1795,6 +1789,16 @@ namespace DeD.Model_Toolhead
                 }
             }
 
+            if ((Args.I & (1 << (int)AxisID.X)) != 0)               // X homing started earlier, wait for it to finish now that Y axis is done
+            {
+                WaitForHoming(X0);
+                if (X0.IsHomeSuccessful)
+                    X0.SetPositionLimitsAndHome(true);              // Set home position to zero, config limits
+                else
+                {
+                    var msg = $"X Axis homing unsuccessful, error: {AttributeHelpers.GetAttributesForEnum(X0.HomingStat)}";
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.HomingUnsuccessful, ModelNames.AxisX, msg));
+                }
             }
 
             if (!IsAborted)

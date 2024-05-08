@@ -1195,16 +1195,29 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         private void MoveToPointHandler(object obj)
         {
             EnableMovement = false;
-            var ArgsX = new MovementArgs() {  AxisID = AxisID.X, IsPartCoordinates = false, Position = MovePositionX, Speed = UseNormalSpeed ? NormalXYSpeed : SlowXYSpeed};
-            var ArgsY = new MovementArgs() {  AxisID = AxisID.Y, IsPartCoordinates = false, Position = MovePositionY, Speed = UseNormalSpeed ? NormalXYSpeed : SlowXYSpeed};
-            var ArgsZ = new MovementArgs() {  AxisID = AxisID.Z, IsPartCoordinates = false, Position = MovePositionZ, Speed = UseNormalSpeed ? NormalZSpeed : SlowZSpeed};
-            CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, ArgsX,
-                                          new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, ArgsY,
-                                          new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, ArgsZ,
-                                          new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, ArgsX,
-                                          new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, ArgsY,
-                                          new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, ArgsZ,
-                                          new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true))))))));
+            var ArgsX = new MovementArgs() {  AxisID = AxisID.X, IsPartCoordinates = false, Position = MovePositionX, Speed = UseNormalSpeed ? NormalXYSpeed : SlowXYSpeed };
+            var ArgsY = new MovementArgs() {  AxisID = AxisID.Y, IsPartCoordinates = false, Position = MovePositionY, Speed = UseNormalSpeed ? NormalXYSpeed : SlowXYSpeed };
+            var ArgsZ = new MovementArgs() { AxisID = AxisID.Z, IsPartCoordinates = false, Position = MovePositionZ, Speed = UseNormalSpeed ? NormalZSpeed : SlowZSpeed };
+
+            TaskEventBase Task = new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, ArgsX,
+                                 new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, ArgsY,
+                                 new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, ArgsX,
+                                 new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, ArgsY))));
+;
+            if (MovePositionZ < Axes[2].Position)                   // Moving table up (potential collision), so move x,y first, then z
+            {
+                Task.AddAsLastTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, ArgsZ,
+                                   new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, ArgsZ)));
+            }
+            else                                                    // Moving table down, move z first, then x,y
+            {
+                Task = new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, ArgsZ,
+                       new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, ArgsZ, 
+                       Task));
+            }
+
+            Task.AddAsLastTask(new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true));
+            CommonEvents.Processor.AddTask(Task);
         }
 
         private void TransferCoordsToAbsoluteHandler(object obj)
