@@ -118,6 +118,7 @@ namespace Essentium3D.DeD.Model_Toolhead
             bool FoundError = false;
             if (Errors != AxisErrorCodes.NO_ERROR)
             {
+                Logger.WriteDebug($"{PortIdChar} ErrorCheck, Errors: {Errors}, Fault: {ConFlt.Value}, Status: {StatReg.Value}, CI: {CiStatus_1.Value}");
                 string errorReport = null;
 
                 if (!RecoveryInProgress)

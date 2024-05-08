@@ -90,6 +90,7 @@ namespace DeD.Model_Toolhead
             bool FoundError = false;
             if (Errors != AxisErrorCodes.NO_ERROR)
             {
+                Logger.WriteDebug($"{PortIdChar} ErrorCheck, Errors: {Errors}, Fault: {ConFlt.Value}, Status: {StatReg.Value}, CI: {CiStatus_1.Value}");
                 string errorReport = null;
 
                 if (ConFlt.Value != Essentium3D.Agito.Domain.ConFlt.NO_FAULT)

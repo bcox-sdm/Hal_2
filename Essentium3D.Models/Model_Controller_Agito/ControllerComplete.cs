@@ -510,6 +510,8 @@ namespace Model_Controller_Agito
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.PrintLoopException, ModelNames.Controller0, msg));
                 }
             }
+            Logger.WriteDebug($"IsCNCRunning: {IsCnCRunning}, exiting.");
+            Logger.WriteInfo($"Last: {ReportPrintProgress()}");
 
             Args.AutoResetEvent.Set();                              // Signal calling program to continue
         }
