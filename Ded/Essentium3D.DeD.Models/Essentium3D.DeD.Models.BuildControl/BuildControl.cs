@@ -530,6 +530,8 @@ namespace DeD.Model_BuildControl
         private void IsAbortedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             IsAborted = Args.B;
+            if (IsAborted)
+                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.EnableDataLogging, new BoolArgs(false)));
         }
 
         private bool SystemUnsafe = false;
