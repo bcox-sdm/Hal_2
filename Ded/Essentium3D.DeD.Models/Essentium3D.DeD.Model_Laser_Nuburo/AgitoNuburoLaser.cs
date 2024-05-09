@@ -166,6 +166,7 @@ namespace DeD.Model_Laser_Nuburo
         private void LaserEnabledHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
             LaserEnabled = Args.State == eDigitalState.True;
+            Logger.WriteInfo($"LaserEnabledHandler, Enabling: {LaserEnabled}, Completed: {Args.Completed}");
             if (!Args.Completed)
             {
                 if (LaserEnabled)                                   // Enabling laser
@@ -399,7 +400,10 @@ namespace DeD.Model_Laser_Nuburo
             if (IsAborted)
             {
                 if (LaserEnabled)
+                {
+                    Logger.WriteDebug("Disabling laser...");
                     CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.LaserEnabled, new DigitalStateArgs(false)));
+                }
             }
         }
 
