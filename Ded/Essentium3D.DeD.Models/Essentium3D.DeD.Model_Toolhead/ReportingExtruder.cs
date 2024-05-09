@@ -93,12 +93,17 @@ namespace DeD.Model_Toolhead
                 Logger.WriteDebug($"{PortIdChar} ErrorCheck, Errors: {Errors}, Fault: {ConFlt.Value}, Status: {StatReg.Value}, CI: {CiStatus_1.Value}");
                 string errorReport = null;
 
-                if (ConFlt.Value != Essentium3D.Agito.Domain.ConFlt.NO_FAULT)
-                    errorReport += AgitoErrorMapper.GetAgitoErrorDescription((int)ConFlt.Value) + "\n";
                 AxisErrorCodes error = AgitoErrorMapper.StatRegToHSEAxisErrors(StatReg.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1.Value);
                 if (error != AxisErrorCodes.NO_ERROR)
                     errorReport += $"{error} \n";
-                if (errorReport != null)
+
+                if (ConFlt.Value != Essentium3D.Agito.Domain.ConFlt.NO_FAULT)
+                {
+                    error |= AgitoErrorMapper.ConFltToHSEAxisErrors(ConFlt.Value);
+                    errorReport += AgitoErrorMapper.GetAgitoErrorDescription((int)ConFlt.Value) + "\n";
+                }
+
+                if (error != AxisErrorCodes.NO_ERROR)
                 {
                     errorReport = $"Axis {ID} Error Report:\n{errorReport}";
                     var args = new HseEventArgs((error & AxisErrorCodes.CRITICAL_ERROR) != 0 ? ErrorSeverity.Critical : ErrorSeverity.NonCritical,
