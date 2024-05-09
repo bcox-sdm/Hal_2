@@ -160,13 +160,7 @@ namespace DeD.Model_BuildControl
 
                     CommonEvents.Processor.AddTask(Task);
 
-                    StreamReader In = new StreamReader(FileName, new FileStreamOptions()
-                                                                            {
-                                                                                Mode = FileMode.Open,
-                                                                                Access = FileAccess.Read,
-                                                                                Share = FileShare.Read
-                                                                            }
-                                                      );
+                    StreamReader In = new StreamReader(FileToProcess, new FileStreamOptions() { Mode = FileMode.Open, Access = FileAccess.Read, Share = FileShare.Read });
 
                     DesignZHeight = 0;                               // Assume that it isn't there.
                     while (!In.EndOfStream)
