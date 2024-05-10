@@ -201,7 +201,7 @@ namespace DeD.Model_Toolhead
         {
             int trys = 20;
             while (!Messenger101.IsConnected && trys > 0)
-            {                                                       // Wait for connect to happen (also on Softinit event)
+            {                                                       // Wait for connect to happen (also on Softinit event in another model)
                 Thread.Sleep(50);
                 trys--;
             }
