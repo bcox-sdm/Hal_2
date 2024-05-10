@@ -1402,7 +1402,7 @@ namespace DeD.Model_Toolhead
                     Coupon[3] = center + radius * Complex.ImaginaryOne; 
                     OriginX = center.Real;
                     OriginY = center.Imaginary;
-                    CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.CouponSize, new DoubleArgs(1 * radius)));
+                    CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.CouponSize, new DoubleArgs(2 * radius)));
                     Logger.WriteDebug($"ComputeOriginPipe, 0: {Coupon[0]}, 1: {Coupon[1]}, 2: {Coupon[2]}, 0: {Coupon[3]}");
                 }
             }
@@ -1702,12 +1702,13 @@ namespace DeD.Model_Toolhead
 
             if ((Args.I & ((1 << (int)AxisID.Z) | (1 << (int)AxisID.Z1) | (1 << (int)AxisID.Z2) | (1 << (int)AxisID.Z3))) != 0)
             {                                                       // Need to home one of the z axes
-                SyncAxes_Disable();
+                SyncAxes_Disable();                                 // All Z axes home individually, even when homing all three at once.
 
                 if ((Args.I & (1 << (int)AxisID.Z)) != 0)
                 {
                     SyncAxes_SetOffsets(ToolheadSettings.Z2OffsetFromHome, ToolheadSettings.Z3OffsetFromHome);
-                    SyncAxes_Home();                                // Will move to home, and use new offsets to move axes to correct position to level bed
+                    SyncAxes_Home();                                // Will move to home, and use new offsets to move axes to correct position to level
+                                                                    // User program controls homing when all three z axes homed at the same time
                     if (Z1.IsHomeSuccessful && Z2.IsHomeSuccessful && Z3.IsHomeSuccessful)
                     {
                         Z1.SetPositionLimitsAndHome(false);         // Set home position to config home position and limits
