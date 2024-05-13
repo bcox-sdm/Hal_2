@@ -67,7 +67,7 @@
                     </GroupBox>
                 </StackPanel>
             </TabItem>
-            <TabItem Header="Independent Z">
+            <TabItem Header="Bed Leveling">
                 <StackPanel Margin="0,10,0,0">
                     <GroupBox Header="Bed Leveling"  Margin="0">
                         <Grid >
@@ -75,7 +75,7 @@
                                 <ColumnDefinition />
                                 <ColumnDefinition />
                             </Grid.ColumnDefinitions>
-                            <Button Content="Auto Bed Level" Width="160" Grid.Column="0"/>
+                            <Button Content="Auto Bed Level" Command="{Binding LevelBed}" Width="160" Grid.Column="0"/>
                             <Button Content="Apply Level Position" Width="160" Grid.Column="1"/>
                         </Grid>
                     </GroupBox>
@@ -98,10 +98,10 @@
                                             Command="{Binding HomeZ}" Background="#81d4fa">
                                         <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
                                     </Button>
-                                    <Button Grid.Column="1" Command="{Binding JogZPlus}" Width="55" Height="35" Margin="5,0">
+                                    <Button Grid.Column="1" Command="{Binding JogZUp}" Width="55" Height="35" Margin="5,0">
                                         <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowUpThick" />
                                     </Button>
-                                    <Button Grid.Column="2" Command="{Binding JogZMinus}" Width="55" Height="35" Margin="5,0">
+                                    <Button Grid.Column="2" Command="{Binding JogZDown}" Width="55" Height="35" Margin="5,0">
                                         <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowDownThick" />
                                     </Button>
                                 </Grid>
@@ -116,10 +116,10 @@
                                             Command="{Binding HomeZ1}" Background="#81d4fa" >
                                         <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
                                     </Button>
-                                    <Button Grid.Column="1" Command="{Binding JogZ1Plus}" Width="55" Height="35" Margin="5,0" >
+                                    <Button Grid.Column="1" Command="{Binding JogZ1Up}" Width="55" Height="35" Margin="5,0" >
                                         <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowUpThick" />
                                     </Button>
-                                    <Button Grid.Column="2" Command="{Binding JogZ1Minus}" Width="55" Height="35" Margin="5,0" >
+                                    <Button Grid.Column="2" Command="{Binding JogZ1Down}" Width="55" Height="35" Margin="5,0" >
                                         <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowDownThick" />
                                     </Button>
                                 </Grid>
@@ -134,10 +134,10 @@
                                             Command="{Binding HomeZ3}" Background="#81d4fa" >
                                         <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
                                     </Button>
-                                    <Button Grid.Column="1" Command="{Binding JogZ3Plus}" Width="55" Height="35" Margin="5,0" >
+                                    <Button Grid.Column="1" Command="{Binding JogZ3Up}" Width="55" Height="35" Margin="5,0" >
                                         <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowUpThick" />
                                     </Button>
-                                    <Button Grid.Column="2" Command="{Binding JogZ3Minus}" Width="55" Height="35" Margin="5,0" >
+                                    <Button Grid.Column="2" Command="{Binding JogZ3Down}" Width="55" Height="35" Margin="5,0" >
                                         <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowDownThick" />
                                     </Button>
                                 </Grid>
@@ -152,10 +152,10 @@
                                         Command="{Binding HomeZ2}" Background="#81d4fa" >
                                         <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
                                     </Button>
-                                    <Button Grid.Column="1" Command="{Binding JogZ2Plus}" Width="55" Height="35" Margin="5,0" >
+                                    <Button Grid.Column="1" Command="{Binding JogZ2Up}" Width="55" Height="35" Margin="5,0" >
                                         <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowUpThick" />
                                     </Button>
-                                    <Button Grid.Column="2" Command="{Binding JogZ2Minus}" Width="55" Height="35" Margin="5,0" >
+                                    <Button Grid.Column="2" Command="{Binding JogZ2Down}" Width="55" Height="35" Margin="5,0" >
                                         <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowDownThick" />
                                     </Button>
                                 </Grid>
