@@ -40,6 +40,7 @@ enum EventIDs {
 	FinalPartHeight = 29;
 	EnableDataLogging = 30;
 	FileBeingPrinted = 31;
+	LevelBed = 32;
 
     RedBuildVolumeLightOn = 34;
     GreenBuildVolumeLightOn = 35;

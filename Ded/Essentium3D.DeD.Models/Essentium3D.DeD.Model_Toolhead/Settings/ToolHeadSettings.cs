@@ -27,6 +27,10 @@ namespace Essentium3D.DeD.Model_Toolhead.Settings
         public double Z2OffsetFromHome { get; set; } = -6.0;        // mm
         public double Z3OffsetFromHome { get; set; } = -2.2;        // mm
 
+        public double[] LeftFront { get; set; } = new double[2];
+        public double[] RightFront { get; set; } = new double[2];
+        public double[] LeftRear { get; set; } = new double[2];
+
         /// <summary>
         /// Timeout for user program response to reset desync axes
         /// </summary>

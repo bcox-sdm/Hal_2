@@ -53,6 +53,7 @@ namespace DeD.Model_Toolhead
         AxesNotHomed = 1028,
         AxisAlreadyInMotion = 1029,
         MustBeConnected = 1030,
+        BedLevelingPointsError = 1031,
     }
 
     public class Toolhead : ModelBase
@@ -113,6 +114,7 @@ namespace DeD.Model_Toolhead
         public Toolhead(string Name, string ConfigFile) : base(Name)
         {
             ToolheadSettings = ToolheadSettings.Load(ConfigFile) as ToolheadSettings;
+            ToolheadSettings.Save();
 
             GatedEventBase.Subscribe(AgitoEvents.MessengerInfo, MessengerInfoHandler);
             GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
@@ -181,6 +183,7 @@ namespace DeD.Model_Toolhead
             GatedEventBase.Subscribe(AppEvents.RecoverAxes, RecoverAxesHandler);
             GatedEventBase.Subscribe(AppEvents.EStopPressed, EStopPressedHandler);
             GatedEventBase.Subscribe(AgitoEvents.StopCNC, StopCNCHandler);
+            GatedEventBase.Subscribe(AppEvents.LevelBed, LevelBedHandler);
             GatedEventBase.Subscribe(CommonEvents.Terminate, TerminateHandler);
         }
 
@@ -652,11 +655,11 @@ namespace DeD.Model_Toolhead
                 {
                     double[] SamplePoint;
                     SamplePoint = new double[3];
-                    SamplePoint[0] = SaveX - Toolhead0.Offsets[0];  // Make sample point current position relative to origin
-                    SamplePoint[1] = SaveY - Toolhead0.Offsets[1];
+                    SamplePoint[0] = SaveX;
+                    SamplePoint[1] = SaveY;
 
                     CalibrationMinZ = SaveZ - 20;                   // Permit larger movement when requested by hand
-                    MeasureOneHeight(SamplePoint);
+                    MeasureOneHeight(SamplePoint, false);
                 }
                 else
                 {
@@ -750,18 +753,35 @@ namespace DeD.Model_Toolhead
             }
         }
 
-        private bool MeasureOneHeight(double[] SamplePoint)
+        /// <summary>
+        /// Move to part coordinates specified and make a part height measurment
+        /// </summary>
+        /// <param name="x">Part coordinate X where part should be measured</param>
+        /// <param name="y">Part coordinate X where part should be measured</param>
+        /// <returns>true if successful</returns>
+        /// <exception cref="Exception"></exception>
+        private bool MeasureOneHeight(double[] SamplePoint, bool PartCoordinates = true)
         {
             if (IsAborted)
                 return false;
 
-            Logger.WriteDebug($"Moving x,y {SamplePoint[0] + Toolhead0.Offsets[0] - PartHeightSensorXOffset:F3}, {SamplePoint[1] + Toolhead0.Offsets[1] - PartHeightSensorYOffset:F3}");
+            var x = SamplePoint[0] - PartHeightSensorXOffset;
+            var y = SamplePoint[1] - PartHeightSensorYOffset;
+
+            if (PartCoordinates)
+            {
+                x += Toolhead0.Offsets[0];
+                y += Toolhead0.Offsets[1];
+            }
+
+            Logger.WriteDebug($"Moving x,y {x:F3}, {y:F3}");
 
             if (IsAborted)
                 return false;
 
-            Toolhead0.X.MoveAbsolute(SamplePoint[0] + Toolhead0.Offsets[0] - PartHeightSensorXOffset, ToolheadSettings.NormalXYSpeed);
-            Toolhead0.Y.MoveAbsolute(SamplePoint[1] + Toolhead0.Offsets[1] - PartHeightSensorYOffset, ToolheadSettings.NormalXYSpeed);
+            Toolhead0.X.MoveAbsolute(x, ToolheadSettings.NormalXYSpeed);
+            Toolhead0.Y.MoveAbsolute(y, ToolheadSettings.NormalXYSpeed);
+
             if (MotionResult(eMotionAxis.X | eMotionAxis.Y))
                 throw new Exception("Error moving to touch Sensor");
 
@@ -783,7 +803,7 @@ namespace DeD.Model_Toolhead
             if (GetAxesFault() || IsAborted)
                 throw new Exception("Error measuring part surface");
 
-            Logger.WriteInfo($"Sample @ ({SamplePoint[0]:F3}, {SamplePoint[1]:F3}): {PartHeight:F3}");
+            Logger.WriteInfo($"Sample @ ({x:F3}, {y:F3}): {PartHeight:F3}");
 
             return true;
         }
@@ -823,6 +843,12 @@ namespace DeD.Model_Toolhead
                    GetAxesFault();
         }
 
+        /// <summary>
+        /// Move Z axis until an input from a sensor like BLTouch is asserted 
+        /// </summary>
+        /// <param name="Sender"></param>
+        /// <param name="ThisEvent"></param>
+        /// <param name="Args"></param>
         private void TouchPartHandler(IDescribe Sender, GatedEventBase ThisEvent, IntDoubleArgs Args)
         {
             bool valid = false;                                     // Assume sample not valid
@@ -2001,6 +2027,85 @@ namespace DeD.Model_Toolhead
         {
             Messenger101.SetRegister(E0.CncMotionMode.ToString(), (int)ExtruderMotionModeType.DISABLE);
         }
+
+        private const double FrontToBackWormDistance = 300;         // Distance between worms from front to back (Z2 - Z)
+        private const double FrontWormDistance = 400;               // Distance between worms form side to side (Z3 - Z2)
+        private void LevelBedHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
+        {
+            if (!IsSynchronized)
+            {
+                var message = $"LevelBed: Z axis not synchronized.";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ZAxisNotSynchronized, ModelNames.BlTouch, message));
+            }
+            else if (Toolhead0.IsInMotion)
+            {
+                var message = $"LevelBed: Axis already in motion when Level Bed requested";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.AxisAlreadyInMotion, ModelNames.BlTouch, message));
+            }
+            else if ((ToolheadSettings.LeftRear[1] - ToolheadSettings.LeftFront[1] < 100) || (ToolheadSettings.RightFront[0] - ToolheadSettings.LeftFront[0] < 100))
+            {
+                var message = $"LevelBed: Error in points specified for bed leveling";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.BedLevelingPointsError, ModelNames.BlTouch, message));
+            }
+            else
+            {
+                try
+                {
+                    TaskEventBase Task = null;
+                    {
+                        CalibrationMinZ = Toolhead0.Z.Position - 20;// Allow 20mm movement to find bed
+
+                        MeasureOneHeight(ToolheadSettings.LeftFront, false);
+                        var LeftFront = PartHeight;
+
+                        MeasureOneHeight(ToolheadSettings.RightFront, false);
+                        var RightFront = PartHeight;
+
+                        MeasureOneHeight(ToolheadSettings.LeftRear, false);
+                        var LeftRear = PartHeight;
+
+                        var z2Offset = (LeftFront - LeftRear) * (FrontToBackWormDistance) / (ToolheadSettings.LeftRear[1] - ToolheadSettings.LeftFront[1]);
+                        var z3Offset = (LeftFront - RightFront) * (FrontWormDistance) / (ToolheadSettings.RightFront[0] - ToolheadSettings.LeftFront[0]);
+
+                        SyncAxes_SetOffsets(z2Offset, z3Offset);
+                        Thread.Sleep(1000);                         // Allow Z axes to readjust
+
+                        MeasureOneHeight(ToolheadSettings.LeftFront, false);
+                        LeftFront = PartHeight;
+
+                        MeasureOneHeight(ToolheadSettings.RightFront, false);
+                        RightFront = PartHeight;
+
+                        MeasureOneHeight(ToolheadSettings.LeftRear, false);
+                        LeftRear = PartHeight;
+
+                        var AvgBedHeight = (LeftFront + RightFront + LeftRear) / 3.0;
+
+                        Task = new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = 0, D = LeftFront - AvgBedHeight },
+                               new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = 1, D = RightFront - AvgBedHeight },
+                               new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = 2, D = LeftRear - AvgBedHeight },
+                               new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = 3, D = 0 }))));
+                        CommonEvents.Processor.AddTask(Task);
+                    }
+
+                    if (GetAxesFault() || FinalPartHeight > 500 || FinalPartHeight <= 0 || Double.IsNaN(FinalPartHeight) || IsAborted)
+                        throw new Exception("Error leveling bed");
+                }
+                catch (Exception ex)
+                {
+                    string s = $"Error leveling bed: {ex.Message}";
+                    Logger.WriteError(s);
+                    var message = $"Touch Routine T{Toolhead0.ID} {s}";
+                    IsAborted = true;
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
+                }
+                finally
+                {
+                    CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartDone));
+                }
+            }
+        }
+
 
         private void TerminateHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
         {

@@ -1354,10 +1354,12 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         #region Maintenance Tab
 
         public ICommand TestFire { get; set; }
+        public ICommand LevelBed { get; set; }
 
         private void InitMaintenanceTab()
         {
             TestFire = new DelegateCommand(TestFireHandler, (object o) => EnableMovement);
+            LevelBed = new DelegateCommand(LevelBedHandler, (object o) => EnableMovement);
         }
 
         private int _MaxLaserPower;
@@ -1377,6 +1379,19 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             EnableMovement = false;
             CommonEvents.Processor.AddTask(new TaskEvent<IntIntArgs>(this, AppEvents.LaserTestFire, new IntIntArgs() { I = LaserWatts, I2 = LaserDuration }, 
                                            new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
+        }
+
+        private void LevelBedHandler(object obj)
+        {
+            EnableMovement = false;
+            MessageBoxResult result = MessageBox.Show("Is the bed clear of obstructions?", "Auto Bed Leveling", MessageBoxButton.YesNoCancel, MessageBoxImage.Warning, MessageBoxResult.No, MessageBoxOptions.None);
+            if (result == MessageBoxResult.Yes)
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.LevelBed, null,
+                                               new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
+            }
+            else
+                EnableMovement = true;
         }
 
         private bool _LaserEnabled = false;
