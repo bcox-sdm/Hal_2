@@ -2031,8 +2031,6 @@ namespace DeD.Model_Toolhead
             Messenger101.SetRegister(E0.CncMotionMode.ToString(), (int)ExtruderMotionModeType.DISABLE);
         }
 
-        private const double FrontToBackWormDistance = 300;         // Distance between worms from front to back (Z2 - Z)
-        private const double FrontWormDistance = 400;               // Distance between worms form side to side (Z3 - Z2)
         private void LevelBedHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
         {
             if (!IsSynchronized)
@@ -2045,7 +2043,7 @@ namespace DeD.Model_Toolhead
                 var message = $"LevelBed: Axis already in motion when Level Bed requested";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.AxisAlreadyInMotion, ModelNames.BlTouch, message));
             }
-            else if ((ToolheadSettings.LeftRear[1] - ToolheadSettings.LeftFront[1] < 100) || (ToolheadSettings.RightFront[0] - ToolheadSettings.LeftFront[0] < 100))
+            else if ((ToolheadSettings.LeftRearBedLevelPoint[1] - ToolheadSettings.LeftFrontBedLevelPoint[1] < 100) || (ToolheadSettings.RightFrontBedLevelPoint[0] - ToolheadSettings.LeftFrontBedLevelPoint[0] < 100))
             {
                 var message = $"LevelBed: Error in points specified for bed leveling";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.BedLevelingPointsError, ModelNames.BlTouch, message));
@@ -2058,36 +2056,36 @@ namespace DeD.Model_Toolhead
                     {
                         CalibrationMinZ = Toolhead0.Z.Position - 20;// Allow 20mm movement to find bed
 
-                        MeasureOneHeight(ToolheadSettings.LeftFront, false);
+                        MeasureOneHeight(ToolheadSettings.LeftFrontBedLevelPoint, false);
                         var LeftFront = PartHeight;
 
-                        MeasureOneHeight(ToolheadSettings.RightFront, false);
+                        MeasureOneHeight(ToolheadSettings.RightFrontBedLevelPoint, false);
                         var RightFront = PartHeight;
 
-                        MeasureOneHeight(ToolheadSettings.LeftRear, false);
+                        MeasureOneHeight(ToolheadSettings.LeftRearBedLevelPoint, false);
                         var LeftRear = PartHeight;
 
-                        var z2Offset = (LeftFront - LeftRear) * (FrontToBackWormDistance) / (ToolheadSettings.LeftRear[1] - ToolheadSettings.LeftFront[1]);
-                        var z3Offset = (LeftFront - RightFront) * (FrontWormDistance) / (ToolheadSettings.RightFront[0] - ToolheadSettings.LeftFront[0]);
+                        var z2Offset = (LeftFront - LeftRear) * (ToolheadSettings.FrontToBackWormDistance) 
+                                                              / (ToolheadSettings.LeftRearBedLevelPoint[1] - ToolheadSettings.LeftFrontBedLevelPoint[1]);
+                        var z3Offset = (LeftFront - RightFront) * (ToolheadSettings.FrontWormDistance) 
+                                                                / (ToolheadSettings.RightFrontBedLevelPoint[0] - ToolheadSettings.LeftFrontBedLevelPoint[0]);
+
+                        Logger.WriteDebug($"LevelBed, z2Offset: {z2Offset}, z3Offset: {z3Offset}");
 
                         SyncAxes_SetOffsets(z2Offset, z3Offset);
-                        Thread.Sleep(1000);                         // Allow Z axes to readjust
+                        Thread.Sleep(2000);                         // Allow Z axes to readjust
 
-                        MeasureOneHeight(ToolheadSettings.LeftFront, false);
+                        MeasureOneHeight(ToolheadSettings.LeftFrontBedLevelPoint, false);
                         LeftFront = PartHeight;
 
-                        MeasureOneHeight(ToolheadSettings.RightFront, false);
+                        MeasureOneHeight(ToolheadSettings.RightFrontBedLevelPoint, false);
                         RightFront = PartHeight;
 
-                        MeasureOneHeight(ToolheadSettings.LeftRear, false);
+                        MeasureOneHeight(ToolheadSettings.LeftRearBedLevelPoint, false);
                         LeftRear = PartHeight;
 
-                        var AvgBedHeight = (LeftFront + RightFront + LeftRear) / 3.0;
-
-                        Task = new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = 0, D = LeftFront - AvgBedHeight },
-                               new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = 1, D = RightFront - AvgBedHeight },
-                               new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = 2, D = LeftRear - AvgBedHeight },
-                               new TaskEvent<IntDoubleArgs>(this, AppEvents.HeightDiff, new IntDoubleArgs() { I = 3, D = 0 }))));
+                        Task = new TaskEvent<DoubleArgs>(this, AppEvents.Z3OffsetFromHome, new DoubleArgs() { D = RightFront - LeftFront },
+                               new TaskEvent<DoubleArgs>(this, AppEvents.Z2OffsetFromHome, new DoubleArgs() { D = LeftRear - LeftFront }));
                         CommonEvents.Processor.AddTask(Task);
                     }
 

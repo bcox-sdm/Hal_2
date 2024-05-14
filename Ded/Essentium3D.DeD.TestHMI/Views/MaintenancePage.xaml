@@ -74,9 +74,19 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition />
                                 <ColumnDefinition />
+                                <ColumnDefinition />
+                                <ColumnDefinition />
                             </Grid.ColumnDefinitions>
                             <Button Content="Auto Bed Level" Command="{Binding LevelBed}" Width="160" Grid.Column="0"/>
-                            <Button Content="Apply Level Position" Width="160" Grid.Column="1"/>
+                            <StackPanel Orientation="Horizontal" Grid.Column="1">
+                                <Label Content="Side to Side Deviation: " VerticalAlignment="Center"/>
+                                <Label Content="{Binding Z3OffsetFromHome, StringFormat=F3}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Grid.Column="2">
+                                <Label Content="Front to Back Deviation: " VerticalAlignment="Center"/>
+                                <Label Content="{Binding Z2OffsetFromHome, StringFormat=F3}" Grid.Column="2" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <Button Content="Apply Level Position" Width="160" Grid.Column="3"/>
                         </Grid>
                     </GroupBox>
                     <GroupBox Header="Manual Operation" >

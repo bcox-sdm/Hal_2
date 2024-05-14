@@ -816,8 +816,17 @@ namespace Model_Controller_Agito
         private void IsAbortedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             IsAborted = Args.B;
-            if (IsAborted && IsConnected && CNCA.InMotionId != 0)
-                CNCA.Abort();
+            try
+            {
+                if (IsAborted && IsConnected && CNCA.InMotionId != 0)
+                {
+                    CNCA.Abort();
+                }
+            }
+            catch (Exception e)
+            {
+                Logger.WriteDebug($"IsabortedHandler, exception: {e.Message}");
+            }
         }
 
         private void RaiseHseEvent(HseEventArgs e)

@@ -95,6 +95,8 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(CommonEvents.ControllerFault, ControllerFaultHandler);
                 GatedEventBase.Subscribe(CommonEvents.StatusRegister, StatusRegisterHandler);
                 GatedEventBase.Subscribe(CommonEvents.HomingStat, HomingStatHandler);
+                GatedEventBase.Subscribe(AppEvents.Z2OffsetFromHome, Z2OffsetFromHomeHandler);
+                GatedEventBase.Subscribe(AppEvents.Z3OffsetFromHome, Z3OffsetFromHomeHandler);
                 GatedEventBase.Subscribe(CommonEvents.MotionReason, MotionReasonHandler);
                 GatedEventBase.Subscribe(CommonEvents.MotionStatus, MotionStatusHandler);
                 GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
@@ -1637,6 +1639,30 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             if (args.I >= 0 && args.I < Axes.Length)
                 Axes[args.I].HomingStat = (HomingStatType)args.I2;
+        }
+
+        private double _Z2OffsetFromHome;
+        public double Z2OffsetFromHome
+        {
+            get => _Z2OffsetFromHome;
+            set => SetProperty(ref _Z2OffsetFromHome, value);
+        }
+
+        private void Z2OffsetFromHomeHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            Z2OffsetFromHome = args.D;
+        }
+
+        private double _Z3OffsetFromHome;
+        public double Z3OffsetFromHome
+        {
+            get => _Z3OffsetFromHome;
+            set => SetProperty(ref _Z3OffsetFromHome, value);
+        }
+
+        private void Z3OffsetFromHomeHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            Z3OffsetFromHome = args.D;
         }
 
         private void MotionReasonHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)

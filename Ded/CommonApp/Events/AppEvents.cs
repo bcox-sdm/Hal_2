@@ -35,6 +35,8 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<DoubleArgs>        WorkingDistance;        // Received. Current working distance
         public static GatedEventWithArgs<IntDoubleArgs>     HeightDiff;             // Measured heights for coupon type I = Point number, D = Height at that point
         public static GatedEvent                            LevelBed;               // Level the bed
+        public static GatedEventWithArgs<DoubleArgs>        Z3OffsetFromHome;       // Received. Difference between C and Z3 in front
+        public static GatedEventWithArgs<DoubleArgs>        Z2OffsetFromHome;       // Received. Differnce between C and Z3 in read
         public static GatedEvent                            SetLevelButton1;        // User pressed SetLevel button 1
         public static GatedEvent                            SetLevelButton2;        // User pressed SetLevel button 2
         public static GatedEvent                            SetLevelButton3;        // User pressed SetLevel button 3
