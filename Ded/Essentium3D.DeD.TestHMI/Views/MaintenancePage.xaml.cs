@@ -1,4 +1,7 @@
-﻿using Essentium3D.DeD.TestHMI.ViewModels;
+﻿using Common.Events;
+using Common.GatedEvents;
+using CommonApp.Events;
+using Essentium3D.DeD.TestHMI.ViewModels;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -7,7 +10,7 @@ namespace Essentium3D.DeD.TestHMI.Views
     /// <summary>
     /// Interaction logic for SettingsPage.xaml
     /// </summary>
-    public partial class SettingsPage : Page
+    public partial class SettingsPage : Page, IDescribe
     {
         MainViewModel vm;
         public SettingsPage()
@@ -31,5 +34,30 @@ namespace Essentium3D.DeD.TestHMI.Views
                     vm.XYSelected = vm.SavedXYSelected;
             }
         }
+
+        private void SetLimitButton1_Click(object sender, RoutedEventArgs e)
+        {
+            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.SetLevelButton1));
+        }
+
+        private void SetLimitButton2_Click(object sender, RoutedEventArgs e)
+        {
+            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.SetLevelButton2));
+        }
+
+        private void SetLimitButton3_Click(object sender, RoutedEventArgs e)
+        {
+            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.SetLevelButton3));
+        }
+
+        #region IDescribe
+
+        /// <summary>
+        /// return a string describing this model
+        /// </summary>
+        /// <returns></returns>
+        public string Describe() { return "MaintenancePage"; }
+
+        #endregion
     }
 }

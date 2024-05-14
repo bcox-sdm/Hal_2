@@ -76,6 +76,9 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(AppEvents.NormalESpeed, NormalESpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.SlowESpeed, SlowESpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.SelectFileResponse, SelectFileResponseHandler);
+                GatedEventBase.Subscribe(AppEvents.LevelHeight1, LevelHeight1Handler);
+                GatedEventBase.Subscribe(AppEvents.LevelHeight2, LevelHeight2Handler);
+                GatedEventBase.Subscribe(AppEvents.LevelHeight3, LevelHeight3Handler);
                 GatedEventBase.Subscribe(AppEvents.MaxLaserPower, MaxLaserPowerHandler);
                 GatedEventBase.Subscribe(AppEvents.LaserEnabled, LaserEnableHandler);
                 GatedEventBase.Subscribe(AppEvents.LaserAimingOn, LaserAimingHandler);
@@ -1352,6 +1355,42 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         #endregion Printer Tab
 
         #region Maintenance Tab
+
+        private double _LevelHeight1;
+        public double LevelHeight1
+        {
+            get => _LevelHeight1;
+            set => SetProperty(ref _LevelHeight1, value);
+        }
+
+        private void LevelHeight1Handler(IDescribe sender, GatedEventBase thisEvent, DoubleArgs args)
+        {
+            LevelHeight1 = args.D;
+        }
+
+        private double _LevelHeight2;
+        public double LevelHeight2
+        {
+            get => _LevelHeight2;
+            set => SetProperty(ref _LevelHeight2, value);
+        }
+
+        private void LevelHeight2Handler(IDescribe sender, GatedEventBase thisEvent, DoubleArgs args)
+        {
+            LevelHeight2 = args.D;
+        }
+
+        private double _LevelHeight3;
+        public double LevelHeight3
+        {
+            get => _LevelHeight3;
+            set => SetProperty(ref _LevelHeight3, value);
+        }
+
+        private void LevelHeight3Handler(IDescribe sender, GatedEventBase thisEvent, DoubleArgs args)
+        {
+            LevelHeight3 = args.D;
+        }
 
         public ICommand TestFire { get; set; }
         public ICommand LevelBed { get; set; }

@@ -104,10 +104,9 @@ enum EventIDs {
 
 	HomingStat = 92;
 
-	//93 unused
-	//94 unused
-
-	//95 unused
+	SetLevelButton1 = 93;
+	SetLevelButton2 = 94;
+	SetLevelButton3 = 95;
 
 	CanisterStatus= 96;
 	
@@ -122,6 +121,9 @@ enum EventIDs {
     CancelPrint = 104;
     ResumePrint = 105;
     SelectFileResponse = 106;
+	LevelHeight1 = 107;
+	LevelHeight2 = 108;
+	LevelHeight3 = 109;
 }
 
 enum CouponTypes

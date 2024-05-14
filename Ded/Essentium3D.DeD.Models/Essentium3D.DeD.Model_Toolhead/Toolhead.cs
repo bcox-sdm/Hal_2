@@ -183,6 +183,9 @@ namespace DeD.Model_Toolhead
             GatedEventBase.Subscribe(AppEvents.RecoverAxes, RecoverAxesHandler);
             GatedEventBase.Subscribe(AppEvents.EStopPressed, EStopPressedHandler);
             GatedEventBase.Subscribe(AgitoEvents.StopCNC, StopCNCHandler);
+            GatedEventBase.Subscribe(AppEvents.SetLevelButton1, SetLevelButton1Handler);
+            GatedEventBase.Subscribe(AppEvents.SetLevelButton2, SetLevelButton2Handler);
+            GatedEventBase.Subscribe(AppEvents.SetLevelButton3, SetLevelButton3Handler);
             GatedEventBase.Subscribe(AppEvents.LevelBed, LevelBedHandler);
             GatedEventBase.Subscribe(CommonEvents.Terminate, TerminateHandler);
         }
