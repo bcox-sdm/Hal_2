@@ -798,6 +798,18 @@ namespace DeD.Model_Toolhead
             return MeasureOneHeight();
         }
 
+        private bool MeasureOneHeight(double[] SamplePoint, double[] result)
+        {
+            if (MeasureOneHeight(SamplePoint, false))
+            {
+                result[0] = Toolhead0.X.Position;
+                result[1] = Toolhead0.Y.Position;
+                result[2] = PartHeight;
+                return true;
+            }
+            return false;
+        }
+
         private bool MeasureOneHeight()
         { 
             if (MotionResult(eMotionAxis.X | eMotionAxis.Y))
@@ -811,8 +823,11 @@ namespace DeD.Model_Toolhead
                                           new TaskEvent<IntDoubleArgs>(this, AppEvents.MeasurePartHeight, new IntDoubleArgs() { I = 0, D = Toolhead0.Z.Position })));
             if (!WaitForMeasurement.WaitOne(10000))             // Use Timeout, critical error will toggle IsAborted, which will trigger this AutoResetEvent 
             {
+                CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartDone));
+
                 var Args = new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, "Measure part height did not complete on time");
                 CommonEvents.Processor.AddTask(HseEventArgs.Task(this, Args));
+
                 return false;
             }
 
@@ -822,6 +837,7 @@ namespace DeD.Model_Toolhead
                 throw new Exception("Error measuring part surface");
 
             Logger.WriteInfo($"Sample @ ({Toolhead0.X.Position:F3}, {Toolhead0.Y.Position:F3}): {PartHeight:F3}");
+            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartDone));
 
             return true;
         }
@@ -2103,16 +2119,8 @@ namespace DeD.Model_Toolhead
             }
             else
             {
-                z2Offset = (LevelHeight2[2] - LevelHeight1[2]) * (ToolheadSettings.FrontToBackWormDistance)
-                                                               / (LevelHeight1[1] - LevelHeight2[1]);
-                z3Offset = (LevelHeight2[2] - LevelHeight3[2]) * (ToolheadSettings.FrontWormDistance)
-                                                               / (LevelHeight3[0] - LevelHeight2[0]);
-
-                Logger.WriteDebug($"LevelBed, z2Offset: {z2Offset}, z3Offset: {z3Offset}");
-
-                var Task = new TaskEvent<DoubleArgs>(this, AppEvents.Z2OffsetFromHome, new DoubleArgs(z2Offset),
-                           new TaskEvent<DoubleArgs>(this, AppEvents.Z3OffsetFromHome, new DoubleArgs(z3Offset)));
-                CommonEvents.Processor.AddTask(Task);
+                z2Offset += (LevelHeight2[2] - LevelHeight1[2]) * (ToolheadSettings.FrontToBackWormDistance) / (LevelHeight1[1] - LevelHeight2[1]);
+                z3Offset += (LevelHeight2[2] - LevelHeight3[2]) * (ToolheadSettings.FrontWormDistance) / (LevelHeight3[0] - LevelHeight2[0]);
 
                 DoLevelAdjustment();
             }
@@ -2120,7 +2128,22 @@ namespace DeD.Model_Toolhead
 
         private bool DoLevelAdjustment()
         {
-            if (Math.Abs(z2Offset) > 5)
+            Logger.WriteDebug($"DoLevelAdjustment, z2Offset: {z2Offset}, z3Offset: {z3Offset}");
+
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.Z2OffsetFromHome, new DoubleArgs(z2Offset),
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.Z3OffsetFromHome, new DoubleArgs(z3Offset))));
+
+            if (!IsSynchronized)
+            {
+                var message = $"DoLevelAdjustment: Z axis not synchronized.";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.ZAxisNotSynchronized, ModelNames.BlTouch, message));
+            }
+            else if (Toolhead0.IsInMotion)
+            {
+                var message = $"DoLevelAdjustment: Axis already in motion when Level Bed requested";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.AxisAlreadyInMotion, ModelNames.BlTouch, message));
+            }
+            else if (Math.Abs(z2Offset) > 5)
             {
                 var msg = $"Z2 offset too large.  Move Z2 home sensor closer to Z sensor or re-do height measurement";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.LevelPointsBad, ModelNames.ToolHead0, msg));
@@ -2192,37 +2215,28 @@ namespace DeD.Model_Toolhead
                     {
                         CalibrationMinZ = Toolhead0.Z.Position - 20;// Allow 20mm movement to find bed
 
-                        MeasureOneHeight(ToolheadSettings.LeftFrontBedLevelPoint, false);
-                        var LeftFront = PartHeight;
+                        MeasureOneHeight(ToolheadSettings.LeftFrontBedLevelPoint, LevelHeight2);
+                        CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.LevelHeight2, new DoubleArgs(LevelHeight2[2])));
 
-                        MeasureOneHeight(ToolheadSettings.RightFrontBedLevelPoint, false);
-                        var RightFront = PartHeight;
-
-                        MeasureOneHeight(ToolheadSettings.LeftRearBedLevelPoint, false);
-                        var LeftRear = PartHeight;
-
-                        var z2Offset = (LeftFront - LeftRear) * (ToolheadSettings.FrontToBackWormDistance) 
-                                                              / (ToolheadSettings.LeftRearBedLevelPoint[1] - ToolheadSettings.LeftFrontBedLevelPoint[1]);
-                        var z3Offset = (LeftFront - RightFront) * (ToolheadSettings.FrontWormDistance) 
-                                                                / (ToolheadSettings.RightFrontBedLevelPoint[0] - ToolheadSettings.LeftFrontBedLevelPoint[0]);
-
-                        Logger.WriteDebug($"LevelBed, z2Offset: {z2Offset}, z3Offset: {z3Offset}");
-
-                        SyncAxes_SetOffsets(z2Offset, z3Offset);
-                        Thread.Sleep(2000);                         // Allow Z axes to readjust
-
-                        MeasureOneHeight(ToolheadSettings.LeftFrontBedLevelPoint, false);
-                        LeftFront = PartHeight;
-
-                        MeasureOneHeight(ToolheadSettings.RightFrontBedLevelPoint, false);
-                        RightFront = PartHeight;
+                        MeasureOneHeight(ToolheadSettings.RightFrontBedLevelPoint, LevelHeight3);
+                        CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.LevelHeight3, new DoubleArgs(LevelHeight3[2])));
 
                         MeasureOneHeight(ToolheadSettings.LeftRearBedLevelPoint, false);
-                        LeftRear = PartHeight;
+                        CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.LevelHeight1, new DoubleArgs(LevelHeight1[2])));
 
-                        Task = new TaskEvent<DoubleArgs>(this, AppEvents.Z3OffsetFromHome, new DoubleArgs() { D = RightFront - LeftFront },
-                               new TaskEvent<DoubleArgs>(this, AppEvents.Z2OffsetFromHome, new DoubleArgs() { D = LeftRear - LeftFront }));
-                        CommonEvents.Processor.AddTask(Task);
+                        z2Offset += (LevelHeight2[2] - LevelHeight1[2]) * (ToolheadSettings.FrontToBackWormDistance) / (LevelHeight1[1] - LevelHeight2[1]);
+                        z3Offset += (LevelHeight2[2] - LevelHeight3[2]) * (ToolheadSettings.FrontWormDistance) / (LevelHeight3[0] - LevelHeight2[0]);
+
+                        DoLevelAdjustment();
+
+                        MeasureOneHeight(ToolheadSettings.LeftFrontBedLevelPoint, LevelHeight2);
+                        CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.LevelHeight2, new DoubleArgs(LevelHeight2[2])));
+
+                        MeasureOneHeight(ToolheadSettings.RightFrontBedLevelPoint, LevelHeight3);
+                        CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.LevelHeight3, new DoubleArgs(LevelHeight3[2])));
+
+                        MeasureOneHeight(ToolheadSettings.LeftRearBedLevelPoint, LevelHeight1);
+                        CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.LevelHeight1, new DoubleArgs(LevelHeight1[2])));
                     }
 
                     if (GetAxesFault() || IsAborted)
