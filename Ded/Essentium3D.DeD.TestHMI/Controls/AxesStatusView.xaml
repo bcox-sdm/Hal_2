@@ -18,7 +18,7 @@
         <Converters:DigitalStateToBoolConverter x:Key="DigitalStateToBool"/>
     </UserControl.Resources>
 
-    <StackPanel Width="600" Height="600" >
+    <StackPanel Width="700" Height="600" >
         <GroupBox Header="Printer Status" >
             <StackPanel Orientation="Horizontal">
                 <Label>Printer Status: </Label>
@@ -29,6 +29,8 @@
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="140"/>
+                    <ColumnDefinition />
+                    <ColumnDefinition />
                     <ColumnDefinition />
                     <ColumnDefinition />
                     <ColumnDefinition />
@@ -71,6 +73,8 @@
                 <local:AxisView DataContext="{Binding Axes[1]}" Grid.Column="2" />
                 <local:AxisView DataContext="{Binding Axes[2]}" Grid.Column="3" />
                 <local:AxisView DataContext="{Binding Axes[3]}" Grid.Column="4" />
+                <local:AxisView DataContext="{Binding Axes[7]}" Grid.Column="5" />
+                <local:AxisView DataContext="{Binding Axes[8]}" Grid.Column="6" />
                 <Grid Grid.Column="5">
                     <Grid.RowDefinitions>
                         <RowDefinition />
