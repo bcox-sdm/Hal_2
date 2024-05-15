@@ -43,6 +43,8 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<DoubleArgs>        LevelHeight1;           // Height at SetLevel button 1 position
         public static GatedEventWithArgs<DoubleArgs>        LevelHeight2;           // Height at SetLevel button 2 position
         public static GatedEventWithArgs<DoubleArgs>        LevelHeight3;           // Height at SetLevel button 3 position
+        public static GatedEvent                            ApplyLevelOffsets;      // Calculate offsets using present level Button measurement, move axes
+        public static GatedEvent                            SaveLevelOffsets;       // Save offsets in config file
 
         // BuildControl Events
 

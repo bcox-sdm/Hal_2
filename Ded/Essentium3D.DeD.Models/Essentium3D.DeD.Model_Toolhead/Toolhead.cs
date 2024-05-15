@@ -54,6 +54,7 @@ namespace DeD.Model_Toolhead
         AxisAlreadyInMotion = 1029,
         MustBeConnected = 1030,
         BedLevelingPointsError = 1031,
+        LevelPointsBad = 1032,
     }
 
     public class Toolhead : ModelBase
@@ -186,6 +187,8 @@ namespace DeD.Model_Toolhead
             GatedEventBase.Subscribe(AppEvents.SetLevelButton1, SetLevelButton1Handler);
             GatedEventBase.Subscribe(AppEvents.SetLevelButton2, SetLevelButton2Handler);
             GatedEventBase.Subscribe(AppEvents.SetLevelButton3, SetLevelButton3Handler);
+            GatedEventBase.Subscribe(AppEvents.ApplyLevelOffsets, ApplyLevelOffsetsHandler);
+            GatedEventBase.Subscribe(AppEvents.SaveLevelOffsets, SaveLevelOffsetsHandler);
             GatedEventBase.Subscribe(AppEvents.LevelBed, LevelBedHandler);
             GatedEventBase.Subscribe(CommonEvents.Terminate, TerminateHandler);
         }
@@ -249,18 +252,22 @@ namespace DeD.Model_Toolhead
 
             GcodeSegmentStreamerBase.Toolheads = new List<IToolhead>() { Toolhead0 };
                                                                     // Accomodate linked architecture of gcode processor
-            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.NormalXYSpeed, new DoubleArgs() { D = ToolheadSettings.NormalXYSpeed },
-                                           new TaskEvent<DoubleArgs>(this, AppEvents.SlowXYSpeed, new DoubleArgs() { D = ToolheadSettings.SlowXYSpeed },
-                                           new TaskEvent<DoubleArgs>(this, AppEvents.NormalZSpeed, new DoubleArgs() { D = ToolheadSettings.NormalZSpeed },
-                                           new TaskEvent<DoubleArgs>(this, AppEvents.SlowZSpeed, new DoubleArgs() { D = ToolheadSettings.SlowZSpeed },
-                                           new TaskEvent<DoubleArgs>(this, AppEvents.NormalESpeed, new DoubleArgs() { D = ToolheadSettings.NormalESpeed },
-                                           new TaskEvent<DoubleArgs>(this, AppEvents.SlowESpeed, new DoubleArgs() { D = ToolheadSettings.SlowESpeed },
-                                           new TaskEvent<DoubleArgs>(this, AppEvents.WorkingDistance, new DoubleArgs() { D = ToolheadSettings.ToolOffset }
-                                           ))))))));                // Report current values to whomever wants to know
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.NormalXYSpeed, new DoubleArgs(ToolheadSettings.NormalXYSpeed),
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.SlowXYSpeed, new DoubleArgs(ToolheadSettings.SlowXYSpeed),
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.NormalZSpeed, new DoubleArgs(ToolheadSettings.NormalZSpeed),
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.SlowZSpeed, new DoubleArgs(ToolheadSettings.SlowZSpeed),
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.NormalESpeed, new DoubleArgs(ToolheadSettings.NormalESpeed),
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.SlowESpeed, new DoubleArgs(ToolheadSettings.SlowESpeed),
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.WorkingDistance, new DoubleArgs(ToolheadSettings.ToolOffset),
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.Z2OffsetFromHome, new DoubleArgs(ToolheadSettings.Z2OffsetFromHome),
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.Z3OffsetFromHome, new DoubleArgs(ToolheadSettings.Z3OffsetFromHome)))))))))));
+                                                                    // Report current values to whomever wants to know
+            z2Offset = ToolheadSettings.Z2OffsetFromHome;           // Set temporary working variables. Allows user to work with leveling before committing
+            z3Offset = ToolheadSettings.Z3OffsetFromHome;
         }
 
         private List<AgitoMainAxis> MainAxes;
-
+        
         public void CreateAxes()
         {
             string _axisFilePath = $"{FilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER_NEW}{FilePathCommon.AGITO_FOLDER}";
@@ -758,6 +765,9 @@ namespace DeD.Model_Toolhead
 
         /// <summary>
         /// Move to part coordinates specified and make a part height measurment
+        /// 
+        /// Note: will automatically add offset to height sensor (point specified should be where the wire is)
+        /// 
         /// </summary>
         /// <param name="x">Part coordinate X where part should be measured</param>
         /// <param name="y">Part coordinate X where part should be measured</param>
@@ -785,6 +795,11 @@ namespace DeD.Model_Toolhead
             Toolhead0.X.MoveAbsolute(x, ToolheadSettings.NormalXYSpeed);
             Toolhead0.Y.MoveAbsolute(y, ToolheadSettings.NormalXYSpeed);
 
+            return MeasureOneHeight();
+        }
+
+        private bool MeasureOneHeight()
+        { 
             if (MotionResult(eMotionAxis.X | eMotionAxis.Y))
                 throw new Exception("Error moving to touch Sensor");
 
@@ -806,7 +821,7 @@ namespace DeD.Model_Toolhead
             if (GetAxesFault() || IsAborted)
                 throw new Exception("Error measuring part surface");
 
-            Logger.WriteInfo($"Sample @ ({x:F3}, {y:F3}): {PartHeight:F3}");
+            Logger.WriteInfo($"Sample @ ({Toolhead0.X.Position:F3}, {Toolhead0.Y.Position:F3}): {PartHeight:F3}");
 
             return true;
         }
@@ -2031,6 +2046,127 @@ namespace DeD.Model_Toolhead
             Messenger101.SetRegister(E0.CncMotionMode.ToString(), (int)ExtruderMotionModeType.DISABLE);
         }
 
+        private double[] LevelHeight1 = new double[3];
+        private void SetLevelButton1Handler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
+        {
+            if (MeasureOneHeight())
+            {
+                LevelHeight1[0] = Toolhead0.X.Position;
+                LevelHeight1[1] = Toolhead0.Y.Position;
+                LevelHeight1[2] = PartHeight;
+                CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.LevelHeight1, new DoubleArgs(PartHeight)));
+            }
+        }
+
+        private double[] LevelHeight2 = new double[3];
+        private void SetLevelButton2Handler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
+        {
+            if (MeasureOneHeight())
+            {
+                LevelHeight2[0] = Toolhead0.X.Position;
+                LevelHeight2[1] = Toolhead0.Y.Position;
+                LevelHeight2[2] = PartHeight;
+                CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.LevelHeight2, new DoubleArgs(PartHeight)));
+            }
+        }
+
+        private double[] LevelHeight3 = new double[3];
+        private void SetLevelButton3Handler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
+        {
+            if (MeasureOneHeight())
+            {
+                LevelHeight3[0] = Toolhead0.X.Position;
+                LevelHeight3[1] = Toolhead0.Y.Position;
+                LevelHeight3[2] = PartHeight;
+                CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.LevelHeight3, new DoubleArgs(PartHeight)));
+            }
+        }
+
+        private double z2Offset;
+        private double z3Offset;
+        private void ApplyLevelOffsetsHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
+        {
+            if (LevelHeight1[2] <= 1 || LevelHeight2[2] <= 1 || LevelHeight3[2] <= 1)
+            {
+                var msg = $"Please measure at all three bed leveling points before applying them";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.LevelPointsBad, ModelNames.ToolHead0, msg));
+            }
+            else if (LevelHeight1[1] - LevelHeight2[1] < 200)
+            {
+                var msg = $"Please select points 1 and 2 further apart";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.LevelPointsBad, ModelNames.ToolHead0, msg));
+            }
+            else if (LevelHeight3[0] - LevelHeight2[0] < 200)
+            {
+                var msg = $"Please select points 2 and 3 further apart";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.LevelPointsBad, ModelNames.ToolHead0, msg));
+            }
+            else
+            {
+                z2Offset = (LevelHeight2[2] - LevelHeight1[2]) * (ToolheadSettings.FrontToBackWormDistance)
+                                                               / (LevelHeight1[1] - LevelHeight2[1]);
+                z3Offset = (LevelHeight2[2] - LevelHeight3[2]) * (ToolheadSettings.FrontWormDistance)
+                                                               / (LevelHeight3[0] - LevelHeight2[0]);
+
+                Logger.WriteDebug($"LevelBed, z2Offset: {z2Offset}, z3Offset: {z3Offset}");
+
+                var Task = new TaskEvent<DoubleArgs>(this, AppEvents.Z2OffsetFromHome, new DoubleArgs(z2Offset),
+                           new TaskEvent<DoubleArgs>(this, AppEvents.Z3OffsetFromHome, new DoubleArgs(z3Offset)));
+                CommonEvents.Processor.AddTask(Task);
+
+                DoLevelAdjustment();
+            }
+        }
+
+        private bool DoLevelAdjustment()
+        {
+            if (Math.Abs(z2Offset) > 5)
+            {
+                var msg = $"Z2 offset too large.  Move Z2 home sensor closer to Z sensor or re-do height measurement";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.LevelPointsBad, ModelNames.ToolHead0, msg));
+            }
+            else if (Math.Abs(z3Offset) > 5)
+            {
+                var msg = $"Z3 offset too large.  Move Z3 home sensor closer to Z sensor or re-do height measurement";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.LevelPointsBad, ModelNames.ToolHead0, msg));
+            }
+            else
+            {
+                try
+                {
+                    SyncAxes_SetOffsets(z2Offset, z3Offset);
+                    Thread.Sleep(3000);                             // Allow Z axes to readjust
+
+                    if (GetAxesFault() || IsAborted)
+                        throw new Exception("Error leveling bed");
+
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    string message = $"Error leveling bed: {ex.Message}";
+                    Logger.WriteError(message);
+                    IsAborted = true;
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.ToolHead0, message));
+                }
+                finally
+                {
+                    CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartDone));
+                }
+            }
+            return false;
+        }
+
+        private void SaveLevelOffsetsHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
+        {
+            if (DoLevelAdjustment())
+            {
+                ToolheadSettings.Z2OffsetFromHome = z2Offset;
+                ToolheadSettings.Z3OffsetFromHome = z3Offset;
+                ToolheadSettings.Save();
+            }
+        }
+
         private void LevelBedHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
         {
             if (!IsSynchronized)
@@ -2089,7 +2225,7 @@ namespace DeD.Model_Toolhead
                         CommonEvents.Processor.AddTask(Task);
                     }
 
-                    if (GetAxesFault() || FinalPartHeight > 500 || FinalPartHeight <= 0 || Double.IsNaN(FinalPartHeight) || IsAborted)
+                    if (GetAxesFault() || IsAborted)
                         throw new Exception("Error leveling bed");
                 }
                 catch (Exception ex)

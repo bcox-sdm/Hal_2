@@ -123,6 +123,8 @@ enum EventIDs {
 	SetLevelButton1 = 110;
 	SetLevelButton2 = 111;
 	SetLevelButton3 = 112;
+	ApplyLevelOffsets = 113;
+	SaveLevelOffsets = 114;
 }
 
 enum CouponTypes

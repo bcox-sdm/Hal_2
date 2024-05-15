@@ -35,19 +35,29 @@ namespace Essentium3D.DeD.TestHMI.Views
             }
         }
 
-        private void SetLimitButton1_Click(object sender, RoutedEventArgs e)
+        private void SetLevelButton1_Click(object sender, RoutedEventArgs e)
         {
             CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.SetLevelButton1));
         }
 
-        private void SetLimitButton2_Click(object sender, RoutedEventArgs e)
+        private void SetLevelButton2_Click(object sender, RoutedEventArgs e)
         {
             CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.SetLevelButton2));
         }
 
-        private void SetLimitButton3_Click(object sender, RoutedEventArgs e)
+        private void SetLevelButton3_Click(object sender, RoutedEventArgs e)
         {
             CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.SetLevelButton3));
+        }
+
+        private void ApplyLevelOffsets_Click(object sender, RoutedEventArgs e)
+        {
+            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.ApplyLevelOffsets));
+        }
+
+        private void SaveLevelOffsets_Click(object sender, RoutedEventArgs e)
+        {
+            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.SaveLevelOffsets));
         }
 
         #region IDescribe
