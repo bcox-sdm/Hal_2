@@ -24,6 +24,7 @@ message EventsMsg
 {
 	int32 EventID = 1;
 	uint32 SequenceNo = 2;
+	bool LogThis = 17;
 	oneof EventArgs{
 		DoubleArgs doubleArgs = 3;
 		IntArgs intArgs = 4;

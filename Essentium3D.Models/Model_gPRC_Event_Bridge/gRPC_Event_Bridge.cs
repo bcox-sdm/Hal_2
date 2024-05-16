@@ -160,6 +160,8 @@ namespace Model_gRPC_Event_Bridge
                         break;
                 }
 
+                Task.LogThis = msg.LogThis;
+
                 if (gRPCEventBridge.LogBridgeTraffic)
                     Logger.WriteDebug($"Msg: Process, EventID: {msg.EventID}, {Task.Describe()}");
 
@@ -316,7 +318,7 @@ namespace Model_gRPC_Event_Bridge
                 {
                     if (sender != this)
                     {
-                        EventsMsg msg = new EventsMsg() { EventID = Idx, NullArgs = new NullArgs() };
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, LogThis = @event.LogThis, NullArgs = new NullArgs() };
                         ProcessMessage(msg);
                     }
                 });
@@ -329,7 +331,7 @@ namespace Model_gRPC_Event_Bridge
                 {
                     if (sender != this)
                     {
-                        EventsMsg msg = new EventsMsg() { EventID = Idx, IntArgs = args };
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, LogThis = @event.LogThis, IntArgs = args };
                         ProcessMessage(msg);
                     }
                 });
@@ -342,7 +344,7 @@ namespace Model_gRPC_Event_Bridge
                 {
                     if (sender != this)
                     {
-                        EventsMsg msg = new EventsMsg() { EventID = Idx, BoolArgs = args };
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, LogThis = @event.LogThis, BoolArgs = args };
                         ProcessMessage(msg);
                     }
                 });
@@ -355,7 +357,7 @@ namespace Model_gRPC_Event_Bridge
                 {
                     if (sender != this)
                     {
-                        EventsMsg msg = new EventsMsg() { EventID = Idx, DoubleArgs = args };
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, LogThis = @event.LogThis, DoubleArgs = args };
                         ProcessMessage(msg);
                     }
                 });
@@ -368,7 +370,7 @@ namespace Model_gRPC_Event_Bridge
                 {
                     if (sender != this)
                     {
-                        EventsMsg msg = new EventsMsg() { EventID = Idx, StringArgs = args };
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, LogThis = @event.LogThis, StringArgs = args };
                         ProcessMessage(msg);
                     }
                 });
@@ -381,7 +383,7 @@ namespace Model_gRPC_Event_Bridge
         //        {
         //            if (sender != this)
         //            {
-        //                EventsMsg msg = new EventsMsg() { EventID = Idx, DigitalOutArgs = args };
+        //                EventsMsg msg = new EventsMsg() { EventID = Idx, LogThis = @event.LogThis, DigitalOutArgs = args };
         //                ProcessMessage(msg);
         //            }
         //        });
@@ -394,7 +396,7 @@ namespace Model_gRPC_Event_Bridge
         //        {
         //            if (sender != this)
         //            {
-        //                EventsMsg msg = new EventsMsg() { EventID = Idx, AnalogOutArgs = args };
+        //                EventsMsg msg = new EventsMsg() { EventID = Idx, LogThis = @event.LogThis, AnalogOutArgs = args };
         //                ProcessMessage(msg);
         //            }
         //        });
@@ -407,7 +409,7 @@ namespace Model_gRPC_Event_Bridge
                 {
                     if (sender != this)
                     {
-                        EventsMsg msg = new EventsMsg() { EventID = Idx, IntBoolArgs = args };
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, LogThis = @event.LogThis, IntBoolArgs = args };
                         ProcessMessage(msg);
                     }
                 });
@@ -420,7 +422,7 @@ namespace Model_gRPC_Event_Bridge
                 {
                     if (sender != this)
                     {
-                        EventsMsg msg = new EventsMsg() { EventID = Idx, IntDoubleArgs = args };
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, LogThis = @event.LogThis, IntDoubleArgs = args };
                         ProcessMessage(msg);
                     }
                 });
@@ -433,7 +435,7 @@ namespace Model_gRPC_Event_Bridge
                 {
                     if (sender != this)
                     {
-                        EventsMsg msg = new EventsMsg() { EventID = Idx, Int2String2Args = args };
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, LogThis = @event.LogThis, Int2String2Args = args };
                         ProcessMessage(msg);
                     }
                 });
@@ -446,7 +448,7 @@ namespace Model_gRPC_Event_Bridge
                 {
                     if (sender != this)
                     {
-                        EventsMsg msg = new EventsMsg() { EventID = Idx, HseEventArgs = args };
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, LogThis = @event.LogThis, HseEventArgs = args };
                         ProcessMessage(msg);
                     }
                 });
@@ -459,7 +461,7 @@ namespace Model_gRPC_Event_Bridge
                 {
                     if (sender != this)
                     {
-                        EventsMsg msg = new EventsMsg() { EventID = Idx,  IntIntArgs = args };
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, LogThis = @event.LogThis,  IntIntArgs = args };
                         ProcessMessage(msg);
                     }
                 });
@@ -472,7 +474,7 @@ namespace Model_gRPC_Event_Bridge
                 {
                     if (sender != this)
                     {
-                        EventsMsg msg = new EventsMsg() { EventID = Idx, DigitalStateArgs = args };
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, LogThis = @event.LogThis, DigitalStateArgs = args };
                         ProcessMessage(msg);
                     }
                 });
@@ -485,7 +487,7 @@ namespace Model_gRPC_Event_Bridge
         //        {
         //            if (sender != this)
         //            {
-        //                EventsMsg msg = new EventsMsg() { EventID = Idx, String2Args = args };
+        //                EventsMsg msg = new EventsMsg() { EventID = Idx, LogThis = @event.LogThis, String2Args = args };
         //                ProcessMessage(msg);
         //            }
         //        });
@@ -498,7 +500,7 @@ namespace Model_gRPC_Event_Bridge
                 {
                     if (sender != this)
                     {
-                        EventsMsg msg = new EventsMsg() { EventID = Idx, SafetyStatusArgs = args };
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, LogThis = @event.LogThis, SafetyStatusArgs = args };
                         ProcessMessage(msg);
                     }
                 });
@@ -512,7 +514,7 @@ namespace Model_gRPC_Event_Bridge
                     if (sender != this)
                     {
                         args.I = (int)args.PrinterState;
-                        EventsMsg msg = new EventsMsg() { EventID = Idx, PrinterStateArgs = args };
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, LogThis = @event.LogThis, PrinterStateArgs = args };
                         ProcessMessage(msg);
                     }
                 });
@@ -525,7 +527,7 @@ namespace Model_gRPC_Event_Bridge
                 {
                     if (sender != this)
                     {
-                        EventsMsg msg = new EventsMsg() { EventID = Idx, MovementArgs = args };
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, LogThis = @event.LogThis, MovementArgs = args };
                         ProcessMessage(msg);
                     }
                 });

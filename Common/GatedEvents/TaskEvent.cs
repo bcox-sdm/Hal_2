@@ -38,7 +38,8 @@ namespace Common.GatedEvents
         /// <returns>true if event cancelled, false if processed successfully</returns>
         public override bool Process()
         {
-            return Event.OnEvent(Sender, Args, LogThis, AlwaysProcess);
+            Event.LogThis = LogThis;
+            return Event.OnEvent(Sender, Args, AlwaysProcess);
         }
 
         public override bool CanProcess()

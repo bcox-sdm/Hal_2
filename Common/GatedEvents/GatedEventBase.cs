@@ -126,7 +126,8 @@ namespace Common.GatedEvents
         protected string _Name;
         public string Name { get { return _Name; } protected set { _Name = value; } }
 
-        public bool ProcessOnUIThread;   
+        public bool ProcessOnUIThread;
+        public bool LogThis;
         protected bool TerminateFlag = false;        
         protected AutoResetEvent WaitingForGate = new AutoResetEvent(false);
         private List<ControlListEntry> ControlList = new List<ControlListEntry>();
