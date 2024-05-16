@@ -166,8 +166,10 @@ namespace Model_gRPC_Event_Bridge
                 if (Settings.IsServer)
                 {
                     CommonEvents.Processor.DoTask(Task);
-                    msg.EventID = -1;
-                    SendMessage(msg);               
+                    var returnMsg = new EventsMsg() { EventID = -1, SequenceNo = msg.SequenceNo };
+                    if (Task.Cancelled)
+                        returnMsg.BoolArgs = new BoolArgs(true);
+                    SendMessage(returnMsg);               
                 }
                 else
                     CommonEvents.Processor.AddTask(Task);
