@@ -76,6 +76,7 @@ namespace Essentium3D.DeD.Model_Toolhead
             CommonEvents.Processor.DoTask(Task);
 
             GatedEventBase.Subscribe(AppEvents.EStopPressed, EStopPressedHandler);
+            GatedEventBase.Subscribe(AppEvents.RecoverAxesComplete, RecoverAxesCompleteHandler);
             GatedEventBase.Subscribe(CommonEvents.IOInitComplete, IOInitCompleteHandler);
         }
 
@@ -97,7 +98,7 @@ namespace Essentium3D.DeD.Model_Toolhead
             }
         }
 
-        private void RecoverAxesCompleteHandler(IDescribe sender, GatedEventBase thisEvent, BoolArgs args)
+        private void RecoverAxesCompleteHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
         {
             RecoveryInProgress = false;
         }

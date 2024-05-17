@@ -76,6 +76,9 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(AppEvents.NormalESpeed, NormalESpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.SlowESpeed, SlowESpeedHandler);
                 GatedEventBase.Subscribe(AppEvents.SelectFileResponse, SelectFileResponseHandler);
+                GatedEventBase.Subscribe(AppEvents.LevelHeight1, LevelHeight1Handler);
+                GatedEventBase.Subscribe(AppEvents.LevelHeight2, LevelHeight2Handler);
+                GatedEventBase.Subscribe(AppEvents.LevelHeight3, LevelHeight3Handler);
                 GatedEventBase.Subscribe(AppEvents.MaxLaserPower, MaxLaserPowerHandler);
                 GatedEventBase.Subscribe(AppEvents.LaserEnabled, LaserEnableHandler);
                 GatedEventBase.Subscribe(AppEvents.LaserAimingOn, LaserAimingHandler);
@@ -92,6 +95,8 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(CommonEvents.ControllerFault, ControllerFaultHandler);
                 GatedEventBase.Subscribe(CommonEvents.StatusRegister, StatusRegisterHandler);
                 GatedEventBase.Subscribe(CommonEvents.HomingStat, HomingStatHandler);
+                GatedEventBase.Subscribe(AppEvents.Z2OffsetFromHome, Z2OffsetFromHomeHandler);
+                GatedEventBase.Subscribe(AppEvents.Z3OffsetFromHome, Z3OffsetFromHomeHandler);
                 GatedEventBase.Subscribe(CommonEvents.MotionReason, MotionReasonHandler);
                 GatedEventBase.Subscribe(CommonEvents.MotionStatus, MotionStatusHandler);
                 GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
@@ -783,8 +788,8 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         public ICommand JogXMinus { get; set; }
         public ICommand JogYPlus { get; set; }
         public ICommand JogYMinus { get; set; }
-        public ICommand JogZPlus { get; set; }
-        public ICommand JogZMinus { get; set; }
+        public ICommand JogZUp { get; set; }
+        public ICommand JogZDown { get; set; }
         public ICommand HomeAll { get; set; }
         public ICommand HomeX { get; set; }
         public ICommand HomeY { get; set; }
@@ -792,12 +797,12 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         public ICommand Extrude { get; set; }
         public ICommand Retract { get; set; }
 
-        public ICommand JogZ1Plus { get; set; }
-        public ICommand JogZ1Minus { get; set; }
-        public ICommand JogZ2Plus { get; set; }
-        public ICommand JogZ2Minus { get; set; }
-        public ICommand JogZ3Plus { get; set; }
-        public ICommand JogZ3Minus { get; set; }
+        public ICommand JogZ1Down { get; set; }
+        public ICommand JogZ1Up { get; set; }
+        public ICommand JogZ2Down { get; set; }
+        public ICommand JogZ2Up { get; set; }
+        public ICommand JogZ3Down { get; set; }
+        public ICommand JogZ3Up { get; set; }
         public ICommand HomeZ1 { get; set; }
         public ICommand HomeZ2 { get; set; }
         public ICommand HomeZ3 { get; set; }
@@ -811,20 +816,20 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             JogXMinus = new DelegateCommand(JogXMinusHandler, (object o) => EnableMovement);
             JogYPlus = new DelegateCommand(JogYPlusHandler, (object o) => EnableMovement);
             JogYMinus = new DelegateCommand(JogYMinusHandler, (object o) => EnableMovement);
-            JogZPlus = new DelegateCommand(JogZPlusHandler, (object o) => EnableMovement);
-            JogZMinus = new DelegateCommand(JogZMinusHandler, (object o) => EnableMovement);
+            JogZUp = new DelegateCommand(JogZUpHandler, (object o) => EnableMovement);
+            JogZDown = new DelegateCommand(JogZDownHandler, (object o) => EnableMovement);
             HomeAll = new DelegateCommand(HomeAllHandler, (object o) => EnableMovement);
             HomeX = new DelegateCommand(HomeXHandler, (object o) => EnableMovement);
             HomeY = new DelegateCommand(HomeYHandler, (object o) => EnableMovement);
             HomeZ = new DelegateCommand(HomeZHandler, (object o) => EnableMovement);
             Extrude = new DelegateCommand(ExtrudeHandler, (object o) => EnableMovement);
             Retract = new DelegateCommand(RetractHandler, (object o) => EnableMovement);
-            JogZ1Plus = new DelegateCommand(JogZ1PlusHandler, (object o) => EnableMovement);
-            JogZ1Minus = new DelegateCommand(JogZ1MinusHandler, (object o) => EnableMovement);
-            JogZ2Plus = new DelegateCommand(JogZ2PlusHandler, (object o) => EnableMovement);
-            JogZ2Minus = new DelegateCommand(JogZ2MinusHandler, (object o) => EnableMovement);
-            JogZ3Plus = new DelegateCommand(JogZ3PlusHandler, (object o) => EnableMovement);
-            JogZ3Minus = new DelegateCommand(JogZ3MinusHandler, (object o) => EnableMovement);
+            JogZ1Down = new DelegateCommand(JogZ1DownHandler, (object o) => EnableMovement);
+            JogZ1Up = new DelegateCommand(JogZ1UpHandler, (object o) => EnableMovement);
+            JogZ2Down = new DelegateCommand(JogZ2DownHandler, (object o) => EnableMovement);
+            JogZ2Up = new DelegateCommand(JogZ2UpHandler, (object o) => EnableMovement);
+            JogZ3Down = new DelegateCommand(JogZ3DownHandler, (object o) => EnableMovement);
+            JogZ3Up = new DelegateCommand(JogZ3UpHandler, (object o) => EnableMovement);
             HomeZ1 = new DelegateCommand(HomeZ1Handler, (object o) => EnableMovement);
             HomeZ2 = new DelegateCommand(HomeZ2Handler, (object o) => EnableMovement);
             HomeZ3 = new DelegateCommand(HomeZ3Handler, (object o) => EnableMovement);
@@ -934,19 +939,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         #region Jogging Z
 
-        private void JogZPlusHandler(object obj)
-        {
-            if (!XYSelected)
-            {
-                EnableMovement = false;
-                var Args = new MovementArgs(AxisID.Z, JogDistance, DefaultZSpeed);
-                CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
-                                               new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args,
-                                               new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true))));
-            }
-        }
-
-        private void JogZMinusHandler(object obj)
+        private void JogZUpHandler(object obj)
         {
             if (!XYSelected)
             {
@@ -958,15 +951,19 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             }
         }
 
-        private void JogZ1PlusHandler(object obj)
+        private void JogZDownHandler(object obj)
         {
-            EnableMovement = false;
-            var Args = new MovementArgs(AxisID.Z1, JogDistance, DefaultZSpeed);
-            CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.MoveRelativeInd, Args,
-                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
+            if (!XYSelected)
+            {
+                EnableMovement = false;
+                var Args = new MovementArgs(AxisID.Z, JogDistance, DefaultZSpeed);
+                CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMoveRelative, Args,
+                                               new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, Args,
+                                               new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true))));
+            }
         }
 
-        private void JogZ1MinusHandler(object obj)
+        private void JogZ1UpHandler(object obj)
         {
             EnableMovement = false;
             var Args = new MovementArgs(AxisID.Z1, -JogDistance, DefaultZSpeed);
@@ -974,15 +971,15 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                                            new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 
-        private void JogZ2PlusHandler(object obj)
+        private void JogZ1DownHandler(object obj)
         {
             EnableMovement = false;
-            var Args = new MovementArgs(AxisID.Z2, JogDistance, DefaultZSpeed);
+            var Args = new MovementArgs(AxisID.Z1, JogDistance, DefaultZSpeed);
             CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.MoveRelativeInd, Args,
                                            new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 
-        private void JogZ2MinusHandler(object obj)
+        private void JogZ2UpHandler(object obj)
         {
             EnableMovement = false;
             var Args = new MovementArgs(AxisID.Z2, -JogDistance, DefaultZSpeed);
@@ -990,18 +987,26 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                                            new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 
-        private void JogZ3PlusHandler(object obj)
+        private void JogZ2DownHandler(object obj)
         {
             EnableMovement = false;
-            var Args = new MovementArgs(AxisID.Z3, JogDistance, DefaultZSpeed);
+            var Args = new MovementArgs(AxisID.Z2, JogDistance, DefaultZSpeed);
             CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.MoveRelativeInd, Args,
                                            new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
 
-        private void JogZ3MinusHandler(object obj)
+        private void JogZ3UpHandler(object obj)
         {
             EnableMovement = false;
             var Args = new MovementArgs(AxisID.Z3, -JogDistance, DefaultZSpeed);
+            CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.MoveRelativeInd, Args,
+                                           new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
+        }
+
+        private void JogZ3DownHandler(object obj)
+        {
+            EnableMovement = false;
+            var Args = new MovementArgs(AxisID.Z3, JogDistance, DefaultZSpeed);
             CommonEvents.Processor.AddTask(new TaskEvent<MovementArgs>(this, CommonEvents.MoveRelativeInd, Args,
                                            new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
         }
@@ -1353,11 +1358,49 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         #region Maintenance Tab
 
+        private double _LevelHeight1;
+        public double LevelHeight1
+        {
+            get => _LevelHeight1;
+            set => SetProperty(ref _LevelHeight1, value);
+        }
+
+        private void LevelHeight1Handler(IDescribe sender, GatedEventBase thisEvent, DoubleArgs args)
+        {
+            LevelHeight1 = args.D;
+        }
+
+        private double _LevelHeight2;
+        public double LevelHeight2
+        {
+            get => _LevelHeight2;
+            set => SetProperty(ref _LevelHeight2, value);
+        }
+
+        private void LevelHeight2Handler(IDescribe sender, GatedEventBase thisEvent, DoubleArgs args)
+        {
+            LevelHeight2 = args.D;
+        }
+
+        private double _LevelHeight3;
+        public double LevelHeight3
+        {
+            get => _LevelHeight3;
+            set => SetProperty(ref _LevelHeight3, value);
+        }
+
+        private void LevelHeight3Handler(IDescribe sender, GatedEventBase thisEvent, DoubleArgs args)
+        {
+            LevelHeight3 = args.D;
+        }
+
         public ICommand TestFire { get; set; }
+        public ICommand LevelBed { get; set; }
 
         private void InitMaintenanceTab()
         {
             TestFire = new DelegateCommand(TestFireHandler, (object o) => EnableMovement);
+            LevelBed = new DelegateCommand(LevelBedHandler, (object o) => EnableMovement);
         }
 
         private int _MaxLaserPower;
@@ -1377,6 +1420,19 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             EnableMovement = false;
             CommonEvents.Processor.AddTask(new TaskEvent<IntIntArgs>(this, AppEvents.LaserTestFire, new IntIntArgs() { I = LaserWatts, I2 = LaserDuration }, 
                                            new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
+        }
+
+        private void LevelBedHandler(object obj)
+        {
+            EnableMovement = false;
+            MessageBoxResult result = MessageBox.Show("Is the bed clear of obstructions?", "Auto Bed Leveling", MessageBoxButton.YesNoCancel, MessageBoxImage.Warning, MessageBoxResult.No, MessageBoxOptions.None);
+            if (result == MessageBoxResult.Yes)
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.LevelBed, null,
+                                               new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(MovementTaskComplete), null, true)));
+            }
+            else
+                EnableMovement = true;
         }
 
         private bool _LaserEnabled = false;
@@ -1583,6 +1639,30 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             if (args.I >= 0 && args.I < Axes.Length)
                 Axes[args.I].HomingStat = (HomingStatType)args.I2;
+        }
+
+        private double _Z2OffsetFromHome;
+        public double Z2OffsetFromHome
+        {
+            get => _Z2OffsetFromHome;
+            set => SetProperty(ref _Z2OffsetFromHome, value);
+        }
+
+        private void Z2OffsetFromHomeHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            Z2OffsetFromHome = args.D;
+        }
+
+        private double _Z3OffsetFromHome;
+        public double Z3OffsetFromHome
+        {
+            get => _Z3OffsetFromHome;
+            set => SetProperty(ref _Z3OffsetFromHome, value);
+        }
+
+        private void Z3OffsetFromHomeHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            Z3OffsetFromHome = args.D;
         }
 
         private void MotionReasonHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)

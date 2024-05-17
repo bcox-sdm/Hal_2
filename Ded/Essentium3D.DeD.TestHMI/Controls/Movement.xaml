@@ -118,7 +118,7 @@
                     <RowDefinition />
                     <RowDefinition />
                 </Grid.RowDefinitions>
-                <Button Command="{Binding JogZMinus}" Grid.Row="0" Width="55" Height="35" VerticalAlignment="Bottom">
+                <Button Command="{Binding JogZUp}" Grid.Row="0" Width="55" Height="35" VerticalAlignment="Bottom">
                     <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowUpThick"  
                     IsEnabled="{Binding XYSelected, Converter={StaticResource NotConverter}}" />
                 </Button>
@@ -126,7 +126,7 @@
                         Style="{StaticResource XYButtonNotSelectedStyle}" Height="35" 
                         Command="{Binding SelectXYToggle}"/>
 
-                <Button Command="{Binding JogZPlus}" Grid.Row="2" Width="55" Height="35" VerticalAlignment="Top">
+                <Button Command="{Binding JogZDown}" Grid.Row="2" Width="55" Height="35" VerticalAlignment="Top">
                     <materialDesign:PackIcon Margin="0" Width="25" Height="25" Kind="ArrowDownThick"  
                     IsEnabled="{Binding XYSelected, Converter={StaticResource NotConverter}}" />
                 </Button>

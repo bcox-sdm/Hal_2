@@ -33,7 +33,18 @@ namespace CommonApp.Events
         public static GatedEvent                            MoveToOrigin;           // Move to Current Origin
         public static GatedEventWithArgs<IntArgs>           DryRun;                 // Move the head around the layer specified without feeding wire and turning on only the aiming laser
         public static GatedEventWithArgs<DoubleArgs>        WorkingDistance;        // Received. Current working distance
-        public static GatedEventWithArgs<IntDoubleArgs>     HeightDiff;           // Measured heights for coupon type I = Point number, D = Height at that point
+        public static GatedEventWithArgs<IntDoubleArgs>     HeightDiff;             // Measured heights for coupon type I = Point number, D = Height at that point
+        public static GatedEvent                            LevelBed;               // Level the bed
+        public static GatedEventWithArgs<DoubleArgs>        Z3OffsetFromHome;       // Received. Difference between C and Z3 in front
+        public static GatedEventWithArgs<DoubleArgs>        Z2OffsetFromHome;       // Received. Differnce between C and Z3 in read
+        public static GatedEvent                            SetLevelButton1;        // User pressed SetLevel button 1
+        public static GatedEvent                            SetLevelButton2;        // User pressed SetLevel button 2
+        public static GatedEvent                            SetLevelButton3;        // User pressed SetLevel button 3
+        public static GatedEventWithArgs<DoubleArgs>        LevelHeight1;           // Height at SetLevel button 1 position
+        public static GatedEventWithArgs<DoubleArgs>        LevelHeight2;           // Height at SetLevel button 2 position
+        public static GatedEventWithArgs<DoubleArgs>        LevelHeight3;           // Height at SetLevel button 3 position
+        public static GatedEvent                            ApplyLevelOffsets;      // Calculate offsets using present level Button measurement, move axes
+        public static GatedEvent                            SaveLevelOffsets;       // Save offsets in config file
 
         // BuildControl Events
 

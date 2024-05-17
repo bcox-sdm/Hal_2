@@ -27,6 +27,13 @@ namespace Essentium3D.DeD.Model_Toolhead.Settings
         public double Z2OffsetFromHome { get; set; } = -6.0;        // mm
         public double Z3OffsetFromHome { get; set; } = -2.2;        // mm
 
+        public double FrontToBackWormDistance = 300;                // Distance between worms from front to back (Z2 - Z)
+        public double FrontWormDistance = 400;                      // Distance between worms form side to side (Z3 - Z2)
+
+        public double[] LeftFrontBedLevelPoint { get; set; } = new double[2];
+        public double[] RightFrontBedLevelPoint { get; set; } = new double[2];
+        public double[] LeftRearBedLevelPoint { get; set; } = new double[2];
+
         /// <summary>
         /// Timeout for user program response to reset desync axes
         /// </summary>

@@ -40,6 +40,7 @@ enum EventIDs {
 	FinalPartHeight = 29;
 	EnableDataLogging = 30;
 	FileBeingPrinted = 31;
+	LevelBed = 32;
 
     RedBuildVolumeLightOn = 34;
     GreenBuildVolumeLightOn = 35;
@@ -100,19 +101,14 @@ enum EventIDs {
 
 	IOBoardConnected = 90;
 	TouchSensed1 = 91;
-
 	HomingStat = 92;
-
-	//93 unused
-	//94 unused
-
+	Z2OffsetFromHome = 93;
+	Z3OffsetFromHome = 94;
 	//95 unused
-
 	CanisterStatus= 96;
 	
 	SafetyStatus = 97;
 	PrinterState = 98;
-
     //99
 	TerminateMachine = 100;
     SelectFile = 101;
@@ -121,6 +117,14 @@ enum EventIDs {
     CancelPrint = 104;
     ResumePrint = 105;
     SelectFileResponse = 106;
+	LevelHeight1 = 107;
+	LevelHeight2 = 108;
+	LevelHeight3 = 109;
+	SetLevelButton1 = 110;
+	SetLevelButton2 = 111;
+	SetLevelButton3 = 112;
+	ApplyLevelOffsets = 113;
+	SaveLevelOffsets = 114;
 }
 
 enum CouponTypes

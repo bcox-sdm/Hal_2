@@ -5,8 +5,6 @@ using CommonApp;
 using CommonApp.Events;
 using DeviceArduino;
 using System;
-using System.Configuration;
-using System.Diagnostics;
 using System.Drawing;
 using System.Threading;
 using System.Threading.Tasks;

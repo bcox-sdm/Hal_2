@@ -540,10 +540,6 @@ namespace DeD.Model_BuildControl
             if (EStopPressed != Args.B)                            // Got a change
             {
                 EStopPressed = Args.B;
-                if (EStopPressed)
-                    CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.IsAborted, new BoolArgs(true)));
-                else
-                    CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.RecoverAxes));
             }
         }
 
