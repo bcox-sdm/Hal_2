@@ -38,7 +38,7 @@ namespace Essentium3D.DeD.TestHMI
             MachineMaker = new InitEventProcessor("Main Window", EventContainers);
 
             var ConfigFile = Path.Combine(FilePaths.CONFIG_BASE_PATH, FilePaths.CONFIG_FOLDER_NEW, "EventBridge-TestHMI.json");
-            Bridge = new gRPCEventBridge("TestHMI", EventContainers, typeof(EventIDs), ConfigFile);
+            Bridge = new gRPCEventBridge("BridgeHMI", EventContainers, typeof(EventIDs), ConfigFile);
 
             GatedEventBase.Subscribe(CommonEvents.SoftInitComplete, SoftInitCompleteHandler);
 
