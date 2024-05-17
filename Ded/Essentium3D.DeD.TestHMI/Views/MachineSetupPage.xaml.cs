@@ -1,9 +1,5 @@
-﻿using Common;
-using Common.Events;
-using Common.GatedEvents;
-using CommonApp.Events;
+﻿using Common.GatedEvents;
 using Essentium3D.DeD.TestHMI.ViewModels;
-using Microsoft.Win32;
 using System.Windows.Controls;
 
 namespace Essentium3D.DeD.TestHMI.Views

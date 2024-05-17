@@ -1,4 +1,5 @@
-﻿using Common.Events;
+﻿using Common;
+using Common.Events;
 using Common.GatedEvents;
 using CommonApp;
 using CommonApp.Events;
@@ -130,6 +131,7 @@ namespace Essentium3D.DeD.TestHMI
 
         private void Abort_Click(object sender, RoutedEventArgs e)
         {
+            Logger.WriteDebug("User hit Abort button");
             CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.IsAborted, new BoolArgs(true)));
         }
     }

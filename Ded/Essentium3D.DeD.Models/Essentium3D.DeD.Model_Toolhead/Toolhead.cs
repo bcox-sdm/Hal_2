@@ -912,10 +912,10 @@ namespace DeD.Model_Toolhead
                 while (Messenger101.GetRegister<bool>(Registers.Controller101.START_TOUCH_ROUTINE_T0) && !IsAborted)
                 {
                     Thread.Sleep(100);
-                    Logger.WriteDebug($"Z1: {Z1.Position}");
+                    if (i++ % 4 == 0)
+                        Logger.WriteDebug($"Z1: {Z1.Position}");
                     //CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartReset));
                     // The BLTouch sensor can get locked in a state.  This is a poor way to get around this
-                    //if (i++ % 10 == 0)
                     //    Logger.WriteDebug($"Sensor Value: {TouchSensor.GetState()}");
                 }
                 //Logger.WriteDebug($"Sensor Value: {CurrentToolHead.TouchSensor.GetState()}");

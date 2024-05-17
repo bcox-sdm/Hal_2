@@ -89,11 +89,19 @@
                                 </StackPanel>
                             </TabItem.Header>
                         </TabItem>
+                        <TabItem Width="110" Tag="Views/InertPage.xaml">
+                            <TabItem.Header>
+                                <StackPanel Width="auto" Height="auto">
+                                    <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="FileCad" />
+                                    <TextBlock HorizontalAlignment="Center" Text="Inert Setup" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </TabItem.Header>
+                        </TabItem>
                         <TabItem Width="110" Tag="Views/MachineSetupPage.xaml">
                             <TabItem.Header>
                                 <StackPanel Width="auto" Height="auto">
                                     <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="FileCad" />
-                                    <TextBlock HorizontalAlignment="Center" Text="Setup" TextWrapping="Wrap" />
+                                    <TextBlock HorizontalAlignment="Center" Text="Build Setup" TextWrapping="Wrap" />
                                 </StackPanel>
                             </TabItem.Header>
                         </TabItem>
