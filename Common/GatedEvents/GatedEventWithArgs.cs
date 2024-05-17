@@ -37,7 +37,7 @@ namespace Common.GatedEvents
             }
         }
 
-        public bool OnEvent(IDescribe Sender, TArgs Args, bool LogThis, bool AlwaysProcess)
+        public bool OnEvent(IDescribe Sender, TArgs Args, bool AlwaysProcess)
         {
             CancellingEvent = false;
 
@@ -47,7 +47,7 @@ namespace Common.GatedEvents
                 if (LogThis)
                     CommonEvents.DebugLog(Sender, $"{Describe()}, sender: {Sender.Describe()}, Gate request, List: {GateList}");
 
-                ProcessSubscribers(GateSubscribers, Sender, Args, LogThis);
+                ProcessSubscribers(GateSubscribers, Sender, Args);
 
                 //bdcbool HadToWait = false;
                 while (!(GateOpen || TerminateFlag || CancellingEvent))
@@ -82,19 +82,19 @@ namespace Common.GatedEvents
                 {
                     CommonEvents.uiFactory.StartNew(() =>
                     {
-                        ProcessSubscribers(Subscribers, Sender, Args, LogThis);
+                        ProcessSubscribers(Subscribers, Sender, Args);
                     });                                   
                 }
                 else
                 {
-                    ProcessSubscribers(Subscribers, Sender, Args, LogThis);
+                    ProcessSubscribers(Subscribers, Sender, Args);
                 }
             }
 
             return CancellingEvent;                                 // May have been cancelled during event handler (which will cancel any linked events)
         }
 
-        private void ProcessSubscribers(List<GatedEventHandler<TArgs>> Subscribers, IDescribe Sender, TArgs Args, bool LogThis)
+        private void ProcessSubscribers(List<GatedEventHandler<TArgs>> Subscribers, IDescribe Sender, TArgs Args)
         {
             var s = Describe();
             if (LogThis)
