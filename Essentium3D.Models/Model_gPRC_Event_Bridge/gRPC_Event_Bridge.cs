@@ -162,7 +162,7 @@ namespace Model_gRPC_Event_Bridge
 
                 Task.LogThis = msg.LogThis;
 
-                if (gRPCEventBridge.LogBridgeTraffic)
+                if (gRPCEventBridge.LogBridgeTraffic && msg.LogThis)
                     Logger.WriteDebug($"Msg: Process, EventID: {msg.EventID}, {Task.Describe()}");
 
                 if (Settings.IsServer)

@@ -9,6 +9,7 @@ using Essentium3D.Agito.Core;
 using Essentium3D.DeD.Models.GCode;
 using Essentium3D.Hse.Models.Gcode;
 using Essentium3D.Internal.Domain.Enums;
+using Newtonsoft.Json.Linq;
 
 namespace DeD.Model_BuildControl
 {
@@ -348,15 +349,23 @@ namespace DeD.Model_BuildControl
             bool FoundFirstLayer = false;
             bool ReadyToStartTrace = false;                         // Not ready for first trace until move to origin
             bool DidFirstTrace = false;
+            bool ProcessingEndOfWeld = false;
             BeforeCommandsDone = false;
             AfterCommandsDone = false;
             LayerCount = 1;
             ReadSpecialCommands(LayerCount);
             var OutfileName = Path.Combine(FileDirectory, LayerFileName(LayerCount));
             StreamWriter Out = new StreamWriter(OutfileName, false);
-            while (!In.EndOfStream)
+            Queue<string> InputLines = new Queue<string>();
+            Queue<double> segmentLengths = new Queue<double>();
+            double x = 0, y = 0, lastX = 0, lastY = 0;
+            while (!In.EndOfStream || InputLines.Count > 0)
             {
-                string s = In.ReadLine();
+                string s;
+                if (!ProcessingEndOfWeld && InputLines.Count > 0)
+                    s = InputLines.Dequeue();
+                else
+                    s = In.ReadLine();
                 string sLower = s.ToLower();
                 string[] tokens = sLower.Split(' ');
                 if (sLower.StartsWith("verbatim"))                  // Copy file over as is, no translation
@@ -377,69 +386,121 @@ namespace DeD.Model_BuildControl
                 {
                     continue;
                 }
-                else if (sLower.StartsWith("g1 z"))             // Delete z only motion
+                else if (sLower.StartsWith("g1 z"))                 // Delete z only motion
                 {
                     continue;
                 }
-                else if (tokens[0] == "g1" && tokens.Length >= 4)
-                {                                                   // Movement command
-                    if (tokens[3].Length > 0)
+                else
+                {
+                    if (tokens.Length >= 3)
                     {
-                        if (tokens[3].StartsWith('e') && ReadyToStartTrace)
+                        if (tokens[1].Length >= 1 && tokens[1][0] == 'x')
                         {
-                            if (!DidFirstTrace)
+                            if (double.TryParse(tokens[1].Substring(1), out double d))
                             {
-                                DidFirstTrace = true;
-                                foreach (var item in FirstTrace)
-                                {
-                                    Out.WriteLine(item);            // First line in trace (s) will be added below
-                                }
+                                lastX = x;
+                                x = d;
                             }
-                            else
-                            {
-                                foreach (var item in BeforeTrace)
-                                {
-                                    Out.WriteLine(item);            // First line in trace (s) will be added below
-                                }
-                            }
-                            ReadyToStartTrace = false;
                         }
-                        else if (tokens[3].StartsWith('f') && !ReadyToStartTrace)
-                        {                                           // Either a move or the last segment of a weld
-                            string FeedrateStr = tokens[3].Substring(1, tokens[3].Length - 1);
-                            if (int.TryParse(FeedrateStr, out int Feedrate))
+                        if (tokens[2].Length >= 1 && tokens[2][0] == 'y')
+                        {
+                            if (double.TryParse(tokens[2].Substring(1), out double d))
                             {
-                                if (Feedrate < 2000)                // Finishing a weld
+                                lastY = y;
+                                y = d;
+                            }
+                        }
+                    }
+                    if (ProcessingEndOfWeld)
+                    {
+                        if (tokens.Length >= 4 && 
+                            (tokens[3][0] == 'e' ||                 // New Weld (feeding wire) or
+                             tokens[3][0] == 'f' ||                  // New move at a different speed signifying a new (likely fast) move or
+                             (tokens[0] == ";" && 
+                              tokens[1] == "layer")))                // new layer
+                        {
+                            ProcessingEndOfWeld = false;
+                            var TotalLength = segmentLengths.Sum();
+                            while (InputLines.Count > 0)
+                            {
+                                var segmentStr = InputLines.Dequeue();
+                                int i = segmentStr.IndexOf('F');
+                                var segmentLength = segmentLengths.Dequeue();
+                                if (i < 0)
+                                    Out.WriteLine($"{segmentStr} E-{Settings.TraceEndWireRetraction * segmentLength / TotalLength:F3}");
+                                else
+                                    Out.WriteLine($"{segmentStr.Substring(0, i)}E-{Settings.TraceEndWireRetraction * segmentLength / TotalLength:F3} {segmentStr.Substring(i, segmentStr.Length - i)}");
+                            }
+                            foreach (var item in AfterTrace)
+                            {
+                                Out.WriteLine(item);
+                            }
+                        }
+                        else
+                        {
+                            segmentLengths.Enqueue(Math.Sqrt(Sqr(x - lastX) + Sqr(y - lastY)));
+                        }
+                        InputLines.Enqueue(s);
+                        continue;
+                    }
+                    else if (tokens[0] == "g1")
+                    {                                                   // Movement command
+                        if (tokens[3].Length > 0)
+                        {
+                            if (tokens[3].StartsWith('e') && ReadyToStartTrace)
+                            {
+                                if (!DidFirstTrace)
                                 {
-                                    int i = s.IndexOf('F');
-                                    Out.WriteLine($"{s.Substring(0, i)}E-{Settings.TraceEndWireRetraction:F2} {s.Substring(i, s.Length - i)}");
-                                    foreach (var item in AfterTrace)
+                                    DidFirstTrace = true;
+                                    foreach (var item in FirstTrace)
                                     {
-                                        Out.WriteLine(item);
+                                        Out.WriteLine(item);            // First line in trace (s) will be added below
                                     }
-                                    continue;                       // Already added line read
                                 }
-                                else                                // Starting a move
+                                else
                                 {
-                                    ReadyToStartTrace = true;
+                                    foreach (var item in BeforeTrace)
+                                    {
+                                        Out.WriteLine(item);            // First line in trace (s) will be added below
+                                    }
+                                }
+                                ReadyToStartTrace = false;
+                            }
+                            else if (tokens[3].StartsWith('f') && !ReadyToStartTrace)
+                            {                                           // Either a move or the last segment of a weld
+                                string FeedrateStr = tokens[3].Substring(1, tokens[3].Length - 1);
+                                if (int.TryParse(FeedrateStr, out int Feedrate))
+                                {
+                                    if (Feedrate < 2000)                // Finishing a weld (coast section)
+                                    {                                   // Weld Finish could be one or more lines.  Need to read in all lines and proportion wire retraction
+                                                                        // over the total length of these lines and THEN do the end of trace logic
+                                        ProcessingEndOfWeld = true;
+                                        InputLines.Enqueue(s);
+                                        segmentLengths.Enqueue(Math.Sqrt(Sqr(x - lastX) + Sqr(y - lastY)));
+                                        continue;                       // Already added line read
+                                    }
+                                    else                                // Starting a move
+                                    {
+                                        ReadyToStartTrace = true;
+                                    }
                                 }
                             }
                         }
                     }
-                }
-                else if (tokens.Length == 6)                        // Target line looks like this:   ; Layer 1, Z = 0.300
-                {
-                    if (tokens[0] == ";" && tokens[1] == "layer" && tokens[3] == "z")
+                    else if (tokens.Length == 6)                        // Target line looks like this:   ; Layer 1, Z = 0.300
                     {
-                        ReadyToStartTrace = true;                   // Signal ready for a weld on a new layer in case it is already at the location and doesn't have a fast move first.
-                        if (FoundFirstLayer)                        // Ignore first layer label to put header in first layer file
+                        if (tokens[0] == ";" && tokens[1] == "layer" && tokens[3] == "z")
                         {
-                            Out.Close();
-                            Out = new StreamWriter(Path.Combine(FileDirectory, LayerFileName(++LayerCount)), false);
-                            ReadSpecialCommands(LayerCount);
+                            ReadyToStartTrace = true;                   // Signal ready for a weld on a new layer in case it is already at the location and doesn't have a fast move first.
+                            if (FoundFirstLayer)                        // Ignore first layer label to put header in first layer file
+                            {
+                                Out.Close();
+                                Out = new StreamWriter(Path.Combine(FileDirectory, LayerFileName(++LayerCount)), false);
+                                ReadSpecialCommands(LayerCount);
+                            }
+                            else
+                                FoundFirstLayer = true;
                         }
-                        else
-                            FoundFirstLayer = true;
                     }
                 }
                 Out.WriteLine(s);
@@ -447,6 +508,11 @@ namespace DeD.Model_BuildControl
             In.Close();
             Out.Close();
             CommonEvents.Processor.AddTask(new TaskEvent<Int2String2Args>(this, AppEvents.SelectFileResponse, new Int2String2Args() { I = LayerCount, S = filePath }));
+        }
+
+        private double Sqr(double x)
+        {
+            return x * x;
         }
 
         private MainState PrinterState;
