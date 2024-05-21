@@ -366,7 +366,8 @@ namespace DeD.Model_BuildControl
                     s = InputLines.Dequeue();
                 else
                     s = In.ReadLine();
-                string sLower = s.ToLower();
+                var sNoInLineComments = (s.IndexOf(';') <= 0 ? s : s.Substring(0, s.IndexOf(";")));
+                string sLower = sNoInLineComments.ToLower();
                 string[] tokens = sLower.Split(' ');
                 if (sLower.StartsWith("verbatim"))                  // Copy file over as is, no translation
                 {
@@ -380,15 +381,15 @@ namespace DeD.Model_BuildControl
                 }
                 else if (sLower.StartsWith("g1 e"))                 // Delete extuder-only motion
                 {
-                    continue;
+                    s = $";Removed {s}";
                 }
                 else if (sLower.StartsWith("g1 z"))                 // Delete z only movements
                 {
-                    continue;
+                    s = $";Removed {s}";
                 }
                 else if (sLower.StartsWith("g1 z"))                 // Delete z only motion
                 {
-                    continue;
+                    s = $";Removed {s}";
                 }
                 else
                 {
@@ -413,11 +414,12 @@ namespace DeD.Model_BuildControl
                     }
                     if (ProcessingEndOfWeld)
                     {
-                        if (tokens.Length >= 4 && 
-                            (tokens[3][0] == 'e' ||                 // New Weld (feeding wire) or
-                             tokens[3][0] == 'f' ||                  // New move at a different speed signifying a new (likely fast) move or
-                             (tokens[0] == ";" && 
-                              tokens[1] == "layer")))                // new layer
+                        if (!sLower.StartsWith("g1") ||
+                            (tokens.Length >= 4 && 
+                             (tokens[3].StartsWith('e') ||          // New Weld (feeding wire) or
+                              tokens[3].StartsWith('f') ||          // New move at a different speed signifying a new (likely fast) move or
+                              (tokens[0] == ";" && 
+                               tokens[1] == "layer"))))             // new layer
                         {
                             ProcessingEndOfWeld = false;
                             var TotalLength = segmentLengths.Sum();
