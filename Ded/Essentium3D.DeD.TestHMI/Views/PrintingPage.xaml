@@ -59,8 +59,8 @@
             <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ElapsedPrintTime, StringFormat=hh\\:mm\\:ss}" Visibility="{Binding ShowPrintingTime}" HorizontalAlignment="Center"/>
             <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding CurrentLayer}" Visibility="{Binding ShowPrintingTime}" HorizontalAlignment="Center"/>
             <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding TotalLayers}" Visibility="{Binding ShowPrintingTime}" HorizontalAlignment="Center"/>
-            <TextBlock Grid.Row="1" Grid.Column="4" Text="{Binding DesignPartHeight}" Visibility="{Binding ShowPrintingTime}" HorizontalAlignment="Center"/>
-            <TextBlock Grid.Row="1" Grid.Column="5" Text="{Binding ActualPartHeight}" Visibility="{Binding ShowPrintingTime}" HorizontalAlignment="Center"/>
+            <TextBlock Grid.Row="1" Grid.Column="4" Text="{Binding DesignPartHeight, StringFormat=F3}" Visibility="{Binding ShowPrintingTime}" HorizontalAlignment="Center"/>
+            <TextBlock Grid.Row="1" Grid.Column="5" Text="{Binding ActualPartHeight, StringFormat=F3}" Visibility="{Binding ShowPrintingTime}" HorizontalAlignment="Center"/>
             <ProgressBar Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="4" Value="{Binding Percentage}" Visibility="{Binding ShowPrintingTime}"/>
         </Grid>
         <!--<Grid Grid.Row="2" Visibility="{Binding ShowPauseSecction}" VerticalAlignment="Top" Margin="5,130,5,0" Height="42">

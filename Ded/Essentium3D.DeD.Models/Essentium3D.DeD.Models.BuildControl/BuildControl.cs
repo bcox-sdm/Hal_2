@@ -168,11 +168,11 @@ namespace DeD.Model_BuildControl
                     {
                         string s = In.ReadLine();
                         string sLower = s.ToLower();
-                        if (sLower.StartsWith("; Layer"))           // Looking for the layer height
+                        if (sLower.StartsWith("; layer"))           // Target line looks like this (but lower case):   ; Layer 1, Z = 0.300
                         {
                             string[] tokens = sLower.Split(' ');
                             if (double.TryParse(tokens[tokens.Length - 1], out DesignZHeight))
-                                break;                              // Found the height, stop looking
+                                break;                              // Last number is layer height, stop looking
                         }
                     }
 

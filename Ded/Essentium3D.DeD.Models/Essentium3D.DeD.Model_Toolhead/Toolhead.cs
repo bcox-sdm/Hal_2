@@ -966,11 +966,18 @@ namespace DeD.Model_Toolhead
         private bool IsAborted = false;
         private void IsAbortedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
-            IsAborted = Args.B;
-            Logger.WriteDebug($"IsAborted: {IsAborted}");
-            if (IsAborted && Messenger101.IsConnected)
+            if (IsAborted != Args.B)
             {
-                Array.ForEach(Axes, a => { if (a != null) a.Abort(); });
+                IsAborted = Args.B;
+                Logger.WriteDebug($"IsAborted: {IsAborted}");
+                if (IsAborted)
+                {
+                    if (Messenger101.IsConnected)
+                    {
+                        Array.ForEach(Axes, a => { if (a != null) a.Abort(); });
+                    }
+                    Homing = false;
+                }
             }
         }
 
