@@ -232,7 +232,7 @@ namespace Model_gRPC_Event_Bridge
                 }
                 else
                 {
-                    if (gRPCEventBridge.LogBridgeTraffic)
+                    if (gRPCEventBridge.LogBridgeTraffic && Msg.LogThis)
                         Logger.WriteDebug($"Msg: SendMessage, EventQueue: {Msg}");
                     EventQueue.Add(Msg);
                 }
