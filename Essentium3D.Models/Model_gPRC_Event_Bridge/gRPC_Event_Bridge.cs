@@ -19,7 +19,7 @@ namespace Model_gRPC_Event_Bridge
 
     public class gRPCEventBridge : ModelBase
     {
-        public const bool LogBridgeTraffic = false;
+        public const bool LogBridgeTraffic = true;
 
         public GatedEventBase[] EventsList;                         // List of events used to subscribe to events that will come from the controller
                                                                     // Also used to dispatch incoming messages from the GUI, ie. convert to events to send to the controller
@@ -167,15 +167,20 @@ namespace Model_gRPC_Event_Bridge
 
                 if (Settings.IsServer)
                 {
-                    CommonEvents.Processor.DoTask(Task);
-                    var returnMsg = new EventsMsg() { EventID = -1, SequenceNo = msg.SequenceNo };
-                    if (Task.Cancelled)
-                        returnMsg.BoolArgs = new BoolArgs(true);
-                    SendMessage(returnMsg);               
+                    System.Threading.Tasks.Task TaskToWait = System.Threading.Tasks.Task.Run(() => WaitForTask(Task, msg.SequenceNo));
                 }
                 else
                     CommonEvents.Processor.AddTask(Task);
             }
+        }
+
+        private void WaitForTask(TaskEventBase taskToRun, uint sequenceNo)
+        {
+            CommonEvents.Processor.DoTask(taskToRun);
+            var returnMsg = new EventsMsg() { EventID = -1, SequenceNo = sequenceNo };
+            if (taskToRun.Cancelled)
+                returnMsg.BoolArgs = new BoolArgs(true);
+            SendMessage(returnMsg);
         }
 
         #endregion Handle Incoming Messages
