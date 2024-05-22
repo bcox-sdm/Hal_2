@@ -55,6 +55,7 @@ namespace DeD.Model_Toolhead
         MustBeConnected = 1030,
         BedLevelingPointsError = 1031,
         LevelPointsBad = 1032,
+        ErrorMovingBack = 1033,
     }
 
     public class Toolhead : ModelBase
@@ -795,6 +796,9 @@ namespace DeD.Model_Toolhead
             Toolhead0.X.MoveAbsolute(x, ToolheadSettings.NormalXYSpeed);
             Toolhead0.Y.MoveAbsolute(y, ToolheadSettings.NormalXYSpeed);
 
+            if (MotionResult(eMotionAxis.X | eMotionAxis.Y))
+                throw new Exception("Error moving to touch Sensor");
+
             return MeasureOneHeight();
         }
 
@@ -812,9 +816,6 @@ namespace DeD.Model_Toolhead
 
         private bool MeasureOneHeight()
         { 
-            if (MotionResult(eMotionAxis.X | eMotionAxis.Y))
-                throw new Exception("Error moving to touch Sensor");
-
             if (IsAborted)
                 return false;
 
@@ -2072,36 +2073,51 @@ namespace DeD.Model_Toolhead
         private double[] LevelHeight1 = new double[3];
         private void SetLevelButton1Handler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
         {
+            var SaveZ = Toolhead0.Z.Position;
+            CalibrationMinZ = SaveZ - 20;                           // Permit larger movement when requested by hand
             if (MeasureOneHeight())
             {
                 LevelHeight1[0] = Toolhead0.X.Position;
                 LevelHeight1[1] = Toolhead0.Y.Position;
                 LevelHeight1[2] = PartHeight;
                 CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.LevelHeight1, new DoubleArgs(PartHeight)));
+                Toolhead0.Z.MoveAbsolute(SaveZ, ToolheadSettings.NormalZSpeed);
+                if (MotionResult(eMotionAxis.Z))
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.ErrorMovingBack, ModelNames.AxisZ, "Error Moving back to measurement starting height"));
             }
         }
 
         private double[] LevelHeight2 = new double[3];
         private void SetLevelButton2Handler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
         {
+            var SaveZ = Toolhead0.Z.Position;
+            CalibrationMinZ = SaveZ - 20;                           // Permit larger movement when requested by hand
             if (MeasureOneHeight())
             {
                 LevelHeight2[0] = Toolhead0.X.Position;
                 LevelHeight2[1] = Toolhead0.Y.Position;
                 LevelHeight2[2] = PartHeight;
                 CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.LevelHeight2, new DoubleArgs(PartHeight)));
+                Toolhead0.Z.MoveAbsolute(SaveZ, ToolheadSettings.NormalZSpeed);
+                if (MotionResult(eMotionAxis.Z))
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.ErrorMovingBack, ModelNames.AxisZ, "Error Moving back to measurement starting height"));
             }
         }
 
         private double[] LevelHeight3 = new double[3];
         private void SetLevelButton3Handler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
         {
+            var SaveZ = Toolhead0.Z.Position;
+            CalibrationMinZ = SaveZ - 20;                           // Permit larger movement when requested by hand
             if (MeasureOneHeight())
             {
                 LevelHeight3[0] = Toolhead0.X.Position;
                 LevelHeight3[1] = Toolhead0.Y.Position;
                 LevelHeight3[2] = PartHeight;
                 CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.LevelHeight3, new DoubleArgs(PartHeight)));
+                Toolhead0.Z.MoveAbsolute(SaveZ, ToolheadSettings.NormalZSpeed);
+                if (MotionResult(eMotionAxis.Z))
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.ErrorMovingBack, ModelNames.AxisZ, "Error Moving back to measurement starting height"));
             }
         }
 
