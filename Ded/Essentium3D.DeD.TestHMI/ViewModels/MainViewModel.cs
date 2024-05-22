@@ -259,13 +259,10 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             {
                 ShowPauseSecction = Visibility.Visible;
                 ShowPrintProgress = Visibility.Visible;
-                ShowPrintingTime = Visibility.Visible;
-                ShowFileProgress = Visibility.Visible;
             }
             else
             {
                 ShowPauseSecction = Visibility.Collapsed;
-                ShowFileProgress = Visibility.Collapsed;
             }
 
             BeginPrintEnabled = Args.PrinterState == MainState.STANDBY;
@@ -1238,13 +1235,6 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         #region Printer Tab
 
-        private Visibility _ShowPrintProgress = Visibility.Collapsed;
-        public Visibility ShowPrintProgress
-        {
-            get => _ShowPrintProgress;
-            set => SetProperty(ref _ShowPrintProgress, value);
-        }
-
         private Visibility _ShowPause = Visibility.Collapsed;
         public Visibility ShowPause
         {
@@ -1265,20 +1255,12 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             set => SetProperty(ref _ShowPauseSecction, value);
         }
 
-        private Visibility _ShowPrintingTime = Visibility.Visible;
-        public Visibility ShowPrintingTime
+        private Visibility _ShowPrintProgress = Visibility.Collapsed;
+        public Visibility ShowPrintProgress
         {
-            get => _ShowPrintingTime;
-            set => SetProperty(ref _ShowPrintingTime, value);
+            get => _ShowPrintProgress;
+            set => SetProperty(ref _ShowPrintProgress, value);
         }
-
-        private Visibility _ShowFileProgress = Visibility.Visible;
-        public Visibility ShowFileProgress
-        {
-            get => _ShowFileProgress;
-            set => SetProperty(ref _ShowFileProgress, value);
-        }
-
 
         private bool _BeginPrintEnabled;
         public bool BeginPrintEnabled
@@ -1358,8 +1340,8 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         #region Maintenance Tab
 
-        private double _LevelHeight1;
-        public double LevelHeight1
+        private string _LevelHeight1;
+        public string LevelHeight1
         {
             get => _LevelHeight1;
             set => SetProperty(ref _LevelHeight1, value);
@@ -1367,11 +1349,11 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         private void LevelHeight1Handler(IDescribe sender, GatedEventBase thisEvent, DoubleArgs args)
         {
-            LevelHeight1 = args.D;
+            LevelHeight1 = $"{args.D:F3}";
         }
 
-        private double _LevelHeight2;
-        public double LevelHeight2
+        private string _LevelHeight2;
+        public string LevelHeight2
         {
             get => _LevelHeight2;
             set => SetProperty(ref _LevelHeight2, value);
@@ -1379,11 +1361,11 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         private void LevelHeight2Handler(IDescribe sender, GatedEventBase thisEvent, DoubleArgs args)
         {
-            LevelHeight2 = args.D;
+            LevelHeight2 = $"{args.D:F3}";
         }
 
-        private double _LevelHeight3;
-        public double LevelHeight3
+        private string _LevelHeight3;
+        public string LevelHeight3
         {
             get => _LevelHeight3;
             set => SetProperty(ref _LevelHeight3, value);
@@ -1391,7 +1373,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         private void LevelHeight3Handler(IDescribe sender, GatedEventBase thisEvent, DoubleArgs args)
         {
-            LevelHeight3 = args.D;
+            LevelHeight3 = $"{args.D:F3}";
         }
 
         public ICommand TestFire { get; set; }

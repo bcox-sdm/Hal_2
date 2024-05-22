@@ -34,7 +34,7 @@
                 </StackPanel>
             </StackPanel>
         </StackPanel>
-        <Grid  Grid.Row="1" Visibility="{Binding ShowPrintingTime}">
+        <Grid  Grid.Row="1" Visibility="{Binding ShowPrintProgress}">
             <Grid.RowDefinitions>
                 <RowDefinition  Height="30" />
                 <RowDefinition  Height="30" />
@@ -48,20 +48,20 @@
                 <ColumnDefinition />
                 <ColumnDefinition />
             </Grid.ColumnDefinitions>
-            <TextBlock Grid.Row="0" Grid.Column="0" Text="Start time" Visibility="{Binding ShowPrintingTime}" FontSize="14"  HorizontalAlignment="Center"/>
-            <TextBlock Grid.Row="0" Grid.Column="1" Text="Elapsed time" Visibility="{Binding ShowPrintingTime}" FontSize="14"  HorizontalAlignment="Center"/>
-            <TextBlock Grid.Row="0" Grid.Column="2" Text="Current layer" Visibility="{Binding ShowPrintingTime}" FontSize="14"  HorizontalAlignment="Center"/>
-            <TextBlock Grid.Row="0" Grid.Column="3" Text="Total layers" Visibility="{Binding ShowPrintingTime}" FontSize="14"  HorizontalAlignment="Center"/>
-            <TextBlock Grid.Row="0" Grid.Column="4" Text="Design Height" Visibility="{Binding ShowPrintingTime}" FontSize="14"  HorizontalAlignment="Center"/>
-            <TextBlock Grid.Row="0" Grid.Column="5" Text="Actual Height" Visibility="{Binding ShowPrintingTime}" FontSize="14"  HorizontalAlignment="Center"/>
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Start time" FontSize="14"  HorizontalAlignment="Center"/>
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="Elapsed time" FontSize="14"  HorizontalAlignment="Center"/>
+            <TextBlock Grid.Row="0" Grid.Column="2" Text="Current layer" FontSize="14"  HorizontalAlignment="Center"/>
+            <TextBlock Grid.Row="0" Grid.Column="3" Text="Total layers" FontSize="14"  HorizontalAlignment="Center"/>
+            <TextBlock Grid.Row="0" Grid.Column="4" Text="Design Height" FontSize="14"  HorizontalAlignment="Center"/>
+            <TextBlock Grid.Row="0" Grid.Column="5" Text="Actual Height" FontSize="14"  HorizontalAlignment="Center"/>
 
-            <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding StartPrintTime}" Visibility="{Binding ShowPrintingTime}" HorizontalAlignment="Center"/>
-            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ElapsedPrintTime, StringFormat=hh\\:mm\\:ss}" Visibility="{Binding ShowPrintingTime}" HorizontalAlignment="Center"/>
-            <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding CurrentLayer}" Visibility="{Binding ShowPrintingTime}" HorizontalAlignment="Center"/>
-            <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding TotalLayers}" Visibility="{Binding ShowPrintingTime}" HorizontalAlignment="Center"/>
-            <TextBlock Grid.Row="1" Grid.Column="4" Text="{Binding DesignPartHeight, StringFormat=F3}" Visibility="{Binding ShowPrintingTime}" HorizontalAlignment="Center"/>
-            <TextBlock Grid.Row="1" Grid.Column="5" Text="{Binding ActualPartHeight, StringFormat=F3}" Visibility="{Binding ShowPrintingTime}" HorizontalAlignment="Center"/>
-            <ProgressBar Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="4" Value="{Binding Percentage}" Visibility="{Binding ShowPrintingTime}"/>
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding StartPrintTime}" HorizontalAlignment="Center"/>
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ElapsedPrintTime, StringFormat=hh\\:mm\\:ss}" HorizontalAlignment="Center"/>
+            <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding CurrentLayer}" HorizontalAlignment="Center"/>
+            <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding TotalLayers}" HorizontalAlignment="Center"/>
+            <TextBlock Grid.Row="1" Grid.Column="4" Text="{Binding DesignPartHeight, StringFormat=F3}" HorizontalAlignment="Center"/>
+            <TextBlock Grid.Row="1" Grid.Column="5" Text="{Binding ActualPartHeight, StringFormat=F3}" HorizontalAlignment="Center"/>
+            <ProgressBar Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="4" Value="{Binding Percentage}" />
         </Grid>
         <!--<Grid Grid.Row="2" Visibility="{Binding ShowPauseSecction}" VerticalAlignment="Top" Margin="5,130,5,0" Height="42">
             <StackPanel Orientation="Horizontal"  Margin="0,0,0,-30">
