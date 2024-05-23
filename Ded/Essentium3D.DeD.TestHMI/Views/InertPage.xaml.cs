@@ -18,6 +18,5 @@ namespace Essentium3D.DeD.TestHMI.Views
         {
             return "InertPage";
         }
-
     }
 }

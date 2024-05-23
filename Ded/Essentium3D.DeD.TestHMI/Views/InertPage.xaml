@@ -20,6 +20,7 @@
             <converters:InverseBooleanConverter/>
             <cd:BooleanToVisibilityConverter/>
         </converters:ValueConverterGroup>
+        <converters:IntToBoolConverter x:Key="IntToBoolConverter" />
         <Style TargetType="controls:LedControl">
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="BorderBrush" Value="Black"/>
@@ -96,12 +97,156 @@
         </Style>
     </Page.Resources>
 
-    <StackPanel >
-        <DockPanel>
+    <Grid Background="White" >
+        <Grid.RowDefinitions >
+            <RowDefinition Height="68" />
+            <RowDefinition Height="160"/>
+            <RowDefinition Height="120"/>
+            <RowDefinition Height="80"/>
+            <RowDefinition Height="370"/>
+        </Grid.RowDefinitions>
+        <DockPanel Grid.Row="0">
             <Label Content="{Binding PrinterStateStr}" FontSize="40" />
             <iconPacks:PackIconOcticons Width="48" Height="48" Margin="0" HorizontalAlignment="Right"
                                        Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
                                        Kind="Checklist" />
         </DockPanel>
-    </StackPanel>
+        
+        <!--Controls and indicators-->
+        <GroupBox Header="Inert System" Grid.Row="1" >
+            <Grid Grid.Row="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition />
+                    <RowDefinition />
+                    <RowDefinition />
+                    <RowDefinition />
+                    <RowDefinition />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <Label Content="Inert System Active" Grid.Row="0" Grid.Column="0" />
+                <ToggleButton IsChecked="{Binding InertSystemActive}" Grid.Row="0" Grid.Column="1" />
+                <Label Content="Argon Supply On" Grid.Row="1" Grid.Column="0"/>
+                <ToggleButton IsChecked="{Binding ArgonValveOpen}" Grid.Row="1" Grid.Column="1" />
+                <Label Content="Inert System Blower On" Grid.Row="2" Grid.Column="0"/>
+                <controls:LedControl IsChecked="{Binding InertBlowerOn, Mode=OneWay}" OnColor="Green" OffColor="Black" 
+                                 Height="20" Margin="10,0" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Center"/>
+                <Label Content="Sensor Sampling Blower On" Grid.Row="3" Grid.Column="0"/>
+                <controls:LedControl IsChecked="{Binding SensorSamplePumpOn, Mode=OneWay}" OnColor="Green" OffColor="Black" 
+                                 Height="20" Margin="10,0" Grid.Row="3" Grid.Column="1" HorizontalAlignment="Center"/>
+                <Label Content="Oxygen Scrubber On" Grid.Row="4" Grid.Column="0"/>
+                <controls:LedControl IsChecked="{Binding OxygenScrubberOn, Mode=OneWay}" OnColor="Green" OffColor="Black" 
+                                 Height="20" Margin="10,0" Grid.Row="4" Grid.Column="1" HorizontalAlignment="Center"/>
+            </Grid>
+        </GroupBox>
+        <GroupBox Header="Current Oxygen and Moisture Levels" Grid.Row="2" >
+            <Grid Grid.Row="2" >
+                <Grid.RowDefinitions>
+                    <RowDefinition />
+                    <RowDefinition />
+                    <RowDefinition />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition />
+                    <ColumnDefinition />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <controls:LedControl IsChecked="{Binding OkToPrint, Mode=OneWay}" Content="Ok to Print" 
+                                 OnColor="Green" OffColor="Red" Height="20" Margin="10,0" Grid.Row="0" Grid.Column="0" FontSize="14"/>
+                <Label Content="Process Chamber" Grid.Row="0" Grid.Column="2"/>
+                <Label Content="Inert System" Grid.Row="0" Grid.Column="3"/>
+                <Label Content="Oxygen (ppm)" Grid.Row="1" Grid.Column="1"/>
+                <Label Content="{Binding OxygenPpmStr}" Grid.Row="2" Grid.Column="2" />
+                <Label Content="{Binding InertOxygenStr}" Grid.Row="2" Grid.Column="3" />
+                <Label Content="Moisture (%RH)" Grid.Row="3" Grid.Column="1"/>
+                <Label Content="{Binding MoistureStr}" Grid.Row="3" Grid.Column="2" />
+                <Label Content="{Binding InertMoistureStr}" Grid.Row="3" Grid.Column="3" />
+            </Grid>
+        </GroupBox>
+        <GroupBox Header="Chamber Door" Grid.Row="3" >
+            <StackPanel Orientation="Horizontal" Grid.Row="3" >
+                <Button Content="Request Door Open" Height="25" Grid.Row="0" Margin="60,0"/>
+                    <controls:LedControl IsChecked="{Binding OkToOpenDoor, Mode=OneWay}" Content="Ok to open door" 
+                                 OnColor="Green" OffColor="Black" Height="20" Margin="10,0" Grid.Row="0" Grid.Column="1"/>
+                    <Button Content="Unlock" FontSize="12" Height="20" Width="70" Grid.Row="0" Grid.Column="2"/>
+                    <Label Content="Chamber Percent Oxygen" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Margin="60,0"/>
+                    <Label Content="{Binding OxygenPercentStr}" Grid.Row="1" Grid.Column="1" VerticalAlignment="Center"/>
+            </StackPanel>
+        </GroupBox>
+        <GroupBox Header="Antechamber Access" Grid.Row="4" >
+            <Grid >
+                <Grid.RowDefinitions>
+                    <RowDefinition />
+                    <RowDefinition />
+                    <RowDefinition />
+                    <RowDefinition />
+                    <RowDefinition />
+                    <RowDefinition />
+                    <RowDefinition />
+                    <RowDefinition />
+                    <RowDefinition />
+                    <RowDefinition />
+                    <RowDefinition />
+                    <RowDefinition />
+                    <RowDefinition />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <Button Content="Open Outer Door" FontSize="14" Grid.Column="0" Height="30" Width="160"/>
+                <controls:LedControl IsChecked="{Binding OriginSelected, Converter={StaticResource IntToBoolConverter}, ConverterParameter=0}" 
+                                     Content="Close Inner Door" 
+                                     OnColor="Green" OffColor="Black" Height="20" Margin="10,0" Grid.Row="0" Grid.Column="1"/>
+                <controls:LedControl IsChecked="{Binding OriginSelected, Converter={StaticResource IntToBoolConverter}, ConverterParameter=0}" 
+                                     Content="Venting Antechamber to air" 
+                                     OnColor="Green" OffColor="Black" Height="20" Margin="10,0" Grid.Row="1" Grid.Column="1"/>
+                <StackPanel Orientation="Horizontal" Grid.Row="2" Grid.Column="1">
+                    <controls:LedControl IsChecked="{Binding OriginSelected, Converter={StaticResource IntToBoolConverter}, ConverterParameter=0}" 
+                                     Content="Ok to open Outer Door" 
+                                     OnColor="Green" OffColor="Black" Height="20" Margin="10,0" Grid.Row="2" Grid.Column="1" />
+                    <Button Content="Unlock" FontSize="12" Height="20"/>
+                </StackPanel>
+                <controls:LedControl IsChecked="{Binding OriginSelected, Converter={StaticResource IntToBoolConverter}, ConverterParameter=0}" 
+                                     Content="Open Outer Door" 
+                                     OnColor="Green" OffColor="Black" Height="20" Margin="10,0" Grid.Row="3" Grid.Column="1"/>
+                <controls:LedControl IsChecked="{Binding OriginSelected, Converter={StaticResource IntToBoolConverter}, ConverterParameter=0}" 
+                                     Content="Insert Object" 
+                                     OnColor="Green" OffColor="Black" Height="20" Margin="10,0" Grid.Row="4" Grid.Column="1"/>
+                <Button Content="Open Inner Door" FontSize="14" Grid.Row="5" Grid.Column="0"  Height="30" Width="160"/>
+                <controls:LedControl IsChecked="{Binding OriginSelected, Converter={StaticResource IntToBoolConverter}, ConverterParameter=0}" 
+                                     Content="Close Outer Door" 
+                                     OnColor="Green" OffColor="Black" Height="20" Margin="10,0" Grid.Row="5" Grid.Column="1"/>
+                <controls:LedControl IsChecked="{Binding OriginSelected, Converter={StaticResource IntToBoolConverter}, ConverterParameter=0}" 
+                                     Content="Evacuating Antechamber" 
+                                     OnColor="Green" OffColor="Black" Height="20" Margin="10,0" Grid.Row="6" Grid.Column="1"/>
+                <StackPanel Orientation="Horizontal" Grid.Row="6" Grid.Column="2" >
+                    <Label Content="Iteration: " />
+                    <Label Content="{Binding EvacuationIteration}" />
+                </StackPanel>
+                <controls:LedControl IsChecked="{Binding OriginSelected, Converter={StaticResource IntToBoolConverter}, ConverterParameter=0}" 
+                                     Content="Refilling Antechamber" 
+                                     OnColor="Green" OffColor="Black" Height="20" Margin="10,0" Grid.Row="7" Grid.Column="1"/>
+                <StackPanel Orientation="Horizontal" Grid.Row="8" Grid.Column="1" >
+                    <controls:LedControl IsChecked="{Binding OriginSelected, Converter={StaticResource IntToBoolConverter}, ConverterParameter=0}" 
+                                     Content="Ok to open Inner Door" 
+                                     OnColor="Green" OffColor="Black" Height="20" Margin="10,0" Grid.Row="8" Grid.Column="1"/>
+                    <Button Content="Unlock" FontSize="12" Height="20"/>
+                </StackPanel>
+                <controls:LedControl IsChecked="{Binding OriginSelected, Converter={StaticResource IntToBoolConverter}, ConverterParameter=0}" 
+                                     Content="Open Inner Door" 
+                                     OnColor="Green" OffColor="Black" Height="20" Margin="10,0" Grid.Row="9" Grid.Column="1"/>
+                <controls:LedControl IsChecked="{Binding OriginSelected, Converter={StaticResource IntToBoolConverter}, ConverterParameter=0}" 
+                                     Content="Remove Object" 
+                                     OnColor="Green" OffColor="Black" Height="20" Margin="10,0" Grid.Row="10" Grid.Column="1"/>
+                <controls:LedControl IsChecked="{Binding OriginSelected, Converter={StaticResource IntToBoolConverter}, ConverterParameter=0}" 
+                                     Content="Close Inner Door" 
+                                     OnColor="Green" OffColor="Black" Height="20" Margin="10,0" Grid.Row="11" Grid.Column="1"/>
+            </Grid>
+        </GroupBox>
+    </Grid>
 </Page>
