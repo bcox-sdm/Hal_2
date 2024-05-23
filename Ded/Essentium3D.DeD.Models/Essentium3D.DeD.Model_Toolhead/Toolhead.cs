@@ -2134,17 +2134,20 @@ namespace DeD.Model_Toolhead
             {
                 if (Math.Abs(LevelHeight2[0] - LevelHeight3[0]) < 200)
                 {
-                    msg = $"Please select points further apart in X\n";
+                    msg = $"Please select points further apart in X";
                 }
 
                 if (Math.Abs(LevelHeight1[1] - LevelHeight2[1]) < 200)
                 {
-                    msg += $"Please select points further apart in Y\n";
+                    if (msg == "")
+                        msg = "Please select points further apart in Y";
+                    else
+                        msg = "Please select points further apart in X and Y";
                 }
             }
             else if (Math.Abs(LevelHeight2[1] - LevelHeight3[1]) < 200)
             {
-                msg = $"Please select points further apart in Y\n";
+                msg = $"Please select points further apart in Y";
             }
 
             if (msg != "")
