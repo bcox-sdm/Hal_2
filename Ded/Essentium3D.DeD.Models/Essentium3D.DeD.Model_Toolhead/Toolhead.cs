@@ -2125,27 +2125,36 @@ namespace DeD.Model_Toolhead
         private double z3Offset;
         private void ApplyLevelOffsetsHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
         {
+            string msg = "";
             if (LevelHeight1[2] <= 1 || LevelHeight2[2] <= 1 || LevelHeight3[2] <= 1)
             {
-                var msg = $"Please measure at all three bed leveling points before applying them";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.LevelPointsBad, ModelNames.ToolHead0, msg));
+                msg = $"Please measure at all three bed leveling points before applying them";
             }
-            else if (LevelHeight1[1] - LevelHeight2[1] < 200)
+            else if (Math.Abs(LevelHeight1[0] - LevelHeight2[0]) < 200)
             {
-                var msg = $"Please select points 1 and 2 further apart";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.LevelPointsBad, ModelNames.ToolHead0, msg));
+                if (Math.Abs(LevelHeight2[0] - LevelHeight3[0]) < 200)
+                {
+                    msg = $"Please select points further apart in X\n";
+                }
+
+                if (Math.Abs(LevelHeight1[1] - LevelHeight2[1]) < 200)
+                {
+                    msg += $"Please select points further apart in Y\n";
+                }
             }
-            else if (LevelHeight3[0] - LevelHeight2[0] < 200)
+            else if (Math.Abs(LevelHeight2[1] - LevelHeight3[1]) < 200)
             {
-                var msg = $"Please select points 2 and 3 further apart";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.LevelPointsBad, ModelNames.ToolHead0, msg));
+                msg = $"Please select points further apart in Y\n";
             }
+
+            if (msg != "")
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.LevelPointsBad, ModelNames.ToolHead0, msg));
             else
             {
                 var PlaneNormal = CrossProduct(Difference(LevelHeight1, LevelHeight2), Difference(LevelHeight3, LevelHeight2));
 
-                z2Offset += PlaneNormal[1]/PlaneNormal[2] * ToolheadSettings.FrontToBackWormDistance;
-                z3Offset += PlaneNormal[0]/PlaneNormal[2] * ToolheadSettings.FrontWormDistance;
+                z2Offset += PlaneNormal[1] / PlaneNormal[2] * ToolheadSettings.FrontToBackWormDistance;
+                z3Offset += PlaneNormal[0] / PlaneNormal[2] * ToolheadSettings.FrontWormDistance;
 
                 DoLevelAdjustment();
             }
