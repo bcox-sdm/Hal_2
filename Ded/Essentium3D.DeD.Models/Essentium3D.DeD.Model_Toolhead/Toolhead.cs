@@ -2142,13 +2142,10 @@ namespace DeD.Model_Toolhead
             }
             else
             {
-                z2Offset += (LevelHeight2[2] - LevelHeight1[2]) * (ToolheadSettings.FrontToBackWormDistance) / (LevelHeight1[1] - LevelHeight2[1]);
-                z3Offset += (LevelHeight2[2] - LevelHeight3[2]) * (ToolheadSettings.FrontWormDistance) / (LevelHeight3[0] - LevelHeight2[0]);
-
                 var PlaneNormal = CrossProduct(Difference(LevelHeight1, LevelHeight2), Difference(LevelHeight3, LevelHeight2));
-                var magnitude = Magnitude(PlaneNormal);
-                z2Offset = PlaneNormal[1] * ToolheadSettings.FrontToBackWormDistance / magnitude;
-                z3Offset = PlaneNormal[0] * ToolheadSettings.FrontWormDistance / magnitude;
+
+                z2Offset += PlaneNormal[1]/PlaneNormal[2] * ToolheadSettings.FrontToBackWormDistance;
+                z3Offset += PlaneNormal[0]/PlaneNormal[2] * ToolheadSettings.FrontWormDistance;
 
                 DoLevelAdjustment();
             }
@@ -2182,33 +2179,6 @@ namespace DeD.Model_Toolhead
             result[2] = left[2] - right[2];
 
             return result;
-        }
-
-        public double DotProduct(double[] left, double[] right) 
-        {
-            if ((left.Length != 3 || right.Length != 3))
-            {
-                string message = "Vectors must have a length of 3.";
-                throw new Exception(message);
-            }
-            double result = left[0] * right[0] + left[1] * right[1] + left[2] * right[2];
-
-            return result;
-        }
-
-        public double Magnitude(double[] vector)
-        {
-            if (vector.Length != 3)
-            {
-                string message = "Vectors must have a length of 3.";
-                throw new Exception(message);
-            }
-            return Math.Sqrt(Sqr(vector[0]) + Sqr(vector[1]) + Sqr(vector[2]));
-        }
-
-        private double Sqr(double x)
-        {
-            return x * x;
         }
 
         private bool DoLevelAdjustment()
