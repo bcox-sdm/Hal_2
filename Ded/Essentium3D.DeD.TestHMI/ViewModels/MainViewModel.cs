@@ -112,7 +112,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                 GatedEventBase.Subscribe(AppEvents.SystemUnsafe, SystemUnsafeHandler);
                 GatedEventBase.Subscribe(AppEvents.ArgonValveOpen, ArgonValveOpenHandler);
                 GatedEventBase.Subscribe(CommonEvents.EnableDataLogging, EnableDataLoggingHandler);
-                GatedEventBase.Subscribe(AppEvents.GasSamplingOn, GasSamplingOnHandler);
+                GatedEventBase.Subscribe(AppEvents.GasSamplePumpOn, GasSamplePumpOnHandler);
                 GatedEventBase.Subscribe(AppEvents.InnerAnteDoorLockRelease, InnerAnteDoorLockReleaseHandler);
                 GatedEventBase.Subscribe(AppEvents.OuterAnteDoorLockRelease, OuterAnteDoorLockReleaseHandler);
                 GatedEventBase.Subscribe(AppEvents.MainDoorLockRelease, MainDoorLockReleaseHandler);
@@ -1821,25 +1821,25 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             });
         }
 
-        public bool _GasSamplingOn = false;
-        public bool GasSamplingOn
+        public bool _GasSamplePumpOn = false;
+        public bool GasSamplePumpOn
         {
-            get => _GasSamplingOn;
+            get => _GasSamplePumpOn;
             set
             {
-                if (GasSamplingOn != value)
-                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.GasSamplingOn, new DigitalStateArgs(value)));
+                if (GasSamplePumpOn != value)
+                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, AppEvents.GasSamplePumpOn, new DigitalStateArgs(value)));
             }
         }
        
-        private void GasSamplingOnHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        private void GasSamplePumpOnHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
             if (Args.Completed)
             {
                 GUIDispatcher.Invoke(() =>                          // Normally can just use NotifyPropertyChanged, but checkboxes have a race condition if you don't use Invoke
                 {
-                    _GasSamplingOn = Args.State == eDigitalState.True;
-                    NotifyPropertyChanged(nameof(GasSamplingOn));
+                    _GasSamplePumpOn = Args.State == eDigitalState.True;
+                    NotifyPropertyChanged(nameof(GasSamplePumpOn));
                 });
             }
         }

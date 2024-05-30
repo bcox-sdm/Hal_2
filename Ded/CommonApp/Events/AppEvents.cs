@@ -87,7 +87,7 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<DigitalStateArgs>  OuterAnteDoorLockRelease;
                                                                                     // True if door is unlocked
         public static GatedEventWithArgs<DigitalStateArgs>  MainDoorLockRelease;    // True if door is unlocked
-        public static GatedEventWithArgs<DigitalStateArgs>  GasSamplingOn;          // True if gas sampling pump is on
+        public static GatedEventWithArgs<DigitalStateArgs>  GasSamplePumpOn;        // True if gas sampling pump is on
 
         // MeasurePart events
         
