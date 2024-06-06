@@ -637,7 +637,9 @@ namespace DeD.Model_BuildControl
                         switch (WireState)
                         {
                             case eWireState.NotWelding:
-                                if (WireInContact)
+                                if (!Settings.CheckWireInContact)
+                                    Logger.WriteDebug("CheckWireInContact false");
+                                else if (WireInContact && GcodeBase.DryRunMode)
                                     WireState = eWireState.Welding;
                                 break;
                             case eWireState.Welding:
