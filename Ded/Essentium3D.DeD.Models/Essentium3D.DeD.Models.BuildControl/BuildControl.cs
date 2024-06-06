@@ -9,7 +9,7 @@ using Essentium3D.Agito.Core;
 using Essentium3D.DeD.Models.GCode;
 using Essentium3D.Hse.Models.Gcode;
 using Essentium3D.Internal.Domain.Enums;
-using Newtonsoft.Json.Linq;
+using System.Diagnostics;
 
 namespace DeD.Model_BuildControl
 {
@@ -22,6 +22,7 @@ namespace DeD.Model_BuildControl
         CouldNotEnterPrintingState = 2004,
         MustBeSafe = 2005,
         EStopMustBeReleased = 2006,
+        WireLostContact = 2007,
     }
 
     public class BuildControl : ModelBase
@@ -36,6 +37,7 @@ namespace DeD.Model_BuildControl
         public BuildControl(string Name, string ConfigFile) : base(Name)
         {
             Settings = BuildControlSettings.Load(ConfigFile);
+            Settings.Save(); // bdc temp to save file
 
             GatedEventBase.Subscribe(AgitoEvents.MessengerInfo, MessengerInfoHandler);
             GatedEventBase.Subscribe(CommonEvents.SoftInitComplete, SoftInitCompleteHandler);
@@ -59,8 +61,14 @@ namespace DeD.Model_BuildControl
             GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
             GatedEventBase.Subscribe(AppEvents.SystemUnsafe, SystemUnsafeHandler);
             GatedEventBase.Subscribe(AppEvents.EStopPressed, EStopPressedHandler);
+            GatedEventBase.Subscribe(AppEvents.WireInContact, WireInContactHandler);
 
             CommonEvents.Processor.AddTask(new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.INITIALIZING)));
+
+            var WireInContactItem = new MonitorMethod(Settings.ControllerName, Settings.MonitorName, "WireInContact", CheckWireInContact);
+            TaskEventBase Task = new TaskEvent<MonitorArgs>(this, CommonEvents.MonitorMethod, new MonitorArgs(WireInContactItem));
+                                                                    // Add routine to tell us when we are done
+
         }
 
         private Messenger Messenger101;
@@ -608,6 +616,74 @@ namespace DeD.Model_BuildControl
             if (EStopPressed != Args.B)                            // Got a change
             {
                 EStopPressed = Args.B;
+            }
+        }
+
+        private enum eWireState { NotWelding, Welding, NoContact, BalledUp };
+        private eWireState WireState = eWireState.NotWelding;
+        private object WireLock = new object();
+        private Stopwatch NoContactTime = new Stopwatch();
+        private bool WireInContact;
+        private void WireInContactHandler(IDescribe sender, GatedEventBase thisEvent, BoolArgs args)
+        {
+            Logger.WriteDebug($"BuildControl, WireInContact: { args.B}, State: {WireState}");
+            if (args.B != WireInContact)
+            {
+                lock (WireLock)
+                {
+                    WireInContact = args.B;
+                    if (PrinterState == MainState.PRINTING)
+                    {
+                        switch (WireState)
+                        {
+                            case eWireState.NotWelding:
+                                if (WireInContact)
+                                    WireState = eWireState.Welding;
+                                break;
+                            case eWireState.Welding:
+                                if (!WireInContact)
+                                {
+                                    WireState = eWireState.NoContact;
+                                    NoContactTime.Reset();
+                                    NoContactTime.Start();
+                                }
+                                break;
+                            case eWireState.NoContact:
+                                if (WireInContact)
+                                {
+                                    NoContactTime.Reset();
+                                    WireState = eWireState.Welding;
+                                }
+                                break;
+                            case eWireState.BalledUp:
+                                if (PrinterState != MainState.PRINTING)
+                                    WireState = eWireState.NotWelding;
+                                break;
+                        }
+                    }
+                }
+                Logger.WriteDebug($"Ending state: {WireState}");
+            }
+        }
+
+        private void CheckWireInContact()
+        {
+            if (PrinterState == MainState.PRINTING)
+            {
+                lock (WireLock)
+                {
+                    Logger.WriteDebug($"CheckWireInContact, State: {WireState}, elapsed: {NoContactTime.ElapsedMilliseconds}");
+                    if (WireState == eWireState.NoContact)
+                    {
+                        if (NoContactTime.ElapsedMilliseconds >= Settings.MaxWireNoContactTime)
+                        {
+                            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.IsAborted, new BoolArgs(true)));
+                            WireState = eWireState.BalledUp;
+                            var msg = $"Wire lost contact with part, build terminated";
+                            RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.WireLostContact, ModelNames.BuildControl, msg));
+                        }
+                    }
+                }
             }
         }
 
