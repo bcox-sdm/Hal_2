@@ -54,7 +54,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             isEnableRecoveryButton = true;
         }
 
-        public async Task TryToRecoverSmallMethod(object obj)
+        public async Task TryToRecoverSmallMethod(object? obj)
         {
             try
             {

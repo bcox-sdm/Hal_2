@@ -154,3 +154,12 @@ enum EventIDs {
 	MapType = 113;
 }
 
+enum Tabs
+{
+    InitializingPage = 0;
+    MachineSetup = 1;
+    Printing = 2;
+    Recovery = 3;
+    Maintenance = 4;
+    About = 5;
+}

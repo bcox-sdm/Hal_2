@@ -135,4 +135,16 @@ enum CouponTypes
 	FlatPlate = 3;
 }
 
+enum Tabs
+{
+    InitializingPage = 0;
+    InertSetup = 1;
+    MachineSetup = 2;
+    Printing = 3;
+    Recovery = 4;
+    Maintenance = 5;
+    About = 6;
+}
+
+
 

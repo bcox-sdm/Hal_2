@@ -1,23 +1,13 @@
 ﻿
 namespace Common.Events
 {
-    public enum Tabs
-    {
-        InitializingPage = 0,
-        MachineSetup,
-        Printing,
-        Recovery,
-        Maintenance,
-        About,
-    }
-
     public class SelectTabArgs : BaseArgs
     {
-        public Tabs TabToSelect;
+        public int TabToSelect;         // Use CommonApp.Tabs for this
 
         #region Constructor
 
-        public SelectTabArgs(Tabs TabToSelect)
+        public SelectTabArgs(int TabToSelect)
         {
             this.TabToSelect = TabToSelect;
         }

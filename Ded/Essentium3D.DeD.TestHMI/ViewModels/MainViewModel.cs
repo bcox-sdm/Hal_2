@@ -377,7 +377,6 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
                             });
                         }
                         HseEventCritical = args.Message;
-                        SelectedIndex = (int)Tabs.Recovery;
                         break;
                     case ErrorSeverity.NonCritical:
                         foreach (Notification thisNotification in foundNotifications)
