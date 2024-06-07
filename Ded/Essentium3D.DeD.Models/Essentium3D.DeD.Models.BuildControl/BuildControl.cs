@@ -66,7 +66,7 @@ namespace DeD.Model_BuildControl
             CommonEvents.Processor.AddTask(new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.INITIALIZING)));
 
             var WireInContactItem = new MonitorMethod(Settings.ControllerName, Settings.MonitorName, "WireInContact", CheckWireInContact);
-            TaskEventBase Task = new TaskEvent<MonitorArgs>(this, CommonEvents.MonitorMethod, new MonitorArgs(WireInContactItem));
+            CommonEvents.Processor.AddTask(new TaskEvent<MonitorArgs>(this, CommonEvents.MonitorMethod, new MonitorArgs(WireInContactItem)));
                                                                     // Add routine to tell us when we are done
 
         }
@@ -639,7 +639,7 @@ namespace DeD.Model_BuildControl
                             case eWireState.NotWelding:
                                 if (!Settings.CheckWireInContact)
                                     Logger.WriteDebug("CheckWireInContact false");
-                                else if (WireInContact && GcodeBase.DryRunMode)
+                                else if (WireInContact && !GcodeBase.DryRunMode)
                                     WireState = eWireState.Welding;
                                 break;
                             case eWireState.Welding:
