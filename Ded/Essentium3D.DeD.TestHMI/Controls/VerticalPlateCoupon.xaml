@@ -42,9 +42,9 @@
                         <ColumnDefinition />
                         <ColumnDefinition />
                     </Grid.ColumnDefinitions>
-                    <TextBox Text="{Binding PartHeightDiff[0], Mode=OneWay, StringFormat=F3, FallbackValue=0.000}" Grid.Row="0" Grid.Column="1" Margin="5" BorderThickness="0"/>
-                    <TextBox Text="{Binding PartHeightDiff[1], Mode=OneWay, StringFormat=F3, FallbackValue=0.000}" Grid.Row="1" Grid.Column="1"  Margin="5" BorderThickness="0"/>
-                    <TextBox Text="{Binding PartHeightDiff[2], Mode=OneWay, StringFormat=F3, FallbackValue=0.000}" Grid.Row="2" Grid.Column="1"  Margin="5" BorderThickness="0"/>
+                    <TextBox Text="{Binding PartHeightDiff[1], Mode=OneWay, StringFormat=F3, FallbackValue=0.000}" Grid.Row="0" Grid.Column="1" Margin="5" BorderThickness="0"/>
+                    <TextBox Text="{Binding PartHeightDiff[2], Mode=OneWay, StringFormat=F3, FallbackValue=0.000}" Grid.Row="1" Grid.Column="1"  Margin="5" BorderThickness="0"/>
+                    <TextBox Text="{Binding PartHeightDiff[0], Mode=OneWay, StringFormat=F3, FallbackValue=0.000}" Grid.Row="2" Grid.Column="1"  Margin="5" BorderThickness="0"/>
                 </Grid>
             </StackPanel>
             <TextBox Width="160" materialDesign:HintAssist.Hint="Working Distance (mm)" Style="{StaticResource MaterialDesignOutlinedTextBox}" 
