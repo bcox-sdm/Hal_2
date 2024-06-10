@@ -115,6 +115,7 @@
             public string JAM_DETECTION_COUNTER_E0 { get; }               = "DUserParam[9]";	//From file: controller101.cnc_extruder.pup2
             public string B_M_ENABLE_E0 { get; }                          = "DUserParam[10]";	//From file: controller101.cnc_extruder.pup2
             public string PREV_SATURATION_E0 { get; }                     = "DUserParam[11]";	//From file: controller101.cnc_extruder.pup2
+            public string CHECK_WIRE_CONTACT { get; }                     = "DUserParam[12]";	//Used by Mcode M408 to enable/disable wire contact checking
             public string EXTRUDER_K_VALUE_DEBUG { get; }                 = "DUserParam[50]";   //From file: controller101.cnc_extruder.pup2
 
 
