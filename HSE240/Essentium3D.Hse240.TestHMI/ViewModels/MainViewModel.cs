@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Common;
 using Common.GatedEvents;
+using CommonApp;
 using Essentium3D.Agito.Domain;
 using Essentium3D.DesktopApps.Domain;
 using static Essentium3D.Hse240.API.gRPC.GeneralService;
@@ -798,12 +799,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        protected virtual void NotifyPropertyChanged([CallerMemberName] string propertyName = null)
+        protected virtual void NotifyPropertyChanged([CallerMemberName] string? propertyName = null)
         {
             this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
-        protected bool SetProperty<T>(ref T field, T newValue, [CallerMemberName] string propertyName = null)
+        protected bool SetProperty<T>(ref T field, T newValue, [CallerMemberName] string? propertyName = null)
         {
             if (!EqualityComparer<T>.Default.Equals(field, newValue))
             {

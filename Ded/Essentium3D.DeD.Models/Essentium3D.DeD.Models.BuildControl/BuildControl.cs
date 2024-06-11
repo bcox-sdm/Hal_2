@@ -9,7 +9,7 @@ using Essentium3D.Agito.Core;
 using Essentium3D.DeD.Models.GCode;
 using Essentium3D.Hse.Models.Gcode;
 using Essentium3D.Internal.Domain.Enums;
-using Newtonsoft.Json.Linq;
+using System.Diagnostics;
 
 namespace DeD.Model_BuildControl
 {
@@ -22,6 +22,7 @@ namespace DeD.Model_BuildControl
         CouldNotEnterPrintingState = 2004,
         MustBeSafe = 2005,
         EStopMustBeReleased = 2006,
+        WireLostContact = 2007,
     }
 
     public class BuildControl : ModelBase
@@ -36,6 +37,7 @@ namespace DeD.Model_BuildControl
         public BuildControl(string Name, string ConfigFile) : base(Name)
         {
             Settings = BuildControlSettings.Load(ConfigFile);
+            Settings.Save(); // bdc temp to save file
 
             GatedEventBase.Subscribe(AgitoEvents.MessengerInfo, MessengerInfoHandler);
             GatedEventBase.Subscribe(CommonEvents.SoftInitComplete, SoftInitCompleteHandler);
@@ -59,8 +61,14 @@ namespace DeD.Model_BuildControl
             GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
             GatedEventBase.Subscribe(AppEvents.SystemUnsafe, SystemUnsafeHandler);
             GatedEventBase.Subscribe(AppEvents.EStopPressed, EStopPressedHandler);
+            GatedEventBase.Subscribe(AppEvents.WireInContact, WireInContactHandler);
 
             CommonEvents.Processor.AddTask(new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(MainState.INITIALIZING)));
+
+            var WireInContactItem = new MonitorMethod(Settings.ControllerName, Settings.MonitorName, "WireInContact", CheckWireInContact);
+            CommonEvents.Processor.AddTask(new TaskEvent<MonitorArgs>(this, CommonEvents.MonitorMethod, new MonitorArgs(WireInContactItem)));
+            // Add routine to tell us when we are done
+
         }
 
         private Messenger Messenger101;
@@ -177,7 +185,7 @@ namespace DeD.Model_BuildControl
                     }
 
                     In.Close();
-                    
+
                     StillPrinting.WaitOne();                        // Wait for layer to print
 
                     if (CurrentLayer != LayerCount && !IsAborted)
@@ -341,7 +349,7 @@ namespace DeD.Model_BuildControl
             // Create destination folder for layer files
             FileDirectory = Path.Combine(Path.GetDirectoryName(filePath), $"{FileSourceNoExtension}_{DateTime.Now.ToString("yyyy-MM-dd_HH-mm")}");
             if (Directory.Exists(FileDirectory))
-                Directory.Delete(FileDirectory, true); // Delete old files to avoid confusion
+                Directory.Delete(FileDirectory, true);              // Delete old files to avoid confusion
             Thread.Sleep(200);
             Directory.CreateDirectory(FileDirectory);
 
@@ -367,6 +375,7 @@ namespace DeD.Model_BuildControl
                 else
                     s = In.ReadLine();
                 var sNoInLineComments = (s.IndexOf(';') <= 0 ? s : s.Substring(0, s.IndexOf(";")));
+                                                                    // Note that this line will remove same line comments (inline comments), but not lines where the whole line is a comment
                 string sLower = sNoInLineComments.ToLower();
                 string[] tokens = sLower.Split(' ');
                 if (sLower.StartsWith("verbatim"))                  // Copy file over as is, no translation
@@ -415,10 +424,10 @@ namespace DeD.Model_BuildControl
                     if (ProcessingEndOfWeld)
                     {
                         if (!sLower.StartsWith("g1") ||
-                            (tokens.Length >= 4 && 
+                            (tokens.Length >= 4 &&
                              (tokens[3].StartsWith('e') ||          // New Weld (feeding wire) or
                               tokens[3].StartsWith('f') ||          // New move at a different speed signifying a new (likely fast) move or
-                              (tokens[0] == ";" && 
+                              (tokens[0] == ";" &&
                                tokens[1] == "layer"))))             // new layer
                         {
                             ProcessingEndOfWeld = false;
@@ -428,6 +437,7 @@ namespace DeD.Model_BuildControl
                                 var segmentStr = InputLines.Dequeue();
                                 int i = segmentStr.IndexOf('F');
                                 var segmentLength = segmentLengths.Dequeue();
+                                Out.WriteLine("M409");              // Add mcode to disable wire contact checking
                                 if (i < 0)
                                     Out.WriteLine($"{segmentStr} E-{Settings.TraceEndWireRetraction * segmentLength / TotalLength:F3}");
                                 else
@@ -446,42 +456,43 @@ namespace DeD.Model_BuildControl
                         continue;
                     }
                     else if (tokens[0] == "g1")
-                    {                                                   // Movement command
+                    {                                               // Movement command
                         if (tokens[3].Length > 0)
                         {
                             if (tokens[3].StartsWith('e') && ReadyToStartTrace)
                             {
+                                Out.WriteLine("M408");              // Add mcode to enable wire contact checking
                                 if (!DidFirstTrace)
                                 {
                                     DidFirstTrace = true;
                                     foreach (var item in FirstTrace)
                                     {
-                                        Out.WriteLine(item);            // First line in trace (s) will be added below
+                                        Out.WriteLine(item);        // First line in trace (s) will be added below
                                     }
                                 }
                                 else
                                 {
                                     foreach (var item in BeforeTrace)
                                     {
-                                        Out.WriteLine(item);            // First line in trace (s) will be added below
+                                        Out.WriteLine(item);        // First line in trace (s) will be added below
                                     }
                                 }
                                 ReadyToStartTrace = false;
                             }
                             else if (tokens[3].StartsWith('f') && !ReadyToStartTrace)
-                            {                                           // Either a move or the last segment of a weld
+                            {                                       // Either a move or the last segment of a weld
                                 string FeedrateStr = tokens[3].Substring(1, tokens[3].Length - 1);
                                 if (int.TryParse(FeedrateStr, out int Feedrate))
                                 {
-                                    if (Feedrate < 2000)                // Finishing a weld (coast section)
-                                    {                                   // Weld Finish could be one or more lines.  Need to read in all lines and proportion wire retraction
-                                                                        // over the total length of these lines and THEN do the end of trace logic
+                                    if (Feedrate < 2000)            // Finishing a weld (coast section)
+                                    {                               // Weld Finish could be one or more lines.  Need to read in all lines and proportion wire retraction
+                                                                    // over the total length of these lines and THEN do the end of trace logic
                                         ProcessingEndOfWeld = true;
                                         InputLines.Enqueue(s);
                                         segmentLengths.Enqueue(Math.Sqrt(Sqr(x - lastX) + Sqr(y - lastY)));
-                                        continue;                       // Already added line read
+                                        continue;                   // Already added line read
                                     }
-                                    else                                // Starting a move
+                                    else                            // Starting a move
                                     {
                                         ReadyToStartTrace = true;
                                     }
@@ -489,12 +500,12 @@ namespace DeD.Model_BuildControl
                             }
                         }
                     }
-                    else if (tokens.Length == 6)                        // Target line looks like this:   ; Layer 1, Z = 0.300
+                    else if (tokens.Length == 6)                    // Target line looks like this:   ; Layer 1, Z = 0.300
                     {
                         if (tokens[0] == ";" && tokens[1] == "layer" && tokens[3] == "z")
                         {
-                            ReadyToStartTrace = true;                   // Signal ready for a weld on a new layer in case it is already at the location and doesn't have a fast move first.
-                            if (FoundFirstLayer)                        // Ignore first layer label to put header in first layer file
+                            ReadyToStartTrace = true;               // Signal ready for a weld on a new layer in case it is already at the location and doesn't have a fast move first.
+                            if (FoundFirstLayer)                    // Ignore first layer label to put header in first layer file
                             {
                                 Out.Close();
                                 Out = new StreamWriter(Path.Combine(FileDirectory, LayerFileName(++LayerCount)), false);
@@ -608,6 +619,80 @@ namespace DeD.Model_BuildControl
             if (EStopPressed != Args.B)                            // Got a change
             {
                 EStopPressed = Args.B;
+            }
+        }
+
+        private enum eWireState { NotWelding, Welding, NoContact, BalledUp };
+        private eWireState WireState = eWireState.NotWelding;
+        private object WireLock = new object();
+        private Stopwatch NoContactTime = new Stopwatch();
+        private bool WireInContact;
+        private void WireInContactHandler(IDescribe sender, GatedEventBase thisEvent, BoolArgs args)
+        {
+            Logger.WriteDebug($"BuildControl, WireInContact: {args.B}, State: {WireState}");
+            if (args.B != WireInContact)
+            {
+                lock (WireLock)
+                {
+                    WireInContact = args.B;
+                    if (PrinterState == MainState.PRINTING)
+                    {
+                        switch (WireState)
+                        {
+                            case eWireState.NotWelding:
+                                if (!Settings.CheckWireInContact)
+                                    Logger.WriteDebug("CheckWireInContact setting false");
+                                else if (!Messenger101.GetRegister<bool>(Registers.Controller101.CHECK_WIRE_CONTACT))
+                                    Logger.WriteDebug("CheckWireInContact register false");
+                                else if (WireInContact && !GcodeBase.DryRunMode)
+                                    WireState = eWireState.Welding;
+                                break;
+                            case eWireState.Welding:
+                                if (!WireInContact)
+                                {
+                                    WireState = eWireState.NoContact;
+                                    NoContactTime.Reset();
+                                    NoContactTime.Start();
+                                }
+                                break;
+                            case eWireState.NoContact:
+                                if (WireInContact)
+                                {
+                                    NoContactTime.Reset();
+                                    WireState = eWireState.Welding;
+                                }
+                                break;
+                            case eWireState.BalledUp:
+                                if (PrinterState != MainState.PRINTING)
+                                    WireState = eWireState.NotWelding;
+                                break;
+                        }
+                    }
+                }
+                Logger.WriteDebug($"Ending state: {WireState}");
+            }
+        }
+
+        private void CheckWireInContact()
+        {
+            lock (WireLock)
+            {
+                Logger.WriteDebug($"CheckWireInContact, State: {WireState}, elapsed: {NoContactTime.ElapsedMilliseconds}");
+                if (!Messenger101.GetRegister<bool>(Registers.Controller101.CHECK_WIRE_CONTACT))
+                    WireState = eWireState.NotWelding;
+                else
+                {
+                    if (WireState == eWireState.NoContact)
+                    {
+                        if (NoContactTime.ElapsedMilliseconds >= Settings.MaxWireNoContactTime)
+                        {
+                            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.IsAborted, new BoolArgs(true)));
+                            WireState = eWireState.BalledUp;
+                            var msg = $"Wire lost contact with part, build terminated";
+                            RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.WireLostContact, ModelNames.BuildControl, msg));
+                        }
+                    }
+                }
             }
         }
 

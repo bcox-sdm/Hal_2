@@ -2125,28 +2125,72 @@ namespace DeD.Model_Toolhead
         private double z3Offset;
         private void ApplyLevelOffsetsHandler(IDescribe sender, GatedEventBase thisEvent, BaseArgs args)
         {
+            string msg = "";
             if (LevelHeight1[2] <= 1 || LevelHeight2[2] <= 1 || LevelHeight3[2] <= 1)
             {
-                var msg = $"Please measure at all three bed leveling points before applying them";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.LevelPointsBad, ModelNames.ToolHead0, msg));
+                msg = $"Please measure at all three bed leveling points before applying them";
             }
-            else if (LevelHeight1[1] - LevelHeight2[1] < 200)
+            else if (Math.Abs(LevelHeight1[0] - LevelHeight2[0]) < 200)
             {
-                var msg = $"Please select points 1 and 2 further apart";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.LevelPointsBad, ModelNames.ToolHead0, msg));
+                if (Math.Abs(LevelHeight2[0] - LevelHeight3[0]) < 200)
+                {
+                    msg = $"Please select points further apart in X";
+                }
+
+                if (Math.Abs(LevelHeight1[1] - LevelHeight2[1]) < 200)
+                {
+                    if (msg == "")
+                        msg = "Please select points further apart in Y";
+                    else
+                        msg = "Please select points further apart in X and Y";
+                }
             }
-            else if (LevelHeight3[0] - LevelHeight2[0] < 200)
+            else if (Math.Abs(LevelHeight2[1] - LevelHeight3[1]) < 200)
             {
-                var msg = $"Please select points 2 and 3 further apart";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.LevelPointsBad, ModelNames.ToolHead0, msg));
+                msg = $"Please select points further apart in Y";
             }
+
+            if (msg != "")
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.LevelPointsBad, ModelNames.ToolHead0, msg));
             else
             {
-                z2Offset += (LevelHeight2[2] - LevelHeight1[2]) * (ToolheadSettings.FrontToBackWormDistance) / (LevelHeight1[1] - LevelHeight2[1]);
-                z3Offset += (LevelHeight2[2] - LevelHeight3[2]) * (ToolheadSettings.FrontWormDistance) / (LevelHeight3[0] - LevelHeight2[0]);
+                var PlaneNormal = CrossProduct(Difference(LevelHeight1, LevelHeight2), Difference(LevelHeight3, LevelHeight2));
+
+                z2Offset += PlaneNormal[1] / PlaneNormal[2] * ToolheadSettings.FrontToBackWormDistance;
+                z3Offset += PlaneNormal[0] / PlaneNormal[2] * ToolheadSettings.FrontWormDistance;
 
                 DoLevelAdjustment();
             }
+        }
+
+        public double[] CrossProduct(double[] left, double[] right)
+        {
+            if ((left.Length != 3 || right.Length != 3))
+            {
+                string message = "Vectors must have a length of 3.";
+                throw new Exception(message);
+            }
+            var result = new double[3];
+            result[0] = left[1] * right[2] - left[2] * right[1];
+            result[1] = -left[0] * right[2] + left[2] * right[0];
+            result[2] = left[0] * right[1] - left[1] * right[0];
+
+            return result;
+        }
+
+        public double[] Difference(double[] left, double[] right) 
+        {
+            if ((left.Length != 3 || right.Length != 3))
+            {
+                string message = "Vectors must have a length of 3.";
+                throw new Exception(message);
+            }
+            var result = new double[3];
+            result[0] = left[0] - right[0];
+            result[1] = left[1] - right[1];
+            result[2] = left[2] - right[2];
+
+            return result;
         }
 
         private bool DoLevelAdjustment()

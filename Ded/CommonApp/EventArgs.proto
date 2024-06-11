@@ -91,7 +91,7 @@ enum EventIDs {
 	InnerAnteDoorLockRelease = 81;
 	OuterAnteDoorLockRelease = 82;
 	MainDoorLockRelease = 83;
-	GasSamplingOn = 84;
+	GasSamplePumpOn = 84;
 	DesignZHeight = 85;
 	ActualPartHeight = 86;
 
@@ -134,5 +134,17 @@ enum CouponTypes
 	PlateEdge = 2;
 	FlatPlate = 3;
 }
+
+enum Tabs
+{
+    InitializingPage = 0;
+    InertSetup = 1;
+    MachineSetup = 2;
+    Printing = 3;
+    Recovery = 4;
+    Maintenance = 5;
+    About = 6;
+}
+
 
 
