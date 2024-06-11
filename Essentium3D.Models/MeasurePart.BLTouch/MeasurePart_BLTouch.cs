@@ -207,7 +207,7 @@ namespace MeasurePart.BLTouch
             CommonEvents.Processor.DoTask(new TaskEvent<IntDoubleArgs>(this, AppEvents.TouchPart, new IntDoubleArgs() { I = maxMovement, D = zSearchSpeed }));
             if (WaitForSample.WaitOne(5000))        // Max time for sample to be returned
             {
-                IsValidPartHeight = PartHeight > double.MinValue;
+                IsValidPartHeight = PartHeight > 0;
             }
         }
 

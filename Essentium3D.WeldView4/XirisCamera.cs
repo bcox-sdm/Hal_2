@@ -1,5 +1,4 @@
 ﻿using Common;
-using Common.Events;
 using CommonApp;
 using CommonApp.Events;
 using System;
@@ -10,7 +9,7 @@ using XirisWeldSDK;
 using XirisWeldSDK.MV;
 using XVideoRecorder;
 using Common.GatedEvents;
-using System.Xml.Linq;
+using System.Threading;
 
 namespace Essentium3D.WeldView
 {
@@ -266,8 +265,12 @@ namespace Essentium3D.WeldView
                     if (Recorder != null)
                     {
                         Recorder.StopRecording();
-                        Recorder.Dispose();
-                        Recorder = null;
+                        System.Threading.Tasks.Task.Factory.StartNew(() =>
+                        {
+                            Thread.Sleep(2000);                     // Allow time for camera to stop sending data
+                            Recorder.Dispose();
+                            Recorder = null;
+                        });
                     }
                 }
             }

@@ -19,7 +19,7 @@ namespace Model_gRPC_Event_Bridge
 
     public class gRPCEventBridge : ModelBase
     {
-        public const bool LogBridgeTraffic = true;
+        public const bool LogBridgeTraffic = false;
 
         public GatedEventBase[] EventsList;                         // List of events used to subscribe to events that will come from the controller
                                                                     // Also used to dispatch incoming messages from the GUI, ie. convert to events to send to the controller
